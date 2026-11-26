@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "agentic-synth": {
+      "command": "uv",
+      "args": ["run", "--directory", ".",
+               "asd-mcp", "--n-shot", "20", "--data-seed", "0",
+               "--budget-minutes", "210", "--budget-images", "120", "--budget-trainings", "3",
+               "--eval-split", "dev_neg5000", "--start-model", "synth_n20_s0_a2bf57",
+               "--base-runs", "judge_pool"]
+    }
+  }
+}

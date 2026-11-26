@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "w2",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795633891.8289862,
+ "subject": "other",
+ "n": 7,
+ "mode": "free",
+ "scenes": [
+  "A red panda in a forest",
+  "A red panda in a zoo enclosure",
+  "A red panda climbing a tree",
+  "A red panda swimming in water",
+  "A red panda lying down in snow",
+  "A red panda looking at the camera",
+  "A red panda eating food",
+  "A red panda sleeping in a cave",
+  "A red panda walking on a log",
+  "A red panda in a snowy landscape"
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 2",
+ "seed": 1706
+}

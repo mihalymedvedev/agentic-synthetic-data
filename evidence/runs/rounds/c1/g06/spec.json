@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1794893503.7942789,
+ "subject": "bear",
+ "n": 7,
+ "mode": "free",
+ "scenes": [
+  "A black bear sprawled flat asleep on an asphalt road, side view, amateur photo",
+  "Close-up of an American black bear's face, head filling the frame, forest background",
+  "Two brown bears wrestling in a river, splashing water",
+  "A brown bear partly hidden behind a tree trunk in a shady pine forest",
+  "A grizzly bear lying in tall grass with only its head and back visible",
+  "A brown bear in a muddy zoo pool playing with a rubber tire",
+  "An Asiatic black bear sitting on rocks in a zoo enclosure, snapshot"
+ ],
+ "note": "Positives: missed brown/black bears on D_dev are lying flat, close-up, overlapping in water, partly occluded; broad mix of species and poses to keep recall up after the round-1 negatives.",
+ "seed": 1505
+}

@@ -1,0 +1,110 @@
+{
+ "run": "improve/q2",
+ "experiment": "B data agent, free",
+ "started_utc": "2026-11-17T01:52:38Z",
+ "task_opened_utc": "2026-11-17T01:52:38Z",
+ "ended_utc": "2026-11-17T03:59:19Z",
+ "hours": 2.11,
+ "working_hours": 2.11,
+ "tool_calls": 37,
+ "tool_errors": 3,
+ "tools": {
+  "show_failures": 11,
+  "wait": 11,
+  "generate_images": 5,
+  "train": 3,
+  "evaluate": 2,
+  "status": 2,
+  "get_task": 1,
+  "show_images": 1,
+  "submit_final": 1
+ },
+ "agent": "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac",
+ "planner": {
+  "model": "mlx-community/Qwen3.5-9B-4bit",
+  "steps": 38,
+  "prompt_tokens": 322552,
+  "output_tokens": 20315,
+  "model_hours": 0.41,
+  "peak_memory_gb": 8.9,
+  "stop": "submitted"
+ },
+ "files": {
+  "improve/q2/calls.jsonl": {
+   "bytes": 23910,
+   "paths_made_relative": 11
+  },
+  "improve/q2/agent.jsonl": {
+   "bytes": 69300,
+   "paths_made_relative": 11
+  },
+  "improve/q2/final.json": {
+   "bytes": 1204,
+   "paths_made_relative": 3
+  },
+  "improve/q2/report.md": {
+   "bytes": 4880,
+   "paths_made_relative": 0
+  },
+  "improve/q2/g01/spec.json": {
+   "bytes": 194,
+   "paths_made_relative": 0
+  },
+  "improve/q2/g01/result.json": {
+   "bytes": 212,
+   "paths_made_relative": 1
+  },
+  "improve/q2/g01/kept.txt": {
+   "bytes": 2340,
+   "paths_made_relative": 60
+  },
+  "improve/q2/g02/spec.json": {
+   "bytes": 194,
+   "paths_made_relative": 0
+  },
+  "improve/q2/g02/result.json": {
+   "bytes": 199,
+   "paths_made_relative": 1
+  },
+  "improve/q2/g02/kept.txt": {
+   "bytes": 2340,
+   "paths_made_relative": 60
+  },
+  "improve/q2/g03/spec.json": {
+   "bytes": 487,
+   "paths_made_relative": 0
+  },
+  "improve/q2/g03/result.json": {
+   "bytes": 436,
+   "paths_made_relative": 3
+  },
+  "improve/q2/g03/kept.txt": {
+   "bytes": 1092,
+   "paths_made_relative": 28
+  },
+  "improve/q2/t01/spec.json": {
+   "bytes": 437,
+   "paths_made_relative": 3
+  },
+  "improve/q2/t01/result.json": {
+   "bytes": 1100,
+   "paths_made_relative": 1
+  },
+  "improve/q2/t02/spec.json": {
+   "bytes": 392,
+   "paths_made_relative": 3
+  },
+  "improve/q2/t02/result.json": {
+   "bytes": 1101,
+   "paths_made_relative": 1
+  },
+  "improve/q2/t03/spec.json": {
+   "bytes": 384,
+   "paths_made_relative": 3
+  },
+  "improve/q2/t03/result.json": {
+   "bytes": 1097,
+   "paths_made_relative": 1
+  }
+ }
+}

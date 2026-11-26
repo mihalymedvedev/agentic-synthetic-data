@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "c2",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1794902608.7700968,
+ "subject": "panda",
+ "n": 12,
+ "mode": "free",
+ "scenes": [
+  "Close-up of a giant panda's face filling the whole frame, head tilted sideways",
+  "A giant panda eating bamboo, partly hidden behind leafy bamboo stems in front of it",
+  "A giant panda climbing a tree trunk in a zoo enclosure, amateur photo",
+  "A giant panda lying on its back on a wooden platform in a zoo",
+  "Two giant pandas lying together on concrete in a zoo, one cut off by the frame edge",
+  "A giant panda mother with a small cub sitting on straw",
+  "A giant panda sitting among tall green bamboo on a mountainside, wide shot, the panda small in the frame",
+  "A giant panda walking on snow, full body side view",
+  "Black and white photo of two giant pandas climbing on wooden logs in a zoo",
+  "A giant panda sleeping draped over a tree branch",
+  "A giant panda photographed through the glass of a zoo enclosure, with reflections on the glass",
+  "Close-up of a giant panda's head and paw holding bamboo, cut off by the frame edge"
+ ],
+ "note": "Round 2 positives: missed pandas on D_dev are frame-filling close-ups, pandas half hidden by bamboo, climbing in zoo, several pandas together. Varied poses and occlusions, not copies of dev photos.",
+ "seed": 1605
+}

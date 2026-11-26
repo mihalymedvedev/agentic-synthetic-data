@@ -1,0 +1,24 @@
+{
+ "kind": "generate",
+ "arm": "c2",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1794900532.996295,
+ "subject": "red panda",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda resting on a mossy tree branch in a lush green forest, wildlife photo",
+  "Close-up portrait of a red panda's face with white ear and cheek markings, zoo photo",
+  "A red panda walking on the ground among fallen leaves, full body side view",
+  "A red panda eating bamboo leaves in a zoo enclosure, amateur snapshot",
+  "A red panda curled up asleep on a wooden platform in a zoo",
+  "A red panda standing up on its hind legs on grass, front view",
+  "A small red panda far away high in a tree, partly hidden by branches and foliage",
+  "A red panda climbing down a tree trunk, snow on the ground, winter",
+  "Two red pandas sitting together on a log in a zoo enclosure",
+  "A red panda walking along a rocky stream bank, overcast light"
+ ],
+ "note": "Hard negatives: red pandas cause 12/17 false alarms on D_dev (most common FA type). Varied poses, distances, zoo and wild settings so it is broad, not a copy of dev photos.",
+ "seed": 1600
+}

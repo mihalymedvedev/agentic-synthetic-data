@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "c2",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1794901022.450067,
+ "subject": "animal",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "A wolverine walking across snow in a zoo enclosure, full body",
+  "A European badger foraging on a forest floor at dusk",
+  "A black and white ruffed lemur sitting on grass in a zoo",
+  "A Tasmanian devil standing in long grass, side view",
+  "A gray wolf standing in a forest, close portrait",
+  "A fluffy brown chow chow dog sitting on a lawn, front view",
+  "A binturong resting on a thick tree branch in a zoo enclosure",
+  "A large black Newfoundland dog lying on grass in a park"
+ ],
+ "note": "Broad hard negatives: other furry mammals that look like bears/pandas (wolverine, badger, lemur, devil, wolf, bear-like dogs). D_dev shows FAs on wolverine, Tasmanian devil, lemur, wolf-like dog.",
+ "seed": 1603
+}

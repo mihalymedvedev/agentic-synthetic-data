@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "w2",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795631610.378591,
+ "subject": "raccoon",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A raccoon on a fence",
+  "A raccoon in a tree",
+  "A raccoon near a trash can",
+  "A raccoon walking on a path",
+  "A raccoon looking at the camera",
+  "A raccoon in an enclosure",
+  "A raccoon sleeping",
+  "A raccoon near water",
+  "A raccoon in a rocky area",
+  "A raccoon climbing"
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 1",
+ "seed": 1701
+}

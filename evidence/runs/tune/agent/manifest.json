@@ -1,0 +1,126 @@
+{
+ "run": "tune/agent",
+ "experiment": "B training supervisor",
+ "started_utc": "2026-11-15T10:40:31Z",
+ "task_opened_utc": "2026-11-15T11:13:12Z",
+ "ended_utc": "2026-11-15T13:25:11Z",
+ "hours": 2.74,
+ "working_hours": 2.2,
+ "tool_calls": 29,
+ "tool_errors": 0,
+ "tools": {
+  "watch": 17,
+  "start_training": 7,
+  "list_runs": 2,
+  "get_task": 2,
+  "submit_final": 1
+ },
+ "agent": "Claude Code (Opus 5.5), one desktop app session",
+ "session": {
+  "app": "Claude Code desktop app",
+  "entrypoint": {
+   "claude-desktop": 59
+  },
+  "permission_mode": {
+   "auto": 1
+  },
+  "model": "claude-opus-5-5",
+  "first_message_utc": "2026-11-15T10:40:29Z",
+  "last_message_utc": "2026-11-15T13:25:22Z",
+  "api_calls": 30,
+  "totals_from": "the session's cost-state record (Claude Code's own totals)",
+  "input_tokens": 566,
+  "output_tokens": 17649,
+  "thinking_tokens": 10923,
+  "cache_read_tokens": 2569126,
+  "cache_write_tokens": 56251,
+  "api_minutes": 4.2,
+  "tool_minutes": 160.8,
+  "usd_at_api_prices": 1.32,
+  "check_sum_by_message_id": {
+   "input_tokens": 60,
+   "output_tokens": 17605,
+   "cache_read_input_tokens": 2468187,
+   "cache_creation_input_tokens": 55513
+  },
+  "later_messages_excluded": 0,
+  "tools": {
+   "mcp__asd-tune__watch": 17,
+   "mcp__asd-tune__start_training": 7,
+   "mcp__asd-tune__get_task": 2,
+   "mcp__asd-tune__list_runs": 2,
+   "ToolSearch": 1,
+   "mcp__asd-tune__submit_final": 1
+  }
+ },
+ "files": {
+  "tune/agent/calls.jsonl": {
+   "bytes": 40913,
+   "paths_made_relative": 0
+  },
+  "tune/agent/final.json": {
+   "bytes": 860,
+   "paths_made_relative": 0
+  },
+  "tune/agent/report.md": {
+   "bytes": 7613,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r01/spec.json": {
+   "bytes": 783,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r01/result.json": {
+   "bytes": 649,
+   "paths_made_relative": 1
+  },
+  "tune/agent/r02/spec.json": {
+   "bytes": 741,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r02/result.json": {
+   "bytes": 641,
+   "paths_made_relative": 1
+  },
+  "tune/agent/r03/spec.json": {
+   "bytes": 793,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r03/result.json": {
+   "bytes": 633,
+   "paths_made_relative": 1
+  },
+  "tune/agent/r04/spec.json": {
+   "bytes": 737,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r04/result.json": {
+   "bytes": 636,
+   "paths_made_relative": 1
+  },
+  "tune/agent/r05/spec.json": {
+   "bytes": 749,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r05/result.json": {
+   "bytes": 637,
+   "paths_made_relative": 1
+  },
+  "tune/agent/r06/spec.json": {
+   "bytes": 701,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r06/result.json": {
+   "bytes": 623,
+   "paths_made_relative": 1
+  },
+  "tune/agent/r07/spec.json": {
+   "bytes": 710,
+   "paths_made_relative": 0
+  },
+  "tune/agent/r07/result.json": {
+   "bytes": 636,
+   "paths_made_relative": 1
+  }
+ }
+}

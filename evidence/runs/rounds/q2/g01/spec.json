@@ -1,0 +1,13 @@
+{
+ "kind": "generate",
+ "arm": "q2",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1794939891.3426318,
+ "subject": "panda",
+ "n": 15,
+ "mode": "layout",
+ "scenes": [],
+ "note": "Round 1: Red panda confusion - need panda images that look different from red panda",
+ "seed": 1400
+}

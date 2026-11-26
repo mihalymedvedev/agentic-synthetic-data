@@ -1,0 +1,694 @@
+The user wants to improve a bear/panda detector.
+The current model is `start0`.
+I need to analyze the failure sheets to understand what the model is getting wrong.
+
+**Failure Analysis:**
+1.  **False Alarms (26 total):**
+    *   `other`: 2/2 (100%) - These are just generic other animals/objects.
+    *   `red panda`: 12/17 (71%) - This is a major issue. The model is confusing red pandas with bears/pandas.
+    *   `raccoon`: 6/14 (43%) - Significant confusion with raccoons.
+    *   `skunk`: 4/14 (29%) - Some confusion with skunks.
+    *   `dog`: 1/14 (7%) - Minor.
+    *   `teddy bear`: 1/15 (7%) - Minor.
+    *   `cattle`: 0/14 (0%) - Good.
+    *   `cat`: 0/14 (0%) - Good.
+
+    *Key Insight:* The model is heavily confused by **Red Pandas** and **Raccoons**. Red Panda is the worst offender (71% false alarm rate). The model thinks red pandas are bears/pandas too often. Raccoons are also a problem.
+
+2.  **Missed Bears/Pandas (21 total):**
+    *   `bear (large)`: 11/50 (22%) - This is the biggest chunk of missed detections. The model is missing large bears.
+    *   `bear (medium)`: 1/3 (33%) - Missed medium bears.
+    *   `panda (medium)`: 4/15 (27%) - Missed medium pandas.
+    *   `panda (large)`: 5/38 (13%) - Missed large pandas.
+
+    *Key Insight:* The model struggles with **Bears** in general, especially **Large Bears**. It also misses some **Medium Pandas**.
+
+3.  **Confused (2 total):**
+    *   `bear (large) as panda`: 1 case.
+    *   `panda (medium) as bear`: 1 case.
+    *   This is a minor issue compared to false alarms and misses.
+
+**Strategy for Round 1:**
+1.  **Address False Alarms (Red Panda, Raccoon):**
+    *   I need to generate images that clearly distinguish bears/pandas from red pandas and raccoons.
+    *   Since the model confuses red pandas with bears/pandas, I should generate images of **Red Pandas** and **Raccoons** but label them correctly (or rather, generate images of these animals *without* boxes for the bear/panda detector, so it learns they are not bears/pandas). Wait, the task description says: "any other subject (a look-alike animal, an object): images with no box". This is the negative class.
+    *   So, I should generate images of **Red Panda** and **Raccoon** with **no box**. This teaches the model that these animals are *not* bears or pandas.
+    *   However, looking at the "subject" definition: "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+    *   If I generate a set with subject "red panda", it will have no box. This adds negative examples for the bear/panda detector. This is good for reducing false alarms on red pandas.
+    *   Similarly for "raccoon".
+    *   I should also consider "skunk" and "dog" since they have false alarms, but red panda is the dominant one. Let's prioritize Red Panda.
+
+2.  **Address Missed Bears/Pandas:**
+    *   The biggest miss is `bear (large)`.
+    *   I should generate images of **Bears** (specifically large bears) with boxes.
+    *   The prompt mentions "bear" or "panda". I can generate "bear" images.
+    *   I should vary the scenes to ensure generalization. The current misses are in zoo-like or natural settings.
+    *   I should focus on large bears.
+    *   Maybe also generate some **Pandas** with boxes, specifically medium ones, to cover the `panda (medium)` misses.
+
+**Plan:**
+*   **Set 1 (Negative):** Generate images of **Red Panda** with no box.
+    *   `n`: 10
+    *   `mode`: "free" (faster)
+    *   `animals`: ["red panda"]
+    *   `scenes`: Need to cover various scenarios. "in zoo enclosure", "in bamboo forest", "sleeping on rock", "looking at camera".
+*   **Set 2 (Negative):** Generate images of **Raccoon** with no box.
+    *   `n`: 10
+    *   `mode`: "free"
+    *   `animals`: ["raccoon"]
+    *   `scenes`: "on fence", "near trash", "in tree", "walking on path".
+*   **Set 3 (Positive):** Generate images of **Bear** (large) with boxes.
+    *   `n`: 10
+    *   `mode`: "free" or "layout". "free" is faster (Z-Image-Turbo).
+    *   `animals`: ["bear"]
+    *   `scenes`: "in snow", "in forest", "close up", "swimming".
+*   **Set 4 (Positive):** Generate images of **Panda** (medium) with boxes.
+    *   `n`: 10
+    *   `mode`: "free"
+    *   `animals`: ["panda"]
+    *   `scenes`: "eating bamboo", "climbing tree", "sitting on rock".
+
+Wait, I need to check the `animals` field description: "for images with no box, the animal each caption shows... Leave it out for bear and panda."
+For Set 1 and 2, I need to specify `animals`.
+For Set 3 and 4, I leave `animals` out.
+
+Let's refine the negative sets.
+The false alarms are heavily skewed towards Red Panda (12/17).
+The model is classifying Red Panda as Bear/Panda.
+So generating Red Panda images *without* a box is crucial to teach the model "Red Panda is NOT Bear/Panda".
+Same for Raccoon (6/14).
+
+Let's refine the positive sets.
+Missed: Bear (large) 11/50.
+Missed: Panda (medium) 4/15.
+I should generate more Bear images.
+I should generate more Panda images, specifically medium ones.
+
+Total images: 30 max.
+I can do:
+1. Red Panda (no box) x 10
+2. Raccoon (no box) x 10
+3. Bear (box) x 10
+Total 30. This covers the main false alarm (Red Panda) and the main miss (Bear).
+Or maybe mix them.
+Let's try:
+- Set 1: Red Panda (no box), n=15. Covers the worst false alarm.
+- Set 2: Bear (box), n=15. Covers the biggest miss.
+
+Wait, are there any other specific misses?
+`panda (medium)` is 4/15 (27%).
+`bear (medium)` is 1/3 (33%).
+`panda (large)` is 5/38 (13%).
+So Medium Bears and Medium Pandas are missed. Large Bears are mostly missed.
+
+Let's adjust.
+Set 1: Red Panda (no box), n=10.
+Set 2: Raccoon (no box), n=10.
+Set 3: Bear (box), n=10.
+
+Is 10 images enough?
+The budget is 30 images per round.
+If I do 10 Red Panda, 10 Raccoon, 10 Bear.
+Red Panda is the biggest false alarm source.
+Bear is the biggest miss source.
+Raccoon is the second biggest false alarm source.
+This seems balanced.
+
+Let's check the scenes for the negative sets.
+For Red Panda: "on tree branch", "in zoo habitat", "sleeping", "eating bamboo".
+For Raccoon: "on fence", "in tree", "near water".
+
+Let's check the scenes for the positive Bear set.
+"in snow", "in forest", "close up portrait", "swimming in pool".
+
+One detail: "subject: 'bear' or 'panda' for images with a box".
+So for the positive sets, subject is "bear" or "panda".
+For the negative sets, subject is the animal name, e.g., "red panda", "raccoon".
+
+Let's construct the JSON.
+
+Set 1:
+subject: "red panda"
+mode: "free"
+n: 10
+animals: ["red panda"]
+scenes: ["on tree branch", "in zoo enclosure", "sleeping on rock", "looking at camera", "in bamboo forest", "walking in grass", "close up face", "climbing up pole", "near fence", "in water"]
+
+Set 2:
+subject: "raccoon"
+mode: "free"
+n: 10
+animals: ["raccoon"]
+scenes: ["on fence", "in tree", "near trash can", "walking on path", "looking at camera", "in enclosure", "sleeping", "near water", "in snow", "climbing"]
+
+Set 3:
+subject: "bear"
+mode: "free"
+n: 10
+animals: (leave out)
+scenes: ["in snow", "in forest", "close up portrait", "swimming in pool", "looking at camera", "in enclosure", "eating honey", "near tent", "walking in snow", "close up face"]
+
+Wait, I should check if I should generate "panda" images too.
+The current model has AP_panda = 56.5, AP_bear = 50.7.
+Panda is performing better than Bear.
+So I should focus on improving Bear more than Panda?
+Or maybe focus on the missed class.
+Missed: Bear (large) 22%, Panda (medium) 27%.
+Both are missed significantly.
+But False Alarms: Red Panda 71%, Raccoon 43%.
+False alarms hurt the score more directly (precision).
+If I fix the false alarms, the AP (which depends on precision and recall) might go up.
+Also, false alarms on Red Panda are very high (12 out of 17 red panda images are false alarms). This means the model is detecting Red Panda as Bear/Panda almost every time.
+So generating Red Panda images with NO box is extremely important.
+Generating Raccoon images with NO box is also important (6/14).
+
+Let's prioritize Red Panda and Raccoon for negative sets.
+And Bear for positive sets.
+
+I will create 3 sets.
+1. Red Panda (negative)
+2. Raccoon (negative)
+3. Bear (positive)
+
+Wait, the prompt says "You call no tools: you only write this round's sets."
+I need to write the JSON.
+
+Let's refine the scenes to be diverse.
+For Red Panda:
+1. on tree branch
+2. in zoo enclosure
+3. sleeping on rock
+4. looking at camera
+5. in bamboo forest
+6. walking in grass
+7. close up face
+8. climbing up pole
+9. near fence
+10. in water (maybe not typical, but "in enclosure near water") -> "near water"
+
+For Raccoon:
+1. on fence
+2. in tree
+3. near trash can
+4. walking on path
+5. looking at camera
+6. in enclosure
+7. sleeping
+8. near water
+9. in snow (maybe not typical) -> "in rocky area"
+10. climbing
+
+For Bear:
+1. in snow
+2. in forest
+3. close up portrait
+4. swimming in pool
+5. looking at camera
+6. in enclosure
+7. eating honey
+8. near tent
+9. walking in snow
+10. close up face
+
+Actually, for the positive sets, I should probably generate "panda" images too if I can, to balance the training.
+But the budget is 30 images.
+If I do 10 Red Panda, 10 Raccoon, 10 Bear, that's 30.
+Or 15 Red Panda, 15 Bear.
+Or 10 Red Panda, 10 Raccoon, 5 Bear, 5 Panda.
+Given the AP difference (Bear 50.7 vs Panda 56.5), Bear is the weaker class.
+Given the miss rate (Bear 22% vs Panda 27%), Panda is slightly worse on medium size, but Bear is missed more in absolute numbers (11/50 vs 4/15 -> 22% vs 27%). Wait, 11/50 is 22%. 4/15 is 26.6%.
+So Bear misses are slightly less frequent in percentage but higher absolute count? No, 11/50 is 22%. 4/15 is 26.7%.
+So Panda medium is a harder miss.
+But False Alarms: Red Panda 71%. Raccoon 43%.
+The false alarm rate is likely the bigger problem for AP.
+AP = Precision * Recall * 2 / (Precision + Recall).
+If Precision is low (high false alarms), AP drops.
+Current FA: 25%.
+If I reduce FA, AP goes up.
+So fixing Red Panda and Raccoon false alarms is the priority.
+
+So I will generate:
+1. Red Panda (negative) - 10 images
+2. Raccoon (negative) - 10 images
+3. Bear (positive) - 10 images
+
+This totals 30 images.
+
+Let's check the "animals" field for negative sets.
+"animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+So for Red Panda set, `animals: ["red panda"]`.
+For Raccoon set, `animals: ["raccoon"]`.
+For Bear set, leave out `animals`.
+
+Wait, the prompt says "Leave it out for bear and panda."
+It doesn't explicitly say "leave it out for other subjects".
+"animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+This implies for bear/panda positive sets, I shouldn't include the `animals` key.
+For other subjects (negative sets), I should include it.
+
+Let's verify the scenes.
+For negative sets, I need to name the animal in the scene caption.
+"A red panda on a tree branch".
+"A raccoon on a fence".
+
+For positive sets, the scene caption doesn't need to name the animal (since the subject is the animal).
+"A bear in snow".
+"A panda in forest".
+
+Wait, "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda, and each caption must name its animal."
+So for "red panda" subject, scenes must be like "A red panda on a tree branch".
+For "bear" subject, scenes can be "A bear in snow". Or just "A bear in snow". The animal is in the subject.
+
+Let's prepare the JSON.
+
+Set 1:
+subject: "red panda"
+mode: "free"
+n: 10
+animals: ["red panda"]
+scenes: ["A red panda on a tree branch", "A red panda in a zoo enclosure", "A red panda sleeping on a rock", "A red panda looking at the camera", "A red panda in a bamboo forest", "A red panda walking in the grass", "A red panda close up face", "A red panda climbing up a pole", "A red panda near a fence", "A red panda near water"]
+
+Set 2:
+subject: "raccoon"
+mode: "free"
+n: 10
+animals: ["raccoon"]
+scenes: ["A raccoon on a fence", "A raccoon in a tree", "A raccoon near a trash can", "A raccoon walking on a path", "A raccoon looking at the camera", "A raccoon in an enclosure", "A raccoon sleeping", "A raccoon near water", "A raccoon in a rocky area", "A raccoon climbing"]
+
+Set 3:
+subject: "bear"
+mode: "free"
+n: 10
+animals: [] (leave out)
+scenes: ["A bear in snow", "A bear in a forest", "A bear close up portrait", "A bear swimming in a pool", "A bear looking at the camera", "A bear in an enclosure", "A bear eating honey", "A bear near a tent", "A bear walking in snow", "A bear close up face"]
+
+Wait, I need to make sure the scenes are varied enough.
+The current failure sheets show:
+- Bear large: 11/50 missed.
+- Panda medium: 4/15 missed.
+- Red Panda: 12/17 false alarms.
+- Raccoon: 6/14 false alarms.
+
+I should probably add some Panda positive images too, to help with the Panda Medium misses?
+But I am limited to 30 images.
+If I add Panda, I have to reduce Bear or Negative.
+Reducing Bear might hurt the Bear AP.
+Reducing Negative might hurt the False Alarm reduction.
+Since False Alarms are currently high (25%), and AP is moderate (53.6), improving FA is likely the best way to improve AP.
+Also, the prompt says "Two numbers count: AP50-95... false alarms".
+If I reduce FA, AP goes up.
+If I improve Recall (reduce missed), AP goes up.
+Currently, FA is 25%. Missed is 19.8%.
+If I reduce FA by 3 points (to 22%), it's a pass.
+Currently missed is 19.8%.
+If I reduce missed, AP goes up.
+
+The biggest FA source is Red Panda (12/17).
+The biggest Miss source is Bear Large (11/50).
+
+So I will focus on:
+1. Red Panda Negative (10 images)
+2. Raccoon Negative (10 images)
+3. Bear Positive (10 images)
+
+This targets the top FA and top Miss.
+
+Wait, looking at the "missed" breakdown:
+bear, large: 11/50 (22%)
+bear, medium: 1/3 (33%)
+panda, medium: 4/15 (27%)
+panda, large: 5/38 (13%)
+
+If I generate Bear images, I cover Bear Large and Bear Medium.
+If I generate Panda images, I cover Panda Medium and Panda Large.
+
+Maybe I should do:
+Set 1: Red Panda Negative (10)
+Set 2: Raccoon Negative (10)
+Set 3: Bear Positive (10)
+Set 4: Panda Positive (10) -> Total 40 images. Too many. Limit is 30.
+
+So I have to choose.
+Which is more important?
+Current AP: 53.6.
+Current FA: 25%.
+If I reduce FA by 3 points (to 22%), I pass.
+If I don't reduce FA by 3 points, I fail.
+So FA reduction is the primary goal for the first round.
+To reduce FA, I need negative examples of the animals causing FA.
+Red Panda is causing 71% FA.
+Raccoon is causing 43% FA.
+So I need Red Panda Negative and Raccoon Negative.
+That's 20 images.
+I have 10 images left.
+Should I put them in Bear Positive or Panda Positive?
+Bear AP is 50.7. Panda AP is 56.5.
+Bear Miss is 22%. Panda Miss is 27% (for medium).
+Bear is the weaker class.
+So I should generate Bear Positive images.
+Maybe also some Panda Positive images if I can fit them.
+But 10 Bear images is better for the Bear class.
+
+So:
+Set 1: Red Panda Negative (10)
+Set 2: Raccoon Negative (10)
+Set 3: Bear Positive (10)
+
+Total 30 images.
+
+Let's refine the scenes for the JSON.
+I need to make sure the scenes are distinct.
+For Red Panda:
+1. "A red panda on a tree branch"
+2. "A red panda in a zoo enclosure"
+3. "A red panda sleeping on a rock"
+4. "A red panda looking at the camera"
+5. "A red panda in a bamboo forest"
+6. "A red panda walking in the grass"
+7. "A red panda close up face"
+8. "A red panda climbing up a pole"
+9. "A red panda near a fence"
+10. "A red panda near water"
+
+For Raccoon:
+1. "A raccoon on a fence"
+2. "A raccoon in a tree"
+3. "A raccoon near a trash can"
+4. "A raccoon walking on a path"
+5. "A raccoon looking at the camera"
+6. "A raccoon in an enclosure"
+7. "A raccoon sleeping"
+8. "A raccoon near water"
+9. "A raccoon in a rocky area"
+10. "A raccoon climbing"
+
+For Bear:
+1. "A bear in snow"
+2. "A bear in a forest"
+3. "A bear close up portrait"
+4. "A bear swimming in a pool"
+5. "A bear looking at the camera"
+6. "A bear in an enclosure"
+7. "A bear eating honey"
+8. "A bear near a tent"
+9. "A bear walking in snow"
+10. "A bear close up face"
+
+Wait, I need to check the `animals` field for the Bear set.
+"Leave it out for bear and panda."
+So `animals` key should not be present for the Bear set.
+
+One more thing: "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda, and each caption must name its animal."
+So for Red Panda and Raccoon sets, the scenes must include the animal name.
+"A red panda on a tree branch" -> OK.
+"A raccoon on a fence" -> OK.
+
+For Bear set, scenes don't need to name the animal.
+"A bear in snow" -> OK (subject is bear).
+"A panda in forest" -> Wait, subject is "bear", so "A bear in forest".
+
+Let's write the JSON.
+
+```json
+{
+  "sets": [
+    {
+      "subject": "red panda",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda"],
+      "scenes": ["A red panda on a tree branch", "A red panda in a zoo enclosure", "A red panda sleeping on a rock", "A red panda looking at the camera", "A red panda in a bamboo forest", "A red panda walking in the grass", "A red panda close up face", "A red panda climbing up a pole", "A red panda near a fence", "A red panda near water"]
+    },
+    {
+      "subject": "raccoon",
+      "n": 10,
+      "mode": "free",
+      "animals": ["raccoon"],
+      "scenes": ["A raccoon on a fence", "A raccoon in a tree", "A raccoon near a trash can", "A raccoon walking on a path", "A raccoon looking at the camera", "A raccoon in an enclosure", "A raccoon sleeping", "A raccoon near water", "A raccoon in a rocky area", "A raccoon climbing"]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "free",
+      "scenes": ["A bear in snow", "A bear in a forest", "A bear close up portrait", "A bear swimming in a pool", "A bear looking at the camera", "A bear in an enclosure", "A bear eating honey", "A bear near a tent", "A bear walking in snow", "A bear close up face"]
+    }
+  ],
+  "reason": "The model has high false alarms on red pandas (71%) and raccoons (43%), and misses many large bears (22%). This round generates negative examples for red pandas and raccoons to reduce false alarms, and positive examples for bears to improve detection."
+}
+```
+
+Wait, I should check if I should add Panda positive images.
+If I add Panda positive images, I can help with the Panda Medium misses (27%).
+But I only have 30 images.
+If I do 10 Red Panda Neg, 10 Raccoon Neg, 10 Bear Pos.
+This addresses the top FA and top Miss.
+This seems like a good strategy.
+
+One detail: "mode: 'free', or 'layout' for bear and panda only."
+For "red panda" and "raccoon", mode must be "free".
+For "bear", mode can be "free" or "layout".
+I used "free" for all. This is fine.
+
+One detail: "animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+So for Red Panda and Raccoon sets, `animals` is required.
+For Bear set, `animals` is not required.
+
+One detail: "scenes: ... Required for subjects other than bear and panda".
+So for Red Panda and Raccoon sets, `scenes` is required.
+For Bear set, `scenes` is required (it says "Required for subjects other than bear and panda", wait).
+"scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda, and each caption must name its animal."
+So for Bear (subject "bear"), scenes are NOT required?
+"Required for subjects other than bear and panda".
+So for subject "bear", scenes are optional.
+But it's good to have scenes for variety.
+I will include scenes for all sets to be safe and diverse.
+
+Wait, looking at the instruction again:
+"scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda, and each caption must name its animal."
+So for subject "bear", scenes are NOT required.
+But I can include them.
+For subject "red panda", scenes ARE required.
+So for Red Panda set, I MUST include scenes that name "red panda".
+"A red panda on a tree branch".
+"A raccoon on a fence".
+
+Let's double check the failure analysis.
+False alarms:
+red panda: 12/17 (71%)
+raccoon: 6/14 (43%)
+other: 2/2 (100%)
+skunk: 4/14 (29%)
+dog: 1/14 (7%)
+
+If I generate Red Panda and Raccoon negative images, I should see a big drop in FA.
+Current FA: 25%.
+If I reduce Red Panda FA from 71% to, say, 10%, that's 1.7 images per 100.
+If I reduce Raccoon FA from 43% to 10%, that's 0.4 images per 100.
+Total FA count: 26 images.
+If I generate 10 Red Panda neg images, they will be added to the training set.
+The model will learn "Red Panda is not Bear/Panda".
+This should reduce the FA on Red Panda images.
+Since Red Panda is 12/17 FA, reducing this by even a bit will help.
+
+Also, generating Bear positive images will help with Bear misses.
+Bear misses: 11/50 (22%).
+Generating 10 Bear images will increase the number of Bear training examples.
+This should help the model detect Bears better.
+
+So the strategy is sound.
+
+One small correction:
+For the Bear set, I should probably make sure the scenes are varied.
+"in snow", "in forest", "close up", "swimming", "in enclosure", "looking at camera".
+These are standard zoo/nature settings.
+
+Let's finalize the JSON structure.
+```json
+{
+  "sets": [
+    {
+      "subject": "red panda",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda"],
+      "scenes": ["A red panda on a tree branch", "A red panda in a zoo enclosure", "A red panda sleeping on a rock", "A red panda looking at the camera", "A red panda in a bamboo forest", "A red panda walking in the grass", "A red panda close up face", "A red panda climbing up a pole", "A red panda near a fence", "A red panda near water"]
+    },
+    {
+      "subject": "raccoon",
+      "n": 10,
+      "mode": "free",
+      "animals": ["raccoon"],
+      "scenes": ["A raccoon on a fence", "A raccoon in a tree", "A raccoon near a trash can", "A raccoon walking on a path", "A raccoon looking at the camera", "A raccoon in an enclosure", "A raccoon sleeping", "A raccoon near water", "A raccoon in a rocky area", "A raccoon climbing"]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "free",
+      "scenes": ["A bear in snow", "A bear in a forest", "A bear close up portrait", "A bear swimming in a pool", "A bear looking at the camera", "A bear in an enclosure", "A bear eating honey", "A bear near a tent", "A bear walking in snow", "A bear close up face"]
+    }
+  ],
+  "reason": "The model has high false alarms on red pandas (71%) and raccoons (43%), and misses many large bears (22%). This round generates negative examples for red pandas and raccoons to reduce false alarms, and positive examples for bears to improve detection."
+}
+```
+Wait, I need to check the "animals" field for the Bear set again.
+"Leave it out for bear and panda."
+So I will not include "animals" key for the Bear set.
+For Red Panda and Raccoon sets, I will include "animals" key.
+
+One more check: "scenes: ... Required for subjects other than bear and panda".
+So for Bear set, scenes are optional. I will still provide them for variety.
+For Red Panda and Raccoon sets, scenes are required.
+My proposed scenes for Red Panda and Raccoon include the animal name ("A red panda...", "A raccoon..."). This satisfies the requirement.
+
+Final check on the number of images.
+10 + 10 + 10 = 30.
+Limit is 30.
+So this fits.
+
+One detail: "mode: 'free', or 'layout' for bear and panda only."
+For Red Panda and Raccoon, mode must be "free".
+For Bear, mode can be "free" or "layout".
+I used "free" for all. This is valid.
+
+One detail: "animals: ... Leave it out for bear and panda."
+So for Bear set, no "animals" key.
+For Red Panda and Raccoon sets, "animals" key with value ["red panda"] or ["raccoon"].
+
+One detail: "scenes: ... Required for subjects other than bear and panda".
+So for Red Panda and Raccoon sets, "scenes" key is required.
+For Bear set, "scenes" key is optional. I will include it.
+
+The JSON looks correct.
+
+One final check on the reasoning.
+"The model has high false alarms on red pandas (71%) and raccoons (43%), and misses many large bears (22%). This round generates negative examples for red pandas and raccoons to reduce false alarms, and positive examples for bears to improve detection."
+This explains the strategy.
+
+Wait, I should check if I should generate Panda positive images instead of Bear positive images.
+Current AP: Bear 50.7, Panda 56.5.
+Bear is weaker.
+Current Missed: Bear 22%, Panda 27% (medium).
+If I generate 10 Bear images, I add to the Bear class.
+If I generate 10 Panda images, I add to the Panda class.
+Since Bear is weaker (lower AP), improving Bear might help the overall AP more.
+Also, the FA on Red Panda is very high (71%).
+So I prioritize Red Panda Neg and Raccoon Neg.
+That takes 20 images.
+I have 10 images left.
+I can put them in Bear Pos.
+This seems optimal.
+
+One thing: The prompt says "You call no tools: you only write this round's sets."
+So I just output the JSON.
+
+One more check: "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+For Red Panda set: `animals: ["red panda"]`.
+For Raccoon set: `animals: ["raccoon"]`.
+For Bear set: No `animals` key.
+
+This matches my plan.
+
+One detail: "scenes: one caption per image (cycled if there are fewer than n)."
+So if I have 10 scenes, they will be cycled 10 times.
+If I have 5 scenes, they will be cycled 2 times.
+I have 10 scenes for each set, so no cycling needed.
+
+One detail: "each caption must name its animal."
+For Red Panda set: "A red panda on a tree branch". Names "red panda". OK.
+For Raccoon set: "A raccoon on a fence". Names "raccoon". OK.
+For Bear set: "A bear in snow". Subject is "bear", so it names "bear". OK.
+
+Wait, "each caption must name its animal".
+For Bear set, the subject is "bear". So the caption "A bear in snow" names the animal "bear".
+This is consistent.
+
+One detail: "Leave it out for bear and panda."
+This refers to the `animals` key.
+So for Bear set, I should not include `animals` key.
+My plan:
+Set 1 (Red Panda): has `animals`.
+Set 2 (Raccoon): has `animals`.
+Set 3 (Bear): no `animals`.
+This matches the rule.
+
+One detail: "scenes: ... Required for subjects other than bear and panda".
+So for Red Panda set, `scenes` is required.
+For Raccoon set, `scenes` is required.
+For Bear set, `scenes` is optional.
+My plan includes `scenes` for all. This is fine.
+
+One detail: "mode: 'free', or 'layout' for bear and panda only."
+For Red Panda: "free".
+For Raccoon: "free".
+For Bear: "free".
+This matches the rule.
+
+I think I am good.
+
+One final check on the number of images.
+10 + 10 + 10 = 30.
+This is the max for one round.
+"all sets together at most 30 this round."
+So this is valid.
+
+I will write the JSON now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "red panda",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda"],
+      "scenes": [
+        "A red panda on a tree branch",
+        "A red panda in a zoo enclosure",
+        "A red panda sleeping on a rock",
+        "A red panda looking at the camera",
+        "A red panda in a bamboo forest",
+        "A red panda walking in the grass",
+        "A red panda close up face",
+        "A red panda climbing up a pole",
+        "A red panda near a fence",
+        "A red panda near water"
+      ]
+    },
+    {
+      "subject": "raccoon",
+      "n": 10,
+      "mode": "free",
+      "animals": ["raccoon"],
+      "scenes": [
+        "A raccoon on a fence",
+        "A raccoon in a tree",
+        "A raccoon near a trash can",
+        "A raccoon walking on a path",
+        "A raccoon looking at the camera",
+        "A raccoon in an enclosure",
+        "A raccoon sleeping",
+        "A raccoon near water",
+        "A raccoon in a rocky area",
+        "A raccoon climbing"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "free",
+      "scenes": [
+        "A bear in snow",
+        "A bear in a forest",
+        "A bear close up portrait",
+        "A bear swimming in a pool",
+        "A bear looking at the camera",
+        "A bear in an enclosure",
+        "A bear eating honey",
+        "A bear near a tent",
+        "A bear walking in snow",
+        "A bear close up face"
+      ]
+    }
+  ],
+  "reason": "The model has high false alarms on red pandas (71%) and raccoons (43%), and misses many large bears (22%). This round generates negative examples for red pandas and raccoons to reduce false alarms, and positive examples for bears to improve detection."
+}

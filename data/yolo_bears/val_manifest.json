@@ -1,0 +1,21 @@
+{
+ "seed": 77,
+ "counts": {
+  "images": 380,
+  "negative_images": 200,
+  "bear_boxes": 109,
+  "panda_boxes": 109,
+  "bear_images": 90,
+  "panda_images": 90
+ },
+ "negatives_by_kind": {
+  "Teddy bear": 32,
+  "Red panda": 32,
+  "Raccoon": 32,
+  "Skunk": 10,
+  "Cattle": 32,
+  "Dog": 31,
+  "Cat": 31
+ },
+ "unusable_replaced": 0
+}

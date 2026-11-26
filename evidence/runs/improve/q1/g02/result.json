@@ -1,0 +1,253 @@
+{
+ "n_generated": 60,
+ "n_kept": 0,
+ "dropped": {
+  "OWLv2 does not find the panda": 60
+ },
+ "dropped_images": [
+  [
+   "runs/improve/q1/g02/raw/g02_000.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_001.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_002.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_003.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_004.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_005.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_006.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_007.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_008.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_009.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_010.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_011.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_012.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_013.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_014.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_015.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_016.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_017.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_018.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_019.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_020.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_021.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_022.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_023.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_024.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_025.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_026.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_027.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_028.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_029.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_030.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_031.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_032.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_033.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_034.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_035.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_036.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_037.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_038.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_039.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_040.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_041.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_042.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_043.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_044.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_045.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_046.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_047.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_048.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_049.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_050.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_051.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_052.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_053.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_054.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_055.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_056.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_057.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_058.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/improve/q1/g02/raw/g02_059.png",
+   "OWLv2 does not find the panda"
+  ]
+ ],
+ "kept_list": "runs/improve/q1/g02/kept.txt",
+ "gen_minutes": 22.975666666666665,
+ "state": "finished",
+ "minutes": 23.30151706536611
+}

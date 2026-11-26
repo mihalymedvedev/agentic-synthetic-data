@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1794894769.461503,
+ "subject": "bear",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "A polar bear mother lying on snow with her cub resting against her side",
+  "Two black bears, one walking in front of the other through a meadow, overlapping",
+  "A brown bear sow with three cubs crossing a gravel riverbank, distant view",
+  "Three polar bears crowded together on rocks in a zoo enclosure, amateur snapshot",
+  "A brown bear far away on a green hillside in Alaska, wide landscape photo, the bear small in the frame",
+  "A black bear small in the distance at the edge of a forest clearing, telephoto haze",
+  "A polar bear small in the frame on a wide expanse of sea ice",
+  "Wide view of a zoo bear enclosure with rocks and a pool, a brown bear standing in the background"
+ ],
+ "note": "Positives: D_dev misses now are mostly overlapping groups (mother+cub, pairs) where boxes merge, plus medium-size animals; groups and distant bears in wide scenes.",
+ "seed": 1506
+}

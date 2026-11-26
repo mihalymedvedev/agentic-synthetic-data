@@ -1,0 +1,16 @@
+{
+ "kind": "train",
+ "arm": "final",
+ "job_id": "q1_d2",
+ "charged": false,
+ "started": 1794879307.431626,
+ "sets": [],
+ "set_ids": [],
+ "data_seed": 2,
+ "train_seed": 1,
+ "eval_splits": [
+  "dev",
+  "test"
+ ],
+ "iters": 1000
+}

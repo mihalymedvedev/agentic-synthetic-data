@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "q1",
+ "job_id": "t01",
+ "charged": true,
+ "started": 1794934285.889081,
+ "sets": [
+  "runs/rounds/q1/g01/kept.txt",
+  "runs/rounds/q1/g02/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "Round 1: Added 15 bear and 15 panda images to improve detection",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 1
+}

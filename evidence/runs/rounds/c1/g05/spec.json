@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1794893324.213418,
+ "subject": "panda",
+ "n": 9,
+ "mode": "free",
+ "scenes": [
+  "Extreme close-up of a giant panda's face filling the whole frame",
+  "A giant panda half hidden behind green bamboo leaves while eating, zoo photo",
+  "Two giant pandas lying together on a concrete floor in a zoo, amateur snapshot",
+  "A giant panda lying on its back holding bamboo in harsh sunlight with strong shadows",
+  "Black and white photograph of two giant pandas climbing a wooden structure",
+  "A giant panda cub clinging to a tree trunk, close-up",
+  "A giant panda with muddy fur sitting in a pile of bamboo, seen from above",
+  "A giant panda resting its chin on a log, head and shoulders crop",
+  "A giant panda walking through snow, side view"
+ ],
+ "note": "Positives: missed pandas on D_dev are close-ups filling the frame, pandas occluded by bamboo, and pairs of pandas lying/overlapping; varied crops and lighting.",
+ "seed": 1504
+}

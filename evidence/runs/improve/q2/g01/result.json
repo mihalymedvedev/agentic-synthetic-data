@@ -1,0 +1,10 @@
+{
+ "n_generated": 60,
+ "n_kept": 60,
+ "dropped": {},
+ "dropped_images": [],
+ "kept_list": "runs/improve/q2/g01/kept.txt",
+ "gen_minutes": 22.028833333333335,
+ "state": "finished",
+ "minutes": 22.343046514193215
+}

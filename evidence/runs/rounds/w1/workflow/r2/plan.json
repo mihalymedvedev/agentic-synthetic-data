@@ -1,0 +1,105 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A red panda on a log",
+    "A red panda in a zoo enclosure",
+    "A red panda in the snow",
+    "A red panda walking on grass"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk in the grass",
+    "A skunk on a log",
+    "A skunk in the bushes",
+    "A skunk walking near a fence",
+    "A skunk in the snow"
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon on a log",
+    "A raccoon in the bushes",
+    "A raccoon near a trash can",
+    "A raccoon walking on a path"
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "teddy bear",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A teddy bear on a shelf",
+    "A teddy bear in a box",
+    "A teddy bear on a bed",
+    "A teddy bear on a table",
+    "A teddy bear in a hand"
+   ],
+   "animals": [
+    "teddy bear",
+    "teddy bear",
+    "teddy bear",
+    "teddy bear",
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A bear in the wild",
+    "A bear in a zoo enclosure",
+    "A bear swimming in water",
+    "A bear lying down",
+    "A bear standing up"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A panda in the wild",
+    "A panda in a zoo enclosure",
+    "A panda eating bamboo",
+    "A panda climbing a tree",
+    "A panda lying down"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarm rates on red panda and skunk images, and misses many bear and panda images. This set adds negative examples of look-alikes (red panda, skunk, raccoon, teddy bear) to reduce false alarms, and positive examples of bear and panda to improve detection and reduce missed rates."
+}

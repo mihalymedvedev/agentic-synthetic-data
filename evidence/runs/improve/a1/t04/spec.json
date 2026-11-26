@@ -1,0 +1,22 @@
+{
+ "kind": "train",
+ "arm": "a1",
+ "job_id": "t04",
+ "charged": true,
+ "started": 1794795609.651653,
+ "sets": [
+  "runs/improve/a1/g02/kept.txt",
+  "runs/improve/a1/g03/kept.txt"
+ ],
+ "set_ids": [
+  "g02",
+  "g03"
+ ],
+ "data_seed": 0,
+ "train_seed": 1,
+ "eval_splits": [
+  "dev"
+ ],
+ "iters": 1000,
+ "note": "Ablation: positives only (g02 bears, g03 pandas), without the negative sets g01/g04. Seed 1 to sit next to t03. Shows whether the 28 kept negatives change false alarms or AP beyond noise."
+}

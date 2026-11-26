@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "w1",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795606302.536221,
+ "subject": "bear",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A large brown bear in the wild",
+  "A large brown bear in a zoo enclosure",
+  "A large brown bear swimming",
+  "A large brown bear eating fish",
+  "A large brown bear in a river"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 1902
+}

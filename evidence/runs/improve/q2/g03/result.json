@@ -1,0 +1,21 @@
+{
+ "n_generated": 30,
+ "n_kept": 28,
+ "dropped": {
+  "OWLv2 does not find the red panda": 2
+ },
+ "dropped_images": [
+  [
+   "runs/improve/q2/g03/raw/g03_014.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q2/g03/raw/g03_025.png",
+   "OWLv2 does not find the red panda"
+  ]
+ ],
+ "kept_list": "runs/improve/q2/g03/kept.txt",
+ "gen_minutes": 10.611666666666668,
+ "state": "finished",
+ "minutes": 10.786380302906036
+}

@@ -1,0 +1,34 @@
+{
+ "arm": "final",
+ "run_id": "agent_d0",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.0008,
+  "cos_lr": false,
+  "steps": 1000,
+  "freeze": 0,
+  "mosaic": 1.0,
+  "close_mosaic_steps": 500,
+  "scale": 0.5,
+  "mixup": 0.0,
+  "real_repeat": 1,
+  "synth_neg": true,
+  "synth_pos": false
+ },
+ "train_seed": 1,
+ "data_seed": 0,
+ "note": "Replicate the best candidate (r04: 60.1 AP, 9.6% FA on seed 0) with train_seed 1, to compare its 2-seed mean against the default's 2-seed mean (58.05).",
+ "curves": true,
+ "stop_epoch": null,
+ "eval_splits": [
+  "dev"
+ ],
+ "charged": true,
+ "n_images": 824,
+ "epochs": 38,
+ "per_epoch": 26,
+ "planned_steps": 988,
+ "val_every_epochs": 4,
+ "started": 1794747018.1761851,
+ "source": "r06"
+}

@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "a2",
+ "job_id": "t01",
+ "charged": true,
+ "started": 1794802277.906775,
+ "sets": [
+  "runs/improve/a2/g01/kept.txt",
+  "runs/improve/a2/g02/kept.txt",
+  "runs/improve/a2/g03/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "eval_splits": [
+  "dev"
+ ],
+ "iters": 1000,
+ "note": "All sets: g01 hard negatives (18 kept: raccoon, skunk, ring-tailed lemur, wolf, beaver, capybara, red panda from behind) + g02 broad bears (48) + g03 broad pandas (40). Seed 0, compare with start0/start1."
+}

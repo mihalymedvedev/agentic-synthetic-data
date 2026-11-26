@@ -1,0 +1,44 @@
+{
+ "arm": "random",
+ "run_id": "ref1",
+ "source_arm": "reference",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.001667,
+  "cos_lr": false,
+  "steps": 1000,
+  "freeze": 0,
+  "mosaic": 1.0,
+  "close_mosaic_steps": 260,
+  "scale": 0.5,
+  "mixup": 0.0,
+  "real_repeat": 1,
+  "synth_neg": true,
+  "synth_pos": false
+ },
+ "train_seed": 1,
+ "stop_epoch": null,
+ "dev": {
+  "bear": 59.10151054625258,
+  "panda": 58.49280064218654,
+  "mean": 58.79715559421956,
+  "ap50": {
+   "bear": 73.87239149949156,
+   "panda": 92.51430907331267
+  },
+  "fa": 10.576923076923077,
+  "missed": 24.528301886792452,
+  "p2b": 1.8867924528301887,
+  "confusion": {
+   "bear_as_bear": 38,
+   "bear_as_panda": 0,
+   "bear_as_missed": 15,
+   "panda_as_bear": 1,
+   "panda_as_panda": 41,
+   "panda_as_missed": 11,
+   "neg_images": 104,
+   "neg_images_with_detection": 11
+  }
+ },
+ "steps_spent": 7985
+}

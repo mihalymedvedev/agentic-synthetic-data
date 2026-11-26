@@ -1,0 +1,113 @@
+{
+ "run": "rounds/q1",
+ "experiment": "B data agent, in rounds",
+ "started_utc": "2026-11-17T16:32:29Z",
+ "task_opened_utc": "2026-11-17T16:32:29Z",
+ "ended_utc": "2026-11-17T17:48:55Z",
+ "hours": 1.27,
+ "working_hours": 1.27,
+ "tool_calls": 27,
+ "tool_errors": 5,
+ "tools": {
+  "wait": 11,
+  "generate_images": 7,
+  "train": 3,
+  "status": 2,
+  "get_task": 1,
+  "evaluate": 1,
+  "show_failures": 1,
+  "submit_final": 1
+ },
+ "agent": "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac",
+ "planner": {
+  "model": "mlx-community/Qwen3.5-9B-4bit",
+  "steps": 27,
+  "prompt_tokens": 189198,
+  "output_tokens": 9488,
+  "model_hours": 0.22,
+  "peak_memory_gb": 8.4,
+  "stop": "submitted"
+ },
+ "files": {
+  "rounds/q1/calls.jsonl": {
+   "bytes": 22716,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/agent.jsonl": {
+   "bytes": 57205,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/final.json": {
+   "bytes": 2640,
+   "paths_made_relative": 0
+  },
+  "rounds/q1/report.md": {
+   "bytes": 6550,
+   "paths_made_relative": 0
+  },
+  "rounds/q1/g01/spec.json": {
+   "bytes": 270,
+   "paths_made_relative": 0
+  },
+  "rounds/q1/g01/result.json": {
+   "bytes": 209,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/g01/kept.txt": {
+   "bytes": 570,
+   "paths_made_relative": 15
+  },
+  "rounds/q1/g02/spec.json": {
+   "bytes": 275,
+   "paths_made_relative": 0
+  },
+  "rounds/q1/g02/result.json": {
+   "bytes": 207,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/g02/kept.txt": {
+   "bytes": 570,
+   "paths_made_relative": 15
+  },
+  "rounds/q1/g03/spec.json": {
+   "bytes": 266,
+   "paths_made_relative": 0
+  },
+  "rounds/q1/g03/result.json": {
+   "bytes": 211,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/g03/kept.txt": {
+   "bytes": 760,
+   "paths_made_relative": 20
+  },
+  "rounds/q1/g04/spec.json": {
+   "bytes": 270,
+   "paths_made_relative": 0
+  },
+  "rounds/q1/g04/result.json": {
+   "bytes": 198,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/g04/kept.txt": {
+   "bytes": 380,
+   "paths_made_relative": 10
+  },
+  "rounds/q1/t01/spec.json": {
+   "bytes": 395,
+   "paths_made_relative": 2
+  },
+  "rounds/q1/t01/result.json": {
+   "bytes": 2063,
+   "paths_made_relative": 1
+  },
+  "rounds/q1/t02/spec.json": {
+   "bytes": 375,
+   "paths_made_relative": 2
+  },
+  "rounds/q1/t02/result.json": {
+   "bytes": 2065,
+   "paths_made_relative": 1
+  }
+ }
+}

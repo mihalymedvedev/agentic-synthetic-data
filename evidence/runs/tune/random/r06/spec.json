@@ -1,0 +1,33 @@
+{
+ "arm": "random",
+ "run_id": "r06",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.00182,
+  "cos_lr": false,
+  "steps": 1306,
+  "freeze": 3,
+  "mosaic": 0.96,
+  "close_mosaic_steps": 617,
+  "scale": 0.49,
+  "mixup": 0.14,
+  "real_repeat": 1,
+  "synth_neg": false,
+  "synth_pos": true
+ },
+ "train_seed": 0,
+ "data_seed": 0,
+ "note": "draw 6",
+ "curves": true,
+ "stop_epoch": null,
+ "eval_splits": [
+  "dev"
+ ],
+ "charged": true,
+ "n_images": 824,
+ "epochs": 50,
+ "per_epoch": 26,
+ "planned_steps": 1300,
+ "val_every_epochs": 4,
+ "started": 1794755035.74349
+}

@@ -1,0 +1,33 @@
+{
+ "arm": "random",
+ "run_id": "r03",
+ "config": {
+  "optimizer": "SGD",
+  "lr0": 0.00122,
+  "cos_lr": true,
+  "steps": 1089,
+  "freeze": 5,
+  "mosaic": 0.61,
+  "close_mosaic_steps": 934,
+  "scale": 0.18,
+  "mixup": 0.28,
+  "real_repeat": 4,
+  "synth_neg": false,
+  "synth_pos": true
+ },
+ "train_seed": 0,
+ "data_seed": 0,
+ "note": "draw 3",
+ "curves": true,
+ "stop_epoch": null,
+ "eval_splits": [
+  "dev"
+ ],
+ "charged": true,
+ "n_images": 1100,
+ "epochs": 31,
+ "per_epoch": 35,
+ "planned_steps": 1085,
+ "val_every_epochs": 3,
+ "started": 1794751702.459788
+}

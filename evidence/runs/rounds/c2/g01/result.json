@@ -1,0 +1,30 @@
+{
+ "n_generated": 10,
+ "n_kept": 6,
+ "dropped": {
+  "OWLv2 does not find the red panda": 2,
+  "OWLv2 sees a bear or giant panda": 2
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/c2/g01/raw/g01_002.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/rounds/c2/g01/raw/g01_006.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/rounds/c2/g01/raw/g01_008.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/rounds/c2/g01/raw/g01_009.png",
+   "OWLv2 sees a bear or giant panda"
+  ]
+ ],
+ "kept_list": "runs/rounds/c2/g01/kept.txt",
+ "gen_minutes": 2.9939999999999998,
+ "state": "finished",
+ "minutes": 3.075228766600291
+}

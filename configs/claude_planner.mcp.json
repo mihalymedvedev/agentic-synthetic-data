@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "agentic-synth": {
+      "command": "uv",
+      "args": ["run", "--directory", ".", "asd-mcp", "--n-shot", "20", "--data-seed", "0",
+               "--budget-minutes", "210", "--budget-images", "120", "--budget-trainings", "3"]
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+ "n_generated": 60,
+ "n_kept": 21,
+ "dropped": {
+  "OWLv2 sees a bear or giant panda": 25,
+  "OWLv2 does not find the animal": 14
+ },
+ "dropped_images": [
+  [
+   "runs/improve/a1/g01/raw/g01_000.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_001.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_002.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_004.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_005.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_006.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_007.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_009.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_010.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_011.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_014.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_016.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_017.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_018.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_019.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_020.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_021.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_023.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_024.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_026.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_027.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_030.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_031.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_032.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_033.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_034.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_035.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_038.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_039.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_040.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_041.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_045.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_047.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_048.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_049.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_053.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_057.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_058.png",
+   "OWLv2 does not find the animal"
+  ],
+  [
+   "runs/improve/a1/g01/raw/g01_059.png",
+   "OWLv2 does not find the animal"
+  ]
+ ],
+ "kept_list": "runs/improve/a1/g01/kept.txt",
+ "gen_minutes": 21.767333333333333,
+ "state": "finished",
+ "minutes": 22.08369381825129
+}

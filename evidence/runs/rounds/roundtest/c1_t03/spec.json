@@ -1,0 +1,12 @@
+{
+ "kind": "analyze",
+ "arm": "roundtest",
+ "job_id": "c1_t03",
+ "charged": false,
+ "started": 1794956277.499987,
+ "weights": "runs/yolo/improve_c1_t03/weights/last.pt",
+ "eval_splits": [
+  "test"
+ ],
+ "data_seed": 0
+}

@@ -1,0 +1,32 @@
+{
+ "kind": "generate",
+ "arm": "c2",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1794902244.733682,
+ "subject": "bear",
+ "n": 18,
+ "mode": "free",
+ "scenes": [
+  "Close-up of a polar bear's head filling the whole frame, zoo, overcast light",
+  "A polar bear lying asleep on a concrete ledge in a zoo enclosure, amateur snapshot",
+  "A polar bear swimming underwater seen through aquarium glass, blue-green water",
+  "A polar bear mother with a small cub on rocks in a zoo enclosure",
+  "A polar bear walking on sea ice in the Arctic, full body, wide shot",
+  "A polar bear yawning with its mouth wide open, close-up, snowflakes falling",
+  "A polar bear with yellowish fur playing with a red ball beside a zoo pool",
+  "Two polar bears wrestling on rocks, amateur zoo photo",
+  "A polar bear standing up on its hind legs in deep snow",
+  "A polar bear lying on green grass in a zoo enclosure, side view",
+  "A polar bear's head and shoulders emerging from dark water",
+  "A polar bear cub lying in snow, close-up, its body cut off by the frame edge",
+  "A polar bear walking away on the tundra, seen from behind",
+  "Close-up of an American black bear's face filling the frame, forest background",
+  "An American black bear lying flat on the ground asleep, side view, zoo",
+  "A brown bear standing in a river, close-up, partly cut off by the frame edge",
+  "A brown grizzly bear sitting in shallow muddy water playing with a tire in a zoo",
+  "A brown bear cub climbing a tree trunk in a forest"
+ ],
+ "note": "Round 2 positives: after the hard negatives, polar bears are most of the missed bears on D_dev (close-ups, lying, swimming, mother+cub), plus large frame-filling bears. Polar bears are a broad bear sub-type that the training set seems short on; varied settings, not copies of dev photos.",
+ "seed": 1604
+}

@@ -1,0 +1,19 @@
+{
+ "kind": "generate",
+ "arm": "q2",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1794943573.204545,
+ "subject": "bear",
+ "n": 15,
+ "mode": "free",
+ "scenes": [
+  "a polar bear",
+  "a brown bear",
+  "a black bear",
+  "a sun bear",
+  "a giant panda"
+ ],
+ "note": "Round 3: Generate diverse bear images including polar bear, brown bear, black bear, sun bear, and giant panda to improve bear detection and reduce panda confusion",
+ "seed": 1403
+}

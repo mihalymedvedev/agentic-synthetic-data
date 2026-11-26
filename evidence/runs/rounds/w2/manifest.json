@@ -1,0 +1,182 @@
+{
+ "run": "rounds/w2",
+ "experiment": "B workflow mode, in rounds, image check v2",
+ "started_utc": "2026-11-25T18:25:13Z",
+ "task_opened_utc": "2026-11-25T18:25:13Z",
+ "ended_utc": "2026-11-25T19:32:02Z",
+ "hours": 1.11,
+ "working_hours": 1.11,
+ "tool_calls": 30,
+ "tool_errors": 0,
+ "tools": {
+  "wait": 11,
+  "generate_images": 7,
+  "show_failures": 6,
+  "evaluate": 2,
+  "train": 2,
+  "get_task": 1,
+  "submit_final": 1
+ },
+ "agent": "workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B 4-bit writes each round's image sets, same Mac",
+ "planner": {
+  "model": "Qwen3.5-9B 4-bit (mlx-vlm), thinking on",
+  "rounds_planned": 2,
+  "answers": 2,
+  "answers_sent_back": 0,
+  "model_hours": 0.13
+ },
+ "files": {
+  "rounds/w2/calls.jsonl": {
+   "bytes": 19316,
+   "paths_made_relative": 6
+  },
+  "rounds/w2/final.json": {
+   "bytes": 2829,
+   "paths_made_relative": 3
+  },
+  "rounds/w2/report.md": {
+   "bytes": 201,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g01/spec.json": {
+   "bytes": 592,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g01/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g01/kept.txt": {
+   "bytes": 380,
+   "paths_made_relative": 10
+  },
+  "rounds/w2/g02/spec.json": {
+   "bytes": 533,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g02/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g02/kept.txt": {
+   "bytes": 380,
+   "paths_made_relative": 10
+  },
+  "rounds/w2/g03/spec.json": {
+   "bytes": 497,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g03/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g03/kept.txt": {
+   "bytes": 380,
+   "paths_made_relative": 10
+  },
+  "rounds/w2/g04/spec.json": {
+   "bytes": 658,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g04/result.json": {
+   "bytes": 222,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g04/kept.txt": {
+   "bytes": 266,
+   "paths_made_relative": 7
+  },
+  "rounds/w2/g05/spec.json": {
+   "bytes": 760,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g05/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g05/kept.txt": {
+   "bytes": 266,
+   "paths_made_relative": 7
+  },
+  "rounds/w2/g06/spec.json": {
+   "bytes": 572,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g06/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g06/kept.txt": {
+   "bytes": 266,
+   "paths_made_relative": 7
+  },
+  "rounds/w2/g07/spec.json": {
+   "bytes": 589,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/g07/result.json": {
+   "bytes": 224,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/g07/kept.txt": {
+   "bytes": 266,
+   "paths_made_relative": 7
+  },
+  "rounds/w2/t01/spec.json": {
+   "bytes": 391,
+   "paths_made_relative": 3
+  },
+  "rounds/w2/t01/result.json": {
+   "bytes": 2059,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/t02/spec.json": {
+   "bytes": 558,
+   "paths_made_relative": 7
+  },
+  "rounds/w2/t02/result.json": {
+   "bytes": 2061,
+   "paths_made_relative": 1
+  },
+  "rounds/w2/workflow/rounds.json": {
+   "bytes": 6575,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/submitted.txt": {
+   "bytes": 53,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r1/prompt.txt": {
+   "bytes": 7234,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r2/prompt.txt": {
+   "bytes": 8030,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r1/planner_raw_0.txt": {
+   "bytes": 28369,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r2/planner_raw_0.txt": {
+   "bytes": 31470,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r1/plan.json": {
+   "bytes": 1570,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r2/plan.json": {
+   "bytes": 2387,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r1/jobs.json": {
+   "bytes": 263,
+   "paths_made_relative": 0
+  },
+  "rounds/w2/workflow/r2/jobs.json": {
+   "bytes": 324,
+   "paths_made_relative": 0
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w1",
+ "job_id": "g16",
+ "charged": true,
+ "started": 1795610542.878348,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A skunk in a bush",
+  "A skunk in a tree",
+  "A skunk in a field",
+  "A skunk in a cave",
+  "A skunk in a zoo"
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 3",
+ "seed": 1915
+}

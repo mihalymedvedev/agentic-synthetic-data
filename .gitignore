@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Large, local or licence-restricted artefacts: never committed. Anchored to the repo root, so
+# that the source packages src/agentic_synth/data/ and src/agentic_synth/models/ stay tracked.
+/models/
+/runs/
+/lab/
+/data/*
+# ...except the three small files that define the bear/panda splits (data/bears.py reads them).
+!/data/yolo_bears/
+/data/yolo_bears/*
+!/data/yolo_bears/label_fixes.json
+!/data/yolo_bears/manifest.json
+!/data/yolo_bears/val_manifest.json
+
+# Model weights: not distributed in this version (see weights/README.md and THIRD_PARTY.md).
+*.safetensors
+*.pt
+*.onnx
+
+# Local MCP config for the Claude Code runs (absolute paths).
+.mcp.json

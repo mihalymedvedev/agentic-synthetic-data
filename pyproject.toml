@@ -1,0 +1,69 @@
+[project]
+name = "agentic-synthetic-data"
+version = "0.0.1"
+description = "An agent that improves a few-shot object detector with judged synthetic data, locally on Apple Silicon."
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb>=2.0",
+    "numpy>=2.0",
+    "pillow>=11.0",
+    "huggingface-hub>=1.1.6",
+]
+
+[project.optional-dependencies]
+# Image generation (MLX).
+gen = ["mflux>=0.24"]
+# VLM judge and failure analyser (MLX).
+vlm = ["mlx-vlm>=0.7.12"]
+# Open-vocabulary pseudo-labelling (OWLv2 via transformers, MPS backend).
+label = ["torch>=2.13", "transformers>=5.14"]
+# Detector training and COCO evaluation.
+train = ["ultralytics>=8.4", "pycocotools>=2.0.11"]
+# Agent: MCP server, the local planner (Qwen3.5 with mlx_lm) and the API planner (Claude).
+agent = ["mcp>=2.3", "mlx-lm>=0.32"]
+export = [
+    "onnx>=1.12,<2",
+    "onnxruntime>=1.20",
+    "onnxslim>=0.1.82",
+]
+
+[dependency-groups]
+# mcp is here as well as in the agent extra: the MCP server tests import it, and CI installs
+# only the core and this group.
+dev = ["ruff>=0.17", "pytest>=9.2", "mcp>=2.3"]
+
+[tool.uv]
+# Mac-first project: lock and CI target Apple Silicon only.
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[project.scripts]
+asd-bench-gen = "agentic_synth.bench.gen_speed:main"
+asd-build-data = "agentic_synth.data.build:main"
+asd-train-base = "agentic_synth.detector.yolo:train_base_main"
+asd-baseline = "agentic_synth.detector.yolo:baseline_main"
+asd-report-baseline = "agentic_synth.detector.report:main"
+asd-generate = "agentic_synth.tools.generate:main"
+asd-mcp = "agentic_synth.mcp_server:main"
+asd-agent = "agentic_synth.agent.loop:main"
+asd-build-bears = "agentic_synth.data.bears:main"
+asd-tune = "agentic_synth.tune.server:main"
+asd-improve = "agentic_synth.improve.server:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_synth"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

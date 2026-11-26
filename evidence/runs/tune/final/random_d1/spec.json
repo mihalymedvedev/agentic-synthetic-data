@@ -1,0 +1,34 @@
+{
+ "arm": "final",
+ "run_id": "random_d1",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.001667,
+  "cos_lr": false,
+  "steps": 1000,
+  "freeze": 0,
+  "mosaic": 1.0,
+  "close_mosaic_steps": 260,
+  "scale": 0.5,
+  "mixup": 0.0,
+  "real_repeat": 1,
+  "synth_neg": true,
+  "synth_pos": false
+ },
+ "train_seed": 1,
+ "data_seed": 1,
+ "note": "random's recipe, data seed 1",
+ "curves": false,
+ "stop_epoch": null,
+ "eval_splits": [
+  "dev",
+  "test"
+ ],
+ "charged": false,
+ "n_images": 828,
+ "epochs": 38,
+ "per_epoch": 26,
+ "planned_steps": 988,
+ "val_every_epochs": 4,
+ "started": 1794759141.326866
+}

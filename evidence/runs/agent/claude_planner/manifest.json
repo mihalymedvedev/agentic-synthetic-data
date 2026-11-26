@@ -1,0 +1,51 @@
+{
+ "run": "agent/claude_planner",
+ "experiment": "A planning agent",
+ "agent": "Claude Code (Opus 5.5), one desktop app session",
+ "report": "agent/claude_planner_report.md",
+ "tool_calls_logged_in": "the local DuckDB file (agent_steps), not exported",
+ "session": {
+  "app": "Claude Code desktop app",
+  "entrypoint": {
+   "claude-desktop": 110
+  },
+  "permission_mode": {
+   "auto": 1
+  },
+  "model": "claude-opus-5-5",
+  "first_message_utc": "2026-11-13T15:41:18Z",
+  "last_message_utc": "2026-11-13T18:18:00Z",
+  "api_calls": 33,
+  "totals_from": "the session's cost-state record (Claude Code's own totals)",
+  "input_tokens": 574,
+  "output_tokens": 46884,
+  "thinking_tokens": 28434,
+  "cache_read_tokens": 4027809,
+  "cache_write_tokens": 135546,
+  "api_minutes": 7.6,
+  "tool_minutes": 149.1,
+  "usd_at_api_prices": 2.83,
+  "check_sum_by_message_id": {
+   "input_tokens": 68,
+   "output_tokens": 46859,
+   "cache_read_input_tokens": 3848503,
+   "cache_creation_input_tokens": 133880
+  },
+  "later_messages_excluded": 0,
+  "tools": {
+   "mcp__agentic-synth__generate_images": 14,
+   "mcp__agentic-synth__pseudo_label": 14,
+   "mcp__agentic-synth__judge_images": 14,
+   "mcp__agentic-synth__analyze_failures": 12,
+   "mcp__agentic-synth__budget_status": 6,
+   "mcp__ccd_turn__update_plan": 4,
+   "Bash": 3,
+   "mcp__agentic-synth__train_detector": 3,
+   "Write": 2,
+   "Read": 1,
+   "ToolSearch": 1,
+   "mcp__agentic-synth__evaluate": 1,
+   "mcp__ccd_turn__wrap_up": 1
+  }
+ }
+}

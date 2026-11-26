@@ -1,0 +1,34 @@
+{
+  "arm": "synth",
+  "epochs": 53,
+  "n_train": 596,
+  "train_min": 16.50050723552704,
+  "dev": {
+    "bear": 0.2161151115199058,
+    "panda": 0.2756606149171142
+  },
+  "dev_confusion": {
+    "bear_as_bear": 7,
+    "bear_as_panda": 0,
+    "bear_as_missed": 46,
+    "panda_as_bear": 0,
+    "panda_as_panda": 19,
+    "panda_as_missed": 34,
+    "neg_images": 104,
+    "neg_images_with_detection": 4
+  },
+  "test": {
+    "bear": 0.3096694064322226,
+    "panda": 0.29114310627199613
+  },
+  "test_confusion": {
+    "bear_as_bear": 46,
+    "bear_as_panda": 2,
+    "bear_as_missed": 90,
+    "panda_as_bear": 0,
+    "panda_as_panda": 65,
+    "panda_as_missed": 88,
+    "neg_images": 339,
+    "neg_images_with_detection": 29
+  }
+}

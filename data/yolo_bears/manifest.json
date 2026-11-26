@@ -1,0 +1,123 @@
+{
+  "source": "Open Images V7 (boxes CC BY 4.0; images CC BY 2.0 per image, not redistributed)",
+  "names": [
+    "bear",
+    "panda"
+  ],
+  "excluded_group_or_depiction": 557,
+  "duplicate_bear_boxes_dropped": 7,
+  "label_fixes": {
+    "relabel": 0,
+    "drop_box": 49,
+    "drop_image": 39
+  },
+  "unusable": {
+    "failed": 0,
+    "rotated": 0
+  },
+  "pool_sizes": {
+    "pool_bear": 1016,
+    "pool_panda": 212,
+    "pool_neg": 37320
+  },
+  "sets": {
+    "test": {
+      "images": 581,
+      "negative_images": 339,
+      "bear_boxes": 138,
+      "panda_boxes": 153,
+      "bear_images": 117,
+      "panda_images": 125
+    },
+    "dev": {
+      "images": 194,
+      "negative_images": 104,
+      "bear_boxes": 53,
+      "panda_boxes": 53,
+      "bear_images": 45,
+      "panda_images": 45
+    },
+    "real_n10_s0": {
+      "images": 19,
+      "negative_images": 0,
+      "bear_boxes": 9,
+      "panda_boxes": 10,
+      "bear_images": 9,
+      "panda_images": 10
+    },
+    "real_n50_s0": {
+      "images": 92,
+      "negative_images": 0,
+      "bear_boxes": 50,
+      "panda_boxes": 53,
+      "bear_images": 47,
+      "panda_images": 45
+    },
+    "neg_s0": {
+      "images": 200,
+      "negative_images": 200,
+      "bear_boxes": 0,
+      "panda_boxes": 0,
+      "bear_images": 0,
+      "panda_images": 0
+    },
+    "real_n10_s1": {
+      "images": 20,
+      "negative_images": 0,
+      "bear_boxes": 23,
+      "panda_boxes": 11,
+      "bear_images": 10,
+      "panda_images": 10
+    },
+    "real_n50_s1": {
+      "images": 96,
+      "negative_images": 0,
+      "bear_boxes": 64,
+      "panda_boxes": 56,
+      "bear_images": 48,
+      "panda_images": 48
+    },
+    "neg_s1": {
+      "images": 200,
+      "negative_images": 200,
+      "bear_boxes": 0,
+      "panda_boxes": 0,
+      "bear_images": 0,
+      "panda_images": 0
+    },
+    "real_n10_s2": {
+      "images": 19,
+      "negative_images": 1,
+      "bear_boxes": 9,
+      "panda_boxes": 11,
+      "bear_images": 9,
+      "panda_images": 9
+    },
+    "real_n50_s2": {
+      "images": 96,
+      "negative_images": 2,
+      "bear_boxes": 62,
+      "panda_boxes": 59,
+      "bear_images": 48,
+      "panda_images": 46
+    },
+    "neg_s2": {
+      "images": 200,
+      "negative_images": 200,
+      "bear_boxes": 0,
+      "panda_boxes": 0,
+      "bear_images": 0,
+      "panda_images": 0
+    }
+  },
+  "oi_split_of_test": {
+    "train": 135,
+    "validation": 0,
+    "test": 446
+  },
+  "oi_split_of_dev": {
+    "train": 47,
+    "validation": 147,
+    "test": 0
+  }
+}

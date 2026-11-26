@@ -1,0 +1,98 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a forest",
+    "A red panda in a zoo",
+    "A red panda on a log",
+    "A red panda in a bush",
+    "A red panda in a cave"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon in a park",
+    "A raccoon on a log",
+    "A raccoon in a bush",
+    "A raccoon in a garden"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A skunk in a bush",
+    "A skunk in a tree",
+    "A skunk in a field",
+    "A skunk in a cave",
+    "A skunk in a zoo"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A cattle in a field",
+    "A cattle in a barn",
+    "A cattle in a pasture",
+    "A cattle in a pen",
+    "A cattle in a fence"
+   ],
+   "animals": [
+    "cattle"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A teddy bear on a blanket",
+    "A teddy bear on a bed",
+    "A teddy bear on a chair",
+    "A teddy bear on a table",
+    "A teddy bear on a floor"
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": []
+  }
+ ],
+ "reason": "The model is missing many large bears and pandas, and false alarms are occurring on red pandas, raccoons, skunks, cattle, and teddy bears. Generating diverse 'other' images for these look-alike animals should reduce false alarms, while generating more 'bear' and 'panda' images in different sizes and settings should improve detection and reduce missed instances."
+}

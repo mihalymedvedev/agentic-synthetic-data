@@ -1,0 +1,299 @@
+{
+ "arm": "w1",
+ "model": "t02",
+ "sets": [
+  "runs/rounds/w1/g01/kept.txt",
+  "runs/rounds/w1/g02/kept.txt",
+  "runs/rounds/w1/g03/kept.txt",
+  "runs/rounds/w1/g04/kept.txt",
+  "runs/rounds/w1/g05/kept.txt",
+  "runs/rounds/w1/g06/kept.txt",
+  "runs/rounds/w1/g07/kept.txt",
+  "runs/rounds/w1/g08/kept.txt",
+  "runs/rounds/w1/g09/kept.txt",
+  "runs/rounds/w1/g10/kept.txt",
+  "runs/rounds/w1/g11/kept.txt",
+  "runs/rounds/w1/g12/kept.txt",
+  "runs/rounds/w1/g13/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04",
+  "g05",
+  "g06",
+  "g07",
+  "g08",
+  "g09",
+  "g10",
+  "g11",
+  "g12",
+  "g13"
+ ],
+ "train_seed": 0,
+ "dev": {
+  "bear": 60.28591905628756,
+  "panda": 57.74224454653728,
+  "mean": 59.014081801412416,
+  "ap50": {
+   "bear": 78.72988150711681,
+   "panda": 82.96754362928618
+  },
+  "fa": 12.5,
+  "fa_n": [
+   13,
+   104
+  ],
+  "fa_by_kind": {
+   "other": [
+    1,
+    2
+   ],
+   "red panda": [
+    5,
+    17
+   ],
+   "raccoon": [
+    2,
+    14
+   ],
+   "skunk": [
+    2,
+    14
+   ],
+   "cattle": [
+    2,
+    14
+   ],
+   "teddy bear": [
+    1,
+    15
+   ],
+   "dog": [
+    0,
+    14
+   ],
+   "cat": [
+    0,
+    14
+   ]
+  },
+  "missed": 21.69811320754717,
+  "missed_n": [
+   23,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    11,
+    53
+   ],
+   "bear, large": [
+    10,
+    50
+   ],
+   "bear, medium": [
+    1,
+    3
+   ],
+   "panda": [
+    12,
+    53
+   ],
+   "panda, medium": [
+    7,
+    15
+   ],
+   "panda, large": [
+    5,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 1
+  }
+ },
+ "images_used": 83,
+ "trainings_used": 3,
+ "time": 1795612044.6476421,
+ "val": {
+  "bear": 58.52227660800522,
+  "panda": 55.39143474014288,
+  "mean": 56.95685567407405,
+  "ap50": {
+   "bear": 73.54291225217341,
+   "panda": 86.24645515652935
+  },
+  "fa": 11.5,
+  "fa_n": [
+   23,
+   200
+  ],
+  "fa_by_kind": {
+   "red panda": [
+    9,
+    32
+   ],
+   "raccoon": [
+    5,
+    32
+   ],
+   "cattle": [
+    5,
+    32
+   ],
+   "teddy bear": [
+    2,
+    32
+   ],
+   "dog": [
+    1,
+    31
+   ],
+   "cat": [
+    1,
+    31
+   ],
+   "skunk": [
+    0,
+    10
+   ]
+  },
+  "missed": 23.853211009174313,
+  "missed_n": [
+   52,
+   218
+  ],
+  "missed_by": {
+   "bear": [
+    30,
+    109
+   ],
+   "bear, large": [
+    14,
+    66
+   ],
+   "bear, medium": [
+    10,
+    34
+   ],
+   "bear, small": [
+    6,
+    9
+   ],
+   "panda": [
+    22,
+    109
+   ],
+   "panda, medium": [
+    7,
+    24
+   ],
+   "panda, large": [
+    15,
+    83
+   ],
+   "panda, small": [
+    0,
+    2
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 1
+  }
+ },
+ "rounds": [
+  {
+   "model": "t01",
+   "round": 1,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07"
+   ],
+   "dev": {
+    "mean": 53.35172017742893,
+    "fa": 16.346153846153847,
+    "missed": 19.81132075471698
+   },
+   "val": {
+    "mean": 54.879331744402975,
+    "fa": 13.5,
+    "missed": 24.770642201834864
+   }
+  },
+  {
+   "model": "t02",
+   "round": 2,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13"
+   ],
+   "dev": {
+    "mean": 59.014081801412416,
+    "fa": 12.5,
+    "missed": 21.69811320754717
+   },
+   "val": {
+    "mean": 56.95685567407405,
+    "fa": 11.5,
+    "missed": 23.853211009174313
+   }
+  },
+  {
+   "model": "t03",
+   "round": 3,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g15",
+    "g16",
+    "g17",
+    "g18",
+    "g19",
+    "g20",
+    "g21"
+   ],
+   "dev": {
+    "mean": 57.35539550805141,
+    "fa": 17.307692307692307,
+    "missed": 25.471698113207548
+   },
+   "val": {
+    "mean": 54.844225183222605,
+    "fa": 13.5,
+    "missed": 20.642201834862384
+   }
+  }
+ ]
+}

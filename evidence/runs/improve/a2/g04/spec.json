@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "a2",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1794803404.6026912,
+ "subject": "bear",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "a polar bear mother standing over her cub on rocks in a zoo, the cub between her legs",
+  "two polar bears lying side by side touching each other on snow",
+  "a polar bear cub climbing on its mother's back on the ice",
+  "two polar bears standing close together, one partly behind the other, zoo enclosure",
+  "a brown bear mother with three cubs huddled against her side in a meadow",
+  "two black bear cubs climbing over each other at the base of a tree",
+  "a polar bear mother nursing two cubs lying in the snow",
+  "two grizzly bears standing close together in a river, one overlapping the other"
+ ],
+ "note": "Last 8 images: overlapping multi-bear scenes (mother with cubs, pairs touching), which every model so far (start0, start1, t01) misses, mainly with polar bears. Group photos of bears are common in general, so this is not specific to D_dev's photos. Labels to be checked visually before use.",
+ "seed": 203
+}

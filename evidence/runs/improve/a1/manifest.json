@@ -1,0 +1,156 @@
+{
+ "run": "improve/a1",
+ "experiment": "B data agent, free",
+ "started_utc": "2026-11-16T00:08:41Z",
+ "task_opened_utc": "2026-11-16T00:26:42Z",
+ "ended_utc": "2026-11-16T02:39:20Z",
+ "hours": 2.51,
+ "working_hours": 2.21,
+ "tool_calls": 38,
+ "tool_errors": 0,
+ "tools": {
+  "wait": 14,
+  "show_failures": 7,
+  "show_images": 6,
+  "generate_images": 4,
+  "train": 4,
+  "get_task": 1,
+  "evaluate": 1,
+  "submit_final": 1
+ },
+ "agent": "Claude Code (Opus 5.5), one desktop app session",
+ "session": {
+  "app": "Claude Code desktop app",
+  "entrypoint": {
+   "claude-desktop": 74
+  },
+  "permission_mode": {
+   "auto": 1
+  },
+  "model": "claude-opus-5-5",
+  "first_message_utc": "2026-11-16T00:08:36Z",
+  "last_message_utc": "2026-11-16T02:39:31Z",
+  "api_calls": 38,
+  "totals_from": "the session's cost-state record (Claude Code's own totals)",
+  "input_tokens": 76,
+  "output_tokens": 35519,
+  "thinking_tokens": 23619,
+  "cache_read_tokens": 3933212,
+  "cache_write_tokens": 90724,
+  "api_minutes": 6.7,
+  "tool_minutes": 144.3,
+  "usd_at_api_prices": 2.22,
+  "check_sum_by_message_id": {
+   "input_tokens": 76,
+   "output_tokens": 35519,
+   "cache_read_input_tokens": 3933212,
+   "cache_creation_input_tokens": 90724
+  },
+  "later_messages_excluded": 0,
+  "tools": {
+   "mcp__asd-improve__wait": 14,
+   "mcp__asd-improve__show_failures": 7,
+   "mcp__asd-improve__show_images": 6,
+   "mcp__asd-improve__generate_images": 4,
+   "mcp__asd-improve__train": 4,
+   "ToolSearch": 1,
+   "mcp__asd-improve__get_task": 1,
+   "mcp__asd-improve__evaluate": 1,
+   "mcp__asd-improve__submit_final": 1
+  }
+ },
+ "files": {
+  "improve/a1/calls.jsonl": {
+   "bytes": 35585,
+   "paths_made_relative": 13
+  },
+  "improve/a1/final.json": {
+   "bytes": 1245,
+   "paths_made_relative": 4
+  },
+  "improve/a1/report.md": {
+   "bytes": 7485,
+   "paths_made_relative": 0
+  },
+  "improve/a1/g01/spec.json": {
+   "bytes": 3945,
+   "paths_made_relative": 0
+  },
+  "improve/a1/g01/result.json": {
+   "bytes": 3738,
+   "paths_made_relative": 40
+  },
+  "improve/a1/g01/kept.txt": {
+   "bytes": 819,
+   "paths_made_relative": 21
+  },
+  "improve/a1/g02/spec.json": {
+   "bytes": 3343,
+   "paths_made_relative": 0
+  },
+  "improve/a1/g02/result.json": {
+   "bytes": 200,
+   "paths_made_relative": 1
+  },
+  "improve/a1/g02/kept.txt": {
+   "bytes": 1755,
+   "paths_made_relative": 45
+  },
+  "improve/a1/g03/spec.json": {
+   "bytes": 1943,
+   "paths_made_relative": 0
+  },
+  "improve/a1/g03/result.json": {
+   "bytes": 197,
+   "paths_made_relative": 1
+  },
+  "improve/a1/g03/kept.txt": {
+   "bytes": 975,
+   "paths_made_relative": 25
+  },
+  "improve/a1/g04/spec.json": {
+   "bytes": 1669,
+   "paths_made_relative": 0
+  },
+  "improve/a1/g04/result.json": {
+   "bytes": 1427,
+   "paths_made_relative": 14
+  },
+  "improve/a1/g04/kept.txt": {
+   "bytes": 273,
+   "paths_made_relative": 7
+  },
+  "improve/a1/t01/spec.json": {
+   "bytes": 511,
+   "paths_made_relative": 3
+  },
+  "improve/a1/t01/result.json": {
+   "bytes": 1097,
+   "paths_made_relative": 1
+  },
+  "improve/a1/t02/spec.json": {
+   "bytes": 512,
+   "paths_made_relative": 4
+  },
+  "improve/a1/t02/result.json": {
+   "bytes": 1095,
+   "paths_made_relative": 1
+  },
+  "improve/a1/t03/spec.json": {
+   "bytes": 511,
+   "paths_made_relative": 4
+  },
+  "improve/a1/t03/result.json": {
+   "bytes": 1098,
+   "paths_made_relative": 1
+  },
+  "improve/a1/t04/spec.json": {
+   "bytes": 499,
+   "paths_made_relative": 2
+  },
+  "improve/a1/t04/result.json": {
+   "bytes": 1099,
+   "paths_made_relative": 1
+  }
+ }
+}

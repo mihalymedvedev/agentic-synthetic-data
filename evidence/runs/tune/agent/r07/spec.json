@@ -1,0 +1,33 @@
+{
+ "arm": "agent",
+ "run_id": "r07",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.001667,
+  "cos_lr": false,
+  "steps": 1000,
+  "freeze": 0,
+  "mosaic": 1.0,
+  "close_mosaic_steps": 500,
+  "scale": 0.5,
+  "mixup": 0.0,
+  "real_repeat": 1,
+  "synth_neg": true,
+  "synth_pos": false
+ },
+ "train_seed": 0,
+ "data_seed": 0,
+ "note": "Ablation: is the +2.6 of (lr0 0.0008 + close_mosaic 500) due to close_mosaic alone? Default lr, close_mosaic 500, seed 0 (paired with ref0 57.3 and r04 60.1).",
+ "curves": true,
+ "stop_epoch": null,
+ "eval_splits": [
+  "dev"
+ ],
+ "charged": true,
+ "n_images": 824,
+ "epochs": 38,
+ "per_epoch": 26,
+ "planned_steps": 988,
+ "val_every_epochs": 4,
+ "started": 1794748050.6188319
+}

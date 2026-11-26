@@ -1,0 +1,112 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a bamboo forest",
+    "A red panda on a tree branch",
+    "A red panda sleeping in a cave",
+    "A red panda climbing a tree",
+    "A red panda eating bamboo"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon on a rock",
+    "A raccoon walking on grass",
+    "A raccoon near water",
+    "A raccoon in a zoo enclosure"
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A large brown bear in the wild",
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear swimming",
+    "A large brown bear eating fish",
+    "A large brown bear in a river"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A large panda eating bamboo",
+    "A large panda sleeping on a rock",
+    "A large panda in water",
+    "A large panda climbing a tree",
+    "A large panda in a zoo enclosure"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A skunk rolling on its back",
+    "A skunk walking on a log",
+    "A skunk near a car"
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "dog",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A dog barking at a ball",
+    "A dog sleeping on a mat",
+    "A dog playing in the snow"
+   ],
+   "animals": [
+    "dog",
+    "dog",
+    "dog"
+   ]
+  },
+  {
+   "subject": "teddy bear",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A teddy bear on a shelf",
+    "A teddy bear in a gift bag",
+    "A teddy bear in a box"
+   ],
+   "animals": [
+    "teddy bear",
+    "teddy bear",
+    "teddy bear"
+   ]
+  }
+ ],
+ "reason": "The current model produces many false alarms on red pandas and raccoons, and misses many bears. I generated negative samples of red pandas, raccoons, and other animals to reduce false alarms, and positive samples of bears and pandas to improve recall and classification accuracy."
+}

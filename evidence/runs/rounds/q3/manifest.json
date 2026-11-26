@@ -1,0 +1,101 @@
+{
+ "run": "rounds/q3",
+ "experiment": "B data agent, in rounds, image check v2",
+ "started_utc": "2026-11-25T13:43:31Z",
+ "task_opened_utc": "2026-11-25T13:43:31Z",
+ "ended_utc": "2026-11-25T14:41:21Z",
+ "hours": 0.96,
+ "working_hours": 0.96,
+ "tool_calls": 25,
+ "tool_errors": 3,
+ "tools": {
+  "wait": 8,
+  "show_failures": 6,
+  "generate_images": 5,
+  "train": 2,
+  "get_task": 1,
+  "evaluate": 1,
+  "show_images": 1,
+  "submit_final": 1
+ },
+ "agent": "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac",
+ "planner": {
+  "model": "mlx-community/Qwen3.5-9B-4bit",
+  "steps": 25,
+  "prompt_tokens": 199035,
+  "output_tokens": 5221,
+  "model_hours": 0.19,
+  "peak_memory_gb": 8.6,
+  "stop": "submitted"
+ },
+ "files": {
+  "rounds/q3/calls.jsonl": {
+   "bytes": 22340,
+   "paths_made_relative": 0
+  },
+  "rounds/q3/agent.jsonl": {
+   "bytes": 42529,
+   "paths_made_relative": 0
+  },
+  "rounds/q3/final.json": {
+   "bytes": 2736,
+   "paths_made_relative": 2
+  },
+  "rounds/q3/report.md": {
+   "bytes": 6304,
+   "paths_made_relative": 0
+  },
+  "rounds/q3/g01/spec.json": {
+   "bytes": 290,
+   "paths_made_relative": 0
+  },
+  "rounds/q3/g01/result.json": {
+   "bytes": 214,
+   "paths_made_relative": 1
+  },
+  "rounds/q3/g01/kept.txt": {
+   "bytes": 570,
+   "paths_made_relative": 15
+  },
+  "rounds/q3/g02/spec.json": {
+   "bytes": 593,
+   "paths_made_relative": 0
+  },
+  "rounds/q3/g02/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/q3/g02/kept.txt": {
+   "bytes": 380,
+   "paths_made_relative": 10
+  },
+  "rounds/q3/g03/spec.json": {
+   "bytes": 302,
+   "paths_made_relative": 0
+  },
+  "rounds/q3/g03/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/q3/g03/kept.txt": {
+   "bytes": 570,
+   "paths_made_relative": 15
+  },
+  "rounds/q3/t01/spec.json": {
+   "bytes": 387,
+   "paths_made_relative": 2
+  },
+  "rounds/q3/t01/result.json": {
+   "bytes": 2060,
+   "paths_made_relative": 1
+  },
+  "rounds/q3/t02/spec.json": {
+   "bytes": 404,
+   "paths_made_relative": 3
+  },
+  "rounds/q3/t02/result.json": {
+   "bytes": 2057,
+   "paths_made_relative": 1
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+  "arm": "real10_neg",
+  "epochs": 42,
+  "n_train": 752,
+  "train_min": 16.47744083404541,
+  "dev": {
+    "bear": 0.5064795209509376,
+    "panda": 0.45733287454550464
+  },
+  "dev_confusion": {
+    "bear_as_bear": 21,
+    "bear_as_panda": 2,
+    "bear_as_missed": 30,
+    "panda_as_bear": 1,
+    "panda_as_panda": 39,
+    "panda_as_missed": 13,
+    "neg_images": 104,
+    "neg_images_with_detection": 6
+  },
+  "test": {
+    "bear": 0.4160202530187613,
+    "panda": 0.4326307664008138
+  },
+  "test_confusion": {
+    "bear_as_bear": 62,
+    "bear_as_panda": 8,
+    "bear_as_missed": 68,
+    "panda_as_bear": 1,
+    "panda_as_panda": 107,
+    "panda_as_missed": 45,
+    "neg_images": 339,
+    "neg_images_with_detection": 44
+  }
+}

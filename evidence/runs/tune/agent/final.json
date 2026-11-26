@@ -1,0 +1,45 @@
+{
+ "arm": "agent",
+ "run_id": "r06",
+ "source_arm": "agent",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.0008,
+  "cos_lr": false,
+  "steps": 1000,
+  "freeze": 0,
+  "mosaic": 1.0,
+  "close_mosaic_steps": 500,
+  "scale": 0.5,
+  "mixup": 0.0,
+  "real_repeat": 1,
+  "synth_neg": true,
+  "synth_pos": false
+ },
+ "train_seed": 1,
+ "stop_epoch": null,
+ "dev": {
+  "bear": 60.48726265361641,
+  "panda": 61.91019627653998,
+  "mean": 61.198729465078195,
+  "ap50": {
+   "bear": 75.91902354138351,
+   "panda": 92.34001209207426
+  },
+  "fa": 12.5,
+  "missed": 21.69811320754717,
+  "p2b": 0.0,
+  "confusion": {
+   "bear_as_bear": 37,
+   "bear_as_panda": 1,
+   "bear_as_missed": 15,
+   "panda_as_bear": 0,
+   "panda_as_panda": 45,
+   "panda_as_missed": 8,
+   "neg_images": 104,
+   "neg_images_with_detection": 13
+  }
+ },
+ "steps_spent": 7440,
+ "time": 1794749111.544544
+}

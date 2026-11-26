@@ -1,0 +1,33 @@
+{
+ "arm": "agent",
+ "run_id": "r01",
+ "config": {
+  "optimizer": "AdamW",
+  "lr0": 0.001667,
+  "cos_lr": false,
+  "steps": 1000,
+  "freeze": 0,
+  "mosaic": 1.0,
+  "close_mosaic_steps": 260,
+  "scale": 0.5,
+  "mixup": 0.0,
+  "real_repeat": 3,
+  "synth_neg": true,
+  "synth_pos": false
+ },
+ "train_seed": 0,
+ "data_seed": 0,
+ "note": "H1: D_dev is real photos; only 92 real positives vs 396 synthetic. Upweighting real images (x3) should reduce the synthetic-to-real gap and the high miss rate (22-25%). Watch false alarms since negatives get relatively less weight.",
+ "curves": true,
+ "stop_epoch": null,
+ "eval_splits": [
+  "dev"
+ ],
+ "charged": true,
+ "n_images": 1008,
+ "epochs": 31,
+ "per_epoch": 32,
+ "planned_steps": 992,
+ "val_every_epochs": 3,
+ "started": 1794741226.608172
+}

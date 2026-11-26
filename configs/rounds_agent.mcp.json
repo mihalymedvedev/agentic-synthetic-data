@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "asd-improve": {
+      "command": "uv",
+      "args": ["run", "--directory", ".", "asd-improve", "--root", "runs/rounds", "--rounds", "5",
+               "--round-images", "30", "--arms", "c1", "c2"]
+    }
+  }
+}

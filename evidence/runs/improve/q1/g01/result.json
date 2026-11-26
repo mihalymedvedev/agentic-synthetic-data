@@ -1,0 +1,254 @@
+{
+ "n_generated": 60,
+ "n_kept": 0,
+ "dropped": {
+  "OWLv2 does not find the red panda": 59,
+  "OWLv2 sees a bear or giant panda": 1
+ },
+ "dropped_images": [
+  [
+   "runs/improve/q1/g01/raw/g01_000.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_001.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_002.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_003.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_004.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_005.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_006.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_007.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_008.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_009.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_010.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_011.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_012.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_013.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_014.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_015.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_016.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_017.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_018.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_019.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_020.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_021.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_022.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_023.png",
+   "OWLv2 sees a bear or giant panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_024.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_025.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_026.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_027.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_028.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_029.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_030.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_031.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_032.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_033.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_034.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_035.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_036.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_037.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_038.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_039.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_040.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_041.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_042.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_043.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_044.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_045.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_046.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_047.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_048.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_049.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_050.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_051.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_052.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_053.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_054.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_055.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_056.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_057.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_058.png",
+   "OWLv2 does not find the red panda"
+  ],
+  [
+   "runs/improve/q1/g01/raw/g01_059.png",
+   "OWLv2 does not find the red panda"
+  ]
+ ],
+ "kept_list": "runs/improve/q1/g01/kept.txt",
+ "gen_minutes": 21.734666666666666,
+ "state": "finished",
+ "minutes": 22.042645506064098
+}

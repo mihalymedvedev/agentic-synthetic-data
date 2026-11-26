@@ -1,0 +1,52 @@
+{
+ "state": "finished",
+ "epochs_done": 38,
+ "steps_done": 988,
+ "train_min": 16.91,
+ "weights": "runs/yolo/tune_final_agent_d1/weights/last.pt",
+ "dev": {
+  "bear": 65.45651659052434,
+  "panda": 59.072273117173104,
+  "mean": 62.26439485384873,
+  "ap50": {
+   "bear": 79.68744646196183,
+   "panda": 84.08258740209992
+  },
+  "fa": 14.423076923076923,
+  "missed": 14.150943396226415,
+  "p2b": 0.0,
+  "confusion": {
+   "bear_as_bear": 46,
+   "bear_as_panda": 0,
+   "bear_as_missed": 7,
+   "panda_as_bear": 0,
+   "panda_as_panda": 45,
+   "panda_as_missed": 8,
+   "neg_images": 104,
+   "neg_images_with_detection": 15
+  }
+ },
+ "test": {
+  "bear": 62.16536831100574,
+  "panda": 54.56276185168644,
+  "mean": 58.36406508134609,
+  "ap50": {
+   "bear": 77.36628770777283,
+   "panda": 78.88387302418647
+  },
+  "fa": 20.94395280235988,
+  "missed": 18.900343642611684,
+  "p2b": 1.9607843137254901,
+  "confusion": {
+   "bear_as_bear": 114,
+   "bear_as_panda": 1,
+   "bear_as_missed": 23,
+   "panda_as_bear": 3,
+   "panda_as_panda": 118,
+   "panda_as_missed": 32,
+   "neg_images": 339,
+   "neg_images_with_detection": 71
+  }
+ },
+ "total_min": 17.16
+}

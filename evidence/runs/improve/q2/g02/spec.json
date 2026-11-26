@@ -1,0 +1,13 @@
+{
+ "kind": "generate",
+ "arm": "q2",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1794882038.496733,
+ "subject": "panda",
+ "n": 60,
+ "mode": "free",
+ "scenes": [],
+ "note": "",
+ "seed": 401
+}

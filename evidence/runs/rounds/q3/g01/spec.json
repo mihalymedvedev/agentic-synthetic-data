@@ -1,0 +1,14 @@
+{
+ "kind": "generate",
+ "arm": "q3",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795614365.736757,
+ "subject": "panda",
+ "n": 15,
+ "mode": "free",
+ "scenes": [],
+ "animals": [],
+ "note": "Clear panda images to improve panda detection and reduce red panda false alarms",
+ "seed": 1900
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "asd-tune": {
+      "command": "uv",
+      "args": ["run", "--directory", ".", "asd-tune", "--arm", "agent", "--budget-steps", "8000"]
+    }
+  }
+}

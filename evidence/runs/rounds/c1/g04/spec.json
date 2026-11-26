@@ -1,0 +1,28 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1794893048.2393641,
+ "subject": "bear",
+ "n": 14,
+ "mode": "free",
+ "scenes": [
+  "Close-up of a polar bear's head filling the frame, zoo photo, slightly yellowish fur",
+  "A polar bear lying asleep on a flat rock in a zoo enclosure, amateur snapshot",
+  "A polar bear swimming underwater in a blue zoo pool, seen through the glass",
+  "A polar bear standing on sea ice in the Arctic under an overcast sky",
+  "A polar bear mother with two cubs walking across snow",
+  "A polar bear sitting in shallow water eating a fish in a zoo",
+  "Two polar bears play fighting, standing on their hind legs in snow",
+  "A polar bear lying on concrete next to a red plastic toy ball in a zoo enclosure",
+  "Tight crop of a polar bear's face and shoulders, eyes half closed, Flickr photo",
+  "A polar bear swimming with only its head above dark green water",
+  "A young polar bear cub sitting on rocks, close-up",
+  "A dirty cream-colored polar bear walking along a rocky zoo exhibit, telephoto",
+  "A polar bear lying on its back on grass with its paws in the air",
+  "A polar bear climbing out of the water onto rocks, seen from behind"
+ ],
+ "note": "Positives: polar bears are the largest group of missed bears on D_dev (close-ups, lying in zoos, swimming); likely underrepresented in the start set. Varied settings, crops and poses.",
+ "seed": 1503
+}

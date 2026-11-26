@@ -1,0 +1,76 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 7,
+   "mode": "free",
+   "scenes": [
+    "A large brown bear walking in a forest",
+    "A large brown bear standing in a zoo enclosure",
+    "A large brown bear swimming in water",
+    "A large brown bear lying down in snow",
+    "A large brown bear looking at the camera",
+    "A large brown bear eating food",
+    "A large brown bear climbing a tree",
+    "A large brown bear sleeping in a cave",
+    "A large brown bear walking on a log",
+    "A large brown bear in a snowy landscape"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 7,
+   "mode": "free",
+   "scenes": [
+    "A large black and white panda walking in the grass",
+    "A large black and white panda sitting on a rock",
+    "A large black and white panda climbing a tree",
+    "A large black and white panda swimming in water",
+    "A large black and white panda lying down in snow",
+    "A large black and white panda looking at the camera",
+    "A large black and white panda eating food",
+    "A large black and white panda sleeping in a cave",
+    "A large black and white panda walking on a log",
+    "A large black and white panda in a snowy landscape"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 7,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a forest",
+    "A red panda in a zoo enclosure",
+    "A red panda climbing a tree",
+    "A red panda swimming in water",
+    "A red panda lying down in snow",
+    "A red panda looking at the camera",
+    "A red panda eating food",
+    "A red panda sleeping in a cave",
+    "A red panda walking on a log",
+    "A red panda in a snowy landscape"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 7,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a forest",
+    "A red panda in a zoo enclosure",
+    "A red panda climbing a tree",
+    "A red panda swimming in water",
+    "A red panda lying down in snow",
+    "A red panda looking at the camera",
+    "A red panda eating food",
+    "A red panda sleeping in a cave",
+    "A red panda walking on a log",
+    "A red panda in a snowy landscape"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  }
+ ],
+ "reason": "The model is missing large bears and confusing red pandas with giant pandas. Adding more varied images of large bears, giant pandas, and red pandas (labeled as other) should help distinguish between the classes and reduce false positives and missed detections."
+}

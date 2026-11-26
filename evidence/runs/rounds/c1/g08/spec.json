@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1794894935.749456,
+ "subject": "panda",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "A giant panda mother sitting with her cub in her lap, both eating bamboo",
+  "Two giant pandas wrestling, one lying on top of the other, zoo snapshot",
+  "Three giant panda cubs piled together on a wooden platform",
+  "A giant panda high up in a tall tree, small in the frame, seen from far below",
+  "Wide shot of a large green panda enclosure with a giant panda walking in the distance",
+  "A giant panda sitting far away among bamboo on a misty mountain slope",
+  "Two giant pandas eating bamboo, the one in front partly blocking the one behind",
+  "A giant panda resting on a wooden platform at the back of a zoo enclosure, photographed through a wire fence"
+ ],
+ "note": "Positives: overlapping panda pairs/mother+cub (merged boxes on D_dev) and medium/small pandas in wide scenes (medium pandas missed 27%).",
+ "seed": 1507
+}

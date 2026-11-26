@@ -1,0 +1,103 @@
+{
+ "arm": "a1",
+ "model": "t03",
+ "sets": [
+  "runs/improve/a1/g01/kept.txt",
+  "runs/improve/a1/g02/kept.txt",
+  "runs/improve/a1/g03/kept.txt",
+  "runs/improve/a1/g04/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04"
+ ],
+ "train_seed": 1,
+ "dev": {
+  "bear": 64.29174883748908,
+  "panda": 63.85697498050684,
+  "mean": 64.07436190899796,
+  "ap50": {
+   "bear": 82.48334552660909,
+   "panda": 90.39127387139607
+  },
+  "fa": 15.384615384615385,
+  "fa_n": [
+   16,
+   104
+  ],
+  "fa_by_kind": {
+   "other": [
+    2,
+    2
+   ],
+   "red panda": [
+    6,
+    17
+   ],
+   "skunk": [
+    3,
+    14
+   ],
+   "raccoon": [
+    2,
+    14
+   ],
+   "cattle": [
+    1,
+    14
+   ],
+   "cat": [
+    1,
+    14
+   ],
+   "teddy bear": [
+    1,
+    15
+   ],
+   "dog": [
+    0,
+    14
+   ]
+  },
+  "missed": 17.92452830188679,
+  "missed_n": [
+   19,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    11,
+    53
+   ],
+   "bear, large": [
+    10,
+    50
+   ],
+   "bear, medium": [
+    1,
+    3
+   ],
+   "panda": [
+    8,
+    53
+   ],
+   "panda, medium": [
+    4,
+    15
+   ],
+   "panda, large": [
+    4,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 0
+  }
+ },
+ "images_used": 150,
+ "trainings_used": 4,
+ "time": 1794796760.599806
+}

@@ -1,0 +1,13 @@
+{
+ "kind": "generate",
+ "arm": "q2",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1794940412.3142772,
+ "subject": "bear",
+ "n": 15,
+ "mode": "layout",
+ "scenes": [],
+ "note": "Round 1: Missed bears - need more bear images with varied appearances",
+ "seed": 1401
+}

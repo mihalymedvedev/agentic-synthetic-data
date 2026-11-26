@@ -1,0 +1,1 @@
+Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 2 rounds. Submitted t01: round 1: the fewest D_val false alarms (14.5%) among the rounds within 1 AP of start0 on D_val (AP 54.6).

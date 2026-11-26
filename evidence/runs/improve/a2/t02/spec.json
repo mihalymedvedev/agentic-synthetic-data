@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "a2",
+ "job_id": "t02",
+ "charged": true,
+ "started": 1794803574.554133,
+ "sets": [
+  "runs/improve/a2/g01/kept.txt",
+  "runs/improve/a2/g02/kept.txt",
+  "runs/improve/a2/g03/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03"
+ ],
+ "data_seed": 0,
+ "train_seed": 1,
+ "eval_splits": [
+  "dev"
+ ],
+ "iters": 1000,
+ "note": "Replicate of t01 with training seed 1, to check that t01's +5..8 AP over start0/start1 is not a lucky seed (compare t01 vs start0 and t02 vs start1, same seeds)."
+}

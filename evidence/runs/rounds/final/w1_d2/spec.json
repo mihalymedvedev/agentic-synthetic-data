@@ -1,0 +1,45 @@
+{
+ "kind": "train",
+ "arm": "final",
+ "job_id": "w1_d2",
+ "charged": false,
+ "started": 1795613126.3091352,
+ "sets": [
+  "runs/rounds/w1/g01/kept.txt",
+  "runs/rounds/w1/g02/kept.txt",
+  "runs/rounds/w1/g03/kept.txt",
+  "runs/rounds/w1/g04/kept.txt",
+  "runs/rounds/w1/g05/kept.txt",
+  "runs/rounds/w1/g06/kept.txt",
+  "runs/rounds/w1/g07/kept.txt",
+  "runs/rounds/w1/g08/kept.txt",
+  "runs/rounds/w1/g09/kept.txt",
+  "runs/rounds/w1/g10/kept.txt",
+  "runs/rounds/w1/g11/kept.txt",
+  "runs/rounds/w1/g12/kept.txt",
+  "runs/rounds/w1/g13/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04",
+  "g05",
+  "g06",
+  "g07",
+  "g08",
+  "g09",
+  "g10",
+  "g11",
+  "g12",
+  "g13"
+ ],
+ "data_seed": 2,
+ "train_seed": 0,
+ "eval_splits": [
+  "dev",
+  "val",
+  "test"
+ ],
+ "iters": 1000
+}

@@ -1,0 +1,14 @@
+{
+ "kind": "generate",
+ "arm": "q3",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795616145.747912,
+ "subject": "bear",
+ "n": 15,
+ "mode": "free",
+ "scenes": [],
+ "animals": [],
+ "note": "Diverse bear images to improve bear detection, especially polar bears which are being missed",
+ "seed": 1902
+}

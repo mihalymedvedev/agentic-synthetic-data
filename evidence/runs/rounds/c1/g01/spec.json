@@ -1,0 +1,28 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1794891339.3966131,
+ "subject": "red panda",
+ "n": 14,
+ "mode": "free",
+ "scenes": [
+  "A red panda sitting on a mossy tree branch in a forest, wildlife photograph",
+  "A red panda walking on dry leaves in a zoo enclosure, side view, natural light",
+  "Close-up portrait of a red panda's face looking at the camera, blurred green background",
+  "A red panda eating bamboo leaves, holding a bamboo stalk in its paws",
+  "A red panda curled up asleep in the fork of a tree, its ringed tail wrapped around its body",
+  "A red panda standing up on its hind legs on a grassy lawn in a zoo",
+  "Two red pandas on a wooden climbing platform in a zoo exhibit",
+  "A small red panda far away among dense bamboo and branches, amateur snapshot",
+  "A red panda walking through fresh snow in winter",
+  "A red panda on a log seen from behind, its striped bushy tail hanging down",
+  "A red panda peeking out of a small wooden hut in a zoo",
+  "A red panda crossing a short green lawn, telephoto shot",
+  "A red panda licking its paw on a tree branch, overcast light",
+  "A red panda lying stretched out on a wooden plank in dappled sunlight"
+ ],
+ "note": "Hard negatives: red pandas are the main false-alarm source (71-88% of red-panda photos fire as bear or panda). Varied poses/settings incl. bamboo so the model stops tying bamboo/branches + furry animal to panda.",
+ "seed": 1500
+}

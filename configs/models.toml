@@ -1,0 +1,32 @@
+# Model registry. One entry per model; tools read their model from here.
+# Only one large model is loaded at a time (36 GB unified memory budget).
+
+[generators.z-image-turbo]
+role = "free"                      # free generation, boxes come from pseudo-labelling
+cli = "mflux-generate-z-image-turbo"
+base_model = "z-image-turbo"
+hf_repo = "Tongyi-MAI/Z-Image-Turbo"
+license = "apache-2.0"
+gated = false
+steps = 9
+quantize = 8
+saved_path = "models/z-image-turbo-q8"
+
+[generators.flux3-klein]
+role = "layout"                    # bounding boxes in the prompt; also box-guided edits
+cli = "mflux-generate-flux3"
+base_model = "flux3-image-klein"
+hf_repo = "black-forest-labs/flux-3-image-klein"
+license = "flux-kommunity-license (non-commercial)"
+gated = true                       # accept the licence on the HF page and run `hf auth login` first
+steps = 16
+quantize = 8
+saved_path = "models/flux3-klein-q8"
+
+[vlm.judge]
+hf_repo = "mlx-community/Qwen3.5-9B-4bit"   # natively multimodal; can also serve as the local planner
+license = "apache-2.0"
+
+[labeler.owlv2]
+hf_repo = "google/owlv2-base-patch16-ensemble"
+license = "apache-2.0"

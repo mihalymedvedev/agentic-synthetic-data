@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1794891619.064091,
+ "subject": "raccoon",
+ "n": 9,
+ "mode": "free",
+ "scenes": [
+  "A raccoon standing on rocks beside a stream, looking at the camera, wildlife photo",
+  "Close-up of a raccoon's masked face and grey fur, shallow depth of field",
+  "A raccoon climbing down a tree trunk at dusk",
+  "A raccoon crossing a paved street at night, flash photograph",
+  "A raccoon walking among rocks and ferns in a zoo enclosure, tail with dark rings visible",
+  "Two young raccoons sitting on a fallen log in the woods",
+  "A raccoon next to a metal trash can in a suburban backyard",
+  "A raccoon lying on a wooden platform in a zoo, side view",
+  "A large raccoon standing on its hind legs on grass, frontal view"
+ ],
+ "note": "Hard negatives: raccoons fire as bear in 36-43% of D_dev raccoon photos (grey furry quadruped with dark face mask).",
+ "seed": 1501
+}

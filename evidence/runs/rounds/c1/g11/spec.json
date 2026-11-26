@@ -1,0 +1,28 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1794896840.917779,
+ "subject": "panda",
+ "n": 14,
+ "mode": "free",
+ "scenes": [
+  "A giant panda eating behind a dense screen of bamboo leaves, only parts of its body visible",
+  "Blurry low-light photo of a giant panda in an indoor enclosure, taken through glass",
+  "A giant panda lying on its back on a log, seen from behind its head",
+  "Tight crop of a giant panda's head and back, its body cut off by the frame edge",
+  "A dirty giant panda with brownish fur rolling on muddy ground",
+  "A giant panda sleeping draped over a tree branch, seen from below",
+  "Black and white photograph of a giant panda sitting on a rock",
+  "A giant panda behind a wire fence in a zoo, amateur snapshot",
+  "A giant panda sitting with its back to the camera, eating",
+  "A giant panda climbing a wooden pole, partly hidden by leaves",
+  "A giant panda in a snowy enclosure, overcast day, muted colors",
+  "A giant panda cub crawling on grass, close-up",
+  "A giant panda lying stretched out on its belly on a wooden deck",
+  "Two giant pandas sitting a few meters apart in a large grassy enclosure"
+ ],
+ "note": "Positives, broad: pandas behind bamboo/fence/glass, blur, B&W, back views, edge crops, unusual poses; recall on D_val is the weak point.",
+ "seed": 1510
+}

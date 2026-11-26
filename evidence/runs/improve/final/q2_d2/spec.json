@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "final",
+ "job_id": "q2_d2",
+ "charged": false,
+ "started": 1794889031.715793,
+ "sets": [
+  "runs/improve/q2/g01/kept.txt",
+  "runs/improve/q2/g02/kept.txt",
+  "runs/improve/q2/g03/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03"
+ ],
+ "data_seed": 2,
+ "train_seed": 0,
+ "eval_splits": [
+  "dev",
+  "test"
+ ],
+ "iters": 1000
+}

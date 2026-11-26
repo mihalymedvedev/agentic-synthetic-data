@@ -1,0 +1,13 @@
+{
+ "kind": "analyze",
+ "arm": "reference",
+ "job_id": "start0",
+ "charged": false,
+ "started": 1794890198.601922,
+ "weights": "runs/yolo/bears_real50_synth_s0/weights/last.pt",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "data_seed": 0
+}

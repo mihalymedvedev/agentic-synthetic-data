@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "c2",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1794900733.1216042,
+ "subject": "raccoon",
+ "n": 7,
+ "mode": "free",
+ "scenes": [
+  "A raccoon climbing a tree trunk in a park, looking back at the camera",
+  "A raccoon walking on rocks beside a creek, full body side view, natural light",
+  "A raccoon peeking out of a garbage can in a suburban backyard at dusk",
+  "Close-up of a raccoon's masked face, shallow depth of field, amateur photo",
+  "A raccoon sitting on grass in a zoo enclosure next to a log",
+  "A raccoon walking through snow in a winter forest",
+  "Two raccoons on a wooden porch railing at night, flash photo"
+ ],
+ "note": "Hard negatives: raccoons give 6/14 false alarms on D_dev (as bear). Varied settings and distances.",
+ "seed": 1601
+}

@@ -1,0 +1,32 @@
+{
+ "kind": "train",
+ "arm": "c2",
+ "job_id": "t02",
+ "charged": true,
+ "started": 1794902878.326528,
+ "sets": [
+  "runs/rounds/c2/g01/kept.txt",
+  "runs/rounds/c2/g02/kept.txt",
+  "runs/rounds/c2/g03/kept.txt",
+  "runs/rounds/c2/g04/kept.txt",
+  "runs/rounds/c2/g05/kept.txt",
+  "runs/rounds/c2/g06/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04",
+  "g05",
+  "g06"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "Round 2: round-1 hard negatives + 18 bears (13 polar, frame-filling brown/black) + 12 pandas (close-ups, occluded by bamboo, climbing, groups) to win back the recall lost to the negatives.",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 2
+}

@@ -1,0 +1,12 @@
+{
+ "kind": "analyze",
+ "arm": "roundtest",
+ "job_id": "start0",
+ "charged": false,
+ "started": 1794956217.387136,
+ "weights": "runs/yolo/bears_real50_synth_s0/weights/last.pt",
+ "eval_splits": [
+  "test"
+ ],
+ "data_seed": 0
+}

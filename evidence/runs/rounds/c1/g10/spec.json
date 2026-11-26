@@ -1,0 +1,30 @@
+{
+ "kind": "generate",
+ "arm": "c1",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1794896521.477581,
+ "subject": "bear",
+ "n": 16,
+ "mode": "free",
+ "scenes": [
+  "A black bear sleeping flat on a concrete floor in a zoo, shot through a glass window with reflections",
+  "Slightly motion-blurred amateur snapshot of a brown bear running across a meadow",
+  "A polar bear swimming underwater in turquoise water, photographed through aquarium glass",
+  "A brown bear behind the bars of an old zoo cage",
+  "A black bear partly hidden by tall grass and bushes, only its head and shoulders visible",
+  "Black and white photograph of a grizzly bear standing in a river",
+  "Overexposed bright snapshot of two polar bears lying side by side on rocks in a zoo",
+  "A brown bear walking away from the camera, its back and rump cut off by the image edge",
+  "A sun bear standing upright on its hind legs in a zoo enclosure",
+  "A sloth bear walking through dry forest undergrowth",
+  "A spectacled bear climbing a tree in a zoo",
+  "A cinnamon-colored black bear in a garden at dusk, low light, grainy photo",
+  "A polar bear lying on rocks, seen through a chain-link fence",
+  "A bear cub climbing a tree trunk, looking down at the camera",
+  "A grizzly bear catching a salmon at a waterfall",
+  "A large brown bear sitting in a zoo with its head turned away, harsh midday shadows"
+ ],
+ "note": "Positives, broad: recall fell on D_val (missed 23.9%). Hard viewing conditions (glass, bars, fence, blur, B&W, low light, overexposure), occlusion, back views and edge crops, more bear species.",
+ "seed": 1509
+}

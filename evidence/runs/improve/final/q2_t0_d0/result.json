@@ -1,0 +1,178 @@
+{
+ "weights": "runs/yolo/improve_final_q2_t0_d0/weights/last.pt",
+ "n_images": 836,
+ "epochs": 37,
+ "train_min": 17.48150456349055,
+ "dev": {
+  "bear": 60.197417264332586,
+  "panda": 64.00124099280056,
+  "mean": 62.09932912856657,
+  "ap50": {
+   "bear": 75.0474094584448,
+   "panda": 90.51168147075096
+  },
+  "fa": 12.5,
+  "fa_n": [
+   13,
+   104
+  ],
+  "fa_by_kind": {
+   "other": [
+    2,
+    2
+   ],
+   "red panda": [
+    4,
+    17
+   ],
+   "raccoon": [
+    3,
+    14
+   ],
+   "skunk": [
+    3,
+    14
+   ],
+   "teddy bear": [
+    1,
+    15
+   ],
+   "cattle": [
+    0,
+    14
+   ],
+   "dog": [
+    0,
+    14
+   ],
+   "cat": [
+    0,
+    14
+   ]
+  },
+  "missed": 25.471698113207548,
+  "missed_n": [
+   27,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    18,
+    53
+   ],
+   "bear, large": [
+    17,
+    50
+   ],
+   "bear, medium": [
+    1,
+    3
+   ],
+   "panda": [
+    9,
+    53
+   ],
+   "panda, medium": [
+    7,
+    15
+   ],
+   "panda, large": [
+    2,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 0
+  }
+ },
+ "test": {
+  "bear": 56.46375346364268,
+  "panda": 56.48505230129685,
+  "mean": 56.47440288246976,
+  "ap50": {
+   "bear": 71.309798603412,
+   "panda": 82.24770000446571
+  },
+  "fa": 14.749262536873156,
+  "fa_n": [
+   50,
+   339
+  ],
+  "fa_by_kind": {
+   "other": [
+    9,
+    13
+   ],
+   "skunk": [
+    13,
+    44
+   ],
+   "cattle": [
+    8,
+    43
+   ],
+   "red panda": [
+    9,
+    65
+   ],
+   "raccoon": [
+    5,
+    46
+   ],
+   "teddy bear": [
+    4,
+    43
+   ],
+   "cat": [
+    1,
+    42
+   ],
+   "dog": [
+    1,
+    43
+   ]
+  },
+  "missed": 21.649484536082475,
+  "missed_n": [
+   63,
+   291
+  ],
+  "missed_by": {
+   "bear": [
+    38,
+    138
+   ],
+   "bear, large": [
+    32,
+    113
+   ],
+   "bear, medium": [
+    6,
+    25
+   ],
+   "panda": [
+    25,
+    153
+   ],
+   "panda, large": [
+    13,
+    113
+   ],
+   "panda, medium": [
+    10,
+    35
+   ],
+   "panda, small": [
+    2,
+    5
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 1,
+   "bear_as_panda": 3
+  }
+ },
+ "state": "finished",
+ "minutes": 17.793630401293438
+}

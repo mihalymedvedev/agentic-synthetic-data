@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w2",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795633551.534783,
+ "subject": "panda",
+ "n": 7,
+ "mode": "free",
+ "scenes": [
+  "A large black and white panda walking in the grass",
+  "A large black and white panda sitting on a rock",
+  "A large black and white panda climbing a tree",
+  "A large black and white panda swimming in water",
+  "A large black and white panda lying down in snow",
+  "A large black and white panda looking at the camera",
+  "A large black and white panda eating food",
+  "A large black and white panda sleeping in a cave",
+  "A large black and white panda walking on a log",
+  "A large black and white panda in a snowy landscape"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 1704
+}

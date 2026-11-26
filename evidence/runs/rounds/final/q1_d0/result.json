@@ -1,0 +1,92 @@
+{
+ "weights": "runs/yolo/improve_reference_start1/weights/last.pt",
+ "test": {
+  "bear": 51.55663557923968,
+  "panda": 52.01206990609791,
+  "mean": 51.7843527426688,
+  "ap50": {
+   "bear": 63.9054460540347,
+   "panda": 78.79855647243797
+  },
+  "fa": 33.333333333333336,
+  "fa_n": [
+   113,
+   339
+  ],
+  "fa_by_kind": {
+   "other": [
+    10,
+    13
+   ],
+   "red panda": [
+    43,
+    65
+   ],
+   "raccoon": [
+    18,
+    46
+   ],
+   "skunk": [
+    14,
+    44
+   ],
+   "teddy bear": [
+    11,
+    43
+   ],
+   "cattle": [
+    10,
+    43
+   ],
+   "cat": [
+    4,
+    42
+   ],
+   "dog": [
+    3,
+    43
+   ]
+  },
+  "missed": 22.33676975945017,
+  "missed_n": [
+   65,
+   291
+  ],
+  "missed_by": {
+   "bear": [
+    35,
+    138
+   ],
+   "bear, large": [
+    27,
+    113
+   ],
+   "bear, medium": [
+    8,
+    25
+   ],
+   "panda": [
+    30,
+    153
+   ],
+   "panda, large": [
+    16,
+    113
+   ],
+   "panda, medium": [
+    11,
+    35
+   ],
+   "panda, small": [
+    3,
+    5
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 2,
+   "bear_as_panda": 3
+  }
+ },
+ "state": "finished",
+ "minutes": 0.2105854829152425
+}

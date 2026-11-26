@@ -1,0 +1,127 @@
+# How it works
+
+The README's example in detail: the photo sets, what the agent decides and what the repo does,
+one run step by step with its images, and how each agent was run. The numbers are in the
+README's [Result](../README.md#result) and in [experiment_b.md](experiment_b.md).
+
+## The detector and the photo sets
+
+The detector is YOLO26n, a small YOLO model. Every detector starts from the same base detector,
+which this repo trained for 30 epochs on 10,000 COCO photos of 77 classes, all but Experiment
+A's three, from ImageNet classification weights. COCO's "bear" is one of them, "panda" is not,
+so a little data is enough. Every detector trains with the same fixed recipe, 1000 steps with
+Ultralytics' default settings, on real Open Images V7 photos: 92–96 with a bear or panda and 200
+without, each showing a look-alike. Generated images come on top. Three more photo sets share
+no photo with these or with each other:
+
+| set | photos | with a bear or panda | who sees it |
+|---|---|---|---|
+| D_dev, the dev set | 194 | 90 | the agent: numbers, and image sheets of the mistakes |
+| D_val, the validation set | 380 | 180 | the agent, in rounds: numbers only, to decide when to stop |
+| D_test, the test set | 581 | 242 | no one, until the run is over: the README's [Result](../README.md#result) |
+
+The photos without a bear or panda show look-alike animals: teddy bears, red pandas, raccoons,
+skunks, cattle, dogs and cats. More in [experiment_b.md](experiment_b.md#the-setup).
+
+## What the agent decides, and what the repo does
+
+No code picks the agent's next step: the server only answers tool calls, and the local Qwen loop
+passes messages between the model and the server. Workflow mode is the exception: there fixed
+code runs the loop ([How the agents were run](#how-the-agents-were-run)).
+- **The agent decides:**
+  - what the mistakes are, from the numbers and the image sheets;
+  - what to generate: every caption (the text an image is drawn from), the animal it shows, a
+    box (a bear or panda) or none (a look-alike), and how many images;
+  - which image sets each training uses, when to train and, in free mode, at which training
+    seed: the training's own randomness, such as batch order and augmentation;
+  - when to stop, which model to submit, and what its report says.
+- **The repo does the rest:** it turns each caption into an image with a text-to-image model
+  (Z-Image-Turbo, or FLUX 3 Klein when a bear's or panda's box is given too), checks every
+  image, trains with the fixed recipe, scores D_dev and, in rounds, D_val, keeps the budget,
+  and logs every tool call. After the run it scores D_test.
+- **In rounds,** the server also reports after each training whether the stop rule is met: a
+  round that adds less than 1.5 points of mAP50-95 on D_val and cuts its false alarms by less
+  than 3 points should be the last. Stopping is up to the agent.
+
+## One run, step by step
+
+The images are from Opus 5.5's first free run, taken from its logs. Each column follows one of
+the start model's mistakes: the photo, the images the agent generated for it, and the photo
+again after retraining. Boxes: red is the detector's *bear*, orange its *panda*, green the box
+OWLv2 drew on a generated image. A detector box counts from confidence 0.25, the detector's
+score for it, from 0 to 1.
+
+**1. Find the mistakes.** `evaluate` gives the start model's numbers on D_dev, and
+`show_failures` the photos it gets wrong, with each animal's species.
+
+<table><tr>
+<td width="33%"><img src="../reports/figures/loop/1_raccoon.jpg" width="240" alt="A raccoon photo in a red box"><br>A raccoon, boxed as a <b>bear</b> at 0.83: a false alarm.</td>
+<td width="33%"><img src="../reports/figures/loop/1_skunk.jpg" width="240" alt="A skunk photo in an orange box"><br>A skunk, boxed as a <b>panda</b> at 0.68: a false alarm.</td>
+<td width="33%"><img src="../reports/figures/loop/1_panda.jpg" width="240" alt="A giant panda photo with no box"><br>A giant panda with no box: a miss.</td>
+</tr></table>
+
+**2. Generate images.** `generate_images` takes one caption per image, and Z-Image-Turbo draws
+it. The agent asked for a set of 60 look-alike animals first, then for a set of bears and one of
+pandas. Look-alikes get no box: they teach the detector where there is nothing to find.
+
+<table><tr>
+<td width="33%"><img src="../reports/figures/loop/2_raccoon.jpg" width="240" alt="A generated raccoon in a trash can"><br><i>“A raccoon sitting inside a metal trash can in a city alley”</i></td>
+<td width="33%"><img src="../reports/figures/loop/2_skunk.jpg" width="240" alt="A generated skunk among wildflowers"><br><i>“A skunk with its bushy tail raised among wildflowers”</i></td>
+<td width="33%"><img src="../reports/figures/loop/2_panda.jpg" width="240" alt="A generated giant panda's face"><br><i>“Close-up of a giant panda's face filling the whole frame”</i></td>
+</tr></table>
+
+**3. Check them.** Every image is checked before it can be trained on, and `show_images` shows
+the agent what was kept and what was dropped, with the reason. The first eight runs used the
+check's first version, v1: OWLv2 alone, asked about bear, giant panda and the one subject the
+agent gave the whole set, here “animal”. An image without a box was dropped if OWLv2 scored a
+box higher as a bear or giant panda than as the subject, or did not find the subject.
+
+<table><tr>
+<td width="33%"><img src="../reports/figures/loop/3_panda_kept.jpg" width="240" alt="The generated giant panda in a green box"><br><b>Kept.</b> OWLv2 finds the giant panda; its box (green) becomes the training label.</td>
+<td width="33%"><img src="../reports/figures/loop/3_devil_kept.jpg" width="240" alt="A generated Tasmanian devil with no box"><br><b>Kept</b>, with no box: OWLv2 finds an animal, and no bear or panda.</td>
+<td width="33%"><img src="../reports/figures/loop/3_red_panda_dropped.jpg" width="240" alt="A generated red panda's face with no box"><br><b>Dropped</b>, though it is a red panda: OWLv2 scored it 0.46 as a giant panda and 0.37 as an animal. Asked for a red panda, it scores 0.96, so the current check (below) keeps it.</td>
+</tr></table>
+
+**4. Retrain.** `train` trains the detector again on the real photos, the start set and the
+chosen image sets, with the fixed recipe, and gives its new numbers on D_dev. Here the agent's
+first training, on the photos of step 1:
+
+<table><tr>
+<td width="33%"><img src="../reports/figures/loop/4_raccoon.jpg" width="240" alt="The raccoon photo with no box"><br>No box now (before: <b>bear</b>, 0.83).</td>
+<td width="33%"><img src="../reports/figures/loop/4_skunk.jpg" width="240" alt="The skunk photo with no box"><br>No box now (before: <b>panda</b>, 0.68).</td>
+<td width="33%"><img src="../reports/figures/loop/4_panda.jpg" width="240" alt="The giant panda photo in an orange box"><br>Found: a <b>panda</b> box at 0.78.</td>
+</tr></table>
+
+**Then it repeats, or submits.** The agent generated one more image set and trained three more
+times, then submitted one model with `submit_final`. Outside its tools, the image sets behind
+that model were trained again on three data seeds, at training seed 0 like the control, and
+scored on D_test: the README's [Result](../README.md#result).
+
+**The check in the code now, v2,** gives each look-alike the animal its caption shows. It drops
+the image only if OWLv2 does not find that animal, or if OWLv2 and a local vision-language model
+both see a bear or giant panda in it, so it keeps the red panda above. Qwen's three later runs
+used it ([improve/check.py](../src/agentic_synth/improve/check.py),
+[reports/check.md](../reports/check.md)).
+
+## How the agents were run
+
+The task prompts are in [prompts/](../prompts/), the server settings in [configs/](../configs/).
+- **Opus 5.5 in Claude Code:** one desktop app session per run, with
+  [configs/improve_agent.mcp.json](../configs/improve_agent.mcp.json) (free) or
+  [configs/rounds_agent.mcp.json](../configs/rounds_agent.mcp.json) (rounds), in `auto`
+  permission mode: its tool calls ran without a person approving each one. Claude Code did not
+  block its own tools, such as its shell; only the task did. The runs called only the MCP
+  tools, plus Claude Code's tool for loading their definitions.
+- **Qwen3.5-9B in this repo's own loop**
+  ([qwen_agent.py](../src/agentic_synth/improve/qwen_agent.py)): an MCP client that starts the
+  same server, with the same tools, task and budget. It sees the image sheets through mlx-vlm,
+  which runs vision-language models on Apple's MLX.
+- **Workflow mode** ([workflow.py](../src/agentic_synth/improve/workflow.py)): fixed code drives
+  the same server in rounds. Each round it gives Qwen3.5-9B the numbers and the failure sheets,
+  gets back the round's image sets, generates them and trains. It stops by the stop rule and
+  submits by a rule fixed before the runs.
+- **The server enforces the budget,** from the files each generation and training leaves on
+  disk. A queue gave the GPU to one run at a time.
+- **Cost:** a run took 1.0–2.2 hours, mostly waiting for trainings. Opus 5.5's model ran 4.7–6.8
+  minutes per run, $1.76–2.77 at API prices, on a Claude subscription. Qwen needed at most 8.9
+  GB of memory ([reports/agent_cost.md](../reports/agent_cost.md)).

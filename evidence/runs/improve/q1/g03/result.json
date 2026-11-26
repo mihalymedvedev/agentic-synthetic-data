@@ -1,0 +1,133 @@
+{
+ "n_generated": 30,
+ "n_kept": 0,
+ "dropped": {
+  "OWLv2 does not find the raccoon": 30
+ },
+ "dropped_images": [
+  [
+   "runs/improve/q1/g03/raw/g03_000.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_001.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_002.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_003.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_004.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_005.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_006.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_007.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_008.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_009.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_010.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_011.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_012.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_013.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_014.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_015.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_016.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_017.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_018.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_019.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_020.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_021.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_022.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_023.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_024.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_025.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_026.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_027.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_028.png",
+   "OWLv2 does not find the raccoon"
+  ],
+  [
+   "runs/improve/q1/g03/raw/g03_029.png",
+   "OWLv2 does not find the raccoon"
+  ]
+ ],
+ "kept_list": "runs/improve/q1/g03/kept.txt",
+ "gen_minutes": 10.907666666666668,
+ "state": "finished",
+ "minutes": 11.088735918203989
+}

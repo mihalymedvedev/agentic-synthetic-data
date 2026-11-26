@@ -1,0 +1,13 @@
+{
+ "kind": "generate",
+ "arm": "q2",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1794880673.3303099,
+ "subject": "bear",
+ "n": 60,
+ "mode": "free",
+ "scenes": [],
+ "note": "",
+ "seed": 400
+}

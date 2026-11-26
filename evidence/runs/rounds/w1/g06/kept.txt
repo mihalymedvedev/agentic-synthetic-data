@@ -1,0 +1,3 @@
+runs/rounds/w1/g06/images/g06_000.png
+runs/rounds/w1/g06/images/g06_001.png
+runs/rounds/w1/g06/images/g06_002.png

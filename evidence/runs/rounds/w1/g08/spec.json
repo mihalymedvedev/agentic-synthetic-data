@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "w1",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795608051.219743,
+ "subject": "red panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A red panda in a tree",
+  "A red panda on a log",
+  "A red panda in a zoo enclosure",
+  "A red panda in the snow",
+  "A red panda walking on grass"
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda"
+ ],
+ "note": "workflow round 2",
+ "seed": 1907
+}

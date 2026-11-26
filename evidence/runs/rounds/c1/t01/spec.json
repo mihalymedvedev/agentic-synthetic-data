@@ -1,0 +1,26 @@
+{
+ "kind": "train",
+ "arm": "c1",
+ "job_id": "t01",
+ "charged": true,
+ "started": 1794892002.554214,
+ "sets": [
+  "runs/rounds/c1/g01/kept.txt",
+  "runs/rounds/c1/g02/kept.txt",
+  "runs/rounds/c1/g03/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "Round 1: hard negatives of the look-alike species that cause most false alarms (red panda, raccoon, skunk).",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 1
+}

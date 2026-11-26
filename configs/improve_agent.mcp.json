@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "asd-improve": {
+      "command": "uv",
+      "args": ["run", "--directory", ".", "asd-improve", "--budget-images", "150", "--budget-trainings", "4"]
+    }
+  }
+}

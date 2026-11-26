@@ -1,0 +1,30 @@
+{
+ "state": "finished",
+ "epochs_done": 58,
+ "steps_done": 1508,
+ "train_min": 26.01,
+ "weights": "runs/yolo/tune_agent_r02/weights/last.pt",
+ "dev": {
+  "bear": 56.470425789409276,
+  "panda": 58.947806200693144,
+  "mean": 57.70911599505121,
+  "ap50": {
+   "bear": 76.64176400777764,
+   "panda": 83.08733355312303
+  },
+  "fa": 16.346153846153847,
+  "missed": 20.754716981132077,
+  "p2b": 0.0,
+  "confusion": {
+   "bear_as_bear": 43,
+   "bear_as_panda": 0,
+   "bear_as_missed": 10,
+   "panda_as_bear": 0,
+   "panda_as_panda": 41,
+   "panda_as_missed": 12,
+   "neg_images": 104,
+   "neg_images_with_detection": 17
+  }
+ },
+ "total_min": 26.08
+}

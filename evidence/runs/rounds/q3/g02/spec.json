@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "q3",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795614799.020628,
+ "subject": "raccoon",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A raccoon in a tree",
+  "A raccoon eating trash",
+  "A raccoon at night",
+  "A raccoon in a zoo enclosure",
+  "A raccoon on a fence",
+  "A raccoon near water",
+  "A raccoon walking on grass",
+  "A raccoon in snow",
+  "A raccoon in a hat",
+  "A raccoon on a boat"
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "Negative images with raccoons in varied scenes to teach the model raccoons are NOT bears or pandas",
+ "seed": 1901
+}
