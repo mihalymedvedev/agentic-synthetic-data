@@ -10,8 +10,8 @@ with this repo's absolute path replaced by a relative one. The layout is the sam
 | `runs/improve/q1`, `q2` | B data agent, free: Qwen3.5-9B on the same Mac |
 | `runs/rounds/c1`, `c2` | B data agent in rounds: Claude Code |
 | `runs/rounds/q1`, `q2` | B data agent in rounds: Qwen3.5-9B |
-| `runs/rounds/q3` | B data agent in rounds: Qwen3.5-9B, with the image check v2 |
-| `runs/rounds/w1`, `w2` | B in rounds, workflow mode: fixed code calls the tools, Qwen3.5-9B writes each round's image sets; image check v2 |
+| `runs/rounds/q3`, `q4`, `q5` | B data agent in rounds: Qwen3.5-9B, with the image check v2 |
+| `runs/rounds/w1` to `w4` | B in rounds, workflow mode: fixed code calls the tools, Qwen3.5-9B writes each round's image sets; image check v2 |
 | `runs/tune/agent` | B training supervisor: Claude Code |
 | `runs/tune/random` | the random search with the same step budget |
 | `runs/*/reference` | the start models and the default recipe, scored on the dev splits |
@@ -22,8 +22,8 @@ with this repo's absolute path replaced by a relative one. The layout is the sam
 | `runs/agent` | experiment A: the local planner's logs and both planners' reports |
 
 Run names: `improve/a1` and `a2` are Opus 5.5's free runs 1 and 2, `improve/q1` and `q2` Qwen's;
-`rounds/c1` and `c2` are Opus 5.5's runs in rounds, `rounds/q1`, `q2` and `q3` Qwen's, and
-`rounds/w1` and `w2` the workflow mode's. In `final/`, `<run>_d1` is the run's submitted image
+`rounds/c1` and `c2` are Opus 5.5's runs in rounds, `rounds/q1` to `q5` Qwen's, and
+`rounds/w1` to `w4` the workflow mode's. In `final/`, `<run>_d1` is the run's submitted image
 sets trained on data seed 1 (`_d0`: the agent's own model), and `<run>_t0_d1` the same trained at
 training seed 0.
 
@@ -39,7 +39,10 @@ In each experiment B agent run:
   - For Qwen they come from `agent.jsonl`.
   - In workflow mode, from the workflow's own record (below) and `calls.jsonl`.
 - **`calls.jsonl`**: one line per tool call, as the MCP server received it: `t` (Unix time),
-  `tool`, `args`, `result` (the text the agent got back), `seconds`, `error`.
+  `tool`, `args`, `result` (the text the agent got back), `seconds`, `error`. The server now
+  also marks a call that ended in an exception it did not expect: `error` is true,
+  `unexpected` is true, and `result` is the exception's text, where the agent got only the MCP
+  library's "Error executing tool". No call in these runs is one.
 - **`agent.jsonl`** (Qwen only): the planner's turns, including its thinking, its text and the
   token counts.
 - **`final.json`**: the model the agent submitted. **`report.md`**: its own report; in

@@ -24,16 +24,21 @@ that also boxes look-alike animals. Three studies use the same data:
   - Real training photos: N per class with a bear or panda (N = 10 or 50), less the few that
     the label check (below) removed as toys, costumes, statues or unclear: 92–96 photos at
     N = 50. Plus 200 photos of look-alike animals with neither; on a data seed, every
-    training set gets the same 200.
+    training set gets the same 200. On data seed 2, two more of the N = 50 photos have
+    neither, 202 in all: the label check removed their only box and the photos stayed.
   - D_dev, the dev set: 194 photos, 90 with a bear or panda and 104 without. The agents see it.
   - D_val, the validation set: 380 photos, for the runs in rounds ([below](#in-rounds)).
   - D_test, the test set: 242 photos with 291 bears and pandas, and 339 photos without a bear
     or panda. No agent sees it.
 - **Look-alike animals:** teddy bears, red pandas, raccoons, skunks, cattle, dogs and cats. 13
   of D_test's 339 photos are different: Open Images labelled an animal in them bear or panda,
-  and a check of the labels rejected that (wolverines, otters, seals and the like). In that
-  check, Qwen3.5-9B, a vision-language model, looked at the bear and panda boxes, and a person
-  decided where it disagreed with Open Images.
+  and a check of the labels rejected that (wolverines, otters, seals and the like).
+- **The label check:** Qwen3.5-9B, a vision-language model, answered on all 801 bear and panda
+  boxes of D_test, D_dev and the N = 50 training photos. It disagreed with Open Images on 94.
+  Those 94, and a random 48 of the 707 agreements, were then looked at on review sheets by
+  Claude, a coding assistant, which followed Qwen's answer in 93 of the 94. The check's record,
+  [label_fixes.json](../data/yolo_bears/label_fixes.json), names no review by a person. It
+  removed 49 boxes and dropped 39 photos.
 - **Data seed:** which real training photos a detector gets: three draws, seeds 0, 1 and 2.
   **Training seed:** the training's own randomness, such as batch order and augmentation.
 - **AP:** mAP50-95 × 100, the mean of bear's and panda's AP.
@@ -49,12 +54,12 @@ The photo sets at a glance, for the agents' runs below:
 
 | set | images | with a bear or panda (boxes) | without one | who sees it | used for |
 |---|---|---|---|---|---|
-| real training photos | 292–296 | 92–96 (103–121) | 200 | the training only | every detector |
+| real training photos | 292–296 | 92–96 (103–121) | 200 (202 on data seed 2) | the training only | every detector |
 | the start set, generated | 396 | 396, drawn by FLUX 3 Klein at a given box, then boxed by OWLv2, an open-vocabulary detector | – | the training only | the start model and every detector after it |
 | the agent's image sets, generated | at most 150 per run | the agent's choice | the agent's choice | the agent, as image sheets: grids of small images | its trainings |
 | D_dev, the dev set | 194 | 90 (106) | 104 | the agent: numbers and image sheets | finding the mistakes |
 | D_val, the validation set | 380 | 180 (218) | 200 | the agent, in rounds: numbers only | deciding when to stop, in rounds |
-| D_test, the test set | 581 | 242 (291) | 339 | no one, until the run is over | the [README's Result](../README.md#result) |
+| D_test, the test set | 581 | 242 (291) | 339 | no agent: no MCP tool reaches it | scoring every run: the [README's Result](../README.md#result) |
 
 ## Generated images and look-alikes
 
@@ -65,14 +70,16 @@ Reports: [reports/bears.md](../reports/bears.md) (the start set against real pho
   given box (the box is written into the caption), then boxed by OWLv2, an open-vocabulary
   detector: it boxes what a text query names. 4 of 400 images had no matching OWLv2 box and
   were dropped.
-- **The 136 look-alikes chosen by hand:** seven look-alike animals a person picked, with no box:
-  red panda, raccoon, skunk, cow, teddy bear (a toy), dog and cat. Z-Image-Turbo, a fast
-  text-to-image model, drew them from captions alone, in the same eight settings as the
-  generated bears and pandas (a zoo enclosure, a forest clearing, a snowy slope, ...). OWLv2
-  checked each one: an image was dropped if OWLv2 called anything in it a bear or giant panda,
-  or did not find the image's own animal. For red pandas only a bear counted, since OWLv2
-  scores red pandas higher as giant pandas. 4 of 140 were dropped, and the kept ones were also
-  looked at by eye.
+- **The 136 look-alikes chosen by hand:** seven kinds of look-alike, with no box: red panda,
+  raccoon, skunk, cow, teddy bear (a toy), dog and cat. They are the seven Open Images classes
+  that D_test's photos without a bear or panda were drawn from
+  ([data/bears.py](../src/agentic_synth/data/bears.py)), so this set matches the test set's
+  look-alikes by construction. Z-Image-Turbo, a fast text-to-image model, drew them from
+  captions alone, in the same eight settings as the generated bears and pandas (a zoo
+  enclosure, a forest clearing, a snowy slope, ...). OWLv2 checked each one: an image was
+  dropped if OWLv2 called anything in it a bear or giant panda, or did not find the image's own
+  animal. For red pandas only a bear counted, since OWLv2 scores red pandas higher as giant
+  pandas. 4 of 140 were dropped, and the kept ones were also looked at on contact sheets.
 - **The control:** 136 more bears and pandas, drawn by Z-Image-Turbo in the same settings and
   boxed by OWLv2, so that both get the same number of images.
 
@@ -131,9 +138,9 @@ photos per class and S (AP 52.2 above). It works through an MCP (Model Context P
 `asd-improve`, which any MCP client can drive. Two agents ran the task: Opus 5.5 in Claude Code
 (Anthropic's agent app), and Qwen3.5-9B on the same Mac as everything else. Each ran it twice
 in free mode, with the whole budget to use in any order, and twice in rounds
-([below](#in-rounds)). Later, Qwen3.5-9B ran in rounds once more, and twice in workflow mode,
-where fixed code runs the rounds and the model only writes each round's image sets
-([below](#in-rounds-workflow-mode)).
+([below](#in-rounds)). Later, with the image check v2, Qwen3.5-9B ran in rounds three more
+times, and four times in workflow mode, where fixed code runs the rounds and the model only
+writes each round's image sets ([below](#in-rounds-workflow-mode)).
 
 The chart shows every run's false alarms on D_test at equal recall: the share of photos
 without a bear or panda that still get a box, with each detector's threshold set so that it
@@ -141,15 +148,15 @@ finds as many bears and pandas as the control finds at 0.25, 79% of them. † an
 explained under the README's [Result](../README.md#result) table.
 
 ```mermaid
-%%{init: {"xyChart": {"height": 630, "yAxis": {"showLabel": false, "showTick": false, "showAxisLine": false}}, "themeVariables": {"xyChart": {"plotColorPalette": "#868e96, #d55e00, #009e73, #0072b2"}}}}%%
+%%{init: {"xyChart": {"height": 810, "yAxis": {"showLabel": false, "showTick": false, "showAxisLine": false}}, "themeVariables": {"xyChart": {"plotColorPalette": "#868e96, #d55e00, #009e73, #0072b2"}}}}%%
 xychart-beta horizontal
     title "False alarms on D_test, at equal recall"
-    x-axis ["start model: 32%", "control, 136 more bears and pandas: 30%", "Qwen, run 1 (start model): 32%", "Qwen, run 2 †: 18%", "Qwen in rounds, run 1 (start model): 32%", "Qwen in rounds, run 2: 24%", "Qwen in rounds, run 3 ‡: 24%", "Qwen in workflow mode, run 1 ‡: 18%", "Qwen in workflow mode, run 2 ‡: 20%", "Opus 5.5, run 1: 20%", "Opus 5.5, run 2: 19%", "Opus 5.5 in rounds, run 1: 17%", "Opus 5.5 in rounds, run 2: 20%", "136 look-alikes chosen by hand: 20%"]
+    x-axis ["start model: 32%", "control, 136 more bears and pandas: 30%", "Qwen, run 1 (start model): 32%", "Qwen, run 2 †: 18%", "Qwen in rounds, run 1 (start model): 32%", "Qwen in rounds, run 2: 24%", "Qwen in rounds, run 3 ‡: 24%", "Qwen in rounds, run 4 ‡: 21%", "Qwen in rounds, run 5 ‡: 29%", "Qwen in workflow mode, run 1 ‡: 18%", "Qwen in workflow mode, run 2 ‡: 20%", "Qwen in workflow mode, run 3 ‡: 21%", "Qwen in workflow mode, run 4 ‡: 22%", "Opus 5.5, run 1: 20%", "Opus 5.5, run 2: 19%", "Opus 5.5 in rounds, run 1: 17%", "Opus 5.5 in rounds, run 2: 20%", "136 look-alikes chosen by hand: 20%"]
     y-axis "share of photos without a bear or panda that get a box" 0 --> 35
-    bar [31.7, 30.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20.1]
-    bar [0, 0, 31.7, 18.4, 31.7, 24.1, 24.2, 0, 0, 0, 0, 0, 0, 0]
-    bar [0, 0, 0, 0, 0, 0, 0, 18.0, 19.7, 0, 0, 0, 0, 0]
-    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 20.3, 19.5, 17.2, 20.2, 0]
+    bar [31.7, 30.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20.1]
+    bar [0, 0, 31.7, 18.4, 31.7, 24.1, 24.2, 20.6, 28.9, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 18.0, 19.7, 21.3, 22.3, 0, 0, 0, 0, 0]
+    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20.3, 19.5, 17.2, 20.2, 0]
 ```
 
 ### The task and the tools
@@ -189,7 +196,11 @@ and none saw another's work.
 - **Scoring:** outside the agent's tools. The image sets behind the submitted model were trained
   again on data seeds 1 and 2, and the three models were scored on D_test.
 - **Success, fixed before the runs:** fewer false alarms than the control, on average and on at
-  least 2 of 3 data seeds, with mean AP at most 1 point below the control's.
+  least 2 of 3 data seeds, with mean AP at most 1 point below the control's. The false alarms
+  are the ones at confidence 0.25, not at equal recall. The git history cannot show that the
+  rule came first: the repo's first commit was made after 11 of the 15 runs. It has the rule,
+  and it predates the last four runs, q4, w3, q5 and w4
+  ([below](#in-rounds-workflow-mode)).
 
 ```mermaid
 flowchart TD
@@ -219,7 +230,10 @@ follows run 1, with images from its logs.
 
 Every row is trained at training seed 0. Both runs submitted models trained at training seed 1:
 run 1 58.2 (56.7–58.9), run 2 59.6 (59.4–59.8). The table shows their image sets trained again
-at seed 0, so that they differ from the control only in the data.
+at seed 0, so that they differ from the control only in the data. The success verdicts listed
+in [reports/improve.md](../reports/improve.md) are for the submitted seed-1 models: false
+alarms −9.6 and −5.2 points against the control, AP +2.1 and +3.6. Its training-seed check has
+the seed-0 numbers, which the text below uses: by them both runs meet the rule too.
 
 Report: [reports/improve.md](../reports/improve.md), with each run's own report
 ([run 1](../reports/improve_a1_report.md), [run 2](../reports/improve_a2_report.md)).
@@ -313,7 +327,7 @@ the original model 23%.
 
 - **Run 2 passed the success rule** with its original models: 8.8 points fewer false alarms
   than the control (lower on all 3 data seeds), AP +2.0, at the control's training seed. The
-  retrain passes too: AP +1.4, false alarms lower on all 3 data seeds. Run 1 did not pass.
+  retrain passes too: AP +1.3, false alarms lower on all 3 data seeds. Run 1 did not pass.
 - **Both runs found the red pandas.** Each opened the false-alarm sheet on its third call and
   named red pandas as the main problem. Run 2 asked for "red panda" by name, with captions such
   as "a red panda in a tree", and the check kept 28 of 30. Red-panda false alarms on D_test fell
@@ -445,10 +459,10 @@ Report: [reports/rounds.md](../reports/rounds.md), with each run's own report (O
 Does the local model do better when it only plans the images, and fixed code runs the loop?
 Workflow mode keeps the rounds setup above, the same task text, tools, budget, D_val, stop rule
 and scoring, and replaces the agent's loop with fixed code
-([workflow.py](../src/agentic_synth/improve/workflow.py)). It ran twice, after the runs above.
-Between the two, one more run of Qwen as the agent in rounds, q3, ran for comparison: the same
-prompt and tools as Qwen's runs above, launched the same way. All three used the image check v2
-([reports/check.md](../reports/check.md)); the runs above used v1.
+([workflow.py](../src/agentic_synth/improve/workflow.py)). It ran four times, after the runs
+above. Three more runs of Qwen as the agent in rounds, q3, q4 and q5, ran between them for
+comparison: the same prompt and tools as Qwen's runs above, launched the same way. All seven
+used the image check v2 ([reports/check.md](../reports/check.md)); the runs above used v1.
 - **A round, in a fixed order:**
   1. The code scores the current model on D_dev (`evaluate`) and takes its three failure sheets
      (`show_failures`: false alarms, misses, bear and panda mix-ups).
@@ -461,10 +475,18 @@ prompt and tools as Qwen's runs above, launched the same way. All three used the
      the server's D_val report.
 - **Stop and submit:** the code stops when the server's stop rule is met, or after 5 rounds. It
   submits the round with the fewest D_val false alarms among the rounds whose D_val AP is at most
-  1 point below the start model's. This rule was fixed before the first run. q3, like Qwen's runs
-  above, decided both itself.
-- **Seeds:** q3 used the same generation seeds as workflow run 1, with its own captions; run 2
-  used seeds of its own. The planner samples at temperature 0.6, so a second run is a new draw.
+  1 point below the start model's. This rule was fixed before the first run; as with the
+  success rule, the git history shows that only for workflow runs 3 and 4, which the repo's
+  first commit predates. The agent runs, like Qwen's runs above, decided both themselves.
+- **Seeds:** each agent run used the same generation seed numbers as one workflow run: q3 as
+  workflow run 1, q4 as run 3 and q5 as run 4. Run 2 used seeds of its own. q3 and workflow run
+  1 were given no seeds of their own, so both ran on the default, seed base 900; the two later
+  pairs were set up as pairs. Only the numbers are shared. A run's image sets get the seed base
+  plus 0, 1, 2 and so on, and the two runs of a pair asked for different sets at them, with
+  other subjects, counts and captions: at the first shared seed, workflow run 3 asked for 15
+  look-alikes of 13 kinds and q4 for 30 red pandas. One request is the same in both runs of a
+  pair: the first raccoon of workflow run 1 and of q3, "A raccoon in a tree". So the pairing
+  controls little. The planner samples at temperature 0.6, so a second run is a new draw.
 
 | run, round | generated images in the training | D_val AP | D_val false alarms | stop rule |
 |---|---|---|---|---|
@@ -474,8 +496,17 @@ prompt and tools as Qwen's runs above, launched the same way. All three used the
 | workflow run 1, round 3 | 83 | 54.8 | 13.5% | met |
 | workflow run 2, round 1 (submitted) | 30 | 54.6 | 14.5% | not met |
 | workflow run 2, round 2 | 58 | 55.8 | 17.0% | met |
+| workflow run 3, round 1 | 30 | 51.3 | 16.5% | not met |
+| workflow run 3, round 2 (submitted) | 55 | 52.3 | 12.5% | not met |
+| workflow run 3, round 3 | 84 | 55.4 | 14.0% | not met |
+| workflow run 3, round 4 | 112 | 55.1 | 15.0% | met |
+| workflow run 4, round 1 | 30 | 54.4 | 16.0% | not met |
+| workflow run 4, round 2 (submitted) | 60 | 55.2 | 14.0% | met |
 | Qwen run 3, round 1 (submitted) | 25 | 56.0 | 15.5% | not met |
 | Qwen run 3, round 2 | 40 | 55.4 | 20.0% | met |
+| Qwen run 4, round 1 (submitted) | 30 | 54.1 | 17.5% | not met |
+| Qwen run 4, round 2 | 60 | 53.8 | 17.0% | met |
+| Qwen run 5, round 1 (submitted) | 30 | 53.2 | 20.0% | met |
 
 | D_test, mean of 3 data seeds | AP | false alarms at 0.25 | missed |
 |---|---|---|---|
@@ -483,31 +514,57 @@ prompt and tools as Qwen's runs above, launched the same way. All three used the
 | + the 136 look-alikes chosen by hand | 56.1 (54.7–56.9) | 20% | 21% |
 | + workflow run 1's 59 images | 56.4 (55.5–57.5) | 19% | 21% |
 | + workflow run 2's 30 images | 56.3 (55.0–58.3) | 20% | 21% |
+| + workflow run 3's 55 images | 55.0 (53.4–57.9) | 22% | 21% |
+| + workflow run 4's 60 images | 55.8 (55.3–56.7) | 23% | 22% |
 | + Qwen run 3's 25 images | 54.4 (52.7–55.6) | 25% | 21% |
+| + Qwen run 4's 30 images | 56.4 (55.2–57.3) | 22% | 21% |
+| + Qwen run 5's 30 images | 53.6 (50.7–56.4) | 29% | 21% |
 
-- **Workflow mode met the success rule in both runs.** Run 1 cut false alarms by 12.7 points
-  against the control and run 2 by 11.4, lower on all 3 data seeds for both, at 0.4 and 0.3 AP
-  above it. At equal recall they have 18% and 20% false alarms, against the control's 30%
+- **Workflow mode met the success rule in all four runs.** Against the control, false alarms
+  fell by 12.7, 11.4, 9.3 and 8.8 points, lower on all 3 data seeds in every run, at +0.4,
+  +0.3, −1.0 and −0.2 AP. Run 3 passed only just: its AP was 0.98 below the control's, inside
+  the rule's 1-point margin by 0.02. The training seed alone moves AP by 0.6 on average and
+  by up to 1.6, so another training seed could have put it on either side. At equal recall the
+  four have 18%, 20%, 21% and 22% false alarms, against the control's 30%
   ([matched_recall.md](../reports/matched_recall.md)).
-- **Qwen as the agent, with the same check, did not.** q3 cut false alarms by 6.9 points, lower
-  on all 3 data seeds, but its AP was 1.7 below the control's, past the rule's 1-point margin.
-  Most of that gap is data seed 1: 52.7 against 57.1.
-- **The check's version explains little of the difference.** In Qwen's runs above, v1 dropped
-  almost nothing: none of run 1's 60 images and 1 of run 2's 75. v2 dropped none of these three
-  runs' images: 83 in workflow run 1, 58 in run 2 and 40 in q3.
-- **q3 stopped and submitted as the workflow would have.** Its stop rule was met after round 2,
-  and it submitted round 1, the round the workflow's submit rule picks. So the difference is in
-  the images the runs asked for:
-  - Workflow run 1 asked for look-alikes of 4 or 5 kinds in every round, red pandas each time.
-    Its submitted model has 39 look-alikes, 10 of them red pandas, and 20 bears and pandas.
-  - Workflow run 2 submitted its first round: 10 red pandas and 10 raccoons with no box, and 10
-    bears.
+- **Qwen as the agent, with the same check, met it once in three runs.**
+  - q4 cut false alarms by 9.7 points, lower on all 3 data seeds, at 0.4 AP above the control:
+    a success.
+  - q3 cut them by 6.9 points, lower on all 3 data seeds, but its AP was 1.7 below the
+    control's, past the rule's 1-point margin. Most of that gap is data seed 1: 52.7 against
+    57.1.
+  - q5 cut them by 2.3 points, lower on 2 of 3 data seeds, at 2.5 AP below the control.
+  - In the three pairs with the same seed numbers, the workflow run met the rule every time,
+    the agent run once: q4, whose pair, workflow run 3, met it too. The pairs share little but
+    the numbers (Seeds, above), so this is not a paired comparison of like with like.
+  - At equal recall the two groups overlap: q3, q4 and q5 have 24.2%, 20.6% and 28.9% false
+    alarms, the workflow runs 18.0%, 19.7%, 21.3% and 22.3%. q4 is below workflow runs 3 and 4.
+- **The check's version is an unlikely cause of the difference.** Both groups used v2, and it
+  dropped 1 image in these seven runs, one of workflow run 3's 113. In Qwen's runs above, v1
+  had dropped almost nothing either: none of run 1's 60 images and 1 of run 2's 75.
+- **The stop and submit decisions are an unlikely cause too.** All three agent runs stopped
+  when the stop rule was first met, as the workflow does. q3 and q5 submitted the round the
+  workflow's rule picks. q4 submitted round 1, where the rule would have picked round 2 (17.0%
+  D_val false alarms against 17.5%), and it met the success rule anyway.
+- **What differs visibly is the images the runs asked for.** That this is the cause is a
+  hypothesis: seven runs cannot separate it from chance (Caveats, below).
+  - The workflow runs asked for look-alikes in every round, and for red pandas in 10 of their
+    11 rounds. Run 1's submitted model has 39 look-alikes, 10 of them red pandas, and 20 bears
+    and pandas. Run 2 submitted its first round: 10 red pandas and 10 raccoons with no box,
+    and 10 bears. Run 3's submitted model has 30 look-alikes and 25 bears and pandas; run 4's
+    has 40 look-alikes (20 red pandas, 10 raccoons, 10 skunks) and 20 bears.
   - q3 asked for 15 pandas and 10 raccoons in round 1, and 15 bears in round 2. It asked for no
     red pandas, though its own report lists them at 71% false alarms on D_dev, the highest of any
     species, and says its pandas were meant "to reduce red panda confusion"
     ([its report](../reports/rounds_q3_report.md)).
-  - Red-panda false alarms on D_test: 27% for both workflow runs, 45% for q3 and 64% for the
-    control.
+  - q4 asked for 30 red pandas with no box in round 1, and 30 bears in round 2. It submitted
+    round 1: red pandas only.
+  - q5 asked for 15 bears and 15 pandas, then for raccoons, when the round's 30 images were
+    already used; the server refused them. The stop rule was met after that round, and q5
+    stopped. Its own report calls the red pandas "the most critical issue" and lists red pandas
+    with no box as the next thing to try ([its report](../reports/rounds_q5_report.md)).
+  - Red-panda false alarms on D_test: 27%, 27%, 34% and 32% for the four workflow runs, 45%,
+    24% and 53% for q3, q4 and q5, and 64% for the control.
 - **A planning error that no check caught.** In workflow run 2's second round, Qwen asked for red
   pandas twice: 7 as look-alikes with no box, and 7 as pandas, with captions such as "A red panda
   in a forest". The plan check tests a look-alike's captions for its animal's name, not a bear's
@@ -516,31 +573,38 @@ prompt and tools as Qwen's runs above, launched the same way. All three used the
   false alarms rose from 14.5% to 17.0%, though not on red pandas (11 of 32 in both rounds), and
   the stop rule ended the run. Round 1 was submitted, so the D_test results above do not include
   these images.
-- **Against Opus 5.5 in rounds:** at 0.25 the workflow runs have fewer false alarms (19% and 20%,
-  against 22% for both Opus 5.5 runs), at equal recall about as many (18% and 20%, against 17%
-  and 20%), and less AP than Opus 5.5's run 1 (56.4 and 56.3, against 59.2 and 55.6). Opus 5.5's
-  runs used v1, which dropped some of their look-alikes. Trained again with the look-alikes v2
-  keeps, they reach 17.9% and 19.6% false alarms at 0.25, at 59.9 and 56.3 AP
+- **Against Opus 5.5 in rounds:** at 0.25 the workflow runs have about as many false alarms
+  (19–23%, against 22% for both Opus 5.5 runs), at equal recall about as many or a little more
+  (18–22%, against 17% and 20%), and less AP than Opus 5.5's run 1 (55.0–56.4, against 59.2 and
+  55.6). Opus 5.5's runs used v1, which dropped some of their look-alikes. Trained again with the
+  look-alikes v2 keeps, they reach 17.9% and 19.6% false alarms at 0.25, at 59.9 and 56.3 AP
   ([check.md](../reports/check.md#retrained-with-the-look-alikes-v2-keeps)). That retrain
   re-checks Opus 5.5's own images; it is not a new run.
-- **Caveats.** Two workflow runs and one agent run with v2. Whether the difference comes from the
-  narrower planning task (one prompt with the round's numbers and sheets, and only the image sets
-  to decide), from the plan check, or from chance, these runs cannot tell apart.
+- **Caveats.** Four workflow runs and three agent runs with v2. If the mode made no difference,
+  a split at least as uneven as 4 of 4 against 1 of 3 would come up about 1 time in 7 (Fisher's
+  exact test, one-sided). One of the four passes was by 0.02 points of AP, within the noise of
+  one training seed. Whether the difference comes from the narrower planning task (one prompt
+  with the round's numbers and sheets, and only the image sets to decide), from the plan
+  check, or from chance, these runs cannot tell apart.
 
-Report: [reports/rounds.md](../reports/rounds.md), with q3's own report
-([rounds_q3_report.md](../reports/rounds_q3_report.md)). The workflow's record of each round,
-the prompt's text, the planner's answers and its plan, is in `evidence/runs/rounds/w1/workflow/`
-and `w2/workflow/`.
+Report: [reports/rounds.md](../reports/rounds.md), with the agent runs' own reports
+([q3](../reports/rounds_q3_report.md), [q4](../reports/rounds_q4_report.md),
+[q5](../reports/rounds_q5_report.md)). The workflow's record of each round, the prompt's text,
+the planner's answers and its plan, is in `evidence/runs/rounds/w1/workflow/` to
+`w4/workflow/`.
 
 ### Limitations in detail
 
 The README lists the main ones in one line each.
 - **The tools and the client.** The image sheets wrote each false alarm's species under it, and
   `evaluate` counted the false alarms per species. Only the task kept the Opus 5.5 runs to the
-  MCP tools: Claude Code did not block its own tools. Opus 5.5's planning runs in Experiment A
-  also used Claude Code's `Bash`, `Read`, `Write` or `Edit`.
+  MCP tools: Claude Code did not block its own tools. Its shell and file tools can read files
+  on the Mac, D_test's photos and labels among them. Each of the four sessions' manifests in
+  [evidence/](../evidence/README.md) lists every tool the session called: the `asd-improve`
+  tools, and one `ToolSearch`. Opus 5.5's planning runs in Experiment A also used Claude
+  Code's `Bash`, `Read`, `Write` or `Edit`.
 - **The first eight runs' image check (v1) dropped good look-alikes:** 111 of the 208 the Opus
-  5.5 runs generated; by eye, none shows a bear or panda.
+  5.5 runs generated; looked at on contact sheets, none shows a bear or panda.
   - 104 were asked for as "animal" or "look-alike animal". OWLv2 then saw a bear or giant panda
     in red pandas, wolverines and lemurs, or did not find an "animal".
   - Opus 5.5's first free run then left out red pandas, skunk close-ups and badgers, "which the
@@ -563,9 +627,25 @@ The README lists the main ones in one line each.
   of the start model, at training seed 1, with a repeat of the same training. The code now keeps
   the two modes' files apart and never trains over another run's model.
 - **The look-alikes chosen by hand were checked differently from v1:** for red pandas, OWLv2's
-  "giant panda" boxes were ignored, and the kept ones were also looked at by eye
+  "giant panda" boxes were ignored, and the kept ones were also looked at on contact sheets
   ([above](#generated-images-and-look-alikes), [scripts/bears_run.py](../scripts/bears_run.py)).
-- **D_val's labels** have not been checked by hand.
+- **D_test was looked at before the runs, and reused.**
+  - The label check ([scripts/bears_label_check.py](../scripts/bears_label_check.py)) began with
+    a look at D_test, and it changed D_test most: 42 of the 49 boxes it removed are on D_test
+    photos, 4 on D_dev and 3 on training photos. It also dropped 39 photos as toys, costumes,
+    statues or unclear: 19 of D_test's, 6 of D_dev's and 14 training photos.
+  - A vision-language model and a coding assistant made that check, and its record names no
+    review by a person ([The setup](#the-setup)).
+  - The same D_test scored every study on this page and every agent run. The image check v2 and
+    workflow mode were designed after the earlier runs' D_test results, so D_test is not a fresh
+    test set for the seven runs that used them.
+  - No agent saw D_test: no MCP tool reaches it, and the scoring runs outside the agent.
+    Claude Code's own shell and file tools could have reached it, and the Opus 5.5 sessions
+    did not call them (the first limitation above).
+- **D_val's labels** have not been checked: D_val was built after the label check, from other
+  photos, and the check was not run on it.
+- **The data seeds share photos:** any two of the three draws of real training photos have 12–14
+  of their 292–296 photos in common, so the three data seeds are not independent samples.
 - **Mac only:** latency is measured on a Mac.
 
 ### Next

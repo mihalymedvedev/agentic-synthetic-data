@@ -1,0 +1,73 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 15,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a bamboo forest",
+    "A red panda sleeping on a rock",
+    "A raccoon in a tree",
+    "A raccoon on a street",
+    "A skunk walking on grass",
+    "A dog in a park",
+    "A cattle in a field",
+    "A cat in a house",
+    "A squirrel in a tree",
+    "A fox in the woods",
+    "A wolf in the snow",
+    "A rabbit in the grass",
+    "A bird in a nest",
+    "A otter swimming in a river",
+    "A teddy bear in a toy store"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "raccoon",
+    "raccoon",
+    "skunk",
+    "dog",
+    "cattle",
+    "cat",
+    "squirrel",
+    "fox",
+    "wolf",
+    "rabbit",
+    "bird",
+    "otter",
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear on ice",
+    "A brown bear in a cave",
+    "A black bear in a forest",
+    "A bear swimming in a river",
+    "A bear eating honey",
+    "A bear looking at the camera",
+    "A bear in a dense forest",
+    "A bear on a rock",
+    "A bear in the grass",
+    "A bear in the water"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo",
+    "A giant panda climbing a tree",
+    "A giant panda walking on a log",
+    "A giant panda in a zoo enclosure",
+    "A giant panda in a grassy area"
+   ]
+  }
+ ],
+ "reason": "The start0 model has high false alarm rates on red panda (71%), raccoon (43%), and other (100%). This set generates negative examples (subject: other) for these animals to reduce false alarms, and positive examples (subject: bear, panda) in diverse settings to improve detection, specifically targeting the missed large bears and medium pandas."
+}

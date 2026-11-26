@@ -80,11 +80,11 @@ Pre-registered success: fewer look-alike false alarms than the control on averag
 
 ## Training seed check
 
-The start set and the control were trained at training seed 0. An agent's D_test result uses the training seed of the model it submitted.
+The start set and the control were trained at training seed 0. An agent's D_test result uses the training seed of the model it submitted, and so do the verdicts above: a1 and a2 submitted models trained at seed 1. Their sets at seed 0 follow, with the same rule.
 
 - The start set alone at training seed 1 (q1 submitted start1, no sets): AP 54.1 (51.9 … 55.4), against 52.2 (50.9 … 54.6) at seed 0: +1.8 (+0.2 … +4.1) from the training seed alone.
-- a1's sets at training seed 0, against the control (seed 0): false alarms -9.4 (-13.9 … -6.2), AP +1.9 (+0.2 … +3.1).
-- a2's sets at training seed 0, against the control (seed 0): false alarms -4.7 (-6.2 … -3.2), AP +4.1 (+2.7 … +5.2).
+- a1's sets at training seed 0, against the control (seed 0): false alarms -9.4 (-13.9 … -6.2), AP +1.9 (+0.2 … +3.1): success by the rule.
+- a2's sets at training seed 0, against the control (seed 0): false alarms -4.7 (-6.2 … -3.2), AP +4.1 (+2.7 … +5.2): success by the rule.
 
 | training set | seeds | AP | look-alikes with a detection, % | missed, % |
 |---|---|---|---|---|

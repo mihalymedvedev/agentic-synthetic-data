@@ -15,6 +15,7 @@ tool calls: the server writes to the same file while a tool runs.
 Usage:
   uv run asd-agent --planner local --class "fire hydrant" --minutes 240 --images 120 --trainings 3
   uv run asd-agent --planner claude ...     # needs ANTHROPIC_API_KEY or an `ant auth login` profile
+                                            # and `uv pip install anthropic` (not in uv.lock)
 """
 
 from __future__ import annotations

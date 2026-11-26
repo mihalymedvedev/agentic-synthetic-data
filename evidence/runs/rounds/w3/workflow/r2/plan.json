@@ -1,0 +1,74 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "red panda in forest",
+    "red panda in zoo",
+    "red panda close up",
+    "red panda eating bamboo",
+    "red panda walking"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "skunk in grass",
+    "skunk in wood",
+    "skunk close up",
+    "skunk eating",
+    "skunk walking"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "raccoon in forest",
+    "raccoon on log",
+    "raccoon close up",
+    "raccoon eating",
+    "raccoon walking"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "bear in snow",
+    "bear in forest",
+    "bear close up",
+    "bear eating",
+    "bear walking"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "panda in zoo",
+    "panda in forest",
+    "panda close up",
+    "panda eating",
+    "panda walking"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarms (16.5%) on D_val, mainly due to red panda, skunk, and raccoon. I will generate negative images of these animals to reduce false alarms, and positive images of large bears and medium pandas to improve recall."
+}

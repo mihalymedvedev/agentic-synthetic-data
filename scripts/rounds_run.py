@@ -37,9 +37,9 @@ from agentic_synth.improve.jobs import IMPROVE_DIR, ITERS, Arm  # noqa: E402
 from agentic_synth.improve.server import STOP_AP, STOP_FA  # noqa: E402
 
 ROOT = RUNS_DIR / "rounds"
-AGENTS = ("c1", "c2", "q1", "q2", "q3", "w1", "w2")
+AGENTS = ("c1", "c2", "q1", "q2", "q3", "q4", "q5", "w1", "w2", "w3", "w4")
 ROUND_TEST = ("c1", "c2", "q1", "q2")  # every round's model also scored on D_test (roundtest)
-CHECK_V2 = ("q3", "w1", "w2")  # these runs' images went through the image check v2, the rest v1
+CHECK_V2 = ("q3", "q4", "q5", "w1", "w2", "w3", "w4")  # image check v2; the rest used v1
 MODEL = {"c": "Claude Code, Opus 5.5", "q": "Qwen3.5-9B, local",
          "w": "workflow mode, Qwen3.5-9B plans"}  # fmt: skip
 SPLITS = ["dev", "val"]
@@ -66,7 +66,8 @@ def step_final(name: str) -> None:
     src = Arm("reference" if fin["model"].startswith("start") else name, ROOT).job(fin["model"])
     out = Arm("final", ROOT)
     ir.ensure(out, f"{name}_d0", "analyze", {"weights": src.result["weights"],
-                                             "eval_splits": ["test"], "data_seed": 0})  # fmt: skip
+                                             "eval_splits": ["test"], "data_seed": 0},
+              model_of=src)  # fmt: skip
     for ds in ir.SEEDS[1:]:
         ir.ensure(out, f"{name}_d{ds}", "train", {
             "sets": fin["sets"], "set_ids": fin["set_ids"], "data_seed": ds,
@@ -83,9 +84,10 @@ def step_roundtest() -> None:
         if not f.exists():
             continue
         for r in json.loads(f.read_text()).get("rounds", []):
-            w = Arm(name, ROOT).job(r["model"]).result["weights"]
+            src = Arm(name, ROOT).job(r["model"])
             ir.ensure(out, f"{name}_{r['model']}", "analyze",
-                      {"weights": w, "eval_splits": ["test"], "data_seed": 0})  # fmt: skip
+                      {"weights": src.result["weights"], "eval_splits": ["test"], "data_seed": 0},
+                      model_of=src)  # fmt: skip
 
 
 def round_test(job_id: str) -> dict | None:
@@ -201,11 +203,13 @@ def step_report() -> None:
              "it saw the new model on D_val, a second split "
              f"it never sees images of, and the stop rule: a round that adds less than "
              f"+{STOP_AP:g} AP on D_val and cuts its false alarms by less than {STOP_FA:g} points "
-             "is the last. At most 5 rounds (150 images). c1, c2: Claude Code sessions; q1, q2, "
-             "q3: Qwen3.5-9B running locally. w1, w2: workflow mode, in which fixed code "
+             "is the last. At most 5 rounds (150 images). c1, c2: Claude Code sessions; q1 to "
+             "q5: Qwen3.5-9B running locally. w1 to w4: workflow mode, in which fixed code "
              "([workflow.py](../src/agentic_synth/improve/workflow.py)) calls the tools in this "
              "order and Qwen3.5-9B only writes each round's image sets. c1 to q2 used the image "
-             "check v1, q3, w1 and w2 the check v2 ([check.md](check.md)). The submitted image "
+             "check v1, q3 to q5 and w1 to w4 the check v2 ([check.md](check.md)). q4 and w3 "
+             "used the same generation seeds, and so did q5 and w4; q3 and w1 did too, both on "
+             "the default seed base, 900. The submitted image "
              "sets were retrained on data seeds 1 and 2 and scored on D_test, as in "
              "[improve.md](improve.md).", ""]  # fmt: skip
     verdicts = []
@@ -260,7 +264,7 @@ def step_report() -> None:
         if len(by) == 3:
             dfa = [by[ds]["fa"] - ctrl[ds]["fa"] for ds in ir.SEEDS]
             dap = sum(by[ds]["mean"] - ctrl[ds]["mean"] for ds in ir.SEEDS) / 3
-            ok = sum(dfa) / 3 < 0 and sum(x < 0 for x in dfa) >= 2 and dap >= -1
+            ok = analysis.success(dfa, dap)
             verdicts.append(f"- **{name}: {'success' if ok else 'no success'}** by the "
                             f"rule fixed before the runs. Against the control: false alarms "
                             f"{ir.agg(dfa, True)}, AP {dap:+.1f}.")  # fmt: skip

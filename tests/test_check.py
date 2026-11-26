@@ -47,6 +47,12 @@ def test_caption_problem():
     assert "group" in check.caption_problem("an animal in a tree", "animal")
     assert "does not name" in check.caption_problem("in a tree", "red panda")
     assert "empty" in check.caption_problem("a raccoon", " ")
+    # a bear or panda has a box: named as the animal of an image with none, v2 would keep it
+    for animal in ("bear", "Bear", "pandas", "Giant Panda", "polar bears", "grizzly"):
+        assert "is a bear or panda" in check.caption_problem(f"A {animal} by a river", animal)
+    assert check.v2([(0.9, 0.1, 0.9)], "Bear", lambda: 1.0) is None  # why: the scores are equal
+    for animal in ("red panda", "teddy bear", "teddy bears", "koala"):  # look-alikes
+        assert check.caption_problem(f"A {animal} on a branch", animal) is None
 
 
 def test_animal_of_follows_the_captions():

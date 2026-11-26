@@ -10,7 +10,8 @@ drew on a generated image, which became that image's training label.
    and a giant panda (set g03);
 3. check them: the panda, kept with OWLv2's box as its label; a Tasmanian devil, kept with no box;
    a red panda, dropped because OWLv2 saw a bear or giant panda in it. That was check v1, which
-   every run used. Check v2, in the code now, keeps it (scripts/check_eval.py);
+   a1 and the other seven early runs used. Check v2, which the seven later runs used and the
+   code has now, keeps it (scripts/check_eval.py);
 4. retrain: the photos of step 1 under the agent's first retrained model (t01, at the start
    model's training seed): no box on the look-alikes, and the panda found.
 

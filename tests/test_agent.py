@@ -167,6 +167,15 @@ def test_claude_planner_keeps_the_raw_content_and_counts_cost():
     assert p.step().stop == "end_turn"
 
 
+def test_claude_planner_without_the_sdk_says_how_to_get_it(monkeypatch):
+    import sys
+
+    # the anthropic package is in neither the agent extra nor uv.lock (pyproject.toml)
+    monkeypatch.setitem(sys.modules, "anthropic", None)  # as if it were not installed
+    with pytest.raises(ImportError, match="needs the anthropic package.*uv pip install anthropic"):
+        ClaudePlanner()
+
+
 def test_server_side_budget_refuses_counts_and_logs(tmp_path):
     from mcp.server.mcpserver.exceptions import ToolError
     from PIL import Image

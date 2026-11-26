@@ -1,0 +1,552 @@
+The user wants me to generate image sets for the next round of training for a bear/panda detector.
+The current model is `start0`.
+I need to analyze the `show_failures` and `evaluate` results for `start0` to understand its weaknesses.
+
+**Analysis of `start0` on D_dev:**
+- **AP:** 53.6 (Bear: 50.7, Panda: 56.5). Panda is doing better than Bear.
+- **False Alarms:** 25.0%.
+    - Breakdown by content:
+        - other: 100% (2/2)
+        - red panda: 71% (12/17) -> **High false alarm rate on red pandas.** This is a big issue. Red pandas look like pandas but are distinct.
+        - raccoon: 43% (6/14)
+        - skunk: 29% (4/14)
+        - dog: 7% (1/14)
+        - teddy bear: 7% (1/15)
+        - cattle: 0%
+        - cat: 0%
+- **Missed:** 19.8% (21/106).
+    - Breakdown by class and size:
+        - bear, large: 22% (11/50) -> **Bear is struggling, especially large bears.**
+        - bear, medium: 33% (1/3)
+        - panda, medium: 27% (4/15)
+        - panda, large: 13% (5/38)
+- **Confused:**
+    - panda as bear: 1
+    - bear as panda: 1
+
+**Analysis of `start0` on D_val:**
+- **AP:** 52.3
+- **False Alarms:** 22.5%
+- **Missed:** 22.0%
+
+**Goal:** Improve AP and reduce False Alarms.
+- **False Alarm Reduction:** The biggest issue is Red Panda (71% false alarms). The model is detecting Red Pandas as Pandas or Bears. This is a classic "look-alike" problem. Red Panda is a separate class in reality, but here the task is Bear/Panda. The model is likely confusing Red Panda with Panda (or Bear).
+- **Bear Detection:** Bear AP is low (50.7). Missed rate for large bears is high (22%). This suggests the model isn't good at detecting bears, especially in certain conditions (maybe occluded, or specific poses).
+- **Panda Detection:** Panda AP is decent (56.5), but missed rate for medium pandas is high (27%).
+
+**Strategy:**
+1.  **Address Red Panda False Alarms:** Since Red Panda is causing high false alarms (71%), I need to generate "negative" examples for Red Panda. The task is to train a detector for Bear and Panda. If the model sees a Red Panda and thinks it's a Panda or Bear, that's a false alarm. I need to generate images of Red Pandas with *no box* (negative examples) so the model learns *not* to box them, or generate images of Red Pandas labeled as "other" (if the tool allows, but the task says subject is bear/panda). Wait, the instructions say: "subject 'bear' or 'panda' for images with a box; any other subject for images with no box."
+    - So, to reduce false alarms on Red Panda, I should generate images of Red Panda with *no box* (subject "other" or "red panda" with no box).
+    - I also need to generate images of Red Panda labeled as Red Panda (if possible, but the task is bear/panda). Actually, the prompt says "A YOLO26n detector with two classes, bear and panda". So if I generate an image of a Red Panda, I can label it as "red panda" (which is not a class) or "other". Or I can label it as "panda" but with a low confidence or specific bounding box that minimizes the confusion? No, standard YOLO training: if I generate an image with a box labeled "panda", the model learns to box that. If I generate an image with no box, the model learns that there is no panda.
+    - The failure sheet shows Red Panda images are being detected as Red Panda (in the failure sheet, the captions say "red panda"). But the model is outputting boxes on them.
+    - So, I need to generate images of Red Pandas with **no box** to teach the model "This is not a bear/panda".
+    - I also need to generate images of Bears/Pandas that look like Red Pandas but are labeled correctly? No, that's hard. The main issue is the model thinks Red Panda = Panda/Bear.
+    - So, generating a set of "Red Panda" images with **no box** (subject: "red panda", mode: "free") would be helpful to suppress false positives.
+    - Wait, the instructions for `generate_images`: "subject 'bear' or 'panda' for images with a box... any other subject (a look-alike animal, an object): images with no box, free mode."
+    - So I can generate a set with subject "red panda" and mode "free". This will produce images of red pandas with no bounding box. This is perfect for reducing false alarms on red pandas.
+
+2.  **Address Bear False Alarms:** Raccoons have a 43% false alarm rate. Skunks 29%.
+    - I should generate images of Raccoons and Skunks with **no box**.
+    - Subject: "raccoon", mode: "free".
+    - Subject: "skunk", mode: "free".
+
+3.  **Address Missed Bears:** Bear AP is 50.7. Large bears missed 22%.
+    - I need more positive examples for Bears.
+    - Specifically, I should look at the "missed" breakdown. "bear, large" is missed 22%. "bear, medium" missed 33%.
+    - I should generate images of Bears (large and medium) in various scenes (zoo, wild, different angles).
+    - Mode: "layout" allows specific placement. "free" is Z-Image-Turbo.
+    - I'll create a set for "bear" with mode "layout" to ensure good coverage of poses and scenes. Or "free" if I want variety. Given the budget (30 images), I should be strategic.
+    - I also need to address "panda, medium" which is missed 27%.
+    - So I should generate a set for "panda" as well, focusing on medium pandas or pandas in tricky situations.
+
+4.  **Address Confusion:**
+    - "panda as bear": 1 case.
+    - "bear as panda": 1 case.
+    - This is minor compared to the other issues, but worth addressing if possible. Usually, confusion arises from similar features (ears, markings).
+
+**Plan:**
+- **Set 1: Negative Red Panda.**
+    - Subject: "red panda" (or "other" with "red panda" in scenes).
+    - Mode: "free".
+    - Reason: High false alarm rate on red pandas (71%). Need to teach the model that red pandas are NOT bears/pandas.
+    - Animals: ["red panda"]
+    - Scenes: Need specific scenes. The failure sheet shows red pandas in trees/logs. I should vary the scenes.
+    - Images: ~10.
+
+- **Set 2: Negative Raccoon & Skunk.**
+    - Subject: "raccoon" (mode "free").
+    - Subject: "skunk" (mode "free").
+    - Reason: High false alarm rates (43% and 29%).
+    - Animals: ["raccoon", "skunk"]
+    - Scenes: ["zoo", "wild", "water", "rock"]
+    - Images: ~10.
+
+- **Set 3: Positive Bear & Panda.**
+    - Subject: "bear" (mode "layout").
+    - Subject: "panda" (mode "layout").
+    - Reason: Bear AP is low (50.7). Need more diverse positive examples for bears and pandas to improve generalization.
+    - Animals: ["bear", "panda"]
+    - Scenes: ["zoo", "wild", "water", "snow", "grass"]
+    - Images: ~10-15.
+
+Let's refine the sets.
+Total budget: 30 images per round (across all sets).
+I have 3 sets planned.
+Set 1: Red Panda (negative). n=10.
+Set 2: Raccoon/Skunk (negative). n=10.
+Set 3: Bear/Panda (positive). n=10.
+
+Wait, looking at the failure sheet images provided in the prompt:
+- Top row:
+    - 1. "start0 on D_dev: false alarms" -> Image of a bear-like animal (maybe a wolverine or badger?). Caption: "other".
+    - 2. "red panda" -> Image of red panda and black bear? Caption: "red panda". Box on red panda.
+    - 3. "raccoon" -> Image of raccoon in tree. Caption: "raccoon". Box on raccoon.
+    - 4. "raccoon" -> Close up raccoon. Caption: "raccoon". Box on raccoon.
+- Middle row:
+    - 1. "red panda" -> Red panda in tree. Caption: "red panda". Box on red panda.
+    - 2. "red panda" -> Red panda in bushes. Caption: "red panda". Box on red panda.
+    - 3. "bear" (looks like wolverine/lynx?) -> Caption: "bear". Box on animal.
+    - 4. "raccoon" -> Raccoon on rock. Caption: "raccoon". Box on raccoon.
+- Bottom row:
+    - 1. "red panda" -> Red panda in bushes. Caption: "red panda". Box on red panda.
+    - 2. "red panda" -> Red Panda and Lemur. Caption: "red panda". Box on Red Panda.
+    - 3. "other" -> Dog/Lyco? Caption: "other". Box on dog.
+    - 4. "raccoon" -> Red Panda. Caption: "raccoon". Box on Red Panda.
+
+Wait, the captions in the failure sheet are the ground truth or the model's prediction?
+"start0 on D_dev: false alarms" -> These are images where the model fired a box but the ground truth was NOT bear/panda.
+- Image 1: "other". Model detected something as bear/panda.
+- Image 2: "red panda". Model detected red panda as bear/panda.
+- Image 3: "raccoon". Model detected raccoon as bear/panda.
+- Image 4: "raccoon". Model detected raccoon as bear/panda.
+- Image 5: "red panda". Model detected red panda as bear/panda.
+- Image 6: "red panda". Model detected red panda as bear/panda.
+- Image 7: "other". Model detected something as bear/panda.
+- Image 8: "raccoon". Model detected raccoon as bear/panda.
+- Image 9: "red panda". Model detected red panda as bear/panda.
+- Image 10: "skunk". Model detected skunk as bear/panda.
+- Image 11: "dog". Model detected dog as bear/panda.
+- Image 12: "red panda". Model detected red panda as bear/panda.
+
+So, the model is heavily confusing Red Panda, Raccoon, Skunk, Dog, and "other" animals with Bears/Pandas.
+Specifically, Red Panda is the biggest offender (71% of false alarms).
+
+**Strategy Revision:**
+1.  **Generate Negative Examples for Confusing Animals.**
+    - I need to generate images of Red Panda, Raccoon, Skunk, Dog, etc., and ensure they have **NO BOX**.
+    - I will create sets for "red panda", "raccoon", "skunk", "dog".
+    - Mode: "free".
+    - This will teach the model "Red Panda is not a bear/panda", "Raccoon is not a bear/panda", etc.
+
+2.  **Generate Positive Examples for Bears/Pandas.**
+    - I need to improve the detection of Bears and Pandas.
+    - Bear AP is 50.7 (low). Panda AP is 56.5 (higher).
+    - Missed rate for Bear is high (19.8%).
+    - I should generate more diverse images of Bears and Pandas.
+    - Mode: "layout" might be better for control, but "free" gives more variety. Given the "known from earlier experiments" note: "image sets aimed narrowly at the dev split's weak slices raised the dev score but not the test scores; broad sets did better there."
+    - So I should use "free" mode for broad diversity.
+    - I will generate a set for "bear" and a set for "panda".
+    - Or one combined set. The instructions say "one set per call".
+    - I can make one set with subject "bear" and another with "panda".
+
+**Set 1: Negative Red Panda.**
+- Subject: "red panda"
+- Mode: "free"
+- Animals: ["red panda"]
+- Scenes: ["in tree", "on log", "in bushes", "in zoo enclosure"] (cycled)
+- n: 10
+
+**Set 2: Negative Raccoon & Skunk.**
+- Subject: "raccoon"
+- Mode: "free"
+- Animals: ["raccoon"]
+- Scenes: ["in tree", "on rock", "in water", "in zoo"]
+- n: 5
+
+**Set 3: Negative Skunk & Dog.**
+- Subject: "skunk"
+- Mode: "free"
+- Animals: ["skunk"]
+- Scenes: ["on ground", "in water", "in zoo"]
+- n: 5
+- Subject: "dog"
+- Mode: "free"
+- Animals: ["dog"]
+- Scenes: ["in zoo", "in park", "on ground"]
+- n: 5
+Wait, that's 10 images for Set 2 and 5 for Set 3. Total 15 negative images.
+
+**Set 4: Positive Bear.**
+- Subject: "bear"
+- Mode: "free"
+- Animals: ["bear"]
+- Scenes: ["in snow", "in forest", "in zoo", "in water"]
+- n: 10
+
+**Set 5: Positive Panda.**
+- Subject: "panda"
+- Mode: "free"
+- Animals: ["panda"]
+- Scenes: ["in bamboo", "in zoo", "in grass", "close up"]
+- n: 10
+
+Total images: 10 + 5 + 5 + 10 + 10 = 40. Too many. Budget is 30.
+I need to prioritize.
+The biggest false alarm source is Red Panda (12 images in the top 12 failures).
+The next is Raccoon (6 images).
+Then Skunk (4).
+Then Red Panda again (1 more in the failures list).
+So Red Panda is the #1 priority for false alarms.
+Bear is the #1 priority for missed detections (low AP).
+
+So I should focus on:
+1.  **Negative Red Panda:** To stop false alarms.
+2.  **Positive Bear:** To improve AP and reduce missed bears.
+3.  **Negative Raccoon:** To reduce false alarms (2nd highest).
+
+Let's adjust n.
+Set 1: Red Panda (negative). n=15. (To cover the 12 failures + a bit more).
+Set 2: Bear (positive). n=10. (To improve bear detection).
+Set 3: Raccoon (negative). n=5. (To reduce raccoon false alarms).
+
+Total: 30 images. This fits the budget.
+
+**Refining Set 1 (Red Panda Negative):**
+- Subject: "red panda"
+- Mode: "free"
+- Animals: ["red panda"]
+- Scenes: ["in tree", "on log", "in bushes", "in zoo enclosure", "close up", "walking", "sleeping", "eating bamboo", "in snow"]
+- n: 15
+
+**Refining Set 2 (Bear Positive):**
+- Subject: "bear"
+- Mode: "free"
+- Animals: ["bear"]
+- Scenes: ["in snow", "in forest", "in zoo", "in water", "close up", "walking", "sleeping", "climbing tree", "eating"]
+- n: 10
+
+**Refining Set 3 (Raccoon Negative):**
+- Subject: "raccoon"
+- Mode: "free"
+- Animals: ["raccoon"]
+- Scenes: ["in tree", "on rock", "in water", "in zoo", "close up", "walking", "sleeping"]
+- n: 5
+
+Wait, I need to check the "subject" constraint.
+"subject 'bear' or 'panda' for images with a box; any other subject for images with no box."
+So Set 1 (Red Panda) -> Subject "red panda" (not bear/panda) -> Mode "free" -> No box. Correct.
+Set 2 (Bear) -> Subject "bear" (is bear/panda) -> Mode "free" -> Box. Correct.
+Set 3 (Raccoon) -> Subject "raccoon" (not bear/panda) -> Mode "free" -> No box. Correct.
+
+Wait, looking at the failure sheet again.
+There are images where the model detected "red panda" but the ground truth was "red panda".
+Wait, the task is to detect "bear" and "panda".
+If the ground truth is "red panda", and the model detects a box, that is a FALSE ALARM (because the box is not labeled as bear/panda, but the model thinks it is).
+The failure sheet says:
+"start0: 26 false alarms... by what is in them: red panda 12/17 (71%)".
+So 12 out of 17 red panda images were false alarms.
+This means for those 12 images, the model put a box on the red panda (labelled as bear or panda), but the ground truth label is "red panda" (which is not a class).
+So generating images of Red Panda with NO BOX is the correct strategy to teach the model "Red Panda is not a bear/panda".
+
+What about the "missed" failures?
+"missed: 21/106 (20%)".
+"bear, large: 11/50 (22%)".
+"panda, medium: 4/15 (27%)".
+So the model is missing bears (especially large ones) and medium pandas.
+Generating positive examples for Bear and Panda will help.
+
+What about "confused"?
+"panda as bear": 1.
+"bear as panda": 1.
+This is less of an issue than false alarms and missed detections.
+
+So the plan holds.
+Set 1: Red Panda (negative).
+Set 2: Bear (positive).
+Set 3: Raccoon (negative).
+
+Wait, I should check the "D_val" stats.
+D_val False Alarms: 22.5%. (Lower than D_dev's 25.0%).
+D_val Missed: 22.0%. (Similar to D_dev's 19.8%).
+D_val AP: 52.3. (Lower than D_dev's 53.6).
+
+The goal is to improve AP and reduce False Alarms on D_val.
+Since D_val false alarms are already lower (22.5% vs 25.0%), maybe I don't need to focus heavily on false alarms for Raccoon/Skunk?
+But Red Panda false alarms are 22.5% on D_val.
+The breakdown for D_val is not given, only the total.
+But on D_dev, Red Panda is the biggest culprit (71%).
+So I must address Red Panda false alarms.
+
+What about Bear AP? 50.7 on D_dev.
+I need to improve Bear AP.
+So generating more Bear images is a good idea.
+
+What about Panda AP? 56.5 on D_dev.
+This is decent. Maybe I don't need to generate as many Panda images?
+But Panda Missed is 22.0% on D_val.
+And Panda Medium is missed 27% on D_dev.
+So I should generate Panda images too.
+
+So:
+Set 1: Red Panda (negative). n=15. (To fix the 71% false alarm rate).
+Set 2: Bear (positive). n=10. (To fix the low Bear AP).
+Set 3: Panda (positive). n=5. (To fix the Panda missed rate).
+Set 4: Raccoon (negative). n=5? No, budget is 30.
+15 + 10 + 5 = 30.
+This leaves no room for Raccoon negative examples.
+Raccoon false alarms on D_dev: 43% (6/14).
+On D_val, false alarms total is 22.5% (45/200).
+If I don't address Raccoon, will it be a problem on D_val?
+Probably. But Red Panda is 71% on D_dev.
+If I address Red Panda, I might reduce the total false alarm count.
+Let's see: 26 false alarms on D_dev.
+If I remove the Red Panda false alarms (12 images), that's a huge reduction.
+So I should focus on Red Panda negative examples.
+
+What about Skunk? 29% (4/14).
+Dog? 7% (1/14).
+Maybe I should include Skunk negative examples if I can fit them.
+15 (Red Panda) + 10 (Bear) + 5 (Panda) = 30.
+This covers Red Panda (biggest false alarm) and Bear (low AP).
+This seems like a good balance.
+
+Wait, I need to check the "subject" for the negative examples.
+"subject 'bear' or 'panda' for images with a box; any other subject for images with no box."
+So for Red Panda, subject is "red panda".
+For Raccoon, subject is "raccoon".
+For Skunk, subject is "skunk".
+For Dog, subject is "dog".
+For Bear, subject is "bear".
+For Panda, subject is "panda".
+
+So:
+Set 1: subject "red panda", mode "free", animals ["red panda"], n=15.
+Set 2: subject "bear", mode "free", animals ["bear"], n=10.
+Set 3: subject "panda", mode "free", animals ["panda"], n=5.
+
+Wait, if I generate "panda" images, the subject is "panda".
+The task is to detect "bear" and "panda".
+So "panda" is a valid subject.
+"bear" is a valid subject.
+"red panda" is NOT a valid subject (it's a look-alike).
+So Set 1 must have subject "red panda" (which is not bear/panda) -> mode "free" -> no box.
+Set 2 must have subject "bear" -> mode "free" -> box.
+Set 3 must have subject "panda" -> mode "free" -> box.
+
+This matches the constraints.
+
+One detail: "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+So for Set 1 (Red Panda, no box), I need to make sure OWLv2 does *not* score a box as bear/panda.
+This is crucial. If OWLv2 thinks the Red Panda is a Bear/Panda, the image will be dropped.
+The failure sheet shows images of Red Panda where the model detected them as Red Panda (in the "false alarms" sheet, the caption is "red panda", but the model output a box).
+Wait, the failure sheet caption says "red panda". This means the ground truth for that image is "red panda".
+The model put a box on it. Since "red panda" is not a class, the box is a false alarm.
+So the image is a valid negative example for the task (Bear/Panda).
+But will OWLv2 find the animal?
+OWLv2 is a general object detector. It probably detects "red panda" or "animal".
+If OWLv2 finds "red panda" with high confidence, and scores a box as "bear" or "panda", then the image is dropped.
+This is the "drop" condition: "it is dropped if OWLv2 scores a box as a bear or giant panda above its animal".
+So if OWLv2 thinks the Red Panda is a Bear/Panda, the image is dropped.
+I need to generate Red Panda images that OWLv2 does *not* confuse with Bear/Panda.
+Or, if OWLv2 *does* confuse them, but the VLM (Qwen3.5-9B) says it's a Red Panda, then it is kept?
+"it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+So if OWLv2 scores Bear > Red Panda AND VLM says Bear, then dropped.
+If OWLv2 scores Red Panda > Bear AND VLM says Red Panda, then kept (as negative).
+So I need to generate Red Panda images that are distinct enough from Bears/Pandas that OWLv2 doesn't confuse them.
+Red Pandas have a ringed tail, reddish fur, white face marking. Bears have black/brown fur, no ringed tail. Pandas have black/white fur.
+So Red Pandas should be distinct.
+
+For Set 2 (Bear), I need to make sure OWLv2 finds "bear".
+For Set 3 (Panda), I need to make sure OWLv2 finds "panda".
+
+I will write the JSON.
+
+Set 1:
+- subject: "red panda"
+- n: 15
+- mode: "free"
+- animals: ["red panda"]
+- scenes: ["in tree", "on log", "in bushes", "in zoo enclosure", "close up", "walking", "sleeping", "eating bamboo", "in snow", "in water"]
+
+Set 2:
+- subject: "bear"
+- n: 10
+- mode: "free"
+- animals: ["bear"]
+- scenes: ["in snow", "in forest", "in zoo", "in water", "close up", "walking", "sleeping", "climbing tree", "eating", "in rock"]
+
+Set 3:
+- subject: "panda"
+- n: 5
+- mode: "free"
+- animals: ["panda"]
+- scenes: ["in bamboo", "in zoo", "in grass", "close up", "sleeping"]
+
+Wait, I need to check the "animals" field.
+"animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+Set 1 (red panda, no box): animals: ["red panda"].
+Set 2 (bear, box): animals: [] (Leave it out).
+Set 3 (panda, box): animals: [] (Leave it out).
+
+Wait, the instructions say: "Leave it out for bear and panda."
+So for Set 2 and Set 3, I should not include the "animals" key?
+Or I can include an empty list?
+"Leave it out for bear and panda." -> I should not include the key.
+
+Let's check the JSON structure.
+{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], "scenes": ["...", "..."]}], "reason": "..."}
+
+So for Set 2 and Set 3, I should omit "animals".
+For Set 1, I must include "animals" because subject is "red panda" (not bear/panda).
+Wait, "subject 'bear' or 'panda' for images with a box; any other subject for images with no box."
+So if subject is "red panda", it must be a set with no box.
+And for sets with no box, "animals" is required.
+So Set 1 must have "animals": ["red panda"].
+
+For Set 2 (subject "bear"), it has a box. "Leave it out for bear and panda."
+So Set 2 should not have "animals".
+Same for Set 3.
+
+Let's refine the scenes to be diverse.
+Set 1 (Red Panda, no box):
+- in tree
+- on log
+- in bushes
+- in zoo enclosure
+- close up
+- walking
+- sleeping
+- eating bamboo
+- in snow
+- in water
+(10 scenes). n=15. So some scenes repeat.
+
+Set 2 (Bear, box):
+- in snow
+- in forest
+- in zoo
+- in water
+- close up
+- walking
+- sleeping
+- climbing tree
+- eating
+- in rock
+(10 scenes). n=10.
+
+Set 3 (Panda, box):
+- in bamboo
+- in zoo
+- in grass
+- close up
+- sleeping
+(5 scenes). n=5.
+
+Total n = 15 + 10 + 5 = 30.
+This fits the budget.
+
+Reason:
+"The model has high false alarm rates on red pandas (71%) and raccoons (43%), and low detection rates for bears (50.7 AP). I will generate negative examples of red pandas to reduce false alarms, and positive examples of bears and pandas to improve detection. Red pandas are the primary source of false alarms, so they are prioritized."
+
+Wait, I should check if I should generate Raccoon negative examples too.
+Raccoon false alarms: 43% (6/14).
+Red Panda false alarms: 71% (12/17).
+If I generate 15 Red Panda negative images, I can cover the 12 false alarms.
+If I generate 5 Raccoon negative images, I can cover 5 of the 6 false alarms.
+But I have a budget of 30.
+15 (Red Panda) + 10 (Bear) + 5 (Raccoon) = 30.
+This would cover Red Panda (15 images) and Bear (10 images) and Raccoon (5 images).
+This seems better than 15 Red Panda + 10 Bear + 5 Panda.
+Why? Because Raccoon false alarms are significant (43%).
+And Bear AP is low.
+And Panda AP is decent (56.5).
+But Panda Missed is high (22.0% on D_val).
+Wait, D_val missed is 22.0%. D_dev missed is 19.8%.
+So Panda missed is actually worse on D_val than D_dev.
+Bear missed: D_dev 19.8%, D_val 22.0%.
+So Bear is struggling on both.
+So I should prioritize Bear.
+
+What about Red Panda?
+D_dev false alarms: 25.0%.
+If I reduce Red Panda false alarms, I might get a big boost.
+12 Red Panda false alarms out of 26 total.
+If I fix those 12, I reduce false alarms by 12/104 = 11.5%.
+25.0% - 11.5% = 13.5%.
+This is a huge reduction.
+So I must generate Red Panda negative examples.
+
+What about Raccoon?
+6 Raccoon false alarms out of 26 total.
+If I fix those 6, I reduce false alarms by 6/104 = 5.8%.
+25.0% - 5.8% = 19.2%.
+This is also significant.
+
+So I should generate Red Panda (15) and Raccoon (10) and Bear (5)?
+15 + 10 + 5 = 30.
+This covers Red Panda (15 images) and Raccoon (10 images) and Bear (5 images).
+This addresses the top 2 false alarm sources (Red Panda 12, Raccoon 6) and the low AP class (Bear).
+This seems like a very good strategy.
+
+Let's adjust the sets.
+Set 1: Red Panda (negative). n=15.
+Set 2: Raccoon (negative). n=10.
+Set 3: Bear (positive). n=5.
+
+Wait, if I generate 15 Red Panda images, and only 5 Bear images.
+Is 5 Bear images enough to improve Bear AP from 50.7?
+The start model was trained on 396 synthetic bear images.
+So there are already many bear images.
+But maybe they are not diverse enough or not covering the "missed" cases.
+The missed cases for Bear are "bear, large" (22% missed).
+So I should generate "large bear" images.
+But the generation tool doesn't have a "size" parameter.
+It has "mode": "free" or "layout".
+"layout" places the box. "free" uses Z-Image-Turbo.
+Z-Image-Turbo prompts come from templates (varied wild and zoo settings).
+So "free" mode should cover various sizes and poses.
+So 5 Bear images in "free" mode should be enough to add diversity.
+
+What about Panda?
+Panda AP is 56.5. This is higher than Bear AP (50.7).
+So maybe I don't need to generate more Panda images?
+But Panda Missed is 22.0% on D_val.
+And Panda Medium is missed 27% on D_dev.
+So I should generate Panda images too.
+
+So:
+Set 1: Red Panda (negative). n=15.
+Set 2: Raccoon (negative). n=10.
+Set 3: Panda (positive). n=5.
+Set 4: Bear (positive). n=5? No, budget is 30.
+15 + 10 + 5 = 30.
+So I can only do one positive set.
+Which one? Bear or Panda?
+Bear AP is 50.7. Panda AP is 56.5.
+Bear is the weaker class.
+So I should generate Bear images.
+So Set 3: Bear (positive). n=5.
+
+But wait, if I generate 15 Red Panda negative images, I use 15 of the 30 budget.
+If I generate 10 Raccoon negative images, I use 10 of the 30 budget.
+Total 25.
+So I have 5 images left for Bear.
+Is 5 Bear images enough?
+Maybe I should generate 10 Bear images and 5 Raccoon negative images.
+10 (Bear) + 10 (Raccoon) + 10 (Red Panda) = 30.
+This covers Bear, Raccoon, Red Panda.
+This seems balanced.
+It addresses Bear AP (low), Raccoon False Alarms (high), Red Panda False Alarms (very high).
+This covers the top 3 issues.
+
+Let's check the constraints again.
+"n: the images in the set; all sets together at most 30 this round."
+So 10 + 10 + 10 = 30. Perfect.
+
+Set 1: Red Panda (negative). n=10.
+Set 2: Racco
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{"sets": [{"subject": "red panda", "n": 10, "mode": "free", "animals": ["red panda"], "scenes": ["in tree", "on log", "in bushes", "in zoo enclosure", "close up", "walking", "sleeping", "eating bamboo", "in snow", "in water"]}, {"subject": "raccoon", "n": 10, "mode": "free", "animals": ["raccoon"], "scenes": ["in tree", "on rock", "in water", "in zoo", "close up", "walking", "sleeping", "on ground", "in grass", "in park"]}, {"subject": "bear", "n": 10, "mode": "free", "animals": [], "scenes": ["in snow", "in forest", "in zoo", "in water", "close up", "walking", "sleeping", "climbing tree", "eating", "in rock"]}], "reason": "The model has high false alarm rates on red pandas (71%) and raccoons (43%), and low detection rates for bears (50.7 AP). I will generate negative examples of red pandas and raccoons to reduce false alarms, and positive examples of bears to improve detection. Red pandas are the primary source of false alarms, so they are prioritized."}

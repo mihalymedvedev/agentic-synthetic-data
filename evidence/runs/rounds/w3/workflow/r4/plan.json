@@ -1,0 +1,84 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 8,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in a forest",
+    "A large brown bear lying down",
+    "A large brown bear swimming in a lake",
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear walking",
+    "A large brown bear climbing a tree",
+    "A large brown bear eating honey",
+    "A large brown bear looking at a camera",
+    "A large brown bear in the snow",
+    "A large brown bear in the mud"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 8,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo",
+    "A giant panda lying down",
+    "A giant panda climbing a tree",
+    "A giant panda in a zoo enclosure",
+    "A giant panda walking",
+    "A giant panda in a cave",
+    "A giant panda playing with a ball",
+    "A giant panda looking at a camera",
+    "A giant panda in the snow",
+    "A giant panda in the grass"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A skunk spraying in a forest",
+    "A skunk in a grassy field",
+    "A skunk in a tree",
+    "A skunk in a zoo enclosure",
+    "A skunk walking in the mud"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon on a log",
+    "A raccoon in a trash can",
+    "A raccoon in a zoo enclosure",
+    "A raccoon walking in the grass"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "teddy bear",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A teddy bear in a box",
+    "A teddy bear on a shelf",
+    "A teddy bear lying down",
+    "A teddy bear in a zoo enclosure",
+    "A teddy bear walking"
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  }
+ ],
+ "reason": "The current model misses large bears and pandas frequently while falsely detecting skunks and raccoons. I am generating diverse images of large bears and pandas in various settings to improve recall, and diverse images of skunks and raccoons in different contexts to improve precision and reduce false alarms."
+}

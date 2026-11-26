@@ -1,0 +1,474 @@
+The user wants me to generate image sets for the next round of training for a bear/panda detector.
+The current model is `t01`.
+I need to analyze the failure sheets provided in the prompt to understand what `t01` is getting wrong on `D_dev`.
+
+**Analysis of Failure Sheets:**
+
+**1. False Alarms (15 total, 12 shown):**
+*   **Red Panda:** 5 instances (images 1, 8, 10, 11, 12). Wait, image 1 says "red panda", image 8 says "red panda", image 10 says "red panda", image 11 says "red panda", image 12 says "red panda". Actually, looking at the provided images in the first block (top row):
+    *   Image 1: "red panda" (small box).
+    *   Image 4: "raccoon" (two boxes).
+    *   Image 8: "red panda" (large box).
+    *   Image 10: "red panda" (large box).
+    *   Image 11: "red panda" (small box).
+    *   Image 12: "red panda" (small box).
+    *   Total red panda false alarms shown: 5.
+*   **Skunk:** 6 instances (images 2, 3, 5, 6, 7).
+    *   Image 2: "skunk" (large box).
+    *   Image 3: "skunk" (small box).
+    *   Image 5: "skunk" (large box).
+    *   Image 6: "skunk" (small box).
+    *   Image 7: "skunk" (large box).
+    *   Total skunk false alarms shown: 6.
+*   **Raccoon:** 1 instance (image 4).
+*   **Other:** 1 instance (image 1, caption says "01 on D_dev: false alarms", image 1 caption is "red panda"). Wait, the caption under image 1 is "red panda". The caption under image 4 is "raccoon".
+    *   Let's look at the captions below the images in the first block.
+    *   Image 1 caption: "red panda".
+    *   Image 2 caption: "skunk".
+    *   Image 3 caption: "skunk".
+    *   Image 4 caption: "raccoon".
+    *   Image 5 caption: "skunk".
+    *   Image 6 caption: "skunk".
+    *   Image 7 caption: "skunk".
+    *   Image 8 caption: "red panda".
+    *   Image 9 caption: "skunk".
+    *   Image 10 caption: "red panda".
+    *   Image 11 caption: "red panda".
+    *   Image 12 caption: "red panda".
+
+    Wait, there are 15 false alarms total.
+    False alarms breakdown:
+    - Red Panda: 5 (shown in images 1, 8, 10, 11, 12).
+    - Skunk: 6 (shown in images 2, 3, 5, 6, 7).
+    - Raccoon: 1 (shown in image 4).
+    - Others: 3 (shown in images 9, 13, 14, 15, 16?). No, let's count.
+    The prompt says "t01: 15 false alarms, the first 12 shown."
+    So images 1-12 are the first 12 false alarms.
+    Let's check the captions for the first 12 images:
+    1. red panda
+    2. skunk
+    3. skunk
+    4. raccoon
+    5. skunk
+    6. skunk
+    7. skunk
+    8. red panda
+    9. skunk
+    10. red panda
+    11. red panda
+    12. red panda
+
+    Summary of False Alarms (first 12):
+    - Skunk: 6 instances.
+    - Red Panda: 5 instances.
+    - Raccoon: 1 instance.
+    - Other: 0 instances (in the first 12).
+
+    Wait, the text summary says: "by what is in them: other 1/2 (50%), skunk 6/14 (43%), red panda 5/17 (29%), teddy bear 2/15 (13%), raccoon 1/14 (7%)".
+    This summary is for `D_dev` false alarms.
+    Total false alarms = 15.
+    Skunk: 6.
+    Red Panda: 5.
+    Teddy Bear: 2.
+    Raccoon: 1.
+    Other: 1.
+    Total = 6+5+2+1+1 = 15. Matches.
+
+    So, the detector is confusing Skunks, Red Pandas, and Teddy Bears with Bears/Pandas.
+    Red Panda is an animal that looks like a Panda.
+    Skunk looks like a Panda (black and white stripes).
+    Teddy Bear is an object that looks like a Bear.
+
+**2. Missed Bears/Pandas (31 total, 12 shown):**
+    *   **Bear (large):** 11 instances (images 1, 2, 3, 4, 6, 8, 10, 11). Wait, image 1 caption is "bear (large)". Image 2 "bear (large)". Image 3 "bear (large)". Image 4 "bear (large)". Image 6 "bear (large)". Image 8 "bear (large)". Image 10 "bear (large)". Image 11 "bear (large)".
+    *   **Panda (large):** 1 instance (image 5).
+    *   **Panda (medium):** 1 instance (image 7).
+    *   **Bear (medium):** 1 instance (image 9).
+
+    Summary of Missed (first 12):
+    - Bear (large): 8 instances.
+    - Panda (large): 1 instance.
+    - Panda (medium): 1 instance.
+    - Bear (medium): 1 instance.
+    - Others: 1 instance? The list says "bear (large)" x 8, "panda (large)" x 1, "panda (medium)" x 1, "bear (medium)" x 1. Total 11.
+    - The text summary says: "bear, large 17/50 (34%), bear, medium 1/3 (33%), panda, medium 6/15 (40%), panda, large 7/38 (18%)".
+    - Total missed = 17+1+6+7 = 31. Matches.
+
+    So, the detector is missing Bears (especially large ones) and Pandas (especially medium and large ones).
+    Specifically, "Bear (large)" is the most missed class (17 out of 50).
+    "Panda (medium)" is also heavily missed (6 out of 15).
+
+**3. Strategy for Round 2:**
+    *   **False Alarms:** The main issue is Skunks and Red Pandas being classified as Bears/Pandas.
+        *   Skunks are being classified as Skunks (in the failure list, they are false alarms for the detector? No, the failure list says "t01: 15 false alarms... by what is in them: skunk 6/14". This means the detector is detecting "skunk" images as "bear" or "panda". Wait.
+        *   Let's re-read the failure sheet headers.
+        *   "t01: 15 false alarms, the first 12 shown. Captions: 1. red panda; 2. skunk; 3. skunk..."
+        *   This means the detector is outputting a box for "red panda" on an image that is actually a red panda? No, that would be a correct detection.
+        *   "False alarms" means the detector fires (predicts bear or panda) on an image that *does not* contain a bear or panda (according to the ground truth D_dev split).
+        *   So, if the caption is "skunk", and it's a false alarm, the detector is predicting "bear" or "panda" on an image of a skunk.
+        *   If the caption is "red panda", and it's a false alarm, the detector is predicting "bear" or "panda" on an image of a red panda.
+        *   Wait, the ground truth labels in D_dev are "bear" and "panda".
+        *   If an image is labeled "skunk" in D_dev (which is a subset of D_val or D_dev? D_dev has 194 photos, 90 with bears/pandas, 104 without. D_val has 380 photos, 180 with bears/pandas, 200 without).
+        *   The failure sheet shows images from D_dev.
+        *   So, for the false alarms, the ground truth is "no bear/panda". The captions identify the actual animal in the image (e.g., "skunk").
+        *   So, the detector is confusing Skunks with Bears/Pandas.
+        *   The detector is confusing Red Pandas with Bears/Pandas.
+        *   The detector is confusing Teddy Bears with Bears/Pandas.
+        *   The detector is confusing Raccoons with Bears/Pandas (1 case).
+
+    *   **Missed:** The detector is missing Bears (especially large) and Pandas (especially medium/large).
+        *   We need to generate images of Bears (large) and Pandas (large/medium) that are distinct enough from Skunks and Red Pandas.
+        *   Or, we need to generate images of Skunks and Red Pandas to teach the detector *not* to classify them as Bears/Pandas (negative examples). But the generation tool `generate_images` usually generates images *with* boxes (positive examples) or *without* boxes (negative examples).
+        *   For negative examples (images without boxes), we need to specify the subject. The prompt says: "any other subject (a look-alike animal, an object): images with no box, free mode. `scenes` are required... `animals` names what each caption shows".
+        *   So, to reduce false alarms from Skunks/Red Pandas, we should generate images of Skunks/Red Pandas with NO box. This teaches the detector that these are not bears/pandas.
+        *   For the missed examples, we need to generate images of Bears/Pandas *with* boxes.
+        *   Specifically, we need to focus on the classes that are missed: Bear (large) and Panda (medium/large).
+        *   We should also try to address the Red Panda confusion. Red Panda is a "red panda", which is an animal. The detector is confusing it with "bear" or "panda". We should generate images of Red Pandas with NO box (to teach it's not a bear/panda) or with a "red panda" label (if the detector supports that class, but it doesn't, only bear/panda).
+        *   Wait, the task is to improve a bear/panda detector. The classes are "bear" and "panda".
+        *   If we generate an image of a Red Panda with a box labeled "panda", we are teaching the detector to classify Red Pandas as Pandas. This might be desirable if Red Pandas look like Pandas (they are related, both bears). But Red Panda is a distinct species.
+        *   In the failure sheet, Red Panda images are false alarms. This means the detector is classifying Red Panda images as "bear" or "panda" (whichever class it picked).
+        *   If we generate more Red Panda images with NO box, we teach the detector: "Red Panda is not Bear/Panda". This should help reduce false alarms on Red Panda images.
+        *   If we generate more Bear/Panda images with boxes, we teach the detector: "This is a Bear/Panda". This should help reduce misses.
+
+    *   **Specifics for Round 2:**
+        *   **Subject:** "bear" and "panda".
+        *   **Goal:** Reduce false alarms (Skunk, Red Panda) and Reduce misses (Bear large, Panda medium/large).
+        *   **Strategy:**
+            1.  Generate negative examples (no box) for Skunks and Red Pandas. This will teach the detector to ignore them.
+            2.  Generate positive examples (with box) for Bears and Pandas. Focus on the variations that are currently missed (large bears, medium/large pandas). Maybe vary the scenes to make them more diverse than the current training set (which seems to have zoo/habitat scenes).
+            3.  The current training set (start0) has 50 real Open Images photos per class.
+            4.  D_dev has 90 images with bears/pandas. The failure sheet shows misses on "bear (large)" and "panda (medium)".
+            5.  We should generate a mix of Bear and Panda images with boxes.
+            6.  We should generate Skunk and Red Panda images without boxes.
+
+    *   **Image Sets to Generate:**
+        1.  **Subject:** "skunk", **Mode:** "free", **n:** 10.
+            *   Reason: Skunks are a major source of false alarms (6 out of 12 shown). We need to teach the detector that skunks are not bears/pandas.
+            *   Scenes: "zoo enclosure", "forest floor", "garden", "street", "snow".
+        2.  **Subject:** "red panda", **Mode:** "free", **n:** 10.
+            *   Reason: Red Pandas are a major source of false alarms (5 out of 12 shown). We need to teach the detector that red pandas are not bears/pandas.
+            *   Scenes: "tree branch", "forest", "zoo exhibit", "snow".
+        3.  **Subject:** "bear", **Mode:** "layout", **n:** 10.
+            *   Reason: Bear (large) is heavily missed (8 out of 12 shown, 17/50 total). We need to generate more large bears in various scenes.
+            *   Scenes: "zoo enclosure", "mountain", "river", "snow", "cave".
+        4.  **Subject:** "panda", **Mode:** "layout", **n:** 10.
+            *   Reason: Panda (medium/large) are missed. We need to generate more pandas in various scenes.
+            *   Scenes: "bamboo grove", "zoo enclosure", "forest", "mountain".
+
+    *   **Wait, is Red Panda a "look-alike"?**
+        *   The prompt says: "any other subject (a look-alike animal, an object): images with no box, free mode."
+        *   Red Panda is an animal that looks like a Panda. It is a look-alike.
+        *   Skunk is an animal that looks like a Panda (black and white stripes). It is a look-alike.
+        *   Teddy Bear is an object that looks like a Bear. It is a look-alike.
+        *   Raccoon looks like a Bear/Panda to some extent (mask).
+        *   So, generating negative examples for Skunk and Red Panda is the right move.
+
+    *   **Constraint:** "at most 30 images for it, in one or more sets".
+    *   **Constraint:** "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+        *   This implies that for negative examples (no box), we want to ensure OWLv2 does *not* find a bear/panda.
+        *   If OWLv2 finds a bear/panda on a skunk image, we might not be able to generate it as a negative example (it would be dropped).
+        *   However, the instructions say "An image with no box is kept only if OWLv2 finds its animal". Wait.
+        *   "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+        *   This is confusing. Let's re-read carefully.
+        *   "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+        *   Actually, usually for negative examples, we want images *without* the target class.
+        *   If I generate a "skunk" image with no box, I want the detector to *not* predict bear/panda.
+        *   The check says: "it is dropped if OWLv2 scores a box as a bear or giant panda above its animal".
+        *   This means if OWLv2 thinks there's a bear/panda on the skunk image, the image is dropped.
+        *   So, to get a negative example (kept), OWLv2 must *not* score a bear/panda box above the skunk? Or does it mean the box score is lower?
+        *   "above its animal" means higher score than the skunk detection? Or just that it scores a box.
+        *   Let's assume the goal is to generate negative examples that are robust (OWLv2 doesn't confuse them).
+        *   Actually, looking at the instruction: "An image with no box is kept only if OWLv2 finds its animal". This implies we are generating images of Skunks, and we want OWLv2 to detect "skunk". If OWLv2 detects "bear" on the skunk image with high confidence, it's dropped.
+        *   So, we need to generate Skunk images where OWLv2 detects "skunk" but *not* "bear" or "panda" (or scores them lower).
+        *   This is a constraint on the generation quality. I should try to generate diverse skunk images.
+
+    *   **Refined Plan:**
+        *   Set 1: Skunk (negative). Mode "free". n=10. Scenes: "zoo", "forest", "garden", "street", "snow", "water", "rock", "log", "grass", "bed".
+        *   Set 2: Red Panda (negative). Mode "free". n=10. Scenes: "tree", "forest", "zoo", "snow", "rock", "grass", "cave", "log", "water", "bamboo".
+        *   Set 3: Bear (positive). Mode "layout". n=10. Scenes: "zoo", "mountain", "river", "snow", "cave", "forest", "grass", "log", "water", "city".
+        *   Set 4: Panda (positive). Mode "layout". n=10. Scenes: "zoo", "bamboo", "forest", "mountain", "snow", "cave", "grass", "rock", "water", "log".
+
+    *   Wait, the prompt says "at most 30 images for it, in one or more sets".
+    *   So I can have multiple sets.
+    *   I should distribute the 30 images across the 4 subjects.
+    *   Maybe 7-8 images per subject? Or 10 per subject?
+    *   Let's look at the previous round (Round 1).
+    *   Round 1 sets: "other 10", "raccoon 10", "bear 10".
+    *   This suggests generating 10 images per set is a good strategy.
+    *   Total images = 10 + 10 + 10 = 30.
+    *   But I have 4 subjects I want to target (Skunk, Red Panda, Bear, Panda).
+    *   4 * 10 = 40. Too many.
+    *   I need to prioritize.
+    *   False Alarms: Skunk (6), Red Panda (5), Teddy Bear (2), Raccoon (1).
+    *   Misses: Bear (large) (17), Panda (medium) (6), Panda (large) (7).
+    *   Priority 1: Reduce False Alarms. Skunk and Red Panda are the biggest culprits.
+    *   Priority 2: Reduce Misses. Bear (large) is the biggest culprit. Panda (medium/large) is significant.
+    *   I should generate Skunk and Red Panda negative examples.
+    *   I should generate Bear and Panda positive examples.
+    *   But I only have 30 images total for this round.
+    *   If I generate 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda. Total 30.
+    *   Or 10 Skunk, 10 Red Panda, 0 Bear, 0 Panda.
+    *   Or 0 Skunk, 0 Red Panda, 10 Bear, 10 Panda, 10 Panda.
+    *   Let's look at the "Stop rule": "if a round adds less than +1.5 AP on D_val and does not cut D_val's false alarms by 3 points or more, it is the last round".
+    *   Current D_val: AP 54.4, False Alarms 16.0%.
+    *   Target: AP >= 55.9, False Alarms <= 13.0%.
+    *   Currently, False Alarms are 16.0%. I need to cut them by 3 points (to 13.0%).
+    *   Currently, AP is 54.4. I need to increase by 1.5 (to 55.9).
+    *   So I need to improve both.
+    *   False Alarms are dominated by Skunk (6) and Red Panda (5).
+    *   Misses are dominated by Bear (large) (17) and Panda (medium/large).
+    *   To cut false alarms, I definitely need negative Skunk and Red Panda images.
+    *   To improve AP (reduce misses), I need positive Bear and Panda images.
+    *   So I need a mix.
+    *   Maybe 15 negative (Skunk + Red Panda) and 15 positive (Bear + Panda)?
+    *   Or 10 negative (Skunk + Red Panda) and 20 positive (Bear + Panda)?
+    *   Let's try:
+        *   Set 1: Skunk (negative). n=10.
+        *   Set 2: Red Panda (negative). n=10.
+        *   Set 3: Bear (positive). n=5.
+        *   Set 4: Panda (positive). n=5.
+        *   Total 30.
+    *   Wait, the previous round generated "other 10", "raccoon 10", "bear 10".
+    *   Maybe I should stick to 10 per set if possible.
+    *   But I have 4 subjects. 4*10 = 40 > 30.
+    *   So I must reduce.
+    *   Let's prioritize.
+    *   Skunk is the biggest false alarm source (6/15 = 40%).
+    *   Red Panda is the next biggest (5/15 = 33%).
+    *   Bear (large) is the biggest miss source (17/31 = 55%).
+    *   Panda (medium) is also missed (6/31 = 19%).
+    *   So I need to address Skunk, Red Panda, Bear, Panda.
+    *   Maybe 8 Skunk, 8 Red Panda, 7 Bear, 7 Panda. Total 30.
+    *   Or 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    *   Let's try 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    *   Wait, is there a "Teddy Bear" issue? Yes, 2 false alarms. Teddy Bear is an object.
+    *   Maybe I should include Teddy Bear negative examples too?
+    *   But I'm limited to 30 images.
+    *   If I include Teddy Bear, I have to drop something else.
+    *   Bear (large) misses are very critical (17/50).
+    *   So I should prioritize Bear positive examples.
+    *   Let's try:
+        *   Set 1: Skunk (negative). n=10.
+        *   Set 2: Red Panda (negative). n=10.
+        *   Set 3: Bear (positive). n=10.
+        *   Set 4: Panda (positive). n=0. (Drop Panda for now, focus on Bear).
+        *   Total 30.
+    *   But Panda misses are also significant (6/15 medium, 7/38 large).
+    *   Maybe I can combine Bear and Panda into one set? No, the `subjects` must be "bear" or "panda" or "other".
+    *   Wait, the subject is the class label for the box.
+    *   For negative examples, the subject is the animal in the image (e.g., "skunk").
+    *   For positive examples, the subject is the class label (e.g., "bear").
+    *   So I can have a set with subject "bear" (positive) and a set with subject "panda" (positive).
+    *   Or a set with subject "other" (negative).
+    *   If I make a set with subject "other", it's negative.
+    *   If I make a set with subject "bear", it's positive.
+    *   So I can mix them in one call? No, "one set per call".
+    *   So I need multiple sets.
+    *   Let's try:
+        *   Set 1: Skunk (negative). n=10.
+        *   Set 2: Red Panda (negative). n=10.
+        *   Set 3: Bear (positive). n=10.
+        *   Set 4: Panda (positive). n=0. (Can't fit).
+    *   Wait, 10+10+10 = 30.
+    *   So I can have 3 sets.
+    *   Set 1: Skunk (negative).
+    *   Set 2: Red Panda (negative).
+    *   Set 3: Bear (positive).
+    *   This covers Skunk, Red Panda, Bear.
+    *   What about Panda?
+    *   Maybe I can put Panda in one of the sets?
+    *   "subject: 'bear' or 'panda' for images with a box".
+    *   So a set can be subject "bear" or "panda".
+    *   If I make Set 3 subject "bear", I get Bear images.
+    *   If I make Set 4 subject "panda", I get Panda images.
+    *   But I'm limited to 30 images total.
+    *   So I can't have 4 sets of 10.
+    *   I need to choose 3 subjects.
+    *   Subjects: "skunk" (negative), "red panda" (negative), "bear" (positive).
+    *   Or "skunk" (negative), "red panda" (negative), "panda" (positive).
+    *   Or "skunk" (negative), "bear" (positive), "panda" (positive).
+    *   Given that Skunk and Red Panda are the top false alarm sources, I must include them.
+    *   Given that Bear (large) is the top miss source, I must include Bear (positive).
+    *   So I should include Skunk, Red Panda, Bear.
+    *   What about Panda?
+    *   Panda misses are also there (medium 6, large 7).
+    *   But Bear misses are worse (17).
+    *   So maybe I focus on Bear.
+    *   Wait, the previous round (t01) improved AP from 52.3 to 54.4 (+2.2) and False Alarms from 22.5% to 16.0% (-6.5).
+    *   The previous round generated "other 10", "raccoon 10", "bear 10".
+    *   So they added negative "other" and "raccoon", and positive "bear".
+    *   This helped both.
+    *   So I should continue this strategy.
+    *   Add negative "skunk" and "red panda".
+    *   Add positive "bear".
+    *   And maybe positive "panda"?
+    *   If I have 30 images, I can have:
+        *   Set 1: Skunk (negative). n=10.
+        *   Set 2: Red Panda (negative). n=10.
+        *   Set 3: Bear (positive). n=10.
+    *   Total 30.
+    *   This leaves out Panda positive examples.
+    *   Is it better to include Panda positive examples instead of one of the negative ones?
+    *   Or just accept that Panda might suffer a bit, but False Alarms will drop significantly.
+    *   False Alarms are currently 16.0%. I need to get to <= 13.0%.
+    *   Reducing Skunk and Red Panda false alarms should help a lot.
+    *   So including Skunk and Red Panda negative examples is high priority.
+    *   Including Bear positive examples is high priority (to reduce misses).
+    *   So 3 sets of 10 seems optimal.
+
+    *   **Scenes:**
+        *   For Skunk (negative): I need to vary the scenes so OWLv2 doesn't confuse them.
+            *   "skunk in zoo enclosure"
+            *   "skunk in forest"
+            *   "skunk in garden"
+            *   "skunk in street"
+            *   "skunk in snow"
+            *   "skunk in grass"
+            *   "skunk on rock"
+            *   "skunk on log"
+            *   "skunk in water"
+            *   "skunk in cave"
+        *   For Red Panda (negative):
+            *   "red panda in tree"
+            *   "red panda in forest"
+            *   "red panda in zoo"
+            *   "red panda in snow"
+            *   "red panda on rock"
+            *   "red panda in grass"
+            *   "red panda on log"
+            *   "red panda in cave"
+            *   "red panda in water"
+            *   "red panda with bamboo"
+        *   For Bear (positive):
+            *   I need to cover "bear, large".
+            *   "bear in zoo enclosure"
+            *   "bear in mountain"
+            *   "bear in river"
+            *   "bear in snow"
+            *   "bear in cave"
+            *   "bear in forest"
+            *   "bear in grass"
+            *   "bear on log"
+            *   "bear in water"
+            *   "bear in city"
+    *   Wait, I need to make sure the scenes are distinct.
+    *   Let's just cycle through a list of 10 scenes.
+    *   Scenes: ["zoo enclosure", "forest", "garden", "street", "snow", "water", "rock", "log", "cave", "bamboo"]
+
+    *   **Subjects:**
+        *   Set 1: "skunk". Mode: "free".
+        *   Set 2: "red panda". Mode: "free".
+        *   Set 3: "bear". Mode: "layout".
+
+    *   **Reason:**
+        *   The current model (t01) has high false alarms on skunks and red pandas, and misses on large bears.
+        *   This set adds negative examples of skunks and red pandas to teach the detector to ignore them, and positive examples of bears to improve detection of large bears.
+
+    *   **Wait, one detail:** "An image with no box is kept only if OWLv2 finds its animal".
+    *   This means for Skunk and Red Panda sets, I need to ensure OWLv2 detects "skunk" or "red panda".
+    *   If OWLv2 detects "bear" or "panda" instead, the image is dropped.
+    *   This is a risk. I should generate images that are clearly skunks or red pandas, not bears/pandas.
+    *   Skunks are very distinct (black and white stripes).
+    *   Red Pandas are reddish-brown.
+    *   Bears are usually brown or black, larger.
+    *   Pandas are black and white.
+    *   So Skunk and Red Panda should be safe from OWLv2 confusion with Bear/Panda?
+    *   Maybe not. OWLv2 might confuse them.
+    *   But I have to try.
+
+    *   **Another detail:** "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+    *   This implies a check:
+        1.  OWLv2 detects the animal (e.g., skunk).
+        2.  OWLv2 does NOT detect bear/panda with higher score than the animal.
+        3.  VLM does NOT see bear/panda.
+    *   This is a strict check for negative examples.
+    *   For positive examples (Bear/Panda with box):
+        1.  OWLv2 detects the animal (bear/panda).
+    *   This is a looser check.
+
+    *   So, for Skunk/Red Panda sets, I need to be very careful.
+    *   For Bear/Panda sets, I just need OWLv2 to detect the animal.
+
+    *   **Let's adjust the sets:**
+        *   Set 1: Skunk (negative). n=10.
+        *   Set 2: Red Panda (negative). n=10.
+        *   Set 3: Bear (positive). n=10.
+    *   This is 30 images.
+    *   I will use this plan.
+
+    *   **Wait, looking at the failure sheet again:**
+        *   "t01: 15 false alarms... by what is in them: other 1/2 (50%), skunk 6/14 (43%), red panda 5/17 (29%), teddy bear 2/15 (13%), raccoon 1/14 (7%)"
+        *   So Skunk (6), Red Panda (5), Teddy Bear (2), Raccoon (1), Other (1). Total 15.
+        *   I've addressed Skunk and Red Panda.
+        *   What about Teddy Bear?
+        *   Teddy Bear is an object.
+        *   If I generate 10 images of Teddy Bears with no box, that would help
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+"sets": [
+{
+"subject": "skunk",
+"n": 10,
+"mode": "free",
+"animals": [
+"skunk"
+],
+"scenes": [
+"a skunk in a zoo enclosure",
+"a skunk in a forest",
+"a skunk in a garden",
+"a skunk in a street",
+"a skunk in snow",
+"a skunk in grass",
+"a skunk on a rock",
+"a skunk on a log",
+"a skunk in water",
+"a skunk in a cave"
+]
+},
+{
+"subject": "red panda",
+"n": 10,
+"mode": "free",
+"animals": [
+"red panda"
+],
+"scenes": [
+"a red panda in a tree",
+"a red panda in a forest",
+"a red panda in a zoo",
+"a red panda in snow",
+"a red panda on a rock",
+"a red panda in grass",
+"a red panda on a log",
+"a red panda in a cave",
+"a red panda in water",
+"a red panda eating bamboo"
+]
+},
+{
+"subject": "bear",
+"n": 10,
+"mode": "layout",
+"animals": [
+"bear"
+],
+"scenes": [
+"a bear in a zoo enclosure",
+"a bear in a mountain",
+"a bear in a river",
+"a bear in snow",
+"a bear in a cave",
+"a bear in a forest",
+"a bear in grass",
+"a bear on a log",
+"a bear in water",
+"a bear in a city"
+]
+}
+],
+"reason": "The current model (t01) has high false alarms on skunks and red pandas, and misses on large bears. This set adds negative examples of skunks and red pandas to teach the detector to ignore them, and positive examples of bears to improve detection of large bears, addressing the main failure modes."
+}

@@ -1,0 +1,206 @@
+{
+ "arm": "q5",
+ "model": "t01",
+ "sets": [
+  "runs/rounds/q5/g01/kept.txt",
+  "runs/rounds/q5/g02/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02"
+ ],
+ "train_seed": 0,
+ "dev": {
+  "bear": 51.540287533385666,
+  "panda": 58.424151638483224,
+  "mean": 54.982219585934445,
+  "ap50": {
+   "bear": 70.18608607316794,
+   "panda": 85.067940507657
+  },
+  "fa": 19.23076923076923,
+  "fa_n": [
+   20,
+   104
+  ],
+  "fa_by_kind": {
+   "other": [
+    2,
+    2
+   ],
+   "red panda": [
+    9,
+    17
+   ],
+   "skunk": [
+    5,
+    14
+   ],
+   "raccoon": [
+    3,
+    14
+   ],
+   "teddy bear": [
+    1,
+    15
+   ],
+   "cattle": [
+    0,
+    14
+   ],
+   "dog": [
+    0,
+    14
+   ],
+   "cat": [
+    0,
+    14
+   ]
+  },
+  "missed": 24.528301886792452,
+  "missed_n": [
+   26,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    18,
+    53
+   ],
+   "bear, large": [
+    16,
+    50
+   ],
+   "bear, medium": [
+    2,
+    3
+   ],
+   "panda": [
+    8,
+    53
+   ],
+   "panda, medium": [
+    5,
+    15
+   ],
+   "panda, large": [
+    3,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 1
+  }
+ },
+ "images_used": 30,
+ "trainings_used": 1,
+ "time": 1795675740.385526,
+ "val": {
+  "bear": 49.738033285900215,
+  "panda": 56.59167521478498,
+  "mean": 53.1648542503426,
+  "ap50": {
+   "bear": 63.280250480802366,
+   "panda": 83.16324771072439
+  },
+  "fa": 20.0,
+  "fa_n": [
+   40,
+   200
+  ],
+  "fa_by_kind": {
+   "red panda": [
+    17,
+    32
+   ],
+   "raccoon": [
+    12,
+    32
+   ],
+   "skunk": [
+    2,
+    10
+   ],
+   "cattle": [
+    4,
+    32
+   ],
+   "teddy bear": [
+    3,
+    32
+   ],
+   "dog": [
+    1,
+    31
+   ],
+   "cat": [
+    1,
+    31
+   ]
+  },
+  "missed": 22.93577981651376,
+  "missed_n": [
+   50,
+   218
+  ],
+  "missed_by": {
+   "bear": [
+    32,
+    109
+   ],
+   "bear, large": [
+    15,
+    66
+   ],
+   "bear, medium": [
+    11,
+    34
+   ],
+   "bear, small": [
+    6,
+    9
+   ],
+   "panda": [
+    18,
+    109
+   ],
+   "panda, medium": [
+    6,
+    24
+   ],
+   "panda, large": [
+    12,
+    83
+   ],
+   "panda, small": [
+    0,
+    2
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 1
+  }
+ },
+ "rounds": [
+  {
+   "model": "t01",
+   "round": 1,
+   "set_ids": [
+    "g01",
+    "g02"
+   ],
+   "dev": {
+    "mean": 54.982219585934445,
+    "fa": 19.23076923076923,
+    "missed": 24.528301886792452
+   },
+   "val": {
+    "mean": 53.1648542503426,
+    "fa": 20.0,
+    "missed": 22.93577981651376
+   }
+  }
+ ]
+}

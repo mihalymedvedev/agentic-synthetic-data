@@ -4,8 +4,8 @@ Written by `scripts/matched_recall.py` from `reinfer/curves.json` (in `runs/`, o
 copy in `evidence/runs/`), written by `scripts/reinfer_test.py`: every model on D_test
 again, at conf 0.01.
 
-**Check:** counted at threshold 0.25, 66 of 67 models give the same false
-alarms and misses as their stored results: bears/real50_synth_s2 differs ({'fa': [23.3, 23.3], 'missed': [21.99, 21.65]}). Not checked: the free-mode Qwen runs' own models, whose files the rounds-mode Qwen runs overwrote (they used the same run names). Qwen run 2's row is its image sets trained again at training seed 0 (`improve/final/q2_t0_d*`). Its own models' stored scores: AP 58.0 (57.0 … 58.6), false alarms at 0.25 22.7 (19.2 … 25.7), recall at 0.25 78.4 (75.9 … 80.4).
+**Check:** counted at threshold 0.25, 77 of 79 models give the same false
+alarms and misses as their stored results: bears/real50_synth_s2 differs ({'fa': [23.3, 23.3], 'missed': [21.99, 21.65]}); rounds/final/q5_d1 differs ({'fa': [33.33, 33.63], 'missed': [17.18, 17.18]}). Not checked: the free-mode Qwen runs' own models, whose files the rounds-mode Qwen runs overwrote (they used the same run names). Qwen run 2's row is its image sets trained again at training seed 0 (`improve/final/q2_t0_d*`). Its own models' stored scores: AP 58.0 (57.0 … 58.6), false alarms at 0.25 22.7 (19.2 … 25.7), recall at 0.25 78.4 (75.9 … 80.4).
 
 **Matched recall:** on each data seed, every model's threshold is moved to the highest
 one at which it finds at least as many bears and pandas as the control does at 0.25
@@ -25,8 +25,12 @@ any detection. Mean over data seeds 0–2, with the range.
 | Qwen3.5-9B, run 2 (q2) | 148 | 57.4 (56.5 … 58.6) | 19.9 (14.8 … 25.7) | 79.1 (78.3 … 80.4) | 18.4 (14.2 … 23.0) | 3 of 3 seeds |
 | Qwen3.5-9B in rounds, run 2 (q2) | 14 | 55.5 (54.3 … 56.6) | 26.8 (21.8 … 30.1) | 79.5 (77.7 … 80.8) | 24.1 (22.1 … 26.2) | 3 of 3 seeds |
 | Qwen3.5-9B in rounds, run 3, check v2 (q3) | 25 | 54.4 (52.7 … 55.6) | 24.6 (19.5 … 29.2) | 78.6 (76.0 … 80.8) | 24.2 (22.1 … 27.7) | 3 of 3 seeds |
+| Qwen3.5-9B in rounds, run 4, check v2 (q4) | 30 | 56.4 (55.2 … 57.3) | 21.7 (19.5 … 25.1) | 79.1 (77.7 … 81.1) | 20.6 (20.4 … 20.6) | 3 of 3 seeds |
+| Qwen3.5-9B in rounds, run 5, check v2 (q5) | 30 | 53.6 (50.7 … 56.4) | 29.3 (26.0 … 33.6) | 79.3 (76.6 … 82.8) | 28.9 (24.8 … 34.2) | 2 of 3 seeds |
 | workflow mode, run 1, check v2 (w1) | 59 | 56.4 (55.5 … 57.5) | 18.8 (14.2 … 21.2) | 79.3 (77.7 … 80.8) | 18.0 (14.8 … 21.2) | 3 of 3 seeds |
 | workflow mode, run 2, check v2 (w2) | 30 | 56.3 (55.0 … 58.3) | 20.1 (17.4 … 21.8) | 79.0 (78.0 … 79.7) | 19.7 (16.5 … 21.8) | 3 of 3 seeds |
+| workflow mode, run 3, check v2 (w3) | 55 | 55.0 (53.4 … 57.9) | 22.1 (18.6 … 23.9) | 78.9 (77.0 … 80.4) | 21.3 (19.2 … 22.4) | 3 of 3 seeds |
+| workflow mode, run 4, check v2 (w4) | 60 | 55.8 (55.3 … 56.7) | 22.7 (18.6 … 27.7) | 78.1 (76.3 … 80.8) | 22.3 (19.2 … 26.0) | 3 of 3 seeds |
 
 ## How much a training seed alone moves each metric
 

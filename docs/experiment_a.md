@@ -17,7 +17,7 @@ detection: a box on something that is not a target.
 
 **Results on two test sets that no agent or tool sees, AP50-95 × 100.** D_test is COCO's
 validation set, val2017. D_test2 is every image of COCO's training set, train2017, with a
-target that no other set here uses (2853), plus 10 000 without one; it has 6–20 times
+target that no other set here uses (2853), plus 10 000 without one; it has 10–20 times
 D_test's objects per class. Seeds are data seeds, three draws of the real photos; ± is the
 standard deviation over them.
 
@@ -216,7 +216,7 @@ baseline (real photos alone) of the same data seed; an empty cell was not measur
 | all 136 images that passed the judge, data seeds 0 / 1 / 2 | 136 | +6.1 / +8.8 / +6.3 | +4.7 / +6.6 / +7.2 | +5.9 / +6.8 / +5.4 |
 | the same, data seed 0, training seeds 0 / 1 / 2 | 136 | +6.1 / +6.2 / +6.1 | +4.7 / +5.7 / +6.0 | +5.9 / +5.3 / +5.2 |
 | judge off: every image the pseudo-labelling kept | 187 | +6.5 | +5.0 | +5.4 |
-| share of generated images 0.1 / 0.3 / 0.5 / 0.69 | 7 / 26 / 60 / 136 | +1.9 / +3.4 / +4.0 / +6.1 | | |
+| share of generated images 0.1 / 0.3 / 0.5 / 0.69 | 7 / 26 / 60 / 136 | +1.9 / +3.3 / +4.0 / +6.1 | | |
 | one mode only: free / layout / insert | 26 each | +5.7 / +4.0 / +3.5 | +0.8 / −0.6 / +1.8 | +4.2 / +2.3 / +3.3 |
 | random sample of the 136 | 32 / 48 / 57 | +4.8 / +4.0 / +5.3 | +3.0 / +4.8 / +4.8 | +3.3 / +4.5 / +4.3 |
 | three random samples of 57 | 57 | +5.3 / +5.0 / +3.8 | +4.8 / +3.2 / +2.5 | +4.3 / +4.0 / +3.8 |
@@ -382,8 +382,9 @@ the lowest recall, use the whole budget.
 - **Fire hydrant shows the effect most clearly.**
   - The targeted images raised the small-hydrant recall on D_dev from 0.04 to 0.15.
   - On D_test, the agents' fire hydrant AP moved by −2.0 to +1.7 points.
-  - On D_test, every non-agent run gained 4.4–11.1 points on fire hydrant, layout-only
-    included.
+  - On D_test, every training at N = 20 with no agent's images gained 3.5–12.6 points on
+    fire hydrant, layout-only included
+    ([reports/ablations.md](../reports/ablations.md#d_test-coco-val2017)).
   - Precision and recall show where the difference is
     ([reports/pr_dev_test.md](../reports/pr_dev_test.md), at confidence 0.25). The agents' models
     make as many false alarms as those trained with random samples of the pool. They find fewer

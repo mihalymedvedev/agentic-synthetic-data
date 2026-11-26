@@ -4,7 +4,8 @@
              weights, evaluated again), start1 = the same list with training seed 1
   final A    agent A's submitted model scored on D_test (data seed 0), and its image sets added to
              the start set of data seeds 1 and 2, trained with its training seed, scored on D_dev
-             and D_test
+             and D_test. A stored result is kept. A model whose file was trained over since
+             (free q1's and q2's, by the rounds runs) is not scored again: the step stops
   seed0 A    agent A's image sets trained again at training seed 0 on data seeds 0-2, so they
              compare with the control at the same seed (a1 and a2 submitted seed-1 models).
              q2's sets too: the rounds-mode q2, with the same run names, overwrote its models
@@ -13,7 +14,8 @@
 
 Pre-registered success, per agent: on D_test over data seeds 0-2, fewer look-alike false alarms
 than the control on average and on at least 2 of 3 seeds, with a mean AP at most 1 point below
-the control's.
+the control's (improve/analysis.py: success). The false alarms are counted at confidence 0.25.
+The report reads stored results only, no model.
 
 a1, a2: Claude Code sessions; q1, q2: the local Qwen agent
 (src/agentic_synth/improve/qwen_agent.py).
@@ -24,6 +26,7 @@ Usage: uv run python scripts/improve_run.py reference | final a1 | seed0 a1 | re
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import shutil
 
@@ -31,7 +34,7 @@ from agentic_synth.config import REPORTS_DIR, RUNS_DIR
 from agentic_synth.detector.bears_eval import rates
 from agentic_synth.detector.yolo import PROJECT
 from agentic_synth.improve import analysis
-from agentic_synth.improve.jobs import IMPROVE_DIR, ITERS, Arm
+from agentic_synth.improve.jobs import BUSY, IMPROVE_DIR, ITERS, Arm, Run, model_overwritten
 
 AGENTS = ("a1", "a2", "q1", "q2")
 MODEL = {"a": "Claude Code, Opus 5.5", "q": "Qwen3.5-9B, local"}
@@ -44,15 +47,38 @@ def log(msg: str) -> None:
     print(f"[improve] {msg}", flush=True)
 
 
-def ensure(arm: Arm, job_id: str, kind: str, payload: dict) -> None:
+def ensure(arm: Arm, job_id: str, kind: str, payload: dict, model_of: Run | None = None,
+           again: str = "") -> None:  # fmt: skip
+    """Run a job unless its finished result is stored. A job that failed is run again in its
+    folder; while a job runs, this one or any other, nothing is removed or started (Arm.start
+    checks and empties the folder in one step). model_of: the job that trained the model this
+    one scores; if that model's file has been trained over since, the job is refused. again: the
+    command that trains the run's image sets again, for that refusal; rounds_run.py has none."""
     if (arm.dir / job_id / "result.json").exists():
         r = json.loads((arm.dir / job_id / "result.json").read_text())
         if r.get("state") == "finished":
             log(f"{arm.name}/{job_id}: done, skipped")
             return
-    if (arm.dir / job_id).exists():
-        shutil.rmtree(arm.dir / job_id)
-    run = arm.start(kind, payload, charged=False, job_id=job_id)
+    if model_of is not None and model_overwritten(model_of):
+        how = (f"({again}), as was done for the free-mode q2" if again else
+               f"in a job of their own: no step does that for the runs in {arm.root.name}/ "
+               "(improve_run.py seed0 <run> is for the free-mode runs in improve/)")  # fmt: skip
+        raise SystemExit(
+            f"[improve] {arm.name}/{job_id}: not scored. The model of {model_of.spec['arm']}/"
+            f"{model_of.run_id} ({model_of.result['weights']}) was trained over after that job "
+            "ended: the file holds a later training's model, and its score would go into the "
+            f"report under this run's name. Train the run's image sets again instead {how}."
+        )
+    try:
+        run = arm.start(kind, payload, charged=False, job_id=job_id, replace=True)
+    except ValueError as e:
+        if not str(e).endswith(BUSY):
+            raise
+        # a job has the GPU: maybe this one, started by an earlier call of this step
+        raise SystemExit(
+            f"[improve] {arm.name}/{job_id}: not started, and nothing removed: "
+            f"{e}. Run this step again when that job has ended."
+        ) from None
     log(f"{arm.name}/{job_id}: {arm.wait(run)}")
 
 
@@ -75,7 +101,8 @@ def step_final(name: str) -> None:
     src = Arm("reference" if fin["model"].startswith("start") else name).job(fin["model"])
     out = Arm("final")
     ensure(out, f"{name}_d0", "analyze", {"weights": src.result["weights"],
-                                          "eval_splits": ["test"], "data_seed": 0})  # fmt: skip
+                                          "eval_splits": ["test"], "data_seed": 0},
+           model_of=src, again=f"improve_run.py seed0 {name}")  # fmt: skip
     for ds in SEEDS[1:]:
         payload = {
             "sets": fin["sets"],
@@ -161,6 +188,14 @@ def step_report() -> None:
                 lines += [f"## {name} ({MODEL[name[0]]})", "", "No submission.", ""]
             continue
         fin = json.loads(f.read_text())
+        with contextlib.suppress(KeyError):  # a notice only: the report reads no model
+            src = Arm("reference" if fin["model"].startswith("start") else name).job(fin["model"])
+            if model_overwritten(src):
+                log(
+                    f"{name}: the file of its submitted model ({fin['model']}) holds a later "
+                    f"training's model. This report uses the stored D_test result, "
+                    f"final/{name}_d0, which cannot be made again from that file: keep it."
+                )
         lines += [f"## {name} ({MODEL[name[0]]})", "", "| job | what | result | note |",
                   "|---|---|---|---|"]  # fmt: skip
         for r in a.jobs():
@@ -208,7 +243,7 @@ def step_report() -> None:
         if len(both) == 3:
             dfa = [by[ds]["fa"] - ctrl[ds]["fa"] for ds in both]
             dap = sum(by[ds]["mean"] - ctrl[ds]["mean"] for ds in both) / 3
-            ok = sum(dfa) / 3 < 0 and sum(x < 0 for x in dfa) >= 2 and dap >= -1
+            ok = analysis.success(dfa, dap)
             verdicts.append(f"- **{name}: {'success' if ok else 'no success'}** by the "
                             f"rule fixed before the runs. Against the control: false alarms "
                             f"{agg(dfa, True)}, AP {dap:+.1f}.")  # fmt: skip
@@ -235,7 +270,9 @@ def seed_check(rows: dict[str, dict]) -> list[str]:
     start, ctrl = rows["start set (real50 + S)"], rows["+ 136 more bears and pandas (control)"]
     out = ["", "## Training seed check", "",
            "The start set and the control were trained at training seed 0. An agent's D_test "
-           "result uses the training seed of the model it submitted.", ""]  # fmt: skip
+           "result uses the training seed of the model it submitted, and so do the verdicts "
+           f"above: {' and '.join(SEED_CHECK)} submitted models trained at seed 1. Their sets at "
+           "seed 0 follow, with the same rule.", ""]  # fmt: skip
     fin1 = IMPROVE_DIR / "q1" / "final.json"
     if fin1.exists() and not json.loads(fin1.read_text())["set_ids"]:
         s1 = finished_test([f"q1_d{ds}" for ds in SEEDS])
@@ -258,8 +295,10 @@ def seed_check(rows: dict[str, dict]) -> list[str]:
         )
         dfa = [by[ds]["fa"] - ctrl[ds]["fa"] for ds in SEEDS]
         dap = [by[ds]["mean"] - ctrl[ds]["mean"] for ds in SEEDS]
+        ok = analysis.success(dfa, sum(dap) / len(dap))
         out.append(f"- {name}'s sets at training seed 0, against the control (seed 0): false "
-                   f"alarms {agg(dfa, True)}, AP {agg(dap, True)}.")  # fmt: skip
+                   f"alarms {agg(dfa, True)}, AP {agg(dap, True)}: "
+                   f"{'success' if ok else 'no success'} by the rule.")  # fmt: skip
     if table:
         out += ["", "| training set | seeds | " + " | ".join(lab for _, lab in KEYS) + " |",
                 "|---|---|" + "---|" * len(KEYS), *table]  # fmt: skip

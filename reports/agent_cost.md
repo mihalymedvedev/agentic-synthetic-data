@@ -36,6 +36,8 @@ All seven: $16.12 at API prices.
 | `rounds/q1` | B data agent, in rounds | 1.3 | 27 | 189,198 | 9,488 | 0.22 | 8.4 GB | submitted |
 | `rounds/q2` | B data agent, in rounds | 1.6 | 29 | 220,442 | 12,484 | 0.27 | 8.9 GB | submitted |
 | `rounds/q3` | B data agent, in rounds, image check v2 | 1.0 | 25 | 199,035 | 5,221 | 0.19 | 8.6 GB | submitted |
+| `rounds/q4` | B data agent, in rounds, image check v2 | 1.2 | 23 | 192,860 | 16,352 | 0.25 | 8.7 GB | submitted |
+| `rounds/q5` | B data agent, in rounds, image check v2 | 0.7 | 17 | 126,002 | 13,224 | 0.19 | 8.4 GB | submitted |
 
 Each step loads the model and reads the whole conversation so far as its prompt
 (`src/agentic_synth/improve/qwen_agent.py`), so the prompt tokens add up over the steps;
@@ -48,6 +50,8 @@ to the trainings.
 |---|---|---|---|---|---|---|
 | `rounds/w1` | B workflow mode, in rounds, image check v2 | 1.8 | 3 | 5 | 2 | 0.37 |
 | `rounds/w2` | B workflow mode, in rounds, image check v2 | 1.1 | 2 | 2 | 0 | 0.13 |
+| `rounds/w3` | B workflow mode, in rounds, image check v2 | 2.3 | 4 | 5 | 1 | 0.35 |
+| `rounds/w4` | B workflow mode, in rounds, image check v2 | 1.2 | 2 | 3 | 1 | 0.21 |
 
 The planner runs once per round in its own process (`src/agentic_synth/improve/
 workflow.py`): it loads the model, reads that round's prompt and the failure sheets, and

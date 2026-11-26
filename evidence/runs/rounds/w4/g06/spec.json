@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w4",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1795680771.6171288,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "a bear in a zoo enclosure",
+  "a bear in a mountain",
+  "a bear in a river",
+  "a bear in snow",
+  "a bear in a cave",
+  "a bear in a forest",
+  "a bear in grass",
+  "a bear on a log",
+  "a bear in water",
+  "a bear in a city"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2205
+}

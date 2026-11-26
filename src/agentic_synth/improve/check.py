@@ -4,14 +4,15 @@ The worker, the evaluation of the check (scripts/check_eval.py) and the tests sh
 A box's scores are OWLv2's for "a photo of a bear", "... giant panda" and "... <animal>", where
 the animal is the one the image's caption shows.
 
-v1  The check the runs in this repo used. Each box gets its best label of the three. The image is
-    dropped if a box is labelled bear or giant panda at >= NEG_DROP (for a red panda only bear
-    counts: OWLv2 mixes red and giant pandas), and kept only if a box is labelled the animal at
-    >= NEG_SEEN. The animal was the job's subject, so a set of mixed look-alikes asked for
-    "animal" (reports/check.md).
-v2  Every image names its animal. OWLv2 must find it: some box scores it >= NEG_SEEN, whichever
-    label wins there. The image is dropped as a bear or giant panda only if OWLv2 scores a box as
-    one at >= NEG_DROP and above the animal, and the VLM also answers yes to VLM_QUESTION
+v1  The check of the first eight data-agent runs (free a1, a2, q1, q2; rounds c1, c2, q1, q2).
+    Each box gets its best label of the three. The image is dropped if a box is labelled bear or
+    giant panda at >= NEG_DROP (for a red panda only bear counts: OWLv2 mixes red and giant
+    pandas), and kept only if a box is labelled the animal at >= NEG_SEEN. The animal was the
+    job's subject, so a set of mixed look-alikes asked for "animal" (reports/check.md).
+v2  The check of the seven later runs (rounds q3-q5, workflow w1-w4), and the worker's now. Every
+    image names its animal. OWLv2 must find it: some box scores it >= NEG_SEEN, whichever label
+    wins there. The image is dropped as a bear or giant panda only if OWLv2 scores a box as one
+    at >= NEG_DROP and above the animal, and the VLM also answers yes to VLM_QUESTION
     (P(yes) >= VLM_YES). OWLv2 alone called red pandas, wolverines, ruffed lemurs and honey
     badgers bears or giant pandas; the VLM is asked only about the boxes OWLv2 flags.
 """
@@ -29,6 +30,12 @@ SEES_V2 = "OWLv2 and the VLM see a bear or giant panda"
 GROUP_WORDS = frozenset({"animal", "animals", "look-alike", "look-alikes", "lookalike",
                          "look-alike animal", "look-alike animals", "mammal", "mammals",
                          "creature", "creatures", "wildlife"})  # fmt: skip
+# A bear or panda named as the animal of an image with no box. v2 drops an image only if a box
+# scores higher as "bear" or "giant panda" than as its animal; for the animal "bear" no box
+# does, so the image would be kept and trained on as background. The two classes, OWLv2's
+# queries and the bear species Open Images files under "bear"; not every name a bear has.
+TARGET_WORDS = frozenset({"bear", "panda", "giant panda", "panda bear", "brown bear",
+                          "polar bear", "black bear", "grizzly bear", "grizzly"})  # fmt: skip
 
 Scores = Sequence[float]  # (bear, giant panda, animal) for one box
 
@@ -72,6 +79,9 @@ def caption_problem(caption: str, animal: str) -> str | None:
         return "the animal is empty"
     if a in GROUP_WORDS:
         return f"{animal!r} names a group, not an animal; name the animal (e.g. raccoon)"
+    if a in TARGET_WORDS or a.removesuffix("s") in TARGET_WORDS:
+        return (f"{animal!r} is a bear or panda, and an image with no box must show neither; "
+                'ask for it with a box, as subject "bear" or "panda"')  # fmt: skip
     if a not in caption.lower():
         return f"the caption does not name its animal {animal!r}: {caption!r}"
     return None

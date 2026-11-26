@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "w4",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1795680331.0781791,
+ "subject": "skunk",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "a skunk in a zoo enclosure",
+  "a skunk in a forest",
+  "a skunk in a garden",
+  "a skunk in a street",
+  "a skunk in snow",
+  "a skunk in grass",
+  "a skunk on a rock",
+  "a skunk on a log",
+  "a skunk in water",
+  "a skunk in a cave"
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 2203
+}

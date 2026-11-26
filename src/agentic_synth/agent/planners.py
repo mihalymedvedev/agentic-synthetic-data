@@ -87,8 +87,13 @@ class ClaudePlanner:
 
     def __post_init__(self) -> None:
         if self.client is None:
-            import anthropic
-
+            try:
+                import anthropic
+            except ImportError as e:  # in neither the agent extra nor uv.lock (pyproject.toml)
+                raise ImportError(
+                    "the Claude planner needs the anthropic package, which this "
+                    "project does not install: uv pip install anthropic"
+                ) from e
             self.client = anthropic.Anthropic()  # ANTHROPIC_API_KEY or an `ant auth login` profile
 
     def start(self, system: str, task: str, tools: list[dict]) -> None:

@@ -1,0 +1,80 @@
+{
+ "run": "rounds/q5",
+ "experiment": "B data agent, in rounds, image check v2",
+ "started_utc": "2026-11-26T06:06:48Z",
+ "task_opened_utc": "2026-11-26T06:06:48Z",
+ "ended_utc": "2026-11-26T06:49:00Z",
+ "hours": 0.7,
+ "working_hours": 0.7,
+ "tool_calls": 16,
+ "tool_errors": 3,
+ "tools": {
+  "generate_images": 5,
+  "wait": 4,
+  "show_failures": 3,
+  "get_task": 1,
+  "evaluate": 1,
+  "train": 1,
+  "submit_final": 1
+ },
+ "agent": "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac",
+ "planner": {
+  "model": "mlx-community/Qwen3.5-9B-4bit",
+  "steps": 17,
+  "prompt_tokens": 126002,
+  "output_tokens": 13224,
+  "model_hours": 0.19,
+  "peak_memory_gb": 8.4,
+  "stop": "submitted"
+ },
+ "files": {
+  "rounds/q5/calls.jsonl": {
+   "bytes": 17794,
+   "paths_made_relative": 0
+  },
+  "rounds/q5/agent.jsonl": {
+   "bytes": 41276,
+   "paths_made_relative": 0
+  },
+  "rounds/q5/final.json": {
+   "bytes": 2427,
+   "paths_made_relative": 2
+  },
+  "rounds/q5/report.md": {
+   "bytes": 5719,
+   "paths_made_relative": 0
+  },
+  "rounds/q5/g01/spec.json": {
+   "bytes": 212,
+   "paths_made_relative": 0
+  },
+  "rounds/q5/g01/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/q5/g01/kept.txt": {
+   "bytes": 570,
+   "paths_made_relative": 15
+  },
+  "rounds/q5/g02/spec.json": {
+   "bytes": 213,
+   "paths_made_relative": 0
+  },
+  "rounds/q5/g02/result.json": {
+   "bytes": 224,
+   "paths_made_relative": 1
+  },
+  "rounds/q5/g02/kept.txt": {
+   "bytes": 570,
+   "paths_made_relative": 15
+  },
+  "rounds/q5/t01/spec.json": {
+   "bytes": 422,
+   "paths_made_relative": 2
+  },
+  "rounds/q5/t01/result.json": {
+   "bytes": 2060,
+   "paths_made_relative": 1
+  }
+ }
+}

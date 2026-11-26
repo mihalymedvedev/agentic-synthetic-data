@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "w3",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795667272.909651,
+ "subject": "skunk",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A skunk rolling on its back",
+  "A skunk walking on a path",
+  "A skunk near flowers",
+  "A skunk in the grass",
+  "A skunk in the woods",
+  "A skunk with black and white stripes",
+  "A skunk with a white stripe on its back",
+  "A skunk near a rock",
+  "A skunk in the water",
+  "A skunk looking at the camera"
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 3",
+ "seed": 2109
+}

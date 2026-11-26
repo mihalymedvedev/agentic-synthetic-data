@@ -5,14 +5,14 @@ before it can join a training set. If it shows a bear or a giant panda, the dete
 to ignore one. If it does not show its animal, it adds little. The rules are in
 [improve/check.py](../src/agentic_synth/improve/check.py):
 
-- **v1, used by every data-agent run in this repo:** OWLv2 labels each box bear, giant panda
+- **v1, used by the first eight data-agent runs:** OWLv2 labels each box bear, giant panda
   or the job's subject, whichever scores highest. The image is dropped if a box is labelled
   bear or giant panda at 0.3 or more (for a red panda only bear counts), and kept only if a
   box is labelled the subject at 0.2 or more.
-- **v2, in the code now:** each image names its animal, and its caption must name it too.
-  OWLv2 must find the animal (some box scores it 0.2 or more). The image is dropped as a bear
-  or giant panda only if OWLv2 scores a box as one at 0.3 or more and above the animal, and
-  the local VLM (Qwen3.5-9B) also answers yes to “Is there a bear or a giant panda in this picture?”.
+- **v2, in the code now, used by the seven later runs:** each image names its animal, and its
+  caption must name it too. OWLv2 must find the animal (some box scores it 0.2 or more). The
+  image is dropped as a bear or giant panda only if OWLv2 scores a box as one at 0.3 or more
+  and above the animal, and the local VLM (Qwen3.5-9B) also answers yes to “Is there a bear or a giant panda in this picture?”.
 
 The data agents found v1's flaw themselves: their reports name the dropped red pandas,
 wolverines and badgers, and propose naming the species or comparing OWLv2's scores

@@ -1,0 +1,18 @@
+{
+ "n_generated": 10,
+ "n_kept": 9,
+ "dropped": {
+  "OWLv2 and the VLM see a bear or giant panda": 1
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/w3/g09/raw/g09_009.png",
+   "OWLv2 and the VLM see a bear or giant panda"
+  ]
+ ],
+ "kept_list": "runs/rounds/w3/g09/kept.txt",
+ "check": "v2",
+ "gen_minutes": 3.592833333333333,
+ "state": "finished",
+ "minutes": 3.8076106031735737
+}

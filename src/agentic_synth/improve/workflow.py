@@ -18,7 +18,17 @@ Submit (fixed before the runs): the round with the fewest D_val false alarms amo
 whose D_val AP is at most 1 point below start0's; none: start0. Scoring as for the agents' runs:
 scripts/rounds_run.py final <arm> (the sets trained again on data seeds 1 and 2, D_test).
 
+The tools' texts go to the planner. What the code itself decides on, it reads from the job
+records the server keeps on disk (spec.json, result.json): which job a call started, what a set
+kept, and the stop rule (server.round_verdict, which also words the server's round report).
+
 Resumable: a round's prompt, plan and started jobs are kept in runs/rounds/<arm>/workflow/r<k>/.
+A set that the server refuses, or whose generation fails, is noted with the reason in the
+round's jobs.json and in the next round's prompt, and the round goes on without it. A failed
+training stops the run; it is not counted against the budget, and a restart trains again.
+While another run's job has the GPU, the server starts nothing ("... is still running; one at a
+time"). That says nothing about the set, so it is not noted: the loop waits for that job and
+makes the call again (start_job).
 
 Usage: HF_HUB_OFFLINE=1 uv run python -m agentic_synth.improve.workflow run --arm w1
        uv run python -m agentic_synth.improve.workflow plan --dir <round dir>   (used by run)
@@ -29,6 +39,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
+import contextlib
 import json
 import re
 import subprocess
@@ -38,11 +49,15 @@ from pathlib import Path
 from agentic_synth.config import REPO_ROOT, RUNS_DIR, load_registry
 from agentic_synth.data.bears import NAMES
 from agentic_synth.improve import check
-from agentic_synth.improve.jobs import Arm
-from agentic_synth.improve.server import MAX_SET
+from agentic_synth.improve.jobs import BUSY, Arm, any_active, result_of
+from agentic_synth.improve.server import MAX_SET, round_verdict
 
 ROOT = RUNS_DIR / "rounds"
 ROUNDS, ROUND_IMAGES = 5, 30
+POLL_S = 10.0  # between two `wait` calls, when one came back before the job had ended
+# The end of a refusal that only says another job has the GPU (Arm.start). At the end, and with
+# the job's name before it: a refusal that quotes a caption does not end so.
+BUSY_END = re.compile(rf"\bjob \S+/\S+ {re.escape(BUSY)}$")
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20}  # Qwen's thinking-mode settings
 THINK_TOKENS, ANSWER_TOKENS = 8192, 3000  # 8192 as in improve/qwen_agent.py
 FORCE = ("\n\nConsidering the limited time, I have to give the answer based on the thinking "
@@ -69,6 +84,10 @@ Answer with JSON only, no other text:
 
 
 class ToolFailed(Exception):
+    pass
+
+
+class JobFailed(RuntimeError):
     pass
 
 
@@ -112,19 +131,34 @@ def parse_plan(answer: str) -> dict:
     if not m:
         raise ValueError("no JSON object")
     p = json.loads(m.group(0))
+    raw = p.get("sets", [])
+    if not isinstance(raw, list) or not all(isinstance(s, dict) for s in raw):
+        raise ValueError('"sets" must be a list of objects')
     sets = []
-    for k, s in enumerate(p.get("sets", [])):
-        subject = str(s.get("subject", "")).strip().lower()
-        n = int(s.get("n", 0))
+    for k, s in enumerate(raw):
+        subject = str(s.get("subject") or "").strip().lower()
+        if not subject:
+            raise ValueError(f"set {k + 1}: the subject is empty")
+        for key in ("scenes",) if subject in NAMES else ("scenes", "animals"):
+            if not isinstance(s.get(key) or [], list):  # a string would be read letter by letter
+                raise ValueError(f"set {k + 1} ({subject}): {key} must be a list")
+            if not all(isinstance(x, str) for x in s.get(key) or []):
+                # str() of a number, a list or an object would go to the generator as a caption
+                raise ValueError(f"set {k + 1} ({subject}): {key} must be a list of strings")
+        try:
+            n = int(s.get("n", 0))
+        except (TypeError, ValueError, OverflowError):  # OverflowError: 1e999, JSON's Infinity
+            n = 0
+        if n < 1:  # generate_images refuses it; leaving the set out would hide that
+            raise ValueError(f"set {k + 1} ({subject}): n must be 1-{MAX_SET}, "
+                             f"not {s.get('n')!r}")  # fmt: skip
         mode = str(s.get("mode", "free")).strip().lower()
-        scenes = [str(x).strip() for x in s.get("scenes", []) or [] if str(x).strip()]
-        if not subject or n < 1:
-            continue
+        scenes = [str(x).strip() for x in s.get("scenes") or [] if str(x).strip()]
         if mode not in ("free", "layout") or (mode == "layout" and subject not in NAMES):
             mode = "free"
         out = {"subject": subject, "n": min(n, MAX_SET), "mode": mode, "scenes": scenes}
         if subject not in NAMES:
-            animals = [str(x).strip() for x in s.get("animals", []) or [] if str(x).strip()]
+            animals = [str(x).strip() for x in s.get("animals") or [] if str(x).strip()]
             animals = animals or [subject]
             if not scenes:
                 raise ValueError(f"set {k + 1} ({subject}): scenes are required")
@@ -140,6 +174,8 @@ def parse_plan(answer: str) -> dict:
         sets.append(out)
     if not sets:
         raise ValueError("no usable set")
+    if len(sets) > ROUND_IMAGES:  # scaled down, a set would be left with no image
+        raise ValueError(f"{len(sets)} sets for a round of {ROUND_IMAGES} images")
     total = sum(s["n"] for s in sets)
     if total > ROUND_IMAGES:  # scale down to the round's budget, each set keeping at least 1
         for s in sets:
@@ -182,26 +218,79 @@ async def tool(session, name: str, **args) -> tuple[str, list[bytes]]:
         elif getattr(item, "text", None):
             texts.append(item.text)
     text = "\n".join(texts)
-    if getattr(res, "is_error", False):
-        raise ToolFailed(f"{name}: {text}")
+    if getattr(res, "is_error", False):  # the SDK puts its own words before the tool's reason
+        raise ToolFailed(f"{name}: {text.removeprefix(f'Error executing tool {name}: ')}")
     return text, images
 
 
 async def wait_job(session, arm: str, job_id: str) -> tuple[str, dict]:
+    """Wait until a job has ended: the `wait` tool's report and the job's result. JobFailed if
+    it failed; a worker that ended without a result has failed too (jobs.result_of)."""
     while True:
         text, _ = await tool(session, "wait", job_id=job_id, max_minutes=15)
-        res = Arm(arm, ROOT).job(job_id).result
+        res = job_result(arm, job_id)
         if res is not None:
             if res.get("state") != "finished":
-                raise RuntimeError(f"{job_id}: {text[-600:]}")
+                raise JobFailed(f"{job_id}: {text[-600:]}")
             return text, res
+        await asyncio.sleep(POLL_S)  # `wait` came back before the job ended: do not spin on it
 
 
-def started(text: str) -> str:
-    m = re.search(r"Started (\S+):", text)
-    if not m:
-        raise RuntimeError(f"no job id in: {text[:300]}")
-    return m.group(1)
+def job_ids(arm: str) -> set[str]:
+    return {r.run_id for r in Arm(arm, ROOT).jobs()}
+
+
+def new_job(arm: str, before: set[str], kind: str) -> str:
+    """The job a tool call has just started: the one job of this kind that the arm did not have
+    before the call. The server writes a job's spec.json as it starts it."""
+    new = [r.run_id for r in Arm(arm, ROOT).jobs()
+           if r.run_id not in before and r.spec["kind"] == kind]  # fmt: skip
+    if len(new) != 1:
+        raise RuntimeError(f"one new {kind} job expected after the call, found {new or 'none'}")
+    return new[0]
+
+
+def job_result(arm: str, job_id: str) -> dict | None:
+    return result_of(Arm(arm, ROOT).job(job_id))
+
+
+async def start_job(session, arm: str, name: str, kind: str, /, **args) -> str:
+    """Call a tool that starts a job (generate_images, train): the new job's id, from the job
+    records. The server runs one job at a time over the whole jobs folder. While another job
+    has the GPU its refusal is no answer to this request, so it is not passed on: the call waits
+    until no job runs and is made again. Any other refusal is ToolFailed, as from `tool`."""
+    while True:
+        before = job_ids(arm)
+        try:
+            await tool(session, name, **args)
+        except ToolFailed as e:
+            if not BUSY_END.search(str(e)):
+                raise
+            print(f"{e}: waiting for that job, then calling {name} again", flush=True)
+            await asyncio.sleep(POLL_S)  # at least once: never spin on the refusal
+            while any_active(ROOT) is not None:
+                await asyncio.sleep(POLL_S)
+            continue
+        return new_job(arm, before, kind)
+
+
+def note_kept(arm: str, s: dict) -> None:
+    """What a set of the round's jobs.json kept, from its job's result. A set that the server
+    refused (no job) or whose generation failed kept nothing, and says so."""
+    res = job_result(arm, s["job"]) if s["job"] else None
+    done = res is not None and res.get("state") == "finished"
+    s["kept"] = res["n_kept"] if done else 0
+    if s["job"] and res is not None and not done:
+        s["failed"] = str(res.get("error", ""))[-300:]
+
+
+def set_text(s: dict) -> str:
+    """A set of an earlier round, for the planner: what was asked for and what came of it."""
+    if s.get("refused"):
+        return f"{s['subject']} {s['n']} (refused by the server: {s['refused']})"
+    if s.get("failed"):
+        return f"{s['subject']} {s['n']} (its generation failed: kept 0)"
+    return f"{s['subject']} {s['n']} (kept {s['kept']})"
 
 
 def history_text(rounds: list[dict]) -> str:
@@ -209,10 +298,18 @@ def history_text(rounds: list[dict]) -> str:
         return "No rounds yet: this is round 1, and the current model is start0."
     lines = []
     for h in rounds:
-        sets = ", ".join(f"{s['subject']} {s['n']} (kept {s['kept']})" for s in h["sets"])
+        sets = ", ".join(set_text(s) for s in h["sets"])
         lines.append(f"Round {h['round']}: sets {sets or 'none'}; model {h['model']}.\n"
                      f"{h['report']}")  # fmt: skip
     return "\n\n".join(lines)
+
+
+def pick_round(rounds: list[dict], start_val: dict) -> dict | None:
+    """The round to submit, by the rule fixed before the runs: the fewest D_val false alarms
+    among the rounds whose D_val AP is at most 1 point below start0's (of equal ones, the higher
+    AP). None if no round is: start0 is submitted."""
+    ok = [h for h in rounds if h["val"]["mean"] >= start_val["mean"] - 1.0]
+    return min(ok, key=lambda h: (h["val"]["fa"], -h["val"]["mean"])) if ok else None
 
 
 async def run(arm: str) -> None:
@@ -264,33 +361,41 @@ async def run(arm: str) -> None:
                                 "--dir", str(rd)], check=True, cwd=REPO_ROOT)  # fmt: skip
             plan = json.loads((rd / "plan.json").read_text())
             for k, s in enumerate(plan["sets"]):
-                if k < len(jobs["sets"]):
-                    continue  # started before a restart
-                args = {"subject": s["subject"], "n": s["n"], "mode": s["mode"],
-                        "scenes": s["scenes"] or None, "note": f"workflow round {r}"}  # fmt: skip
-                if "animals" in s:
-                    args["animals"] = s["animals"]
-                try:
-                    job = started((await tool(session, "generate_images", **args))[0])
-                except ToolFailed as e:
-                    job = None
-                    print(f"round {r} set {k + 1} refused: {e}", flush=True)
-                jobs["sets"].append({"subject": s["subject"], "n": s["n"], "job": job})
-                jobs_path.write_text(json.dumps(jobs, indent=1))
-                if job:
-                    await wait_job(session, arm, job)
-            for s in jobs["sets"]:
-                res = Arm(arm, ROOT).job(s["job"]).result if s["job"] else None
-                if s["job"] and res is None:
-                    await wait_job(session, arm, s["job"])
-                    res = Arm(arm, ROOT).job(s["job"]).result
-                s["kept"] = res["n_kept"] if res else 0
+                fresh = k == len(jobs["sets"])  # else: started before a restart
+                if fresh:
+                    args = {key: s[key] for key in ("subject", "n", "mode")}
+                    args |= {"scenes": s["scenes"] or None, "note": f"workflow round {r}"}
+                    if "animals" in s:
+                        args["animals"] = s["animals"]
+                    entry = {"subject": s["subject"], "n": s["n"], "job": None}
+                    try:
+                        entry["job"] = await start_job(session, arm, "generate_images",
+                                                       "generate", **args)  # fmt: skip
+                    except ToolFailed as e:  # the round goes on without the set, and says why
+                        entry["refused"] = str(e).removeprefix("generate_images: ")[:300]
+                        print(f"round {r} set {k + 1} refused: {e}", flush=True)
+                    jobs["sets"].append(entry)
+                    jobs_path.write_text(json.dumps(jobs, indent=1))
+                entry = jobs["sets"][k]
+                if entry["job"] and (fresh or job_result(arm, entry["job"]) is None):
+                    with contextlib.suppress(JobFailed):  # note_kept records a failure
+                        await wait_job(session, arm, entry["job"])
+                note_kept(arm, entry)
+                if entry.get("failed"):
+                    print(f"round {r} set {k + 1} ({entry['job']}) failed: {entry['failed']}",
+                          flush=True)  # fmt: skip
+            if (jobs["train"] and (job_result(arm, jobs["train"]) or {}).get("state")
+                    not in (None, "finished")):  # fmt: skip
+                # found failed after a restart: it was not counted, so the round trains again
+                jobs.setdefault("failed_trainings", []).append(jobs["train"])
+                jobs["train"] = None
             if not jobs["train"]:
-                text, _ = await tool(session, "train", note=f"workflow round {r}")
-                jobs["train"] = started(text)
+                jobs["train"] = await start_job(session, arm, "train", "train",
+                                                note=f"workflow round {r}")  # fmt: skip
                 jobs_path.write_text(json.dumps(jobs, indent=1))
             report, res = await wait_job(session, arm, jobs["train"])
-            stop = "The stop rule is met" in report or r == ROUNDS
+            a = Arm(arm, ROOT)
+            stop = round_verdict(a, a.job(jobs["train"]))["stop"] or r == ROUNDS
             rounds.append({"round": r, "sets": jobs["sets"], "model": jobs["train"],
                            "dev": res["dev"], "val": res["val"], "report": report,
                            "stop": stop})  # fmt: skip
@@ -299,9 +404,7 @@ async def run(arm: str) -> None:
             print(f"round {r}: {model}, D_val AP {res['val']['mean']:.1f}, false alarms "
                   f"{res['val']['fa']:.1f}%, stop {stop}", flush=True)  # fmt: skip
         if not (ROOT / arm / "final.json").exists():
-            start = Arm("reference", ROOT).job("start0").result["val"]
-            ok = [h for h in rounds if h["val"]["mean"] >= start["mean"] - 1.0]
-            pick = min(ok, key=lambda h: (h["val"]["fa"], -h["val"]["mean"])) if ok else None
+            pick = pick_round(rounds, Arm("reference", ROOT).job("start0").result["val"])
             name = pick["model"] if pick else "start0"
             why = (f"round {pick['round']}: the fewest D_val false alarms "
                    f"({pick['val']['fa']:.1f}%) among the rounds within 1 AP of start0 on D_val "

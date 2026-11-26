@@ -1,6 +1,6 @@
 # The data agent in rounds
 
-Each agent improved the start model (50 real images per class + S) in rounds: look at D_dev's failures, generate at most 30 images, train at training seed 0 (on everything kept so far, unless the agent names the sets). After each round it saw the new model on D_val, a second split it never sees images of, and the stop rule: a round that adds less than +1.5 AP on D_val and cuts its false alarms by less than 3 points is the last. At most 5 rounds (150 images). c1, c2: Claude Code sessions; q1, q2, q3: Qwen3.5-9B running locally. w1, w2: workflow mode, in which fixed code ([workflow.py](../src/agentic_synth/improve/workflow.py)) calls the tools in this order and Qwen3.5-9B only writes each round's image sets. c1 to q2 used the image check v1, q3, w1 and w2 the check v2 ([check.md](check.md)). The submitted image sets were retrained on data seeds 1 and 2 and scored on D_test, as in [improve.md](improve.md).
+Each agent improved the start model (50 real images per class + S) in rounds: look at D_dev's failures, generate at most 30 images, train at training seed 0 (on everything kept so far, unless the agent names the sets). After each round it saw the new model on D_val, a second split it never sees images of, and the stop rule: a round that adds less than +1.5 AP on D_val and cuts its false alarms by less than 3 points is the last. At most 5 rounds (150 images). c1, c2: Claude Code sessions; q1 to q5: Qwen3.5-9B running locally. w1 to w4: workflow mode, in which fixed code ([workflow.py](../src/agentic_synth/improve/workflow.py)) calls the tools in this order and Qwen3.5-9B only writes each round's image sets. c1 to q2 used the image check v1, q3 to q5 and w1 to w4 the check v2 ([check.md](check.md)). q4 and w3 used the same generation seeds, and so did q5 and w4; q3 and w1 did too, both on the default seed base, 900. The submitted image sets were retrained on data seeds 1 and 2 and scored on D_test, as in [improve.md](improve.md).
 
 ## c1 (Claude Code, Opus 5.5)
 
@@ -71,6 +71,33 @@ Image sets (kept of asked for): g01 panda 15/15; g02 raccoon, no box 10/10; g03 
 
 Model steps: 25; the run took 0.97 h and ended by: submitted.
 
+## q4 (Qwen3.5-9B, local)
+
+| round | model | image sets | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | stop rule |
+|---|---|---|---|---|---|---|---|
+| 0 | start0 | | 53.6 | 25.0% | 52.3 | 22.5% | |
+| 1 | t01 | g01 | 56.2 | 14.4% | 54.1 | 17.5% | not met |
+| 2 | t02 | g01, g02 | 56.0 | 11.5% | 53.8 | 17.0% | met |
+
+Submitted t01 (sets: g01); 60 images, 2 rounds. Its report: [rounds_q4_report.md](rounds_q4_report.md).
+
+Image sets (kept of asked for): g01 red panda, no box 30/30; g02 bear 30/30.
+
+Model steps: 23; the run took 1.21 h and ended by: submitted.
+
+## q5 (Qwen3.5-9B, local)
+
+| round | model | image sets | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | stop rule |
+|---|---|---|---|---|---|---|---|
+| 0 | start0 | | 53.6 | 25.0% | 52.3 | 22.5% | |
+| 1 | t01 | g01, g02 | 55.0 | 19.2% | 53.2 | 20.0% | met |
+
+Submitted t01 (sets: g01, g02); 30 images, 1 rounds. Its report: [rounds_q5_report.md](rounds_q5_report.md).
+
+Image sets (kept of asked for): g01 bear 15/15; g02 panda 15/15.
+
+Model steps: 17; the run took 0.71 h and ended by: submitted.
+
 ## w1 (workflow mode, Qwen3.5-9B plans)
 
 | round | model | image sets | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | stop rule |
@@ -103,6 +130,40 @@ The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round
 Planner answers: 2 for 2 rounds (0 sent back by the plan check); the run took 1.1 h.
 
 Image sets (kept of asked for): g01 red panda, no box 10/10; g02 raccoon, no box 10/10; g03 bear 10/10; g04 bear 7/7; g05 panda 7/7; g06 panda 7/7; g07 red panda, no box 7/7.
+
+## w3 (workflow mode, Qwen3.5-9B plans)
+
+| round | model | image sets | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | stop rule |
+|---|---|---|---|---|---|---|---|
+| 0 | start0 | | 53.6 | 25.0% | 52.3 | 22.5% | |
+| 1 | t01 | g01, g02, g03 | 55.0 | 12.5% | 51.3 | 16.5% | not met |
+| 2 | t02 | g01, g02, g03, g04, g05, g06, g07, g08 | 56.4 | 18.3% | 52.3 | 12.5% | not met |
+| 3 | t03 | g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11 | 58.6 | 17.3% | 55.4 | 14.0% | not met |
+| 4 | t04 | g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14, g15, g16 | 56.6 | 11.5% | 55.1 | 15.0% | met |
+
+Submitted t02 (sets: g01, g02, g03, g04, g05, g06, g07, g08); 113 images, 4 rounds.
+
+The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 4 rounds. Submitted t02: round 2: the fewest D_val false alarms (12.5%) among the rounds within 1 AP of start0 on D_val (AP 52.3).”
+
+Planner answers: 5 for 4 rounds (1 sent back by the plan check); the run took 2.3 h.
+
+Image sets (kept of asked for): g01 red panda/raccoon/skunk/dog/cattle/cat/squirrel/fox/wolf/rabbit/bird/otter/teddy bear, no box 15/15; g02 bear 10/10; g03 panda 5/5; g04 red panda, no box 5/5; g05 skunk, no box 5/5; g06 raccoon, no box 5/5; g07 bear 5/5; g08 panda 5/5; g09 red panda, no box 9/10; g10 skunk, no box 10/10; g11 bear 10/10; g12 bear 8/8; g13 panda 8/8; g14 skunk, no box 4/4; g15 raccoon, no box 4/4; g16 teddy bear, no box 4/4.
+
+## w4 (workflow mode, Qwen3.5-9B plans)
+
+| round | model | image sets | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | stop rule |
+|---|---|---|---|---|---|---|---|
+| 0 | start0 | | 53.6 | 25.0% | 52.3 | 22.5% | |
+| 1 | t01 | g01, g02, g03 | 56.1 | 14.4% | 54.4 | 16.0% | not met |
+| 2 | t02 | g01, g02, g03, g04, g05, g06 | 56.0 | 12.5% | 55.2 | 14.0% | met |
+
+Submitted t02 (sets: g01, g02, g03, g04, g05, g06); 60 images, 2 rounds.
+
+The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 2 rounds. Submitted t02: round 2: the fewest D_val false alarms (14.0%) among the rounds within 1 AP of start0 on D_val (AP 55.2).”
+
+Planner answers: 3 for 2 rounds (1 sent back by the plan check); the run took 1.2 h.
+
+Image sets (kept of asked for): g01 red panda, no box 10/10; g02 raccoon, no box 10/10; g03 bear 10/10; g04 skunk, no box 10/10; g05 red panda, no box 10/10; g06 bear 10/10.
 
 ## D_val against D_test, round by round
 
@@ -149,13 +210,21 @@ Every round's model of c1, c2, q1 and q2 (data seed 0) scored on D_test after th
 | in rounds: q1 (Qwen3.5-9B, local) | 3 | 53.9 (51.8 … 55.1) | 31.3 (26.8 … 33.6) | 21.0 (18.9 … 22.3) |
 | in rounds: q2 (Qwen3.5-9B, local) | 3 | 55.5 (54.3 … 56.6) | 26.8 (21.8 … 30.1) | 20.5 (19.2 … 22.3) |
 | in rounds: q3 (Qwen3.5-9B, local, check v2) | 3 | 54.4 (52.7 … 55.6) | 24.6 (19.5 … 29.2) | 21.4 (19.2 … 24.1) |
+| in rounds: q4 (Qwen3.5-9B, local, check v2) | 3 | 56.4 (55.2 … 57.3) | 21.7 (19.5 … 25.1) | 20.8 (18.9 … 22.3) |
+| in rounds: q5 (Qwen3.5-9B, local, check v2) | 3 | 53.6 (50.7 … 56.4) | 29.2 (26.0 … 33.3) | 20.7 (17.2 … 23.4) |
 | in rounds: w1 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 56.4 (55.5 … 57.5) | 18.8 (14.2 … 21.2) | 20.7 (19.2 … 22.3) |
 | in rounds: w2 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 56.3 (55.0 … 58.3) | 20.1 (17.4 … 21.8) | 21.0 (20.3 … 22.0) |
+| in rounds: w3 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 55.0 (53.4 … 57.9) | 22.1 (18.6 … 23.9) | 21.1 (19.6 … 23.0) |
+| in rounds: w4 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 55.8 (55.3 … 56.7) | 22.7 (18.6 … 27.7) | 21.9 (19.2 … 23.7) |
 
 - **c1: success** by the rule fixed before the runs. Against the control: false alarms -9.6 (-11.8 … -6.2), AP +3.2.
 - **c2: success** by the rule fixed before the runs. Against the control: false alarms -9.7 (-11.8 … -5.9), AP -0.5.
 - **q1: no success** by the rule fixed before the runs. Against the control: false alarms -0.2 (-5.0 … +2.9), AP -2.1.
 - **q2: success** by the rule fixed before the runs. Against the control: false alarms -4.6 (-10.0 … -1.8), AP -0.5.
 - **q3: no success** by the rule fixed before the runs. Against the control: false alarms -6.9 (-12.4 … -1.5), AP -1.7.
+- **q4: success** by the rule fixed before the runs. Against the control: false alarms -9.7 (-12.4 … -5.6), AP +0.4.
+- **q5: no success** by the rule fixed before the runs. Against the control: false alarms -2.3 (-5.9 … +2.7), AP -2.5.
 - **w1: success** by the rule fixed before the runs. Against the control: false alarms -12.7 (-17.7 … -9.4), AP +0.4.
 - **w2: success** by the rule fixed before the runs. Against the control: false alarms -11.4 (-14.5 … -8.8), AP +0.3.
+- **w3: success** by the rule fixed before the runs. Against the control: false alarms -9.3 (-13.3 … -6.8), AP -1.0.
+- **w4: success** by the rule fixed before the runs. Against the control: false alarms -8.8 (-13.3 … -2.9), AP -0.2.

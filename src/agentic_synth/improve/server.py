@@ -22,11 +22,11 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from agentic_synth.data.bears import NAMES
 from agentic_synth.improve import analysis, check
-from agentic_synth.improve.jobs import IMPROVE_DIR, ITERS, Arm, Run
+from agentic_synth.improve.jobs import IMPROVE_DIR, ITERS, Arm, Run, result_of
 
 ARMS = ("a1", "a2", "q1", "q2")  # a: Claude Code sessions; q: the local Qwen agent
-# round-based runs (--rounds, runs/rounds): c1, c2 are Claude Code sessions, q1-q3 the Qwen
-# agent, w1, w2 the workflow mode (improve/workflow.py)
+# round-based runs (--rounds, runs/rounds): c1, c2 are Claude Code sessions, q1-q5 the Qwen
+# agent, w1-w4 the workflow mode (improve/workflow.py)
 REFS = ("start0", "start1")
 GATE_WAIT_MIN = 50
 MAX_WAIT_MIN = 15
@@ -34,7 +34,8 @@ MAX_SET = 60
 SEC_PER_IMAGE = {"free": 25, "layout": 45}
 TRAIN_MIN = 19
 SEED_BASE = {"a1": 100, "a2": 200, "q1": 300, "q2": 400, "c1": 500, "c2": 600,
-             "w2": 700, "q3": 900, "w1": 900}  # q3 and w1 ran with the default, 900  # fmt: skip
+             "w2": 700, "q3": 900, "w1": 900,  # q3 and w1 ran with the default, 900
+             "q4": 1100, "w3": 1100, "q5": 1200, "w4": 1200}  # pairs: same seeds  # fmt: skip
 ROUND_SEED_OFFSET = 1000  # round-based runs: other generation seeds than the 150-image runs
 STOP_AP, STOP_FA = 1.5, 3.0  # round-based runs: a round that adds less than both is the last
 
@@ -65,6 +66,27 @@ def val_line(r: dict) -> str:
             f"{v['fa']:.1f}% ({fmt_pct(v['fa_n'])}), missed {v['missed']:.1f}%\n")  # fmt: skip
 
 
+def trainings(a: Arm) -> list[Run]:
+    """Every training an arm started, oldest first, the failed ones too."""
+    return sorted((r for r in a.jobs() if r.spec["kind"] == "train" and r.spec["charged"]),
+                  key=lambda r: r.spec["started"])  # fmt: skip
+
+
+def round_verdict(a: Arm, run: Run) -> dict:
+    """A round's model against the previous round's (start0 before round 1) on D_val, and the
+    stop rule: a round that adds less than STOP_AP points of AP and cuts the false alarms by
+    less than STOP_FA points is the last. The `wait` tool words its round report from this, and
+    workflow mode reads it."""
+    t = [r for r in trainings(a) if r.spec["started"] < run.spec["started"]]
+    prev = next((r for r in reversed(t) if (r.result or {}).get("state") == "finished"), None)
+    pv = (prev.result if prev else Arm("reference", a.root).job("start0").result)["val"]
+    v = run.result["val"]
+    gain, cut = v["mean"] - pv["mean"], pv["fa"] - v["fa"]
+    return {"round": run.spec.get("round", len(t) + 1), "prev": prev.run_id if prev else "start0",
+            "prev_val": pv, "val": v, "gain": gain, "cut": cut,
+            "stop": gain < STOP_AP and cut < STOP_FA}  # fmt: skip
+
+
 def build_server(budget_images: int = 150, budget_trainings: int = 4, root: Path = IMPROVE_DIR,
                  python: str = sys.executable, iters: int = ITERS, arms: tuple[str, ...] = ARMS,
                  gate_wait_s: float = GATE_WAIT_MIN * 60, rounds: int = 0,
@@ -79,22 +101,27 @@ def build_server(budget_images: int = 150, budget_trainings: int = 4, root: Path
         instructions="Improve a bear/panda detector with generated training data. Call get_task "
         "first, with the arm your instructions name.",
     )
-    state: dict = {"arm": None, "n_sheet": 0}
+    # "asked": the arm get_task was called with, which names the log; "arm": the same once its
+    # gate is open. The other tools need the open one. "unreported": the job this session
+    # started last, until `wait` has reported how it ended.
+    state: dict = {"asked": None, "arm": None, "n_sheet": 0, "unreported": None}
 
     def arm() -> Arm:
         if state["arm"] is None:
+            if state["asked"] is not None:
+                raise ToolError("your run is not open yet; call get_task again")
             raise ToolError("call get_task first, with the arm your instructions name")
         return Arm(state["arm"], root, budget_images, budget_trainings)
 
     def calls_path() -> Path:
-        d = root / (state["arm"] or "unassigned")
+        d = root / (state["arm"] or state["asked"] or "unassigned")
         d.mkdir(parents=True, exist_ok=True)
         return d / "calls.jsonl"
 
     def logged(fn):
         def inner(**kwargs):
             t0 = time.time()
-            err, out = False, ""
+            err, crash, out = False, False, ""
             try:
                 out = fn(**kwargs)
             except ToolError as e:
@@ -103,14 +130,19 @@ def build_server(budget_images: int = 150, budget_trainings: int = 4, root: Path
             except (ValueError, KeyError) as e:
                 out, err = str(e), True
                 raise ToolError(str(e)) from e
+            except Exception as e:  # a bug or a broken file: logged as an error, with its text
+                out, err, crash = f"{type(e).__name__}: {e}", True, True
+                raise
             finally:
                 text = out if isinstance(out, str) else " ".join(
                     x if isinstance(x, str) else "[image]" for x in out)  # fmt: skip
+                row = {"t": t0, "seconds": round(time.time() - t0, 1), "tool": fn.__name__,
+                       "args": kwargs, "error": err, "result": text[:8000],
+                       "sheet": state.get("last_sheet")}  # fmt: skip
+                if crash:  # the agent got the SDK's "Error executing tool", not this text
+                    row["unexpected"] = True
                 with calls_path().open("a") as f:
-                    f.write(json.dumps({"t": t0, "seconds": round(time.time() - t0, 1),
-                                        "tool": fn.__name__, "args": kwargs, "error": err,
-                                        "result": text[:8000],
-                                        "sheet": state.get("last_sheet")}) + "\n")  # fmt: skip
+                    f.write(json.dumps(row) + "\n")
                 state["last_sheet"] = None
             return out
 
@@ -122,11 +154,12 @@ def build_server(budget_images: int = 150, budget_trainings: int = 4, root: Path
 
     def get_model(name: str) -> tuple[Run, dict]:
         """A finished training (or reference) with its D_dev predictions."""
+        a = arm()  # the start models too are shown only once the run is open
         if name in REFS:
             run = Arm("reference", root).job(name)
         else:
             try:
-                run = arm().job(name)
+                run = a.job(name)
             except KeyError:
                 raise ToolError(f"unknown model {name!r}; status lists them") from None
             if run.spec["kind"] != "train":
@@ -150,35 +183,29 @@ def build_server(budget_images: int = 150, budget_trainings: int = 4, root: Path
         return (f"Budget: {a.images_used()} of {budget_images} images and {a.trainings_used()} of "
                 f"{budget_trainings} trainings used.")  # fmt: skip
 
-    def trainings(a: Arm) -> list[Run]:
-        return sorted((r for r in a.jobs() if r.spec["kind"] == "train" and r.spec["charged"]),
-                      key=lambda r: r.spec["started"])  # fmt: skip
-
-    def round_images_used(a: Arm) -> int:
-        """Images generated in the current round: since the last training started."""
-        t = trainings(a)
-        since = t[-1].spec["started"] if t else 0
-        used = 0
-        for r in a.jobs():
-            sp = r.spec
-            if sp["kind"] == "generate" and sp["started"] > since:
-                res = r.result
-                used += res.get("n_generated", 0) if res else sp["n"]
-        return used
+    def ended_unreported(a: Arm) -> Run | None:
+        """For `wait` with no job id when no job runs: a job that has ended since the agent last
+        heard of it, so that its report is not lost behind "No job is running". The job this
+        session started last, if `wait` has not reported its end yet; else a job whose worker
+        died without a result, the newest one: result_of gives it its failed result, so it is
+        reported once."""
+        if state["unreported"]:
+            try:
+                return a.job(state["unreported"])
+            except KeyError:  # its folder is gone
+                state["unreported"] = None
+        died = [r for r in a.jobs() if r.result is None]  # no job runs: these have no worker
+        return max(died, key=lambda r: r.spec["started"], default=None)
 
     def round_report(a: Arm, run: Run) -> str:
         """This round's model against the previous round's (start0 before round 1), on D_val."""
-        t = [r for r in trainings(a) if r.spec["started"] < run.spec["started"]]
-        prev = next((r for r in reversed(t) if (r.result or {}).get("state") == "finished"), None)
-        pname = prev.run_id if prev else "start0"
-        pv = (prev.result if prev else Arm("reference", root).job("start0").result)["val"]
-        v = run.result["val"]
-        k = run.spec.get("round", len(t) + 1)
-        gain, cut = v["mean"] - pv["mean"], pv["fa"] - v["fa"]
+        rv = round_verdict(a, run)
+        k, pname, pv, v, gain, cut = (rv[x] for x in ("round", "prev", "prev_val", "val", "gain",
+                                                      "cut"))  # fmt: skip
         out = (f"**Round {k} on D_val** ({pname} → {run.run_id}): AP {pv['mean']:.1f} → "
                f"{v['mean']:.1f} ({gain:+.1f}); false alarms {pv['fa']:.1f}% → {v['fa']:.1f}% "
                f"({-cut:+.1f} points).\n")  # fmt: skip
-        if gain < STOP_AP and cut < STOP_FA:
+        if rv["stop"]:
             out += (f"The stop rule is met: this round added less than +{STOP_AP:g} AP and cut "
                     f"false alarms by less than {STOP_FA:g} points. Submit.")  # fmt: skip
         elif k >= rounds:
@@ -245,9 +272,9 @@ training seeds 0 and 1); start0 is round 0:"""
         per call); if it says the run is not open yet, call it again."""
         if arm not in arms:
             raise ToolError(f"arm must be one of {arms}")
-        if state["arm"] not in (None, arm):
-            raise ToolError(f"this session is arm {state['arm']}")
-        state["arm"] = arm
+        if state["asked"] not in (None, arm):
+            raise ToolError(f"this session is arm {state['asked']}")
+        state["asked"] = arm
         deadline = time.time() + gate_wait_s
         while not (root / f"ready_{arm}").exists():
             if time.time() > deadline:
@@ -256,6 +283,7 @@ training seeds 0 and 1); start0 is round 0:"""
                     "Call get_task again."
                 )
             time.sleep(20)
+        state["arm"] = arm  # only now: until the gate is open, the other tools refuse
         return f"""# Task: improve a bear/panda detector with generated training data
 
 A YOLO26n detector with two classes, bear and panda, is fine-tuned from a base detector that
@@ -356,7 +384,9 @@ Only one job (generation or training) runs at a time; `wait` follows it.
         set (kept in the log). Returns a job id; follow it with wait. Every generated image
         counts against the budget."""
         a = arm()
-        subject = subject.strip()
+        subject = subject.strip().lower()  # "Bear" is a bear: it gets its box, like "bear"
+        if not subject:
+            raise ToolError("subject is empty")
         n = int(n)
         if not 1 <= n <= MAX_SET:
             raise ToolError(f"n must be 1-{MAX_SET}")
@@ -383,7 +413,7 @@ Only one job (generation or training) runs at a time; `wait` follows it.
         if rounds:
             if a.trainings_used() >= rounds:
                 raise ToolError(f"all {rounds} rounds are used; submit")
-            left = round_images - round_images_used(a)
+            left = round_images - a.round_images_used()
             if n > left:
                 raise ToolError(f"{n} images do not fit into this round: {left} of {round_images} "
                                 "are left. Train to end the round.")  # fmt: skip
@@ -395,6 +425,7 @@ Only one job (generation or training) runs at a time; `wait` follows it.
                    "seed": SEED_BASE.get(a.name, 900) + k
                            + (ROUND_SEED_OFFSET if rounds else 0)}  # fmt: skip
         run = a.start("generate", payload, python=python)
+        state["unreported"] = run.run_id
         eta = n * SEC_PER_IMAGE[mode] / 60 + 2
         return (f"Started {run.run_id}: {n} {subject} images, {mode} mode, about {eta:.0f} min "
                 f"with the check. Follow it with wait. {budget_line()}")  # fmt: skip
@@ -463,6 +494,7 @@ Only one job (generation or training) runs at a time; `wait` follows it.
         if rounds:
             payload["round"] = a.trainings_used() + 1
         run = a.start("train", payload, python=python)
+        state["unreported"] = run.run_id
         return (f"Started {run.run_id}: the start set + {', '.join(image_sets) or 'nothing'}, "
                 f"training seed {train_seed}, about {TRAIN_MIN} min. Follow it with wait. "
                 f"{budget_line()}")  # fmt: skip
@@ -475,15 +507,19 @@ Only one job (generation or training) runs at a time; `wait` follows it.
         a = arm()
         run = a.job(job_id) if job_id else next(
             (r for r in reversed(a.jobs()) if r.result is None and r.alive()), None)  # fmt: skip
+        if run is None and not job_id:  # none runs: one that ended and was not reported yet
+            run = ended_unreported(a)
         if run is None:
             return "No job is running. " + budget_line()
         a.wait(run, timeout_s=60 * min(float(max_minutes), MAX_WAIT_MIN), poll_s=10)
-        res, spec = run.result, run.spec
+        res, spec = result_of(run), run.spec  # a worker that died has a failed result by now
         mins = (time.time() - spec["started"]) / 60
         if res is None:
             return f"{run.run_id} is still running ({mins:.0f} min so far)."
+        if state["unreported"] == run.run_id:
+            state["unreported"] = None
         if res["state"] == "failed":
-            return f"{run.run_id} failed: {res.get('error', '')[-600:]}"
+            return f"{run.run_id} failed: {res.get('error', '')[-600:]}\n{budget_line()}"
         if spec["kind"] == "generate":
             why = ", ".join(f"{k}: {v}" for k, v in res["dropped"].items()) or "none"
             return (f"{run.run_id} done: {res['n_kept']} of {res['n_generated']} {spec['subject']} "
@@ -518,7 +554,7 @@ Only one job (generation or training) runs at a time; `wait` follows it.
             lines.append(f"| {r.run_id} | {sp['kind']} | {what} | {r.state()} | {out} |")
         if rounds:
             k = a.trainings_used()
-            used = round_images_used(a)
+            used = a.round_images_used()
             lines.append(f"\nRound {min(k + 1, rounds)} of {rounds}: "
                          f"{used} of {round_images} images used in it.")  # fmt: skip
         return "\n".join(lines) + "\n\n" + budget_line()

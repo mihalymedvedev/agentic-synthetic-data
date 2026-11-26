@@ -28,7 +28,7 @@ names), read from the transcript's metadata, never from its text.
 
 Every copied file has this repo's absolute path replaced by a relative one. The script fails if
 an output still holds a home-directory path, the user name or an e-mail address, or if
-evidence/ grows past 2.5 MB. It is meant to run on the machine that ran the experiments.
+evidence/ grows past 3 MB. It is meant to run on the machine that ran the experiments.
 
 Usage: uv run python scripts/export_evidence.py [--sessions DIR]
 """
@@ -48,7 +48,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 RUNS = REPO / "runs"
 OUT = REPO / "evidence" / "runs"
-MAX_BYTES = 2_500_000
+MAX_BYTES = 3_000_000
 
 AGENT_RUNS = {
     "improve/a1": ("B data agent, free", "claude"),
@@ -60,8 +60,12 @@ AGENT_RUNS = {
     "rounds/q1": ("B data agent, in rounds", "qwen"),
     "rounds/q2": ("B data agent, in rounds", "qwen"),
     "rounds/q3": ("B data agent, in rounds, image check v2", "qwen"),
+    "rounds/q4": ("B data agent, in rounds, image check v2", "qwen"),
+    "rounds/q5": ("B data agent, in rounds, image check v2", "qwen"),
     "rounds/w1": ("B workflow mode, in rounds, image check v2", "workflow"),
     "rounds/w2": ("B workflow mode, in rounds, image check v2", "workflow"),
+    "rounds/w3": ("B workflow mode, in rounds, image check v2", "workflow"),
+    "rounds/w4": ("B workflow mode, in rounds, image check v2", "workflow"),
     "tune/agent": ("B training supervisor", "claude"),
 }
 # Experiment A's Claude Code planners logged their tool calls to the local DuckDB file only;

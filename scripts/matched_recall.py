@@ -42,8 +42,12 @@ ARMS = [
     ("Qwen3.5-9B, run 2 (q2)", "148", "improve/final/q2_t0_d{k}"),  # trained again, see OVERWRITTEN
     ("Qwen3.5-9B in rounds, run 2 (q2)", "14", "rounds/final/q2_d{k}"),
     ("Qwen3.5-9B in rounds, run 3, check v2 (q3)", "25", "rounds/final/q3_d{k}"),
+    ("Qwen3.5-9B in rounds, run 4, check v2 (q4)", "30", "rounds/final/q4_d{k}"),
+    ("Qwen3.5-9B in rounds, run 5, check v2 (q5)", "30", "rounds/final/q5_d{k}"),
     ("workflow mode, run 1, check v2 (w1)", "59", "rounds/final/w1_d{k}"),
     ("workflow mode, run 2, check v2 (w2)", "30", "rounds/final/w2_d{k}"),
+    ("workflow mode, run 3, check v2 (w3)", "55", "rounds/final/w3_d{k}"),
+    ("workflow mode, run 4, check v2 (w4)", "60", "rounds/final/w4_d{k}"),
 ]
 CONTROL = "bears/real50_pos_s{k}"
 # Same data, training seed 1 against training seed 0.

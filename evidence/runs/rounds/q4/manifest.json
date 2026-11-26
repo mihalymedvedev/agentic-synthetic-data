@@ -1,0 +1,89 @@
+{
+ "run": "rounds/q4",
+ "experiment": "B data agent, in rounds, image check v2",
+ "started_utc": "2026-11-26T01:26:29Z",
+ "task_opened_utc": "2026-11-26T01:26:29Z",
+ "ended_utc": "2026-11-26T02:38:55Z",
+ "hours": 1.21,
+ "working_hours": 1.21,
+ "tool_calls": 22,
+ "tool_errors": 4,
+ "tools": {
+  "generate_images": 6,
+  "wait": 6,
+  "show_failures": 3,
+  "evaluate": 2,
+  "train": 2,
+  "get_task": 1,
+  "status": 1,
+  "submit_final": 1
+ },
+ "agent": "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac",
+ "planner": {
+  "model": "mlx-community/Qwen3.5-9B-4bit",
+  "steps": 23,
+  "prompt_tokens": 192860,
+  "output_tokens": 16352,
+  "model_hours": 0.25,
+  "peak_memory_gb": 8.7,
+  "stop": "submitted"
+ },
+ "files": {
+  "rounds/q4/calls.jsonl": {
+   "bytes": 22376,
+   "paths_made_relative": 0
+  },
+  "rounds/q4/agent.jsonl": {
+   "bytes": 48207,
+   "paths_made_relative": 0
+  },
+  "rounds/q4/final.json": {
+   "bytes": 2668,
+   "paths_made_relative": 1
+  },
+  "rounds/q4/report.md": {
+   "bytes": 6197,
+   "paths_made_relative": 0
+  },
+  "rounds/q4/g01/spec.json": {
+   "bytes": 1287,
+   "paths_made_relative": 0
+  },
+  "rounds/q4/g01/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/q4/g01/kept.txt": {
+   "bytes": 1140,
+   "paths_made_relative": 30
+  },
+  "rounds/q4/g02/spec.json": {
+   "bytes": 377,
+   "paths_made_relative": 0
+  },
+  "rounds/q4/g02/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/q4/g02/kept.txt": {
+   "bytes": 1140,
+   "paths_made_relative": 30
+  },
+  "rounds/q4/t01/spec.json": {
+   "bytes": 396,
+   "paths_made_relative": 1
+  },
+  "rounds/q4/t01/result.json": {
+   "bytes": 2056,
+   "paths_made_relative": 1
+  },
+  "rounds/q4/t02/spec.json": {
+   "bytes": 431,
+   "paths_made_relative": 2
+  },
+  "rounds/q4/t02/result.json": {
+   "bytes": 2062,
+   "paths_made_relative": 1
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a zoo enclosure",
+    "A red panda sleeping in a tree",
+    "A red panda eating bamboo",
+    "A red panda walking on grass",
+    "A red panda looking at the camera",
+    "A red panda with a ringed tail",
+    "A red panda with reddish fur",
+    "A red panda in the snow",
+    "A red panda in the forest",
+    "A red panda with cubs"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A skunk rolling on its back",
+    "A skunk walking on a path",
+    "A skunk near flowers",
+    "A skunk in the grass",
+    "A skunk in the woods",
+    "A skunk with black and white stripes",
+    "A skunk with a white stripe on its back",
+    "A skunk near a rock",
+    "A skunk in the water",
+    "A skunk looking at the camera"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in the snow",
+    "A medium brown bear walking in the forest",
+    "A large black bear looking at the camera",
+    "A polar bear on the ice",
+    "A brown bear eating honey",
+    "A medium black bear walking in the forest",
+    "A large polar bear swimming",
+    "A medium brown bear eating fish",
+    "A large black bear swimming",
+    "A medium polar bear looking at the camera"
+   ]
+  }
+ ],
+ "reason": "The current model (t02) has a high false alarm rate for red pandas (41%) and skunks (29%), and a high missed rate for bears (67% for medium). Generating 10 red panda and 10 skunk images should reduce false alarms, while 10 bear images should improve recall for bears. This should improve AP and false alarms on D_val."
+}

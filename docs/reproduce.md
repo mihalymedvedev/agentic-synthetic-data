@@ -9,7 +9,7 @@ In rounds, c1 and c2 are Opus 5.5's runs, and rounds q1 and q2 are Qwen's.
 ```bash
 brew install uv
 make setup          # uv sync --all-extras, Python 3.12
-make check          # ruff + pytest (114 tests, no models needed)
+make check          # ruff + pytest (171 tests, no models needed)
 make save-models    # quantize both generators to 8-bit once (FLUX 3 Klein: `hf auth login`)
 
 # Data steps, for both experiments: the COCO photos, the base detector (77 COCO classes) that
@@ -46,13 +46,22 @@ zsh scripts/rounds_queue.sh   # in rounds: Opus 5.5 c1, c2 (configs/rounds_agent
 # prompts/rounds_agent.md), then Qwen's rounds q1, q2 -> reports/rounds.md
 uv run python scripts/improve_run.py seed0 q2   # free q2's sets again on data seeds 0-2: the
 # README's row, since rounds q2 later saved its models over free q2's
+# ^ the rounds runs also trained over the model free q1 submitted (start1). Both free runs' own
+# D_test scores are the stored results in runs/improve/final/q1_d* and q2_d*: keep those folders.
+# `improve_run.py report` reads stored results only, no model. Without those folders,
+# `improve_run.py final q1` or `final q2` would score the later models under the free runs'
+# names, so it refuses to
 # in rounds again, with the image check v2: workflow mode w1 (fixed code calls the tools, Qwen3.5-9B
-# writes each round's image sets), Qwen's agent q3, workflow mode w2; each one scored on D_test
+# writes each round's image sets), Qwen's agent q3, workflow mode w2; each one scored on D_test.
+# w1 and q3 had no generation seeds of their own, so both ran on the default (seed base 900,
+# SEED_BASE in improve/server.py) and share them
 zsh scripts/workflow_queue.sh w1
 touch runs/rounds/ready_q3 && uv run python -m agentic_synth.improve.qwen_agent --arm q3 \
   --root runs/rounds --rounds 5 --round-images 30 --prompt prompts/rounds_agent.md
 uv run python scripts/rounds_run.py final q3
 zsh scripts/workflow_queue.sh w2
+zsh scripts/rounds_v2_queue.sh   # four more, the same way: Qwen's agent q4, workflow w3, agent q5,
+# workflow w4 (q4 and w3 share their generation seeds, and so do q5 and w4)
 uv run python scripts/rounds_run.py report   # -> reports/rounds.md
 
 # Experiment B: the training supervisor

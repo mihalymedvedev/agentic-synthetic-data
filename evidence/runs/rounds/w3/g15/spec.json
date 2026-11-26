@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w3",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1795669863.437112,
+ "subject": "raccoon",
+ "n": 4,
+ "mode": "free",
+ "scenes": [
+  "A raccoon in a tree",
+  "A raccoon on a log",
+  "A raccoon in a trash can",
+  "A raccoon in a zoo enclosure",
+  "A raccoon walking in the grass"
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 4",
+ "seed": 2114
+}

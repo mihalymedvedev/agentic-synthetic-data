@@ -1,7 +1,7 @@
 [project]
 name = "agentic-synthetic-data"
 version = "0.0.1"
-description = "An agent that improves a few-shot object detector with judged synthetic data, locally on Apple Silicon."
+description = "An agent's environment and evaluation harness: MCP tools to find a detector's mistakes, generate and check training images and retrain, scored against controls. Local, on Apple Silicon."
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.12,<3.13"
@@ -21,7 +21,9 @@ vlm = ["mlx-vlm>=0.7.12"]
 label = ["torch>=2.13", "transformers>=5.14"]
 # Detector training and COCO evaluation.
 train = ["ultralytics>=8.4", "pycocotools>=2.0.11"]
-# Agent: MCP server, the local planner (Qwen3.5 with mlx_lm) and the API planner (Claude).
+# Agent: MCP server and the local planner (Qwen3.5 with mlx_lm). The API planner
+# (asd-agent --planner claude) also needs the `anthropic` package, which is in neither this
+# extra nor uv.lock: uv pip install anthropic
 agent = ["mcp>=2.3", "mlx-lm>=0.32"]
 export = [
     "onnx>=1.12,<2",

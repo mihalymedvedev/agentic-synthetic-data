@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w3",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795665247.1226308,
+ "subject": "skunk",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "skunk in grass",
+  "skunk in wood",
+  "skunk close up",
+  "skunk eating",
+  "skunk walking"
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 2104
+}

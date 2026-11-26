@@ -1,7 +1,7 @@
 """Build the COCO few-shot datasets: download the images, write YOLO labels, lists and dataset
 files.
 
-Usage: uv run asd-build-data --base-size 20000
+Usage: uv run asd-build-data              (--base-size 10000, the default, is what the results used)
 Idempotent: images already on disk are not downloaded again.
 """
 
@@ -36,7 +36,7 @@ def instance_counts(index: Index, image_ids: list[int]) -> dict[str, int]:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--base-size", type=int, default=20000, help="images for the base detector")
+    p.add_argument("--base-size", type=int, default=10000, help="images for the base detector")
     p.add_argument("--shots", type=int, nargs="+", default=[20, 50, 100])
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     args = p.parse_args(argv)

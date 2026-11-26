@@ -1,6 +1,8 @@
 """The README's opening figure: an animated SVG of the agent's loop, CSS only (GitHub shows SVG
 animations in <img>, but runs no scripts). The detector before, the agent's four steps appearing
-one by one, the loop, the detector after. Numbers: false alarms at equal recall, as in the README.
+one by one, the loop, the detector after. Numbers: false alarms at equal recall, as in the README:
+32% for the start model, 20% for Opus 5.5's first run (a1). That run's check was v1, OWLv2 alone;
+step 3 draws the check as it is now, v2.
 
 Usage: uv run python scripts/flow_svg.py   -> reports/figures/agent_flow.svg
 """

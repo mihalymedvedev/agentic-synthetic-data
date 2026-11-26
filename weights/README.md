@@ -11,6 +11,9 @@ trains the detector, and [docs/edge.md](../docs/edge.md) exports it.
 | `bears_panda_yolo26n.pt` | Ultralytics YOLO26n checkpoint (FP16 weights): for PyTorch, re-export or further fine-tuning | 5.5 MB |
 | `bears_panda_yolo26n_int8.onnx` | ONNX, INT8 with the detection head in FP32. Input 1×3×640×640 RGB, 0–1. Output 1×6×8400 candidate boxes: NMS runs after it | 3.4 MB |
 
+- **Sizes:** each file's own. [reports/edge.md](../reports/edge.md) has 5.4 MB for the PyTorch
+  model: it measured its own copy of the checkpoint (`runs/edge/bears.pt`), which holds the same
+  weights in a file 37 kB smaller.
 - **Classes:** 0 bear, 1 panda.
 - **Training:** the training supervisor's recipe, on data seed 0 (see the main README). The
   recipe is lr0 0.0008 with mosaic off for the last 500 of 988 steps. Training started from

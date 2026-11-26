@@ -1,0 +1,62 @@
+{
+ "sets": [
+  {
+   "subject": "skunk",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "a skunk in a zoo enclosure",
+    "a skunk in a forest",
+    "a skunk in a garden",
+    "a skunk in a street",
+    "a skunk in snow",
+    "a skunk in grass",
+    "a skunk on a rock",
+    "a skunk on a log",
+    "a skunk in water",
+    "a skunk in a cave"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "a red panda in a tree",
+    "a red panda in a forest",
+    "a red panda in a zoo",
+    "a red panda in snow",
+    "a red panda on a rock",
+    "a red panda in grass",
+    "a red panda on a log",
+    "a red panda in a cave",
+    "a red panda in water",
+    "a red panda eating bamboo"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "a bear in a zoo enclosure",
+    "a bear in a mountain",
+    "a bear in a river",
+    "a bear in snow",
+    "a bear in a cave",
+    "a bear in a forest",
+    "a bear in grass",
+    "a bear on a log",
+    "a bear in water",
+    "a bear in a city"
+   ]
+  }
+ ],
+ "reason": "The current model (t01) has high false alarms on skunks and red pandas, and misses on large bears. This set adds negative examples of skunks and red pandas to teach the detector to ignore them, and positive examples of bears to improve detection of large bears, addressing the main failure modes."
+}

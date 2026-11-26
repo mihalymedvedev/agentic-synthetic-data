@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from pathlib import Path
 
 from agentic_synth.boxes import iou
@@ -107,15 +108,42 @@ def summary(preds: list[dict], neg_kind: dict[str, str]) -> dict:
             "missed_by": miss, "mixed": mixed}  # fmt: skip
 
 
+def kind_words(what: str, kind: str, neg_kind: dict[str, str]) -> frozenset[str]:
+    """What a `kind` narrows the failures to, in any case and spacing. False alarms: one of the
+    split's kinds, as summary() lists them. Missed and confused: a class, a size or both, also
+    as summary() writes the pair ("bear, large"). ValueError, with the kinds there are, for one
+    that names none of them, or two classes or two sizes ("bear panda", "small large"), which
+    no box is: an answer of "none" would be read as no such failures."""
+    kind = " ".join(kind.lower().split())
+    if not kind:
+        return frozenset()
+    if what == "false_alarms":
+        known = {*neg_kind.values(), "other"}
+        words = frozenset({kind})
+    else:
+        sizes = {name for name, _ in SIZES}
+        known = {*NAMES, *sizes}
+        words = frozenset(re.findall(r"[a-z]+", kind))
+        if len(words & set(NAMES)) > 1 or len(words & sizes) > 1:
+            raise ValueError(
+                f"kind {kind!r} names more than one class or size; give one class, one size or "
+                f"both, of: {', '.join(sorted(known))}"
+            )
+    if not words or not words <= known:
+        raise ValueError(f"kind {kind!r} is none of: {', '.join(sorted(known))}")
+    return words
+
+
 def failures(preds: list[dict], neg_kind: dict[str, str], what: str, kind: str = "") -> list[dict]:
     """The worst cases first. false_alarms: images without a target that got a detection (most
     confident first); missed: true boxes with no detection (largest first); confused: a bear
-    detected as panda or the other way round."""
+    detected as panda or the other way round. `kind` narrows them (kind_words)."""
+    words = kind_words(what, kind, neg_kind)
     out = []
     for p in preds:
         if what == "false_alarms" and not p["gt"] and p["dets"]:
             k = neg_kind.get(p["image"], "other")
-            if not kind or k == kind:
+            if words <= {k}:
                 top = max(d[1] for d in p["dets"])
                 out.append(p | {"why": k, "rank": top})
         elif what in ("missed", "confused") and p["gt"]:
@@ -123,12 +151,21 @@ def failures(preds: list[dict], neg_kind: dict[str, str], what: str, kind: str =
                 bad = (
                     m["as"] == "missed" if what == "missed" else m["as"] not in ("missed", m["cls"])
                 )
-                if bad and (not kind or kind in (m["cls"], m["size"])):
+                if bad and words <= {m["cls"], m["size"]}:
                     area = (m["box"][2] - m["box"][0]) * (m["box"][3] - m["box"][1])
                     out.append(p | {"why": f"{m['cls']} ({m['size']})" + (
                         f" as {m['as']}" if what == "confused" else ""), "rank": area,
                         "focus": m["box"]})  # fmt: skip
     return sorted(out, key=lambda x: -x["rank"])
+
+
+def success(d_fa: list[float], d_ap: float) -> bool:
+    """The success rule, fixed before the runs: on D_test, against the control, fewer false
+    alarms on average and on at least 2 of the 3 data seeds, with a mean AP at most 1 point
+    lower. d_fa: the run's false alarms minus the control's on each data seed, in points, both
+    counted at confidence 0.25 (CONF), not at equal recall; d_ap: the mean difference of AP50-95
+    x 100 over the data seeds."""
+    return sum(d_fa) / len(d_fa) < 0 and sum(x < 0 for x in d_fa) >= 2 and d_ap >= -1
 
 
 def sheet(items: list[dict], title: str, tile: int = 300, cols: int = 4) -> bytes:

@@ -49,8 +49,12 @@ PATTERNS = [
     "rounds/final/q1_d{k}",
     "rounds/final/q2_d{k}",
     "rounds/final/q3_d{k}",
+    "rounds/final/q4_d{k}",
+    "rounds/final/q5_d{k}",
     "rounds/final/w1_d{k}",
     "rounds/final/w2_d{k}",
+    "rounds/final/w3_d{k}",
+    "rounds/final/w4_d{k}",
 ]
 
 

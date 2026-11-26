@@ -1,0 +1,14 @@
+{
+ "kind": "generate",
+ "arm": "q4",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795658379.312681,
+ "subject": "bear",
+ "n": 30,
+ "mode": "layout",
+ "scenes": [],
+ "animals": [],
+ "note": "Round 2: Generate challenging bear images (large bears in difficult contexts like water, dense foliage, mixed with other animals) to improve detection of large bears",
+ "seed": 2101
+}

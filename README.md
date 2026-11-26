@@ -9,14 +9,19 @@ really helped, against controls, on photos the agent never sees.
 
 <p align="center"><img src="reports/figures/agent_flow.svg" width="100%" alt="The agent finds the start model's mistakes, generates images, checks them and retrains, in a loop: false alarms fall from 32% to 20%"></p>
 
+The figure's 32% and 20% are false alarms on the test set at equal recall
+([Result](#result)): 32% for the start model, 20% for the detector trained with the images of
+Opus 5.5's first run added. That run's image check was the first version, OWLv2 alone; the
+figure draws the check as it is now, with a vision-language model as a second opinion.
+
 The repo is the agent's environment and evaluation harness: an MCP (Model Context Protocol)
 server with the tools, the budget, an automatic check that each generated image shows the
-animal it should, a fixed training recipe and the scoring. No tool reaches the test set, and
-every tool call is logged ([evidence/](evidence/README.md)). Any MCP client with a model behind
-it can be the agent: Claude Code (Anthropic's agent app), another client, or this repo's own
-agent loop with a local vision-language model. With the local model, everything runs on
-[one Mac](docs/reproduce.md#the-machine): the agent, image generation, the image check and
-training.
+animal it should, a fixed training recipe and the scoring. No MCP tool reaches the test set,
+and every tool call is logged ([evidence/](evidence/README.md)). Any MCP client with a model
+behind it can be the agent: Claude Code (Anthropic's agent app), another client, or this
+repo's own agent loop with a local vision-language model. With the local model, everything
+runs on [one Mac](docs/reproduce.md#the-machine): the agent, image generation, the image check
+and training.
 
 ## The example: look-alike animals
 
@@ -26,16 +31,21 @@ bears and pandas. It works in free mode, with 150 images and 4 trainings to use 
 in rounds of at most 30 images and one training, deciding after each round whether to stop.
 - **Opus 5.5**, Anthropic's hosted model, through Claude Code: twice in each mode.
 - **Qwen3.5-9B**, 4-bit, on the same Mac through this repo's agent loop, with no API: twice in
-  each mode. Later, with a newer image check (‡), once more in rounds, and twice in workflow
-  mode, where fixed code runs the rounds and the model only writes each round's image sets.
+  each mode. Later, with a newer image check (‡), three more times in rounds, and four times in
+  workflow mode, where fixed code runs the rounds and the model only writes each round's image
+  sets.
 - **Two references need no agent:** the control adds 136 more generated bears and pandas to the
-  start model's training images, the other 136 generated look-alikes chosen by hand, seven
-  species a person picked, with no box.
+  start model's training images, the other 136 generated look-alikes chosen by hand, with no
+  box: the seven kinds of look-alike that the test set's photos without a bear or panda were
+  drawn from.
 
 ## Result
 
 On D_test, which no agent sees: 242 photos with 291 bears and pandas, and 339 photos with
-neither. Every number is the mean over three data seeds, at training seed 0.
+neither. By construction, the 339 are photos of seven look-alike classes of Open Images:
+teddy bear, red panda, raccoon, skunk, cattle, dog and cat. Only 13 show another animal, one
+that Open Images had labelled a bear or panda. The 136 look-alikes chosen by hand are the same
+seven kinds. Every number is the mean over three data seeds, at training seed 0.
 
 | detector | runs | met the success rule | false alarms at equal recall | mAP50-95 |
 |---|---|---|---|---|
@@ -43,28 +53,40 @@ neither. Every number is the mean over three data seeds, at training seed 0.
 | the control: + 136 more generated bears and pandas | – | – | 30% | 56.0 |
 | + 136 generated look-alikes chosen by hand | – | – | 20% | 56.1 |
 | + Opus 5.5's images | 4 | 4 | 17–20% | 55.6–60.1 |
-| + Qwen3.5-9B's images, as the agent | 5 | 2 | 18–24%; two runs kept the start model | 54.4–57.4 |
-| + Qwen3.5-9B's images, in workflow mode ‡ | 2 | 2 | 18–20% | 56.3–56.4 |
+| + Qwen3.5-9B's images, as the agent | 4 | 2 | 18–24%; two runs kept the start model | 55.5–57.4 |
+| + Qwen3.5-9B's images, as the agent ‡ | 3 | 1 | 21–29% | 53.6–56.4 |
+| + Qwen3.5-9B's images, in workflow mode ‡ | 4 | 4 | 18–22% | 55.0–56.4 |
 
 - **Look-alike animals are the main error.** The 136 look-alikes chosen by hand cut false alarms
   from 30% to 20%; the control's 136 more bears and pandas barely move them.
 - **Opus 5.5's images met the success rule in all four runs.**
-- **Qwen3.5-9B, fully local, was less reliable as the agent:** two of its five runs met the
-  rule, and two kept the start model. In workflow mode both runs met it
-  ([details](docs/experiment_b.md#in-rounds-workflow-mode)).
+- **Qwen3.5-9B, fully local, was less reliable as the agent:** three of its seven runs met the
+  rule, and two kept the start model. With the same image check (‡), one of its three agent
+  runs met it, and all four workflow-mode runs did, one only just: mAP50-95 0.98 below the
+  control's, where the rule allows 1 ([details](docs/experiment_b.md#in-rounds-workflow-mode)).
+  Three runs against four do not rule out chance. That one run passed by 0.02 points, where
+  the training seed alone moves mAP50-95 by 0.6 on average and up to 1.6. At equal recall the
+  two groups overlap: the agent's run 4 has fewer false alarms (20.6%) than workflow runs 3
+  and 4 (21.3% and 22.3%) ([reports/matched_recall.md](reports/matched_recall.md)).
 
 How to read the table:
 - **False alarms at equal recall:** the share of the 339 photos without a bear or panda that get
   a box, with each detector's threshold set to find as many bears and pandas as the control
   finds at 0.25: 79% of them. At a fixed threshold, a detector can show fewer false alarms just
   by boxing less ([reports/matched_recall.md](reports/matched_recall.md)).
-- **Success rule,** fixed before the runs: fewer false alarms at 0.25 than the control, on
-  average and on at least 2 of the 3 data seeds, with mAP50-95 at most 1 point lower
-  ([reports/improve.md](reports/improve.md), [reports/rounds.md](reports/rounds.md)).
+- **Success rule,** fixed before the runs: fewer false alarms than the control at the default
+  threshold, 0.25, not at equal recall, on average and on at least 2 of the 3 data seeds, with
+  mAP50-95 at most 1 point lower ([reports/improve.md](reports/improve.md),
+  [reports/rounds.md](reports/rounds.md)). Opus 5.5's two free runs submitted models trained at
+  training seed 1, and the report's verdicts are for those models; by the seed-0 numbers in
+  this table both meet the rule too. The git history cannot show that the rule came first:
+  the repo's first commit was made after 11 of the 15 runs. It has the rule, and it predates
+  the last four: Qwen's runs 4 and 5 as the agent, and workflow runs 3 and 4.
 - **Noise:** changing only the training seed moves false alarms at equal recall by 2.6 points
   on average, at most 8.3.
-- **‡** Image check v2, in Qwen's three later runs: its third run as the agent and both workflow
-  runs. The other runs used v1, which dropped good look-alikes ([Limitations](#limitations)).
+- **‡** Image check v2, in Qwen's seven later runs: three as the agent, in rounds, and four in
+  workflow mode. The other runs used v1, which dropped good look-alikes
+  ([Limitations](#limitations)).
 
 <details>
 <summary>Every run: generated images, mAP50, precision, recall, false alarms at 0.25</summary>
@@ -82,8 +104,12 @@ How to read the table:
 | the start set + Qwen3.5-9B's images, run 2 † | 516 | 28 | 57.4 | 76.3 | 78.1 | 71.1 | 20% | 18% |
 | the start set + Qwen3.5-9B's images, in rounds, run 2 | 396 | 14 | 55.5 | 75.2 | 74.2 | 72.6 | 27% | 24% |
 | the start set + Qwen3.5-9B's images, in rounds, run 3 ‡ | 411 | 10 | 54.4 | 74.4 | 71.7 | 72.1 | 25% | 24% |
+| the start set + Qwen3.5-9B's images, in rounds, run 4 ‡ | 396 | 30 | 56.4 | 77.2 | 75.2 | 72.1 | 22% | 21% |
+| the start set + Qwen3.5-9B's images, in rounds, run 5 ‡ | 426 | 0 | 53.6 | 73.6 | 72.0 | 72.3 | 29% | 29% |
 | the start set + Qwen3.5-9B's images, workflow mode, run 1 ‡ | 416 | 39 | 56.4 | 77.3 | 77.2 | 71.3 | 19% | 18% |
 | the start set + Qwen3.5-9B's images, workflow mode, run 2 ‡ | 406 | 20 | 56.3 | 76.7 | 74.9 | 72.0 | 20% | 20% |
+| the start set + Qwen3.5-9B's images, workflow mode, run 3 ‡ | 421 | 30 | 55.0 | 75.2 | 72.4 | 73.4 | 22% | 21% |
+| the start set + Qwen3.5-9B's images, workflow mode, run 4 ‡ | 416 | 40 | 55.8 | 75.8 | 78.0 | 71.0 | 23% | 22% |
 
 - **mAP50-95, mAP50, P (precision), R (recall):** Ultralytics' validation, × 100. P and R are
   taken at the confidence that maximises F1 ([reports/val_metrics.md](reports/val_metrics.md)),
@@ -123,15 +149,15 @@ run, and a rule fixed before the runs picks the model to submit.
 Every detector is a YOLO26n fine-tuned from the same base detector, which this repo trained on
 77 COCO classes, so it already knows COCO's "bear", though not "panda". That is why a little
 data is enough to show what the agent's choices do: one fixed recipe of 1000 steps, real Open
-Images photos (92–96 with a bear or panda and 200 without, each showing a look-alike) and the
-generated images, at most 150 per run. Three more photo sets share no photo with these or with
-each other:
+Images photos (92–96 with a bear or panda and 200 without, each showing a look-alike; on data
+seed 2, 202 without) and the generated images, at most 150 per run. Three more photo sets
+share no photo with these or with each other:
 
 | set | photos | with a bear or panda | who sees it |
 |---|---|---|---|
 | D_dev, the dev set | 194 | 90 | the agent: numbers, and image sheets of the mistakes |
 | D_val, the validation set | 380 | 180 | the agent, in rounds: numbers only, to decide when to stop |
-| D_test, the test set | 581 | 242 | no one, until the run is over: the [Result](#result) |
+| D_test, the test set | 581 | 242 | no agent: no MCP tool reaches it. It scores every run: the [Result](#result) |
 
 Two mistakes from Opus 5.5's first run:
 
@@ -156,17 +182,26 @@ Every step of that run, the image check and how each agent was run:
 
 - **One example task:** the agent was measured on bears and giant pandas only, and the code is
   written for them, from the photo sets ([data/bears.py](src/agentic_synth/data/bears.py)) and the
-  look-alike species ([tools/prompts.py](src/agentic_synth/tools/prompts.py)) to the image check
+  look-alike kinds ([tools/prompts.py](src/agentic_synth/tools/prompts.py)) to the image check
   ([improve/check.py](src/agentic_synth/improve/check.py)) and the agent's task
   ([improve/server.py](src/agentic_synth/improve/server.py)).
-- **Few runs:** two or three per agent and mode, each on one data seed; their image sets were
+- **Few runs:** two to five per agent and mode, each on one data seed; their image sets were
   then trained again on three.
 - **Agent setup:** the tools named each false alarm's species, and only the task kept the Opus
-  5.5 runs to the MCP tools. Whether an agent finds the look-alikes without the names is the
-  [next experiment](docs/experiment_b.md#next).
+  5.5 runs to the MCP tools. Claude Code's own shell and file tools stayed available to them,
+  and those can read files on the Mac, the test photos among them. Each session's manifest in
+  [evidence/](evidence/README.md) lists the tools it called: the MCP tools, and once Claude
+  Code's tool for loading their definitions. Whether an agent finds the look-alikes without
+  the names is the [next experiment](docs/experiment_b.md#next).
 - **The first eight runs' image check (v1) dropped good look-alikes:** 111 of the 208 the Opus
   5.5 runs generated. Trained again with the look-alikes v2 keeps, the free Opus 5.5 runs gain
   3.1 and 2.7 points of mAP50-95 ([reports/check.md](reports/check.md)).
+- **D_test is not untouched:** its labels were checked before the runs, by Qwen3.5-9B, with
+  Claude, a coding assistant, reviewing its disagreements with Open Images. 42 of the 49 boxes
+  that check removed are on D_test photos, and 19 of the 39 photos it dropped were D_test's.
+  The same D_test scored every run, and the image check v2 and workflow mode were designed
+  after the earlier runs' D_test results. No agent saw it. D_val's labels were never checked,
+  and any two data seeds share 12–14 of their 292–296 real training photos.
 - **Noise:** comparisons use one training seed, D_dev is small (53 bears and 53 pandas), and
   training on Apple's GPU does not repeat exactly.
 
@@ -177,7 +212,7 @@ The rest, and each in detail: [docs/experiment_b.md](docs/experiment_b.md#limita
 ```bash
 brew install uv
 make setup                    # Python 3.12 and all dependencies
-make check                    # ruff + pytest (114 tests, no models needed)
+make check                    # ruff + pytest (171 tests, no models needed)
 ```
 
 Built and run on [an Apple M3 Max with 36 GB](docs/reproduce.md#the-machine): the lock file

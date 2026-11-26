@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "q4",
+ "job_id": "t02",
+ "charged": true,
+ "started": 1795659331.667917,
+ "sets": [
+  "runs/rounds/q4/g01/kept.txt",
+  "runs/rounds/q4/g02/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "Round 2: Training with red panda and bear images to improve both false alarms and missed detections",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 2
+}

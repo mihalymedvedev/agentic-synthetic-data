@@ -1,0 +1,62 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A red panda sleeping on a branch",
+    "A red panda eating bamboo",
+    "A red panda in a zoo enclosure",
+    "A red panda walking on leaves",
+    "A red panda behind a fence",
+    "A red panda in dense foliage",
+    "A red panda looking at the camera",
+    "A red panda climbing a pole",
+    "A red panda in a grassy area"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon on a log",
+    "A raccoon in a zoo enclosure",
+    "A raccoon walking on leaves",
+    "A raccoon behind a fence",
+    "A raccoon in dense foliage",
+    "A raccoon looking at the camera",
+    "A raccoon climbing a pole",
+    "A raccoon in a grassy area",
+    "A raccoon near a rock"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in a forest",
+    "A large black bear swimming in water",
+    "A large brown bear eating honey",
+    "A large bear standing on a rock",
+    "A large bear in a cave",
+    "A large bear walking on snow",
+    "A large bear near a river",
+    "A large bear looking aggressive",
+    "A large bear in a zoo",
+    "A large bear lying down"
+   ]
+  }
+ ],
+ "reason": "This round targets the most common errors: red panda false alarms, raccoon false alarms, and missed bears. By generating negative examples for red pandas and raccoons, and positive examples for bears, we aim to reduce false alarms and improve recall."
+}

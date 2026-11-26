@@ -11,14 +11,14 @@ which this repo trained for 30 epochs on 10,000 COCO photos of 77 classes, all b
 A's three, from ImageNet classification weights. COCO's "bear" is one of them, "panda" is not,
 so a little data is enough. Every detector trains with the same fixed recipe, 1000 steps with
 Ultralytics' default settings, on real Open Images V7 photos: 92–96 with a bear or panda and 200
-without, each showing a look-alike. Generated images come on top. Three more photo sets share
-no photo with these or with each other:
+without, each showing a look-alike (on data seed 2, 202 without). Generated images come on
+top. Three more photo sets share no photo with these or with each other:
 
 | set | photos | with a bear or panda | who sees it |
 |---|---|---|---|
 | D_dev, the dev set | 194 | 90 | the agent: numbers, and image sheets of the mistakes |
 | D_val, the validation set | 380 | 180 | the agent, in rounds: numbers only, to decide when to stop |
-| D_test, the test set | 581 | 242 | no one, until the run is over: the README's [Result](../README.md#result) |
+| D_test, the test set | 581 | 242 | no agent: no MCP tool reaches it. It scores every run: the README's [Result](../README.md#result) |
 
 The photos without a bear or panda show look-alike animals: teddy bears, red pandas, raccoons,
 skunks, cattle, dogs and cats. More in [experiment_b.md](experiment_b.md#the-setup).
@@ -97,11 +97,13 @@ times, then submitted one model with `submit_final`. Outside its tools, the imag
 that model were trained again on three data seeds, at training seed 0 like the control, and
 scored on D_test: the README's [Result](../README.md#result).
 
-**The check in the code now, v2,** gives each look-alike the animal its caption shows. It drops
+**The check's second version, v2,** gives each look-alike the animal its caption shows. It drops
 the image only if OWLv2 does not find that animal, or if OWLv2 and a local vision-language model
-both see a bear or giant panda in it, so it keeps the red panda above. Qwen's three later runs
+both see a bear or giant panda in it, so it keeps the red panda above. Qwen's seven later runs
 used it ([improve/check.py](../src/agentic_synth/improve/check.py),
-[reports/check.md](../reports/check.md)).
+[reports/check.md](../reports/check.md)). The code now has one more rule, added on 2026-11-26,
+after all the runs: `generate_images` refuses an image with no box whose animal is a bear or
+a panda. None of the 114 `generate_images` calls in the runs named one.
 
 ## How the agents were run
 
@@ -110,8 +112,10 @@ The task prompts are in [prompts/](../prompts/), the server settings in [configs
   [configs/improve_agent.mcp.json](../configs/improve_agent.mcp.json) (free) or
   [configs/rounds_agent.mcp.json](../configs/rounds_agent.mcp.json) (rounds), in `auto`
   permission mode: its tool calls ran without a person approving each one. Claude Code did not
-  block its own tools, such as its shell; only the task did. The runs called only the MCP
-  tools, plus Claude Code's tool for loading their definitions.
+  block its own tools, such as its shell and its file tools, which can read files on the Mac,
+  the test set among them; only the task did. The runs called only the MCP tools, plus Claude
+  Code's tool for loading their definitions: each session's manifest in
+  [evidence/](../evidence/README.md) lists the tools it called.
 - **Qwen3.5-9B in this repo's own loop**
   ([qwen_agent.py](../src/agentic_synth/improve/qwen_agent.py)): an MCP client that starts the
   same server, with the same tools, task and budget. It sees the image sheets through mlx-vlm,
@@ -121,7 +125,13 @@ The task prompts are in [prompts/](../prompts/), the server settings in [configs
   gets back the round's image sets, generates them and trains. It stops by the stop rule and
   submits by a rule fixed before the runs.
 - **The server enforces the budget,** from the files each generation and training leaves on
-  disk. A queue gave the GPU to one run at a time.
-- **Cost:** a run took 1.0–2.2 hours, mostly waiting for trainings. Opus 5.5's model ran 4.7–6.8
+  disk. Every generated image counts, kept or not. A queue gave the GPU to one run at a time.
+- **The rules for failed jobs were tightened on 2026-11-26, after all the runs.** As they are
+  now, the images a generation made before it failed count too, and a failed training, which
+  gave no model, counts neither as a training nor, in rounds, as the end of its round. This
+  changes nothing for the runs. The 15 runs had 0 failed jobs, 0 unexpected tool errors and, in
+  workflow mode, 0 refused image sets, and the code as it is now counts each run's images and
+  trainings as its submission recorded them ([evidence/](../evidence/README.md)).
+- **Cost:** a run took 0.7–2.3 hours, mostly waiting for trainings. Opus 5.5's model ran 4.7–6.8
   minutes per run, $1.76–2.77 at API prices, on a Claude subscription. Qwen needed at most 8.9
   GB of memory ([reports/agent_cost.md](../reports/agent_cost.md)).

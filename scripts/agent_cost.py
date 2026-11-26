@@ -25,8 +25,8 @@ CLAUDE = [
     "rounds/c1",
     "rounds/c2",
 ]
-QWEN = ["improve/q1", "improve/q2", "rounds/q1", "rounds/q2", "rounds/q3"]
-WORKFLOW = ["rounds/w1", "rounds/w2"]
+QWEN = ["improve/q1", "improve/q2", "rounds/q1", "rounds/q2", "rounds/q3", "rounds/q4", "rounds/q5"]
+WORKFLOW = ["rounds/w1", "rounds/w2", "rounds/w3", "rounds/w4"]
 
 
 def load(run: str) -> dict:

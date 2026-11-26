@@ -5,8 +5,8 @@ generate  Z-Image-Turbo (free) or FLUX 3 Klein (layout) images, then the check:
             labels (the check Experiment B used for its round-2 sets, scripts/bears_run.py);
           - any other subject: no box. Each image is checked for the animal its caption shows
             (spec["animals"]) with check v2 (improve/check.py): kept if OWLv2 finds the animal,
-            dropped if OWLv2 and the VLM both see a bear or giant panda. The runs in this repo
-            used v1, on the job's subject (reports/check.md).
+            dropped if OWLv2 and the VLM both see a bear or giant panda. The first eight runs
+            used v1, on the job's subject; the seven later ones used v2 (reports/check.md).
 train     the start set (Experiment B's real50_synth list) plus the chosen generated sets, with
           Experiment B's recipe (1000 steps, Ultralytics defaults); then the evaluation. The
           model goes to runs/yolo/<jobs folder>_<arm>_<job id>, e.g. improve_a1_t01 or
@@ -28,7 +28,7 @@ from pathlib import Path
 
 from agentic_synth.data.bears import BEARS_DIR, NAMES
 from agentic_synth.improve import analysis, check
-from agentic_synth.improve.jobs import BASE, ITERS, N_REAL, base_list
+from agentic_synth.improve.jobs import BASE, ITERS, N_REAL, base_list, write_json
 
 OWL_QUERY = {"bear": "bear", "panda": "giant panda"}
 POS_MIN, EXTRA_SCORE = 0.3, 0.3  # a target image needs its animal this sure; further boxes too
@@ -197,6 +197,9 @@ def claim(out: Path, d: Path) -> None:
 
 
 def log_db(spec: dict, name: str, role: str, res: dict) -> None:
+    """A copy of the training's numbers for DuckDB. The job's result does not depend on it: a
+    database that is busy or refuses a row is printed to the worker's log, and the trained and
+    scored model stays finished."""
     from agentic_synth import db
 
     for attempt in range(5):
@@ -217,6 +220,8 @@ def log_db(spec: dict, name: str, role: str, res: dict) -> None:
             for cls in NAMES:
                 r = res[split]
                 db.insert_det_ap(con, run_id, name, split, cls, r["ap50"][cls] / 100, r[cls] / 100)
+    except Exception:  # noqa: BLE001 (the log is a copy; the model is not failed for it)
+        print("[improve] DuckDB: run not logged there\n" + traceback.format_exc(), flush=True)
     finally:
         con.close()
 
@@ -264,7 +269,7 @@ def main(job_dir: str) -> None:
         res = {"state": "failed", "error": traceback.format_exc()[-3000:]}
         print(res["error"], flush=True)
     res["minutes"] = (time.time() - t0) / 60
-    (d / "result.json").write_text(json.dumps(res, indent=1))
+    write_json(d / "result.json", res)  # whole or not at all: the server reads it as it appears
 
 
 if __name__ == "__main__":

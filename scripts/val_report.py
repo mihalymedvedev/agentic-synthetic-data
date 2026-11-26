@@ -37,8 +37,12 @@ ARMS = [
     ("+ Qwen3.5-9B in rounds, run 1 (start model, seed 1)", "rounds/final/q1_d{k}", None, 0, 0),
     ("+ Qwen3.5-9B in rounds, run 2", "rounds/final/q2_d{k}", "rounds/q2", 0, 0),
     ("+ Qwen3.5-9B in rounds, run 3, check v2", "rounds/final/q3_d{k}", "rounds/q3", 0, 0),
+    ("+ Qwen3.5-9B in rounds, run 4, check v2", "rounds/final/q4_d{k}", "rounds/q4", 0, 0),
+    ("+ Qwen3.5-9B in rounds, run 5, check v2", "rounds/final/q5_d{k}", "rounds/q5", 0, 0),
     ("+ workflow mode, run 1, check v2", "rounds/final/w1_d{k}", "rounds/w1", 0, 0),
     ("+ workflow mode, run 2, check v2", "rounds/final/w2_d{k}", "rounds/w2", 0, 0),
+    ("+ workflow mode, run 3, check v2", "rounds/final/w3_d{k}", "rounds/w3", 0, 0),
+    ("+ workflow mode, run 4, check v2", "rounds/final/w4_d{k}", "rounds/w4", 0, 0),
 ]
 
 
