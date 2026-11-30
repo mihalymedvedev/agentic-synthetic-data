@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795818428.700063,
+ "subject": "bear",
+ "n": 6,
+ "mode": "free",
+ "scenes": [
+  "A polar bear is swimming in the ocean.",
+  "A black bear is sleeping in a cave.",
+  "A brown bear is swimming in a lake.",
+  "A grizzly bear is eating honey.",
+  "A coyote is hunting in a meadow.",
+  "A wolf is chasing a deer."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2306
+}

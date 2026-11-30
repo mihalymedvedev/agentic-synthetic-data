@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w5",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795890789.577179,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A raccoon in a tree",
+  "A red panda in a forest",
+  "A teddy bear on a blanket",
+  "A skunk in the grass",
+  "A dog in a park",
+  "A cat on a mat",
+  "A cow in a field",
+  "A horse in a stable",
+  "A sheep in a field",
+  "A bird on a branch"
+ ],
+ "animals": [
+  "raccoon",
+  "red panda",
+  "teddy bear",
+  "skunk",
+  "dog",
+  "cat",
+  "cow",
+  "horse",
+  "sheep",
+  "bird"
+ ],
+ "note": "workflow round 3",
+ "seed": 3008
+}

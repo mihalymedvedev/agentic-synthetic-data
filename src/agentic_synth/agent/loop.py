@@ -101,29 +101,49 @@ class Log:
 
 
 async def run_agent(
-    planner: Planner, task: str, budget: Budget, session, db_path=DB_PATH, n_shot: int = 20,
+    planner: Planner,
+    task: str,
+    budget: Budget,
+    session,
+    db_path=DB_PATH,
+    n_shot: int = 20,
     out_dir: Path = AGENT_DIR,
-) -> dict:  # fmt: skip
+) -> dict:
     """Drive one experiment over an initialised MCP ClientSession."""
     con = db.connect(db_path)
-    run_id = db.new_run(con, "agent", {"planner": planner.name, "model": planner.model,
-                                       "task": task, "budget": asdict(budget)})  # fmt: skip
+    run_id = db.new_run(
+        con,
+        "agent",
+        {"planner": planner.name, "model": planner.model, "task": task, "budget": asdict(budget)},
+    )
     con.close()
     log, spent = Log(db_path, run_id, out_dir), Spent()
     listed = await session.list_tools()
-    tools = [{"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
-             for t in listed.tools]  # fmt: skip
+    tools = [
+        {"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
+        for t in listed.tools
+    ]
     planner.start(SYSTEM.format(n_shot=n_shot, budget=budget.text()), task, tools)
     stop, report = "steps", ""
 
     def record(turn: Turn) -> None:
         spent.steps += 1
         spent.usd += turn.usd
-        log.write({"step": spent.steps, "kind": "plan", "name": planner.name, "text": turn.text,
-                   "args": [asdict(c) for c in turn.calls], "stop": turn.stop,
-                   "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
-                   "cache_read_tokens": turn.cache_read_tokens, "usd": turn.usd,
-                   "minutes": spent.minutes()})  # fmt: skip
+        log.write(
+            {
+                "step": spent.steps,
+                "kind": "plan",
+                "name": planner.name,
+                "text": turn.text,
+                "args": [asdict(c) for c in turn.calls],
+                "stop": turn.stop,
+                "input_tokens": turn.input_tokens,
+                "output_tokens": turn.output_tokens,
+                "cache_read_tokens": turn.cache_read_tokens,
+                "usd": turn.usd,
+                "minutes": spent.minutes(),
+            }
+        )
 
     while True:
         turn = await asyncio.to_thread(planner.step)
@@ -138,8 +158,11 @@ async def run_agent(
         results = []
         for c in turn.calls:
             t0 = time.time()
-            why = "unknown tool (malformed call)" if c.name == "_invalid" else refuse(
-                budget, spent, c.name, c.args)  # fmt: skip
+            why = (
+                "unknown tool (malformed call)"
+                if c.name == "_invalid"
+                else refuse(budget, spent, c.name, c.args)
+            )
             if why:
                 results.append(Result(c.id, c.name, f"Not run: {why}.", True))
             else:
@@ -152,22 +175,41 @@ async def run_agent(
                 if not is_error:
                     spent.charge(c.name, c.args)
             r = results[-1]
-            log.write({"step": spent.steps, "kind": "tool", "name": c.name, "args": c.args,
-                       "result": r.content, "is_error": r.is_error,
-                       "seconds": round(time.time() - t0, 1),
-                       "minutes": spent.minutes()})  # fmt: skip
+            log.write(
+                {
+                    "step": spent.steps,
+                    "kind": "tool",
+                    "name": c.name,
+                    "args": c.args,
+                    "result": r.content,
+                    "is_error": r.is_error,
+                    "seconds": round(time.time() - t0, 1),
+                    "minutes": spent.minutes(),
+                }
+            )
         if exhausted(budget, spent):
-            planner.give(results, remaining(budget, spent) + " The budget is used up: do not "
-                         "call any more tools; write your final report now.")  # fmt: skip
+            planner.give(
+                results,
+                remaining(budget, spent) + " The budget is used up: do not "
+                "call any more tools; write your final report now.",
+            )
             turn = await asyncio.to_thread(planner.step)
             record(turn)
             report, stop = turn.text or report, "budget"
             break
         planner.give(results, remaining(budget, spent))
-    summary = {"run_id": run_id, "planner": planner.name, "model": planner.model, "stop": stop,
-               "steps": spent.steps, "minutes": round(spent.minutes(), 1),
-               "images": spent.images, "trainings": spent.trainings,
-               "usd": round(spent.usd, 4), "report": report}  # fmt: skip
+    summary = {
+        "run_id": run_id,
+        "planner": planner.name,
+        "model": planner.model,
+        "stop": stop,
+        "steps": spent.steps,
+        "minutes": round(spent.minutes(), 1),
+        "images": spent.images,
+        "trainings": spent.trainings,
+        "usd": round(spent.usd, 4),
+        "report": report,
+    }
     con = db.connect(db_path)
     try:
         db.insert_agent_run(con, summary)
@@ -183,8 +225,10 @@ async def main_async(args: argparse.Namespace) -> dict:
 
     planner = LocalPlanner() if args.planner == "local" else ClaudePlanner(effort=args.effort)
     budget = Budget(args.minutes, args.images, args.trainings, args.usd, args.steps)
-    task = (f"Improve the detector on {args.class_name}. The current best model is the baseline "
-            f"(model_id \"baseline\"). {args.note}").strip()  # fmt: skip
+    task = (
+        f"Improve the detector on {args.class_name}. The current best model is the baseline "
+        f'(model_id "baseline"). {args.note}'
+    ).strip()
     server = StdioServerParameters(
         command=sys.executable, cwd=REPO_ROOT,
         args=["-m", "agentic_synth.mcp_server", "--n-shot", str(args.n_shot),

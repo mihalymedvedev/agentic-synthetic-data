@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1795880213.791339,
+ "subject": "panda",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A panda and a ring-tailed lemur on a log.",
+  "A giant panda and a lemur on a tree branch.",
+  "A panda and a lemur in the grass.",
+  "A panda and a lemur near a rock.",
+  "A panda and a lemur near a tree."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2910
+}

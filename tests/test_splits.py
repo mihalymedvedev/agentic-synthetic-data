@@ -53,8 +53,16 @@ def test_yolo_lines_normalise_and_drop_crowd():
 
 def test_splits_are_disjoint_nested_and_clean():
     idx = fake_index()
-    s = make_splits(idx, base_size=60, shots=(5, 10), seeds=(0, 1), dev_pos=8, dev_neg=10,
-                    base_val_size=20, replay_factor=2)  # fmt: skip
+    s = make_splits(
+        idx,
+        base_size=60,
+        shots=(5, 10),
+        seeds=(0, 1),
+        dev_pos=8,
+        dev_neg=10,
+        base_val_size=20,
+        replay_factor=2,
+    )
     base = set(s.base_train) | set(s.base_val)
     targets = {"fire hydrant", "stop sign", "parking meter"}
     # base sets never contain a target, crowd boxes included

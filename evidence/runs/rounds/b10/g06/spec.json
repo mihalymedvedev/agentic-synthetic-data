@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1795982022.678627,
+ "subject": "panda",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda on a tree branch",
+  "A red panda in a zoo",
+  "A red panda on the ground",
+  "A red panda in the snow",
+  "A red panda on a log",
+  "A lemur on the grass",
+  "A lemur in the zoo",
+  "A skunk on the ground",
+  "A skunk in the snow",
+  "A metal cage in a zoo"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3605
+}

@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b5",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795846059.9723232,
+ "subject": "panda",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A giant panda with black and white fur and black eye patches.",
+  "A red panda with reddish fur and a ringed tail on a tree branch.",
+  "A baby panda climbing a tree.",
+  "A baby panda sleeping in a cave.",
+  "A panda sleeping on the ground.",
+  "A panda eating bamboo in the forest.",
+  "A panda walking on a zoo platform.",
+  "A panda walking in the woods.",
+  "A panda swimming in the water.",
+  "A panda sitting on a rock."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2701
+}

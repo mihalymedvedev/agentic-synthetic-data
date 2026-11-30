@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1795959935.187486,
+ "subject": "teddy bear",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A yellow teddy bear with black ears and a black nose is sitting on a table."
+ ],
+ "animals": [
+  "teddy bear"
+ ],
+ "note": "workflow round 4",
+ "seed": 3120
+}

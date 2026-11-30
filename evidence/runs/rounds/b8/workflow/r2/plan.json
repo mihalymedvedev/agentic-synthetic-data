@@ -1,0 +1,77 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is standing in the grass with its bushy tail visible.",
+    "A red panda is climbing a rock face, looking down.",
+    "A red panda is in a zoo enclosure with a wooden fence.",
+    "A red panda is partially hidden by leaves in a forest."
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass with its black and white stripe.",
+    "A skunk is walking on a dirt path near rocks.",
+    "A skunk is lying down on the ground, facing the camera.",
+    "A skunk is climbing on a tree trunk.",
+    "A skunk is in a backyard near a fence."
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear is walking through the forest.",
+    "A polar bear is standing on the ice, looking at the camera.",
+    "A bear is lying down on a rock, looking relaxed.",
+    "A black and white panda is sitting on the ground.",
+    "A bear is climbing up a tree.",
+    "A polar bear is swimming in the water.",
+    "A brown bear is eating honey from a tree.",
+    "A panda is walking on a rocky path.",
+    "A bear is hugging a tree trunk.",
+    "A polar bear is playing with a toy."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo in a zoo enclosure.",
+    "A panda is climbing up a rock face.",
+    "A panda is lying down and sleeping.",
+    "A panda is walking on a grassy field.",
+    "A panda is playing with a bamboo stick.",
+    "A panda is looking at the camera from behind a fence.",
+    "A panda is climbing a tree.",
+    "A panda is standing on a rock.",
+    "A panda is lying down on a log.",
+    "A panda is walking near water."
+   ]
+  }
+ ],
+ "reason": "The model currently has high false alarms (15.5%) primarily due to red pandas, skunks, civet cats, and lemurs being detected as bears or pandas. It also has a high missed rate (27.4%). This round prioritizes generating negative samples for the top false alarm triggers (red panda, skunk) to reduce false alarms, and positive samples for bears and pandas to improve recall (missed detections). The 5 red panda and 5 skunk images add to the existing 10 of each from the previous round, reinforcing the distinction. The 10 bear and 10 panda images aim to improve recall across different species and pose"
+}

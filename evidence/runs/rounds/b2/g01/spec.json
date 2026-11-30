@@ -1,0 +1,30 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795826074.29824,
+ "subject": "look_alike",
+ "n": 16,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch surrounded by green foliage",
+  "A raccoon is sitting on the ground near some rocks",
+  "A lemur is sitting on the grass in a forest",
+  "A skunk is standing in the grass with white flowers",
+  "A wolf is standing in a snowy area",
+  "A civet cat is perched on a tree trunk",
+  "A teddy bear is sitting on a table"
+ ],
+ "animals": [
+  "red panda",
+  "raccoon",
+  "lemur",
+  "skunk",
+  "wolf",
+  "civet cat",
+  "teddy bear"
+ ],
+ "note": "workflow round 1",
+ "seed": 2400
+}

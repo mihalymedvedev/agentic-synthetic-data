@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w9",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795999747.549765,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A bear in the forest",
+  "A bear swimming in water",
+  "A bear eating honey",
+  "A bear looking at camera",
+  "A bear on a log",
+  "A bear in a cave",
+  "A bear in the snow",
+  "A bear in the mud",
+  "A bear in the grass",
+  "A bear in the leaves"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3711
+}

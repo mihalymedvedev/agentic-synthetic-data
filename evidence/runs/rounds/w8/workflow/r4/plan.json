@@ -1,0 +1,89 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk foraging in the grass",
+    "A skunk walking on a wooden deck",
+    "A skunk spraying its spray",
+    "A skunk lying down in the snow",
+    "A skunk near a picnic basket"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda climbing a tree",
+    "A red panda eating bamboo",
+    "A red panda sleeping in a cave",
+    "A red panda looking at the camera",
+    "A red panda in a zoo enclosure"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a zoo enclosure",
+    "A raccoon looking at a camera",
+    "A raccoon sleeping in a bush",
+    "A raccoon playing with a ball",
+    "A raccoon on a stone wall"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A lemur sitting on a rock",
+    "A lemur jumping in the forest",
+    "A lemur eating a fruit",
+    "A lemur looking at the camera",
+    "A lemur on a wooden platform"
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear with a snout swimming in a river",
+    "A large brown bear sleeping on a rock",
+    "A large brown bear eating honey",
+    "A large brown bear looking at the camera in snow",
+    "A large brown bear roaring in the forest"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda with black ears eating bamboo in the wild",
+    "A giant panda walking on a rocky path",
+    "A giant panda playing with a ball in a zoo",
+    "A giant panda looking at the camera with bamboo",
+    "A giant panda sleeping on a log"
+   ]
+  }
+ ],
+ "reason": "Generate negative examples for skunk, red panda, raccoon, and lemur to reduce false alarms, and positive examples for large bears and pandas to improve detection and reduce misses/confusion."
+}

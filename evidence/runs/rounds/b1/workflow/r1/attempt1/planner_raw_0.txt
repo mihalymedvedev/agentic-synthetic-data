@@ -1,0 +1,566 @@
+The user wants me to plan image sets for the next round of training to improve a bear/panda detector.
+I need to analyze the current model's performance on D_dev (start0) and identify the failure modes.
+The current model is `start0`.
+D_dev stats for `start0`:
+- AP: 53.6 (bear 50.7, panda 56.5)
+- false alarms: 25.0%
+- missed: 19.8% (21/106)
+  - bear, large: 11/50 (22%)
+  - bear, medium: 1/3 (33%)
+  - panda, medium: 4/15 (27%)
+  - panda, large: 5/38 (13%)
+- mixed up: 1 panda as bear, 1 bear as panda.
+
+D_val stats for `start0`:
+- AP: 52.3
+- false alarms: 22.5%
+- missed: 22.0%
+
+The goal is to improve AP on D_val (aim for +1.5) and reduce false alarms on D_val (aim for -3 points).
+Currently, false alarms are 22.5%. To get a cut, I need to reduce this.
+Currently, AP is 52.3. To get +1.5, I need to reach 53.8.
+
+Let's look at the false alarm photos provided in the prompt.
+There are 26 false alarms in total. The prompt lists 1-12.
+Let's analyze the top false alarms (highest confidence):
+1. Tasmanian Devil -> detected as bear 0.91.
+2. Red Panda -> detected as bear 0.91.
+3. Civet cat -> detected as bear 0.89.
+4. Raccoon -> detected as bear 0.89.
+5. Red Panda -> detected as panda 0.87.
+6. Red Panda -> detected as bear 0.87.
+7. Wolverine -> detected as bear 0.85.
+8. Raccoon -> detected as bear 0.83.
+9. Red Panda -> detected as bear 0.81.
+10. Black and white lemur -> detected as panda 0.81.
+11. Wolf -> detected as bear 0.80.
+12. Red Panda -> detected as bear 0.78.
+...
+13. skunk -> detected as panda 0.78.
+14. Red Panda -> detected as bear 0.75.
+15. Ring-tailed Lemur -> detected as panda 0.72.
+16. skunk -> detected as panda 0.71.
+17. Red Panda -> detected as panda 0.69.
+18. Striped Skunk -> detected as panda 0.68.
+19. Red Panda -> detected as panda 0.61.
+20. Red Panda -> detected as panda 0.61.
+21. Red Panda -> detected as bear 0.45.
+22. Ring-tailed Lemur -> detected as panda 0.45.
+23. Red Panda -> detected as bear 0.41.
+24. Red Panda -> detected as bear 0.38.
+25. Ring-tailed Lemur -> detected as bear 0.29.
+26. Teddy Bear -> detected as bear 0.29.
+
+Analysis of False Alarms (FA):
+- **Red Panda**: This is a huge issue. Red pandas are frequently detected as bears or pandas.
+  - Image 2: Red Panda -> Bear (0.91)
+  - Image 5: Red Panda -> Panda (0.87)
+  - Image 6: Red Panda -> Bear (0.87)
+  - Image 9: Red Panda -> Bear (0.81)
+  - Image 12: Red Panda -> Bear (0.78)
+  - Image 14: Red Panda -> Bear (0.75)
+  - Image 17: Red Panda -> Panda (0.69)
+  - Image 19: Red Panda -> Panda (0.61)
+  - Image 20: Red Panda -> Panda (0.61)
+  - Image 21: Red Panda -> Bear (0.45)
+  - Image 23: Red Panda -> Bear (0.41)
+  - Image 24: Red Panda -> Bear (0.38)
+  - Image 26: Teddy Bear -> Bear (0.29). Wait, image 26 is a Teddy Bear. It's not a real animal. But the detector sees it as a bear. This is a "false alarm" on a non-target animal.
+  - Actually, looking closely at image 26, it's a "Teddy Bear". The detector classifies it as "bear". Since the ground truth is "Teddy Bear" (which is not bear or panda), this is a false positive for the class "bear".
+
+- **Other animals**:
+  - Tasmanian Devil -> Bear (0.91).
+  - Civet cat -> Bear (0.89).
+  - Raccoon -> Bear (0.89), Bear (0.83).
+  - Wolverine -> Bear (0.85).
+  - Wolf -> Bear (0.80).
+  - Skunk -> Panda (0.78), Panda (0.71).
+  - Ring-tailed Lemur -> Panda (0.72), Panda (0.45), Bear (0.29).
+  - Black and white lemur -> Panda (0.81).
+  - Striped Skunk -> Panda (0.68).
+
+Analysis of Missed Targets (Miss):
+- **Bear (Large)**: 11 missed.
+  - Image 1: Bear (large). It's a bear.
+  - Image 2: Bear (large). Wait, image 2 in the "missed" sheet is labeled "bear (large)". Looking at the image, it's a red panda sleeping on a branch. The detector missed it? No, the caption says "2. detected as bear 0.91". Wait, let's re-read the sheets.
+  - Sheet 1 (False Alarms):
+    - Image 1: Tasmanian Devil. (FA)
+    - Image 2: Red Panda. (FA)
+    - Image 3: Civet cat. (FA)
+    - Image 4: Raccoon. (FA)
+    - Image 5: Red Panda. (FA)
+    - Image 6: Red Panda. (FA)
+    - Image 7: Wolverine. (FA)
+    - Image 8: Raccoon. (FA)
+    - Image 9: Red Panda. (FA)
+    - Image 10: Black and white lemur. (FA)
+    - Image 11: Wolf. (FA)
+    - Image 12: Red Panda. (FA)
+  - Sheet 2 (Missed):
+    - Image 1: Bear (large).
+    - Image 2: Bear (large).
+    - Image 3: Panda (large).
+    - Image 4: Panda (large).
+    - Image 5: Panda (large).
+    - Image 6: Bear (large).
+    - Image 7: Bear (large).
+    - Image 8: Bear (large).
+    - Image 9: Bear (large).
+    - Image 10: Bear (large).
+    - Image 11: Bear (large).
+    - Image 12: Bear (large).
+
+  Wait, the "missed" sheet lists images 1-12.
+  Let's check the images in the "missed" sheet to see what they are.
+  - Image 1: Polar Bear. (Detected as bear? No, missed).
+  - Image 2: Polar Bear. (Missed).
+  - Image 3: Panda. (Missed).
+  - Image 4: Panda. (Missed).
+  - Image 5: Panda. (Missed).
+  - Image 6: Black Bear. (Missed).
+  - Image 7: Otter? Or Bear in water? Caption says "bear (large)". Image shows a bear in water and something else in a red box. The green box is for the bear. Wait, the caption says "bear (large)".
+  - Image 8: Polar Bear. (Missed).
+  - Image 9: Sloth? Caption says "bear (large)". Image shows a sloth.
+  - Image 10: Polar Bear in water. (Missed).
+  - Image 11: Otter in water. Caption says "bear (large)". Image shows an otter.
+  - Image 12: Polar Bear. (Missed).
+
+  So the model is missing a lot of bears. Specifically:
+  - Polar Bears (Images 1, 2, 8, 12).
+  - Pandas (Images 3, 4, 5).
+  - Black Bears (Image 6).
+  - Otters (Images 11). Wait, image 11 has a red box "bear 0.31" and a green box. The caption says "bear (large)". But the animal looks like an otter.
+  - Sloths (Image 9).
+
+  The misses are heavily skewed towards bears.
+  - Bear misses: Images 1, 2, 6, 7, 8, 9, 10, 11, 12. (9 out of 12 shown).
+  - Panda misses: Images 3, 4, 5. (3 out of 12 shown).
+
+  Let's look at the "confused" sheet.
+  - Image 1: Bear (large) as panda. (Red box for bear, orange box for panda).
+  - Image 2: Panda (medium) as bear. (Green box for panda, red box for bear).
+
+  So the model is:
+  1. Confusing Red Pandas with Bears/Pandas. (This is the biggest FA issue).
+  2. Confusing other animals (Raccoon, Skunk, Lemur, Wolf, Wolverine, Tasmanian Devil, Teddy Bear) with Bears/Pandas.
+  3. Missing Bears (Polar Bears, Sloths, Otters).
+  4. Missing Pandas (some in trees, some in water, some with occlusion).
+
+  Strategy:
+  I need to generate images to:
+  1. Reduce False Alarms:
+     - Generate "hard negative" images that look like bears/pandas but are not.
+     - Specifically, Red Pandas, Raccoons, Skunks, Lemurs, Wolves, Wolverines, Tasmanian Devils, Otters, Sloths, Teddy Bears.
+     - The current model is very confident on these (0.91, 0.89, 0.87, etc.).
+     - I should generate images of these animals in various poses and scenes.
+     - I should *not* generate images of bears/pandas that look like these animals (to avoid increasing confusion).
+     - Actually, the task is to improve the detector. If I generate images of "Red Panda" and label them as "Red Panda", the detector should learn to distinguish Red Panda from Bear. But the detector classifies Red Panda as Bear. So I need to generate Red Panda images and label them as Red Panda (or just "animal" if the class isn't Red Panda).
+     - Wait, the task is a bear/panda detector. The classes are "bear" and "panda".
+     - If I generate an image of a Red Panda and label it "bear", I am teaching the detector to call Red Panda a Bear. This is BAD.
+     - I need to generate images of Red Pandas and label them as "not bear" and "not panda".
+     - The tool `generate_images` allows me to specify a subject. "subject: 'bear' or 'panda' ... any other subject (a look-alike animal, an object): images with no box".
+     - So for Red Panda, I should generate images with subject "animal" (or "red panda" if that's a valid subject, but the classes are bear/panda). The prompt says "animals: ... names what each caption shows". If I generate an image of a Red Panda, I should label it as "animal" so it becomes a negative sample for bear/panda.
+     - Wait, the instruction says: "A bear or panda image is kept only if OWLv2 finds the animal, and its boxes become the labels."
+     - "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal".
+     - So if I generate an image of a Red Panda with subject "red panda" (which is not bear/panda), OWLv2 will find "red panda". Then the image is kept as a negative sample (no box).
+     - This is good. It will teach the detector that "red panda" is not "bear" or "panda".
+     - I should generate images of:
+       - Red Panda (subject: red panda).
+       - Raccoon (subject: raccoon).
+       - Skunk (subject: skunk).
+       - Lemur (subject: lemur).
+       - Wolf (subject: wolf).
+       - Wolverine (subject: wolverine).
+       - Tasmanian Devil (subject: tasmanian devil).
+       - Otter (subject: otter).
+       - Sloth (subject: sloth).
+       - Teddy Bear (subject: teddy bear).
+       - Maybe other look-alikes: Civet cat, etc.
+  2. Improve Detection of Bears/Pandas (reduce misses):
+     - Polar Bears (hard to detect, white fur, often on ice/water).
+     - Pandas in trees (hard to detect).
+     - Bears in water.
+     - Bears occluded by trees/rocks.
+     - Pandas with occlusion.
+
+  Constraints:
+  - Total images <= 30 per round.
+  - I need to balance FA reduction and AP improvement.
+  - Currently AP is 52.3 on D_val. I need +1.5 -> 53.8.
+  - Currently FA is 22.5% on D_val. I need -3 points -> 19.5%.
+  - The top FAs are Red Panda, Raccoon, Skunk, Wolf, Lemur.
+  - The top Misses are Polar Bear, Panda (in trees/water).
+
+  Plan:
+  - Set 1: Negative samples (look-alikes).
+    - Subject: "animal" (or specific animal names).
+    - Animals: Red Panda, Raccoon, Skunk, Lemur, Wolf, Wolverine, Tasmanian Devil, Otter, Sloth, Teddy Bear.
+    - I need to generate enough images for each to cover the confusion.
+    - Red Panda is the biggest FA.
+    - Raccoon is also high.
+    - Skunk is high.
+    - Lemur is high.
+    - Wolf is high.
+    - Wolverine is high.
+    - Tasmanian Devil is high (0.91).
+    - Otter is high (in water).
+    - Sloth is high.
+    - Teddy Bear is high (0.29).
+    - I'll generate ~3 images for each of the top confusing animals.
+    - Total images: 10 animals * 3 images = 30 images.
+    - Mode: "free".
+    - Scenes: varied.
+
+  - Wait, I also need to generate positive samples (bears/pandas) to improve AP.
+  - But the budget is 30 images. If I use all 30 for negatives, I might not improve AP enough.
+  - However, the instruction says: "The image sets it was trained on are added to the start set of two other data seeds...".
+  - So generated images are added to the training set.
+  - If I generate 30 negative images, they will be used for training.
+  - This should help reduce FA.
+  - Will it help AP? Maybe, by making the decision boundary sharper.
+  - But I also need to address the misses.
+  - Misses: Polar Bear, Panda in trees.
+  - I should generate some positive samples for these cases.
+  - Maybe 5 images of Polar Bears and 5 images of Pandas in trees.
+  - But I only have 30 images total.
+  - Let's prioritize.
+  - FA is 22.5%. Target 19.5%. Reduction needed: 3%.
+  - Current FA count on D_dev is 26/104 = 25%.
+  - Top FAs: Red Panda (12 cases), Skunk (2 cases), Raccoon (2 cases), Lemur (3 cases), Wolf (1), Wolverine (1), Tasmanian Devil (1), Teddy Bear (1).
+  - Red Panda is the main culprit. 12 cases out of 26.
+  - So Red Panda images are critical.
+  - If I generate 10 images of Red Panda, label them as "animal", it should help a lot.
+  - What about the misses?
+  - Misses: Bear (large) 11/50. Panda (large) 5/38.
+  - Polar Bears are missed.
+  - Pandas in trees are missed.
+  - If I generate 5 Polar Bears and 5 Pandas in trees, it might help.
+  - But I have a limit of 30 images.
+  - Let's try to generate:
+    - 15 Negative: Red Panda, Raccoon, Skunk, Lemur, Wolf, Wolverine, Tasmanian Devil, Otter, Sloth, Teddy Bear. (Maybe 1-2 images per animal).
+    - 15 Positive: Polar Bear, Panda (in trees), Bear (in water), Panda (occluded).
+  - Actually, looking at the FA list, Red Panda is the most frequent false positive for Bear/Panda.
+  - The model detects Red Panda as Bear with high confidence (0.91).
+  - So generating Red Panda images as negatives is crucial.
+  - Also Skunk, Raccoon, Lemur, Wolf, Wolverine, Tasmanian Devil, Otter, Sloth, Teddy Bear.
+  - I'll generate a set of look-alikes.
+  - Subject: "animal".
+  - Animals: ["red panda", "raccoon", "skunk", "lemur", "wolf", "wolverine", "tasmanian devil", "otter", "sloth", "teddy bear"].
+  - n: 30.
+  - I will cycle through the animals.
+  - 3 images for each of 10 animals = 30 images.
+  - This covers the top false alarms.
+  - Red Panda: 3 images.
+  - Raccoon: 3 images.
+  - Skunk: 3 images.
+  - Lemur: 3 images.
+  - Wolf: 3 images.
+  - Wolverine: 3 images.
+  - Tasmanian Devil: 3 images.
+  - Otter: 3 images.
+  - Sloth: 3 images.
+  - Teddy Bear: 3 images.
+  - Wait, 10 animals * 3 = 30.
+  - This fits the budget exactly.
+  - Mode: "free".
+  - Scenes: I need to provide scenes.
+  - For Red Panda: "in a tree", "on the ground", "eating bamboo".
+  - For Raccoon: "on the ground", "near water".
+  - For Skunk: "in the grass", "near rocks".
+  - For Lemur: "in a tree", "on the ground".
+  - For Wolf: "in the woods", "near a river".
+  - For Wolverine: "on snow", "in the woods".
+  - For Tasmanian Devil: "in the grass", "in a cage".
+  - For Otter: "in water", "on a rock".
+  - For Sloth: "in a tree", "on a rock".
+  - For Teddy Bear: "on a table", "on the floor".
+  - This variety should help the detector learn to distinguish these from bears/pandas.
+
+  Wait, I need to check the "confused" cases.
+  - Bear as Panda: 1 case.
+  - Panda as Bear: 1 case.
+  - This suggests the model is confused between Bear and Panda sometimes.
+  - Maybe I should generate some images that clarify the difference between Bear and Panda.
+  - But I have limited images.
+  - The main issue is False Alarms.
+  - The misses are also an issue, but FA is higher (22.5% vs 19.8% target).
+  - Wait, the target is to cut FA by 3 points. 22.5% - 3 = 19.5%.
+  - If I reduce FA from 22.5% to 19.5%, that's a 3 point cut.
+  - So reducing FA is the priority.
+  - Generating negative samples (look-alikes) is the way to go.
+  - I will generate 30 images of look-alike animals.
+  - Subject: "animal".
+  - Animals: ["red panda", "raccoon", "skunk", "lemur", "wolf", "wolverine", "tasmanian devil", "otter", "sloth", "teddy bear"].
+  - Scenes: Cycle through the scenes I listed above.
+  - Mode: "free".
+
+  Let's refine the list of animals to generate.
+  - From the FA list:
+    - Red Panda (12 cases)
+    - Skunk (2 cases)
+    - Raccoon (2 cases)
+    - Lemur (3 cases)
+    - Wolf (1 case)
+    - Wolverine (1 case)
+    - Tasmanian Devil (1 case)
+    - Otter (1 case - image 11)
+    - Sloth (1 case - image 9)
+    - Teddy Bear (1 case)
+    - Civet Cat (1 case)
+    - Striped Skunk (1 case)
+    - Ring-tailed Lemur (3 cases)
+  - I should include all of these.
+  - Red Panda, Skunk, Raccoon, Lemur (Ring-tailed and Black and white).
+  - Wolf, Wolverine, Tasmanian Devil, Otter, Sloth, Teddy Bear, Civet Cat, Striped Skunk.
+  - That's more than 10.
+  - I need to select the top ones or group them.
+  - Red Panda is the biggest.
+  - Skunk, Raccoon, Lemur are also high.
+  - Wolf, Wolverine, Tasmanian Devil are high (0.80, 0.85, 0.91).
+  - Otter, Sloth are high (0.31, 0.81? No, image 9 is sloth, detected as bear 0.81. Wait, image 9 in FA sheet is Red Panda. Image 9 in Miss sheet is Bear (large).
+  - Let's re-check the FA list for high confidence.
+  - 1. Tasmanian Devil (0.91)
+  - 2. Red Panda (0.91)
+  - 3. Civet Cat (0.89)
+  - 4. Raccoon (0.89)
+  - 5. Red Panda (0.87)
+  - 6. Red Panda (0.87)
+  - 7. Wolverine (0.85)
+  - 8. Raccoon (0.83)
+  - 9. Red Panda (0.81)
+  - 10. Black and white lemur (0.81)
+  - 11. Wolf (0.80)
+  - 12. Red Panda (0.78)
+  - ...
+  - So the top animals to generate negatives for are:
+    - Red Panda
+    - Tasmanian Devil
+    - Raccoon
+    - Civet Cat
+    - Wolverine
+    - Wolf
+    - Lemur (Black and white, Ring-tailed)
+    - Skunk
+    - Otter
+    - Sloth
+    - Teddy Bear
+  - I can group "Lemur" to cover both types.
+  - I can group "Skunk" to cover both types.
+  - I can group "Bear" and "Panda" as positive classes. But I am generating negative samples.
+  - So I will generate images of these animals and label them as "animal".
+  - I need to select ~30 images.
+  - I'll pick the top 10 most confusing animals and generate 3 images for each.
+  - Top 10: Red Panda, Tasmanian Devil, Raccoon, Civet Cat, Wolverine, Wolf, Lemur, Skunk, Otter, Sloth. (Teddy Bear is low confidence 0.29, maybe skip).
+  - Wait, image 11 is Wolf (0.80). Image 10 is Lemur (0.81).
+  - So Wolf and Lemur are important.
+  - Let's include: Red Panda, Tasmanian Devil, Raccoon, Civet Cat, Wolverine, Wolf, Lemur, Skunk, Otter, Sloth.
+  - That's 10 animals. 3 images each = 30 images.
+  - This fits the budget.
+
+  Wait, I need to check the "missed" cases.
+  - Bear (large) missed 11/50.
+  - Panda (large) missed 5/38.
+  - The misses are for bears and pandas.
+  - If I generate negative samples, I might not improve the AP (missed targets).
+  - But the instruction says "improve a bear/panda detector".
+  - The goal is to improve AP on D_val and reduce FA on D_val.
+  - Currently FA is 22.5%. Target 19.5%.
+  - Currently AP is 52.3. Target 53.8.
+  - If I generate 30 negative samples, FA should drop significantly.
+  - Will AP drop? Maybe.
+  - But the instruction says "if a round adds less than +1.5 AP on D_val and does not cut D_val's false alarms by 3 points or more, it is the last round".
+  - So I need to make sure I get at least +1.5 AP.
+  - Generating negative samples helps FA, but might hurt AP if the negatives are too similar to positives.
+  - But here, the negatives are look-alikes.
+  - If I generate enough look-alikes, the detector should learn to distinguish them.
+  - This should improve FA.
+  - Will it improve AP?
+  - Maybe if the detector becomes more confident on the true bears/pandas.
+  - Or maybe I need to generate positive samples too.
+  - But I have a limit of 30 images.
+  - If I generate 15 negative and 15 positive.
+  - Positive samples: Polar Bear, Panda in trees, Bear in water, Panda in water, Bear occluded, Panda occluded.
+  - Negative samples: Red Panda, Raccoon, Skunk, Lemur, Wolf, Wolverine, Tasmanian Devil, Otter, Sloth, Teddy Bear.
+  - I think generating negative samples is more critical because FA is high (22.5%) and the top FAs are look-alikes.
+  - The misses are also high, but FA reduction is a hard constraint (cut by 3 points).
+  - So I will prioritize negative samples.
+  - I will generate 30 images of look-alike animals.
+  - Subject: "animal".
+  - Animals: ["red panda", "tasmanian devil", "raccoon", "civet cat", "wolverine", "wolf", "lemur", "skunk", "otter", "sloth"].
+  - Scenes:
+    1. Red Panda: "in a tree", "on the ground", "eating bamboo".
+    2. Tasmanian Devil: "in the grass", "in a cage", "on a rock".
+    3. Raccoon: "on the ground", "near water", "in a tree".
+    4. Civet Cat: "in the woods", "on a branch", "near water".
+    5. Wolverine: "on snow", "in the woods", "near a cave".
+    6. Wolf: "in the woods", "near a river", "on a hill".
+    7. Lemur: "in a tree", "on the ground", "near a rock".
+    8. Skunk: "in the grass", "near rocks", "in the woods".
+    9. Otter: "in water", "on a rock", "near a tree".
+    10. Sloth: "in a tree", "on a rock", "on the ground".
+  - I will cycle these scenes for the 3 images per animal.
+  - For Red Panda:
+    1. "A red panda is in a tree."
+    2. "A red panda is on the ground."
+    3. "A red panda is eating bamboo."
+  - For Tasmanian Devil:
+    1. "A Tasmanian Devil is in the grass."
+    2. "A Tasmanian Devil is in a cage."
+    3. "A Tasmanian Devil is on a rock."
+  - ... and so on.
+  - This will cover the top false alarms.
+  - Red Panda is the biggest FA.
+  - Tasmanian Devil is 0.91.
+  - Raccoon is 0.89.
+  - Civet Cat is 0.89.
+  - Wolverine is 0.85.
+  - Wolf is 0.80.
+  - Lemur is 0.81.
+  - Skunk is 0.78.
+  - Otter is 0.31 (low confidence, but still FA).
+  - Sloth is 0.81.
+  - Teddy Bear is 0.29 (low confidence).
+  - I'll include Teddy Bear as well if I can fit it.
+  - 11 animals * 3 images = 33 images. Too many.
+  - I need to drop some.
+  - Drop Otter (0.31) and Teddy Bear (0.29).
+  - Keep the top 10.
+  - 10 animals * 3 images = 30 images. Perfect.
+
+  Wait, I need to check the "missed" cases again.
+  - Missed: Bear (large) 11/50.
+  - Image 11 in missed sheet: "bear (large)". Image shows an otter.
+  - Image 9 in missed sheet: "bear (large)". Image shows a sloth.
+  - So Otter and Sloth are causing misses for Bear.
+  - If I generate negative samples for Otter and Sloth, it will help with misses for Bear.
+  - So I should include Otter and Sloth in the negative samples.
+  - Drop Wolf (0.80) and Wolverine (0.85).
+  - Wait, Wolf 0.80 and Wolverine 0.85 are high confidence.
+  - I should include them.
+  - Drop Skunk (0.78).
+  - Keep Red Panda, Tasmanian Devil, Raccoon, Civet Cat, Wolverine, Wolf, Lemur, Skunk, Otter, Sloth.
+  - That's 10 animals.
+  - I'll generate 3 images for each.
+
+  Wait, I need to check the "confused" cases.
+  - Bear as Panda: 1 case.
+  - Panda as Bear: 1 case.
+  - This suggests the model is confused between Bear and Panda.
+  - Maybe I should generate some images that clarify the difference.
+  - But I have limited images.
+  - The top FAs are the priority.
+  - I will generate 30 images of look-alike animals.
+
+  Let's refine the list of animals based on the FA list.
+  - Red Panda (12 cases) - MUST INCLUDE.
+  - Tasmanian Devil (1 case, 0.91) - MUST INCLUDE.
+  - Raccoon (2 cases, 0.89, 0.83) - MUST INCLUDE.
+  - Civet Cat (1 case, 0.89) - MUST INCLUDE.
+  - Wolverine (1 case, 0.85) - MUST INCLUDE.
+  - Lemur (3 cases, 0.72, 0.45, 0.29 - wait, image 25 is Ring-tailed Lemur 0.29. Image 22 is Ring-tailed Lemur 0.45. Image 10 is Black and white lemur 0.81).
+  - So Lemur is a major FA.
+  - Skunk (2 cases, 0.78, 0.71).
+  - Wolf (1 case, 0.80).
+  - Otter (1 case, 0.31).
+  - Sloth (1 case, 0.81). Wait, image 9 in missed sheet is sloth. But in FA sheet, image 9 is Red Panda.
+  - Let's check the FA sheet again.
+  - Image 1: Tasmanian Devil.
+  - Image 2: Red Panda.
+  - Image 3: Civet Cat.
+  - Image 4: Raccoon.
+  - Image 5: Red Panda.
+  - Image 6: Red Panda.
+  - Image 7: Wolverine.
+  - Image 8: Raccoon.
+  - Image 9: Red Panda.
+  - Image 10: Black and white lemur.
+  - Image 11: Wolf.
+  - Image 12: Red Panda.
+  - ...
+  - Image 21: Red Panda.
+  - Image 22: Ring-tailed Lemur.
+  - Image 23: Red Panda.
+  - Image 24: Red Panda.
+  - Image 25: Ring-tailed Lemur.
+  - Image 26: Teddy Bear.
+  - So Lemur appears in multiple images (10, 22, 25).
+  - Skunk appears in images 13, 16.
+  - Wolf appears in image 11.
+  - Wolverine appears in image 7.
+  - Otter appears in image 11 (wait, image 11 in FA sheet is Wolf. Image 11 in Miss sheet is Otter).
+  - Sloth appears in image 9 (Miss sheet).
+  - So for FA, I need to cover:
+    - Red Panda (12 cases)
+    - Tasmanian Devil (1 case)
+    - Raccoon (2 cases)
+    - Civet Cat (1 case)
+    - Wolverine (1 case)
+    - Lemur (3 cases)
+    - Skunk (2 cases)
+    - Wolf (1 case)
+    - Ring-tailed Lemur (2 cases - 22, 25). Wait, image 22 is Ring-tailed Lemur. Image 25 is Ring-tailed Lemur.
+    - So Lemur is Red Panda, Black and white lemur, Ring-tailed Lemur.
+    - I should generate "lemur" to cover all lemur types.
+    - I should generate "red panda".
+    - I should generate "raccoon".
+    - I should generate
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+```json
+{
+    "sets": [
+        {
+            "subject": "animal",
+            "n": 30,
+            "mode": "free",
+            "animals": [
+                "red panda",
+                "tasmanian devil",
+                "raccoon",
+                "civet cat",
+                "wolverine",
+                "wolf",
+                "lemur",
+                "skunk",
+                "otter",
+                "sloth"
+            ],
+            "scenes": [
+                "in a tree",
+                "on the ground",
+                "eating bamboo",
+                "in the grass",
+                "in a cage",
+                "on a rock",
+                "on the ground",
+                "near water",
+                "in a tree",
+                "in the woods",
+                "on a branch",
+                "near water",
+                "on snow",
+                "in the woods",
+                "near a cave",
+                "in the woods",
+                "near a river",
+                "on a hill",
+                "in a tree",
+                "on the ground",
+                "near a rock",
+                "in the grass",
+                "near rocks",
+                "in the woods",
+                "in water",
+                "on a rock",
+                "near a tree",
+                "in a tree",
+                "on a rock",
+                "on the ground"
+            ]
+        }
+    ],
+    "reason": "The model has high false alarms on look-alike animals like red panda, raccoon, skunk, and lemurs. Generating negative samples (images of these animals labeled as 'animal') will help the detector learn to distinguish them from bears and pandas, reducing false alarms. The budget of 30 images allows for 3 images of each of the top 10 most confusing animals."
+}
+```

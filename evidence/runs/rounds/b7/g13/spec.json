@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g13",
+ "charged": true,
+ "started": 1795882293.3869262,
+ "subject": "red panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A red panda perched on a tree branch.",
+  "A red panda walking on the ground.",
+  "A red panda sleeping on a tree branch.",
+  "A red panda in the center of the image.",
+  "A red panda standing on a wire cage."
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 3",
+ "seed": 2912
+}

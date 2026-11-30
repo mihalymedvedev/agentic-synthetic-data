@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b3",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795835390.328078,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A black bear walking in the forest",
+  "A black bear swimming in a river",
+  "A black bear looking at the camera",
+  "A black bear eating honey",
+  "A black bear in the water",
+  "A black bear hiding behind a tree",
+  "A black bear climbing a tree",
+  "A black bear in the mud",
+  "A black bear at night",
+  "A black bear with a fish"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2502
+}

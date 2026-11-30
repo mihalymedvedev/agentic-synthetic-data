@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795983673.793365,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A large brown bear is standing in a forest.",
+  "A brown bear is swimming in a river.",
+  "A brown bear is eating honey in a tree.",
+  "A brown bear is walking on snow.",
+  "A brown bear is lying on a rock.",
+  "A brown bear is looking at the camera.",
+  "A brown bear is climbing a tree.",
+  "A brown bear is sleeping.",
+  "A brown bear is playing with a log.",
+  "A brown bear is hunting."
+ ],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 3606
+}

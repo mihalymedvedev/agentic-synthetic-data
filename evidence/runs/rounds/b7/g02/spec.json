@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795877752.3876429,
+ "subject": "lemur",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A ring-tailed lemur sitting on a tree branch",
+  "A ring-tailed lemur on the ground",
+  "A ring-tailed lemur on a stone ledge",
+  "A black and white lemur sitting on grass",
+  "A group of ring-tailed lemurs"
+ ],
+ "animals": [
+  "lemur"
+ ],
+ "note": "workflow round 1",
+ "seed": 2901
+}

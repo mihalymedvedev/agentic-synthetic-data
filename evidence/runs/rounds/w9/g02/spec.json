@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "w9",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795992637.4423711,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A bear head close up",
+  "A bear walking in the woods",
+  "A polar bear in the snow",
+  "A brown bear in water",
+  "A bear lying down"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 3701
+}

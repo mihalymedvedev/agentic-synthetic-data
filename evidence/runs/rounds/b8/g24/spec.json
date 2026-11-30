@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g24",
+ "charged": true,
+ "started": 1795960025.591182,
+ "subject": "metal bars",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "metal bars in the background"
+ ],
+ "animals": [
+  "metal bars"
+ ],
+ "note": "workflow round 4",
+ "seed": 3123
+}

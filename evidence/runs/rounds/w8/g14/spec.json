@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1795971319.99859,
+ "subject": "other",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A lemur sitting on a rock",
+  "A lemur jumping in the forest",
+  "A lemur eating a fruit",
+  "A lemur looking at the camera",
+  "A lemur on a wooden platform"
+ ],
+ "animals": [
+  "lemur"
+ ],
+ "note": "workflow round 4",
+ "seed": 3513
+}

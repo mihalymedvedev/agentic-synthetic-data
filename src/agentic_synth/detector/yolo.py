@@ -1,4 +1,5 @@
-"""YOLO26n on MPS: training and per-class evaluation, every run logged to DuckDB.
+"""YOLO26n on config.DEVICE (MPS on a Mac, where every run was made): training and per-class
+evaluation, every run logged to DuckDB.
 
 The base detector starts from ImageNet classification weights (yolo26n-cls), never from the
 COCO-trained detection weights, which have already seen the target classes.
@@ -15,7 +16,7 @@ import math
 import time
 from pathlib import Path
 
-from agentic_synth import db
+from agentic_synth import config, db
 from agentic_synth.config import MODELS_DIR, RUNS_DIR
 from agentic_synth.data.splits import TARGETS, YOLO_DIR
 
@@ -25,15 +26,22 @@ CLS_WEIGHTS = MODELS_DIR / "yolo26n-cls.pt"
 COMMON = {
     "imgsz": 640,
     "batch": 32,
-    "device": "mps",
     "workers": 8,
     "plots": False,
     "verbose": False,
 }
-# Fine-tuning recipe from 2026-11-11, chosen on D_dev (scripts/ft_curve.py, reports/ft_curve*.md).
-# Ultralytics' "auto" picked AdamW 1.2e-4 for 80 classes, which had not levelled off after 1000
-# steps; 1e-3 levels off after about 300-550. An explicit optimizer keeps warmup_bias_lr = 0.1,
-# a 100x step for the biases at the start, so it is set to 0 as "auto" does.
+
+
+def common() -> dict:
+    """What every training and validation call gets: COMMON and the device. The device is read
+    here, when a model is about to run, and not at this module's import (config.DEVICE)."""
+    return COMMON | {"device": config.DEVICE}
+
+
+# Fine-tuning recipe from 2026-11-11, chosen on D_dev (scripts/archive/ft_curve.py,
+# reports/ft_curve*.md). Ultralytics' "auto" picked AdamW 1.2e-4 for 80 classes, which had not
+# levelled off after 1000 steps; 1e-3 levels off after about 300-550. An explicit optimizer keeps
+# warmup_bias_lr = 0.1, a 100x step for the biases at the start, so it is set to 0 as "auto" does.
 FT_RECIPE = {"optimizer": "AdamW", "lr0": 1e-3, "warmup_bias_lr": 0.0}
 CLOSE_MOSAIC_STEPS = 100  # the last ~100 steps without mosaic, whatever the training-set size
 BASELINE_ROLE = "baseline_r2"  # role "baseline" holds the runs with the old "auto" recipe
@@ -54,8 +62,17 @@ def train(
     else:
         model = YOLO(str(start))
     t0 = time.time()
-    model.train(data=str(data), epochs=epochs, project=str(PROJECT), name=name, exist_ok=True,
-                seed=seed, deterministic=True, **COMMON, **kw)  # fmt: skip
+    model.train(
+        data=str(data),
+        epochs=epochs,
+        project=str(PROJECT),
+        name=name,
+        exist_ok=True,
+        seed=seed,
+        deterministic=True,
+        **common(),
+        **kw,
+    )
     return PROJECT / name / "weights" / "last.pt", time.time() - t0
 
 
@@ -70,8 +87,9 @@ def per_class_ap(all_ap, class_index, names: dict[int, str]) -> dict[str, tuple[
 def evaluate(weights: Path, data: Path, tag: str) -> dict[str, tuple[float, float]]:
     from ultralytics import YOLO
 
-    r = YOLO(str(weights)).val(data=str(data), project=str(PROJECT / "val"), name=tag,
-                               exist_ok=True, **COMMON)  # fmt: skip
+    r = YOLO(str(weights)).val(
+        data=str(data), project=str(PROJECT / "val"), name=tag, exist_ok=True, **common()
+    )
     return per_class_ap(r.box.all_ap, r.box.ap_class_index, r.names)
 
 
@@ -129,8 +147,12 @@ def epochs_for(n_images: int, iters: int, batch: int = COMMON["batch"]) -> int:
     return max(10, round(iters / math.ceil(n_images / batch)))
 
 
-def finetune_kwargs(n_images: int, batch: int = COMMON["batch"], lr0: float | None = None,
-                    close_mosaic_steps: int = CLOSE_MOSAIC_STEPS) -> dict:  # fmt: skip
+def finetune_kwargs(
+    n_images: int,
+    batch: int = COMMON["batch"],
+    lr0: float | None = None,
+    close_mosaic_steps: int = CLOSE_MOSAIC_STEPS,
+) -> dict:
     """The fine-tuning recipe, with mosaic switched off for a fixed number of steps. lr0 and
     close_mosaic_steps override it (scripts/recipe_transfer.py tries the bear/panda agent's)."""
     per_epoch = math.ceil(n_images / batch)
@@ -166,8 +188,19 @@ def baseline_main(argv: list[str] | None = None) -> None:
             cfg = vars(args) | {"n": n, "seed": seed, "base": str(args.base), "epochs": epochs}
             run_id = db.new_run(con, "det_baseline", cfg | recipe)
             weights, secs = train(name, data, epochs, start=args.base, val=False, **recipe)
-            db.insert_det_run(con, run_id, name, BASELINE_ROLE, n, seed, epochs, n_train,
-                              str(args.base), str(weights), secs)  # fmt: skip
+            db.insert_det_run(
+                con,
+                run_id,
+                name,
+                BASELINE_ROLE,
+                n,
+                seed,
+                epochs,
+                n_train,
+                str(args.base),
+                str(weights),
+                secs,
+            )
             for split, yaml in [("dev", YOLO_DIR / "dev.yaml"), ("test", YOLO_DIR / "test.yaml")]:
                 ap = evaluate(weights, yaml, f"{name}_{split}")
                 log_eval(con, run_id, name, split, ap)

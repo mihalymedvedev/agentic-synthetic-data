@@ -63,33 +63,33 @@ Model steps: 38 (0.4 h of the model's own time, 20315 output tokens); the run to
 
 | training set | seeds | AP | look-alikes with a detection, % | missed, % |
 |---|---|---|---|---|
-| start set (real50 + S) | 3 | 52.2 (50.9 … 54.6) | 30.8 (23.3 … 34.8) | 22.2 (21.0 … 23.7) |
-| + 136 more bears and pandas (control) | 3 | 56.0 (55.2 … 57.1) | 31.5 (30.7 … 31.9) | 21.3 (20.3 … 22.0) |
-| + 136 hand-made look-alikes | 3 | 56.1 (54.7 … 56.9) | 20.4 (19.2 … 21.8) | 20.5 (18.9 … 21.6) |
-| agent a1 (Claude Code, Opus 5.5) | 3 | 58.2 (56.7 … 58.9) | 21.8 (19.5 … 26.0) | 19.2 (16.5 … 21.3) |
-| agent a2 (Claude Code, Opus 5.5) | 3 | 59.6 (59.4 … 59.8) | 26.3 (22.4 … 28.3) | 17.4 (16.2 … 19.2) |
-| agent q1 (Qwen3.5-9B, local) | 3 | 54.1 (51.9 … 55.4) | 29.6 (26.8 … 33.0) | 21.3 (18.6 … 23.7) |
-| agent q2 (Qwen3.5-9B, local) | 3 | 58.0 (57.0 … 58.6) | 22.7 (19.2 … 25.7) | 21.6 (19.6 … 24.1) |
+| start set (real50 + S) | 3 | 52.2 (50.9 to 54.6) | 30.8 (23.3 to 34.8) | 22.2 (21.0 to 23.7) |
+| + 136 more bears and pandas (control) | 3 | 56.0 (55.2 to 57.1) | 31.5 (30.7 to 31.9) | 21.3 (20.3 to 22.0) |
+| + 136 hand-made look-alikes | 3 | 56.1 (54.7 to 56.9) | 20.4 (19.2 to 21.8) | 20.5 (18.9 to 21.6) |
+| agent a1 (Claude Code, Opus 5.5) | 3 | 58.2 (56.7 to 58.9) | 21.8 (19.5 to 26.0) | 19.2 (16.5 to 21.3) |
+| agent a2 (Claude Code, Opus 5.5) | 3 | 59.6 (59.4 to 59.8) | 26.3 (22.4 to 28.3) | 17.4 (16.2 to 19.2) |
+| agent q1 (Qwen3.5-9B, local) | 3 | 54.1 (51.9 to 55.4) | 29.6 (26.8 to 33.0) | 21.3 (18.6 to 23.7) |
+| agent q2 (Qwen3.5-9B, local) | 3 | 58.0 (57.0 to 58.6) | 22.7 (19.2 to 25.7) | 21.6 (19.6 to 24.1) |
 
 Pre-registered success: fewer look-alike false alarms than the control on average and on at least 2 of 3 data seeds, with mean AP at most 1 point below the control's.
 
-- **a1: success** by the rule fixed before the runs. Against the control: false alarms -9.6 (-12.4 … -4.7), AP +2.1.
-- **a2: success** by the rule fixed before the runs. Against the control: false alarms -5.2 (-9.4 … -2.7), AP +3.6.
-- **q1: no success** by the rule fixed before the runs. Against the control: false alarms -1.9 (-5.0 … +2.4), AP -2.0.
-- **q2: success** by the rule fixed before the runs. Against the control: false alarms -8.8 (-12.7 … -5.0), AP +2.0.
+- **a1: success** by the rule fixed before the runs. Against the control: false alarms -9.6 (-12.4 to -4.7), AP +2.1.
+- **a2: success** by the rule fixed before the runs. Against the control: false alarms -5.2 (-9.4 to -2.7), AP +3.6.
+- **q1: no success** by the rule fixed before the runs. Against the control: false alarms -1.9 (-5.0 to +2.4), AP -2.0.
+- **q2: success** by the rule fixed before the runs. Against the control: false alarms -8.8 (-12.7 to -5.0), AP +2.0.
 
 ## Training seed check
 
 The start set and the control were trained at training seed 0. An agent's D_test result uses the training seed of the model it submitted, and so do the verdicts above: a1 and a2 submitted models trained at seed 1. Their sets at seed 0 follow, with the same rule.
 
-- The start set alone at training seed 1 (q1 submitted start1, no sets): AP 54.1 (51.9 … 55.4), against 52.2 (50.9 … 54.6) at seed 0: +1.8 (+0.2 … +4.1) from the training seed alone.
-- a1's sets at training seed 0, against the control (seed 0): false alarms -9.4 (-13.9 … -6.2), AP +1.9 (+0.2 … +3.1): success by the rule.
-- a2's sets at training seed 0, against the control (seed 0): false alarms -4.7 (-6.2 … -3.2), AP +4.1 (+2.7 … +5.2): success by the rule.
+- The start set alone at training seed 1 (q1 submitted start1, no sets): AP 54.1 (51.9 to 55.4), against 52.2 (50.9 to 54.6) at seed 0: +1.8 (+0.2 to +4.1) from the training seed alone.
+- a1's sets at training seed 0, against the control (seed 0): false alarms -9.4 (-13.9 to -6.2), AP +1.9 (+0.2 to +3.1): success by the rule.
+- a2's sets at training seed 0, against the control (seed 0): false alarms -4.7 (-6.2 to -3.2), AP +4.1 (+2.7 to +5.2): success by the rule.
 
 | training set | seeds | AP | look-alikes with a detection, % | missed, % |
 |---|---|---|---|---|
-| agent a1's sets, training seed 0 | 3 | 57.9 (57.3 … 58.9) | 22.0 (18.0 … 24.5) | 19.7 (18.9 … 20.6) |
-| agent a2's sets, training seed 0 | 3 | 60.1 (59.8 … 60.4) | 26.7 (25.7 … 27.4) | 17.5 (17.2 … 17.9) |
+| agent a1's sets, training seed 0 | 3 | 57.9 (57.3 to 58.9) | 22.0 (18.0 to 24.5) | 19.7 (18.9 to 20.6) |
+| agent a2's sets, training seed 0 | 3 | 60.1 (59.8 to 60.4) | 26.7 (25.7 to 27.4) | 17.5 (17.2 to 17.9) |
 
 Same inputs, different results (D_dev, data seed 0):
 

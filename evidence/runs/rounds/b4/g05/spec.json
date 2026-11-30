@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b4",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795841832.7746408,
+ "subject": "skunk",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A skunk is standing on the grass.",
+  "A skunk is walking on a path.",
+  "A skunk is near a fence.",
+  "A skunk is in the snow.",
+  "A skunk is in a garden."
+ ],
+ "animals": [
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 2604
+}

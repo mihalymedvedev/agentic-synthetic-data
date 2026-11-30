@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A teddy bear on a rug",
+    "A red panda in a tree",
+    "A skunk on a rock",
+    "A red panda sleeping",
+    "A skunk in a bush",
+    "A teddy bear in a box",
+    "A red panda climbing",
+    "A skunk walking",
+    "A teddy bear on a blanket",
+    "A red panda looking at camera"
+   ],
+   "animals": [
+    "teddy bear",
+    "red panda",
+    "skunk",
+    "red panda",
+    "skunk",
+    "teddy bear",
+    "red panda",
+    "skunk",
+    "teddy bear",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in a dense forest",
+    "A large brown bear lying down in snow",
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear walking on a path",
+    "A large brown bear looking at the camera",
+    "A large brown bear standing in grass",
+    "A large brown bear behind a tree",
+    "A large brown bear eating honey",
+    "A large brown bear in a cave",
+    "A large brown bear running"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large black and white panda eating bamboo",
+    "A large black and white panda climbing a tree",
+    "A large black and white panda lying down",
+    "A large black and white panda in a zoo exhibit",
+    "A large black and white panda walking",
+    "A large black and white panda sleeping in a cave",
+    "A large black and white panda looking at camera",
+    "A large black and white panda in a tree",
+    "A large black and white panda running",
+    "A large black and white panda in a bush"
+   ]
+  }
+ ],
+ "reason": "The current model (t04) has high false alarms from teddy bears, red pandas, and skunks, and misses large bears and pandas. I am generating 10 negative images for these confusing objects to reduce false alarms, and 10 positive images for large bears and pandas to improve detection of missed instances, focusing on varied settings and poses."
+}

@@ -1,0 +1,18 @@
+{
+ "kind": "train",
+ "arm": "q1",
+ "job_id": "t02",
+ "charged": true,
+ "started": 1794908781.2258089,
+ "sets": [],
+ "set_ids": [],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "Round 1: Train with start set only (no new images). Previous generation failed (0 kept).",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 1
+}

@@ -1,0 +1,1 @@
+Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 3 rounds. Submitted t02: round 2: the fewest D_val false alarms (13.0%) among the rounds within 1 AP of start0 on D_val (AP 58.5).

@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795864692.217291,
+ "subject": "civet cat",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A civet cat is perched on a tree branch.",
+  "A civet cat is walking in the forest.",
+  "A civet cat is hunting for food.",
+  "A civet cat is sleeping in a bush.",
+  "A civet cat is looking at the camera."
+ ],
+ "animals": [
+  "civet cat",
+  "civet cat",
+  "civet cat",
+  "civet cat",
+  "civet cat"
+ ],
+ "note": "workflow round 1",
+ "seed": 2804
+}

@@ -12,21 +12,21 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from agentic_synth.config import run_registry
+
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "evidence" / "runs"
 OUT = REPO / "reports" / "agent_cost.md"
 
+RUNS = run_registry().runs  # Experiment B's data-agent runs (configs/runs.toml)
 CLAUDE = [
     "agent/claude_planner",
     "agent/claude_planner_v3",
     "tune/agent",
-    "improve/a1",
-    "improve/a2",
-    "rounds/c1",
-    "rounds/c2",
+    *(r.path for r in RUNS if r.agent == "claude"),
 ]
-QWEN = ["improve/q1", "improve/q2", "rounds/q1", "rounds/q2", "rounds/q3", "rounds/q4", "rounds/q5"]
-WORKFLOW = ["rounds/w1", "rounds/w2", "rounds/w3", "rounds/w4"]
+QWEN = [r.path for r in RUNS if r.agent == "qwen"]
+WORKFLOW = [r.path for r in RUNS if r.agent == "workflow"]
 
 
 def load(run: str) -> dict:

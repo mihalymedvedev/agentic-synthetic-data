@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "a brown bear looking at camera",
+    "a polar bear in snow",
+    "a black bear in forest",
+    "a brown bear eating honey",
+    "a polar bear swimming",
+    "a black bear in water",
+    "a bear cub playing",
+    "a bear with cubs",
+    "a brown bear in zoo",
+    "a polar bear in zoo"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "a giant panda eating bamboo",
+    "a giant panda in tree",
+    "a giant panda in zoo",
+    "a panda cub sleeping",
+    "a panda in snow",
+    "a panda climbing rock",
+    "a panda eating",
+    "a panda with cub",
+    "a panda in enclosure",
+    "a giant panda in zoo"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "a raccoon on a log",
+    "a skunk in the grass",
+    "a lemur in a tree",
+    "a teddy bear in a box",
+    "a red panda in the forest",
+    "a dog running",
+    "a cat sleeping",
+    "a cattle grazing",
+    "a squirrel in a tree",
+    "a monkey in a tree"
+   ],
+   "animals": [
+    "raccoon",
+    "skunk",
+    "lemur",
+    "teddy bear",
+    "red panda",
+    "dog",
+    "cat",
+    "cattle",
+    "squirrel",
+    "monkey"
+   ]
+  }
+ ],
+ "reason": "Generate varied bear and panda images to improve recall, and add 'other' images for animals that are currently false alarms (raccoon, skunk, red panda) to reduce false positives."
+}

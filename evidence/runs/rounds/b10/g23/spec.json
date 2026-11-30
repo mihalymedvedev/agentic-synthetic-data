@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g23",
+ "charged": true,
+ "started": 1795988804.726346,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A cat is lying on the floor."
+ ],
+ "animals": [
+  "cat"
+ ],
+ "note": "workflow round 5",
+ "seed": 3622
+}

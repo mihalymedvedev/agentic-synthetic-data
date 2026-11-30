@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "animal",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is sleeping on a tree branch.",
+    "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+    "A raccoon is in the red bounding box.",
+    "A raccoon is sitting on the ground near some rocks.",
+    "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+    "A skunk is in the grass.",
+    "A wolf is in the center of the image.",
+    "A wolverine is standing in the snow.",
+    "A black and white lemur is sitting on the grass.",
+    "A teddy bear is sitting on a table in front of a row of mailboxes."
+   ],
+   "animals": [
+    "red panda",
+    "ring-tailed lemur",
+    "raccoon",
+    "raccoon",
+    "skunk",
+    "skunk",
+    "wolf",
+    "wolverine",
+    "black and white lemur",
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A bear is walking in a dense forest.",
+    "A bear is lying down in the snow.",
+    "A bear is swimming in a river.",
+    "A bear is eating honey from a tree.",
+    "A bear is looking at the camera in the wild.",
+    "A bear is playing with a stick.",
+    "A bear is sleeping in a cave.",
+    "A bear is walking on a rocky cliff.",
+    "A bear is interacting with a panda.",
+    "A bear is in a zoo enclosure."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A panda is eating bamboo in a bamboo forest.",
+    "A panda is lying down on a rock.",
+    "A panda is climbing a tree.",
+    "A panda is swimming in a pool.",
+    "A panda is looking at the camera up close.",
+    "A panda is playing with a ball.",
+    "A panda is sleeping in a den.",
+    "A panda is walking on a path in the zoo.",
+    "A panda is sitting on a log.",
+    "A panda is interacting with a bear."
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas, raccoons, and other small mammals with bears/pandas, and misses bears/pandas in occluded scenes. This set generates negative examples of the confusing animals and positive examples of bears/pandas in diverse scenarios to improve both metrics."
+}

@@ -38,15 +38,29 @@ def main() -> None:
     p.add_argument("--ft", default=None, help="real + replay list (default ft_n<N>_s<seed>)")
     p.add_argument("--reference", default=None, help="compare with this model, not the baseline")
     p.add_argument("--lr0", type=float, default=None, help="override the recipe's learning rate")
-    p.add_argument("--close-mosaic-steps", type=int, default=yolo.CLOSE_MOSAIC_STEPS,
-                   help="optimizer steps at the end without mosaic")  # fmt: skip
+    p.add_argument(
+        "--close-mosaic-steps",
+        type=int,
+        default=yolo.CLOSE_MOSAIC_STEPS,
+        help="optimizer steps at the end without mosaic",
+    )
     args = p.parse_args()
-    res = tr.train_detector(DB_PATH, args.folders, args.n, args.seed, args.share,
-                            judged_only=not args.unjudged, tag=args.tag,
-                            train_seed=args.train_seed, sample_seed=args.sample_seed,
-                            modes=tuple(args.modes) if args.modes else None, ft=args.ft,
-                            reference=args.reference, lr0=args.lr0,
-                            close_mosaic_steps=args.close_mosaic_steps)  # fmt: skip
+    res = tr.train_detector(
+        DB_PATH,
+        args.folders,
+        args.n,
+        args.seed,
+        args.share,
+        judged_only=not args.unjudged,
+        tag=args.tag,
+        train_seed=args.train_seed,
+        sample_seed=args.sample_seed,
+        modes=tuple(args.modes) if args.modes else None,
+        ft=args.ft,
+        reference=args.reference,
+        lr0=args.lr0,
+        close_mosaic_steps=args.close_mosaic_steps,
+    )
     print(json.dumps(res, indent=1))
 
 

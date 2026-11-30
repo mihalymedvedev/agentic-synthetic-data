@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda sleeping in a cave",
+    "A red panda climbing a tree",
+    "A red panda eating bamboo",
+    "A red panda in a zoo enclosure",
+    "A red panda in the grass",
+    "A red panda walking in the forest",
+    "A red panda resting on a rock",
+    "A red panda in a burrow",
+    "A red panda looking at the camera",
+    "A red panda in a group"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear standing in the snow",
+    "A large black bear swimming in water",
+    "A large brown bear walking in the forest",
+    "A large polar bear resting on ice",
+    "A large brown bear eating honey",
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear looking at the camera",
+    "A large brown bear in the grass",
+    "A large brown bear on a log",
+    "A large brown bear in the snow"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo in the forest",
+    "A giant panda climbing a tree",
+    "A giant panda swimming in water",
+    "A giant panda resting on a rock",
+    "A giant panda in a zoo enclosure",
+    "A giant panda looking at the camera",
+    "A giant panda in the grass",
+    "A giant panda on a log",
+    "A giant panda in the snow",
+    "A giant panda in a burrow"
+   ]
+  }
+ ],
+ "reason": "The model is confusing Red Pandas with Bears and Pandas (9 false alarms) and missing large Bears (26% missed). Generating negative samples for Red Pandas and positive samples for Bears and Pandas should help distinguish these classes and improve detection."
+}

@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795830938.027762,
+ "subject": "look_alike",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch.",
+  "A red panda is walking on the ground.",
+  "A red panda is climbing a tree.",
+  "A red panda is in the bushes.",
+  "A red panda is in the snow.",
+  "A red panda is in the forest.",
+  "A red panda is in the yard.",
+  "A red panda is near a rock.",
+  "A red panda is in the grass.",
+  "A red panda is in the water."
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 3",
+ "seed": 2407
+}

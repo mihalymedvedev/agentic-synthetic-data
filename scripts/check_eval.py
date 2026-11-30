@@ -55,8 +55,12 @@ KIND_ANIMAL = {"red panda": "red panda", "teddy bear": "teddy bear", "raccoon": 
                "skunk": "skunk", "cattle": "cow", "dog": "dog", "cat": "cat"}  # fmt: skip
 CATCH_AS = ["red panda", "raccoon", "skunk", "dog", "cat", "cow", "teddy bear", "lemur",
             "badger", "wolverine", "tasmanian devil", "binturong"]  # fmt: skip
-VOCAB = sorted(set(check.QUERIES) | {"animal", "look-alike animal"}
-               | {a for _, a in CAPTION_ANIMAL} | set(KIND_ANIMAL.values()))  # fmt: skip
+VOCAB = sorted(
+    set(check.QUERIES)
+    | {"animal", "look-alike animal"}
+    | {a for _, a in CAPTION_ANIMAL}
+    | set(KIND_ANIMAL.values())
+)
 CLAUDE = ("a1", "a2", "c1", "c2")
 # Open Images labels found wrong while reading this report's photos
 WRONG_LABEL = {
@@ -99,19 +103,31 @@ def study_images() -> list[dict]:
         for meta in sorted((d / "raw").glob("*.json")):
             m, png = json.loads(meta.read_text()), meta.with_suffix(".png")
             if png.exists():
-                rows.append({
-                    "set": "gen_pos" if spec["subject"] in NAMES else "gen_neg", "path": rel(png),
-                    "run": f"{d.parent.parent.name}/{d.parent.name}", "job": d.name,
-                    "subject": spec["subject"], "animal": m["class_name"], "prompt": m["prompt"],
-                    "recorded": "kept" if png.name in kept else dropped.get(png.name, "?"),
-                })  # fmt: skip
+                rows.append(
+                    {
+                        "set": "gen_pos" if spec["subject"] in NAMES else "gen_neg",
+                        "path": rel(png),
+                        "run": f"{d.parent.parent.name}/{d.parent.name}",
+                        "job": d.name,
+                        "subject": spec["subject"],
+                        "animal": m["class_name"],
+                        "prompt": m["prompt"],
+                        "recorded": "kept" if png.name in kept else dropped.get(png.name, "?"),
+                    }
+                )
     for split in ("dev", "val"):
         kinds = json.loads((BEARS_DIR / f"{split}_neg_kinds.json").read_text())
         for p in (BEARS_DIR / f"{split}.txt").read_text().split():
             boxes = read_yolo(label_path(Path(p)))
             classes = sorted({NAMES[c] for c, _ in boxes})
-            rows.append({"set": f"real_{split}", "path": rel(p), "classes": classes,
-                         "kind": None if classes else kinds.get(p, "other")})  # fmt: skip
+            rows.append(
+                {
+                    "set": f"real_{split}",
+                    "path": rel(p),
+                    "classes": classes,
+                    "kind": None if classes else kinds.get(p, "other"),
+                }
+            )
     return rows
 
 
@@ -172,8 +188,9 @@ class Study:
             why = check.v1(b, animal)
         else:
             why = check.v2(b, animal, lambda: self.vlm[r["path"]])
-        return "kept" if why is None else ("not found" if why.startswith("OWLv2 does not") else
-                                           "sees")  # fmt: skip
+        return (
+            "kept" if why is None else ("not found" if why.startswith("OWLv2 does not") else "sees")
+        )
 
 
 def named_animal(r: dict) -> str:
@@ -224,8 +241,10 @@ def outcome(st: Study, rule: str, naming: str, r: dict) -> str:
 
 def v2_keeps(st: Study) -> dict[str, bool]:
     """Every generated look-alike of the Claude Code runs: kept by v2? (scripts/check_retrain.py)"""
-    return {r["path"]: st.decide("v2", r, named_animal(r)) == "kept"
-            for r in lookalike_sets(st)["claude"]}  # fmt: skip
+    return {
+        r["path"]: st.decide("v2", r, named_animal(r)) == "kept"
+        for r in lookalike_sets(st)["claude"]
+    }
 
 
 def pct(k: int, n: int) -> str:
@@ -239,9 +258,10 @@ def step_report() -> None:
     real_targets = targets["real_dev"] + targets["real_val"]
     rows = []
     for name, (rule, naming) in RULES.items():
-        kept = {k: sum(outcome(st, rule, naming, r) == "kept" for r in v)
-                for k, v in (("claude", looks["claude"]), ("qwen", looks["qwen"]),
-                             ("real", real_looks))}  # fmt: skip
+        kept = {
+            k: sum(outcome(st, rule, naming, r) == "kept" for r in v)
+            for k, v in (("claude", looks["claude"]), ("qwen", looks["qwen"]), ("real", real_looks))
+        }
         through = {}
         for k, v in (("gen", targets["gen"]), ("real", real_targets)):
             through[k] = sum(st.decide(rule, r, a) == "kept" for r in v for a in CATCH_AS)
@@ -270,8 +290,10 @@ def step_report() -> None:
     )
     # what v2 still drops, and the bears and pandas each version lets through
     v2_drops = [r for r in looks["claude"] if outcome(st, "v2", "named", r) != "kept"]
-    through = {v: {(r["path"], a) for r in real_targets for a in CATCH_AS
-                   if st.decide(v, r, a) == "kept"} for v in ("v1", "v2")}  # fmt: skip
+    through = {
+        v: {(r["path"], a) for r in real_targets for a in CATCH_AS if st.decide(v, r, a) == "kept"}
+        for v in ("v1", "v2")
+    }
     wrong = {r["path"] for r in real_targets if Path(r["path"]).stem in WRONG_LABEL}
     toys = {r["path"] for r in real_targets if Path(r["path"]).stem in NOT_ANIMAL}
     ok = {v: {x for x in pairs if x[0] not in wrong | toys} for v, pairs in through.items()}
@@ -284,48 +306,89 @@ def step_report() -> None:
         same[p].append(a)
     gen_looks = [r for r in st.rows if r["set"] == "gen_neg"]
     recorded = {"kept": "kept", check.SEES_V1: "sees"}
-    agree = sum(recorded.get(r["recorded"], "not found") == st.decide("v1", r, r["subject"])
-                for r in gen_looks)  # fmt: skip
+    agree = sum(
+        recorded.get(r["recorded"], "not found") == st.decide("v1", r, r["subject"])
+        for r in gen_looks
+    )
     q1 = [r for r in looks["qwen"] if r["run"] == "improve/q1"]
     q1_v2 = Counter(outcome(st, "v2", "named", r) for r in q1)
     classes = {r["path"]: ", ".join(r["classes"]) for r in real_targets}
     images = [
-        ("look-alikes generated by the Claude Code runs (a1, a2, c1, c2)", len(looks["claude"]),
-         "looked at on contact sheets: none shows a bear or a panda"),
-        ("look-alikes generated by the Qwen runs (q1, q2)", len(looks["qwen"]),
-         "in q1 the captions named no animal; its images show trees, city scenes and a person"),
-        ("real look-alikes, D_dev and D_val",
-         f"{len(looks['real_dev'])} + {len(looks['real_val'])}",
-         "Open Images: teddy bear, red panda, raccoon, skunk, cattle, dog or cat; no bear or "
-         "panda"),
+        (
+            "look-alikes generated by the Claude Code runs (a1, a2, c1, c2)",
+            len(looks["claude"]),
+            "looked at on contact sheets: none shows a bear or a panda",
+        ),
+        (
+            "look-alikes generated by the Qwen runs (q1, q2)",
+            len(looks["qwen"]),
+            "in q1 the captions named no animal; its images show trees, city scenes and a person",
+        ),
+        (
+            "real look-alikes, D_dev and D_val",
+            f"{len(looks['real_dev'])} + {len(looks['real_val'])}",
+            "Open Images: teddy bear, red panda, raccoon, skunk, cattle, dog or cat; no bear or "
+            "panda",
+        ),
         ("bears and pandas, generated and kept by the check", len(targets["gen"]), ""),
         ("bears and pandas, real, D_dev and D_val", len(real_targets), "Open Images labels"),
-    ]  # fmt: skip
+    ]
+    # the scored images that are in none of the report's sets
+    n_used = sum(len(v) for v in (*looks.values(), *targets.values()))
+    n_dropped = sum(r["set"] == "gen_pos" and r["recorded"] != "kept" for r in st.rows)
+    n_other = sum(
+        r["set"] == "real_dev" and not r["classes"] and r["kind"] not in KIND_ANIMAL
+        for r in st.rows
+    )
+    if n_used + n_dropped + n_other != len(st.rows):
+        raise SystemExit(
+            f"{len(st.rows)} scored images are not the {n_used} of the report's sets, "
+            f"{n_dropped} dropped bears and pandas and {n_other} other D_dev photos"
+        )
     text = TEMPLATE.format(
-        question=check.VLM_QUESTION, n_images=len(st.rows),
+        question=check.VLM_QUESTION,
+        n_images=len(st.rows),
+        n_used=n_used,
+        n_unused=len(st.rows) - n_used,
+        n_dropped=n_dropped,
+        n_other=n_other,
         images="\n".join(f"| {a} | {b} | {c} |" for a, b, c in images),
         header="| check | Claude Code look-alikes kept | Qwen look-alikes kept | real look-alikes "
-               "kept | generated bears / pandas let through | real bears / pandas let through |",
-        table="\n".join(rows), by_animal="\n".join(by_rows), n_as=len(CATCH_AS),
+        "kept | generated bears / pandas let through | real bears / pandas let through |",
+        table="\n".join(rows),
+        by_animal="\n".join(by_rows),
+        n_as=len(CATCH_AS),
         catch_as=", ".join(CATCH_AS),
-        v2_drops="\n".join(f"  - `{Path(r['path']).name}` in {r['run']}/{r['job']}: "
-                           f"“{r['prompt']}” (VLM P(yes) {st.vlm[r['path']]:.2f})"
-                           for r in v2_drops),
-        n_same=len(ok["v2"]), n_same_photos=len(same),
-        same_as_v1="the same pairs as v1" if ok["v1"] == ok["v2"] else
-                   f"against {len(ok['v1'])} for v1",
-        same_list="\n".join(f"  - `{Path(p).stem}` ({classes[p]}), as {', '.join(a)}"
-                            for p, a in same.items()),
-        toy_list="\n".join(f"  - `{Path(p).stem}`: {NOT_ANIMAL[Path(p).stem]}, as "
-                           f"{', '.join(a)}" for p, a in toy_pairs.items()),
+        v2_drops="\n".join(
+            f"  - `{Path(r['path']).name}` in {r['run']}/{r['job']}: "
+            f"“{r['prompt']}” (VLM P(yes) {st.vlm[r['path']]:.2f})"
+            for r in v2_drops
+        ),
+        n_same=len(ok["v2"]),
+        n_same_photos=len(same),
+        same_as_v1="the same pairs as v1"
+        if ok["v1"] == ok["v2"]
+        else f"against {len(ok['v1'])} for v1",
+        same_list="\n".join(
+            f"  - `{Path(p).stem}` ({classes[p]}), as {', '.join(a)}" for p, a in same.items()
+        ),
+        toy_list="\n".join(
+            f"  - `{Path(p).stem}`: {NOT_ANIMAL[Path(p).stem]}, as {', '.join(a)}"
+            for p, a in toy_pairs.items()
+        ),
         wrong_v2=sum(p in wrong for p, _ in through["v2"]),
         wrong_v1=sum(p in wrong for p, _ in through["v1"]),
-        wrong_list="\n".join(f"  - `{Path(p).stem}`: {WRONG_LABEL[Path(p).stem]} (VLM P(yes) "
-                             f"{st.vlm[p]:.2f})" for p in sorted(wrong)),
-        agree=agree, n_gen_looks=len(gen_looks),
-        q1_n=len(q1), q1_nf=q1_v2["not found"], q1_kept=q1_v2["kept"],
+        wrong_list="\n".join(
+            f"  - `{Path(p).stem}`: {WRONG_LABEL[Path(p).stem]} (VLM P(yes) {st.vlm[p]:.2f})"
+            for p in sorted(wrong)
+        ),
+        agree=agree,
+        n_gen_looks=len(gen_looks),
+        q1_n=len(q1),
+        q1_nf=q1_v2["not found"],
+        q1_kept=q1_v2["kept"],
         retrain=retrain_section(st),
-    )  # fmt: skip
+    )
     (REPORTS_DIR / "check.md").write_text(text)
     log(f"wrote {REPORTS_DIR / 'check.md'}")
 
@@ -432,8 +495,10 @@ wolverines and badgers, and propose naming the species or comparing OWLv2's scor
 that check, with the VLM as a second opinion.
 
 No image was generated for this report. OWLv2 and the VLM scored {n_images} stored images again
-([scripts/check_eval.py](../scripts/check_eval.py)). Their scores give back v1's recorded
-decision for {agree} of the {n_gen_looks} generated look-alikes.
+([scripts/check_eval.py](../scripts/check_eval.py)), and the report uses {n_used} of them, the
+sets below. The other {n_unused} are the {n_dropped} generated bears and pandas that the runs'
+check had dropped, and {n_other} D_dev photos of other animals. The scores give back v1's
+recorded decision for {agree} of the {n_gen_looks} generated look-alikes.
 
 ## The images
 

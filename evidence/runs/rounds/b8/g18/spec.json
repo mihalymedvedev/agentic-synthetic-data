@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1795959844.749849,
+ "subject": "stuffed animals",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A blue box filled with stuffed animals, including a white teddy bear and a smaller white plush toy, placed on a concrete surface."
+ ],
+ "animals": [
+  "stuffed animals"
+ ],
+ "note": "workflow round 4",
+ "seed": 3117
+}

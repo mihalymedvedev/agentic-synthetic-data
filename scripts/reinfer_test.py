@@ -3,8 +3,8 @@
 The stored test results count detections at conf 0.25 only, so two models are compared at
 whatever recall each happens to reach there. This predicts D_test again at conf 0.01, keeps every
 detection, and stores for each model the false-alarm rate and the share of missed bears and
-pandas at every threshold from 0.01 to 0.95 (the same counting as detector/bears_eval.py).
-scripts/matched_recall.py then compares the models at the same recall.
+pandas at every threshold from 0.01 to 0.95 (improve/analysis.py: curve, with the counting of
+detector/bears_eval.py). scripts/matched_recall.py then compares the models at the same recall.
 
 It checks itself on every model: counted at 0.25, the curve must give the stored false alarms
 and misses. Models: the hand-made arms (runs/bears), the data agents' submitted and retrained
@@ -25,14 +25,14 @@ import re
 import time
 from pathlib import Path
 
-from agentic_synth.boxes import iou
+from agentic_synth import config
 from agentic_synth.config import RUNS_DIR
 from agentic_synth.data.bears import BEARS_DIR
-from agentic_synth.detector.bears_eval import MATCH_IOU, rates
+from agentic_synth.detector.bears_eval import CONF, rates
+from agentic_synth.improve.analysis import at_threshold, curve
 
 OUT = RUNS_DIR / "reinfer"
-FLOOR = 0.01
-GRID = [round(0.01 + 0.005 * i, 3) for i in range(189)]  # 0.010 ... 0.950
+FLOOR = 0.01  # the curve's thresholds start here (analysis.GRID)
 TOL = 0.2  # percentage points: one image of D_test's negatives is about 0.3
 
 
@@ -63,32 +63,22 @@ def predict(weights: Path, images: list[Path]) -> list[list]:
     dets = []
     for k in range(0, len(images), 32):
         batch = images[k : k + 32]
-        res = model.predict([str(p) for p in batch], conf=FLOOR, max_det=300, device="mps",
-                            verbose=False)  # fmt: skip
+        res = model.predict(
+            [str(p) for p in batch], conf=FLOOR, max_det=300, device=config.DEVICE, verbose=False
+        )
         for r in res:
-            dets.append([[int(c), round(s, 4), [round(x, 5) for x in b]]
-                         for c, s, b in zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(),
-                                            r.boxes.xyxyn.tolist(), strict=True)])  # fmt: skip
+            dets.append(
+                [
+                    [int(c), round(s, 4), [round(x, 5) for x in b]]
+                    for c, s, b in zip(
+                        r.boxes.cls.tolist(),
+                        r.boxes.conf.tolist(),
+                        r.boxes.xyxyn.tolist(),
+                        strict=True,
+                    )
+                ]
+            )
     return dets
-
-
-def curve(gts: list[list], dets: list[list]) -> list[dict]:
-    """At each threshold: false alarms (negative images with any detection) and missed objects,
-    counted as detector/bears_eval.py does (best-IoU prediction, matched at IoU 0.5)."""
-    out = []
-    n_neg = sum(1 for g in gts if not g)
-    n_obj = sum(len(g) for g in gts)
-    for t in GRID:
-        neg_hit = missed = 0
-        for g, d in zip(gts, dets, strict=True):
-            preds = [(c, b) for c, s, b in d if s >= t]
-            if not g:
-                neg_hit += bool(preds)
-            for _, b in g:
-                best = max(preds, key=lambda p: iou(p[1], b), default=None)
-                missed += not (best is not None and iou(best[1], b) >= MATCH_IOU)
-        out.append({"t": t, "fa": 100 * neg_hit / n_neg, "missed": 100 * missed / n_obj})
-    return out
 
 
 def main() -> None:
@@ -108,14 +98,19 @@ def main() -> None:
         t0 = time.time()
         dets = predict(w, images)
         c = curve(gts, dets)
-        at = next(p for p in c if p["t"] == 0.25)
+        at = at_threshold(c, CONF)
         check = None
         if stored:
             check = {k: [round(stored[k], 2), round(at[k], 2)] for k in ("fa", "missed")}
             if any(abs(a - b) > TOL for a, b in check.values()):
                 problems.append(f"{name}: at 0.25 stored vs now {check}")
-        rec = {"name": name, "weights": str(w.relative_to(RUNS_DIR.parent)), "floor": FLOOR,
-               "check_at_0.25": check, "curve": c}  # fmt: skip
+        rec = {
+            "name": name,
+            "weights": str(w.relative_to(RUNS_DIR.parent)),
+            "floor": FLOOR,
+            "check_at_0.25": check,
+            "curve": c,
+        }
         p = OUT / f"{name}.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(rec | {"images": [str(i.name) for i in images], "dets": dets}))

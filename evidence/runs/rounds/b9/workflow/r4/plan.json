@@ -1,0 +1,96 @@
+{
+ "sets": [
+  {
+   "subject": "panda",
+   "n": 8,
+   "mode": "free",
+   "scenes": [
+    "A panda eating bamboo in a zoo enclosure",
+    "A panda playing with a stuffed toy panda",
+    "A panda sleeping on a tree branch",
+    "A panda walking on grass",
+    "A panda climbing a rock",
+    "A panda lying on its back in the grass",
+    "A panda holding a bamboo stalk",
+    "A panda looking at the camera",
+    "A panda in a snowy environment",
+    "A panda in a grassy field with trees"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 8,
+   "mode": "free",
+   "scenes": [
+    "A polar bear swimming in icy water",
+    "A brown bear walking in the forest",
+    "A sloth bear resting on a rock",
+    "A black bear fishing in a river",
+    "A polar bear eating a seal on ice",
+    "A brown bear eating honey from a tree",
+    "A polar bear sleeping on a rock",
+    "A brown bear playing in the water",
+    "A polar bear with its cub on ice",
+    "A brown bear walking on a log"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A red panda climbing a tree in a forest",
+    "A red panda sleeping on a branch",
+    "A red panda eating bamboo in a zoo enclosure",
+    "A red panda walking on grass",
+    "A red panda in a cage"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A skunk spraying its spray on the ground",
+    "A skunk walking on a log",
+    "A skunk digging in the dirt",
+    "A skunk playing with a ball",
+    "A skunk in a grassy field"
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A ring-tailed lemur sitting on a tree branch",
+    "A black and white ruffed lemur eating fruit",
+    "A blue-eyed black lemur looking at the camera",
+    "A vervet monkey jumping on a rock",
+    "A collared lemur sleeping on a log"
+   ],
+   "animals": [
+    "ring-tailed lemur",
+    "black and white ruffed lemur",
+    "blue-eyed black lemur",
+    "vervet monkey",
+    "collared lemur"
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas, skunks, and lemur species with bears and pandas. I am generating more varied images of pandas and bears to improve detection, and adding images of red pandas, skunks, and lemur species to reduce false alarms by teaching the model to distinguish them. Red pandas are the main source of false alarms for pandas, while skunks and lemur species are false alarms for bears."
+}

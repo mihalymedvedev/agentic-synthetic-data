@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b4",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795842053.181708,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A brown bear is walking in the forest.",
+  "A polar bear is swimming in the water.",
+  "A bear is sleeping on a log.",
+  "A bear is eating honeycomb.",
+  "A bear is looking at the camera."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2606
+}

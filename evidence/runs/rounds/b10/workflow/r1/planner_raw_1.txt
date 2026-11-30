@@ -1,0 +1,664 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+I need to analyze the current model's performance on D_dev (start0) and the failure sheets to understand what's causing errors.
+Then I need to generate a set of images to fix those errors.
+
+**Analysis of start0 on D_dev:**
+- AP: 53.6 (bear 50.7, panda 56.5)
+- False alarms: 25.0% (26/104)
+- Missed: 19.8% (21/106)
+- Mixed up: 2 cases (1 panda as bear, 1 bear as panda).
+
+**Analysis of Failure Sheets (show_failures):**
+There are 3 sheets provided for start0.
+1.  **False Alarms (26 cases):**
+    - Images 1-12 are shown.
+    - 1: Tasmanian Devil (detected as bear 0.91)
+    - 2: Red Panda (detected as bear 0.91)
+    - 3: Civet cat (detected as bear 0.89)
+    - 4: Raccoon (detected as bear 0.89)
+    - 5: Red Panda (detected as panda 0.87)
+    - 6: Red Panda (detected as bear 0.87)
+    - 7: Wolverine (detected as bear 0.85)
+    - 8: Raccoon (detected as bear 0.83)
+    - 9: Red Panda (detected as bear 0.81)
+    - 10: Black and white lemur (detected as panda 0.81)
+    - 11: Wolf (detected as bear 0.80)
+    - 12: Red Panda (detected as bear 0.78)
+    - The VLM answers list 26 false alarms.
+    - Red Panda appears 12 times.
+    - Ring-tailed Lemur appears 3 times.
+    - Raccoon appears 2 times.
+    - Skunk appears 2 times.
+    - Others (wolf, wolverine, civet cat, lemur, teddy bear) appear once each.
+    - High confidence false alarms (0.89, 0.91) are a major issue. The detector is confusing Red Pandas and other animals (Raccoon, Wolf, etc.) with Bears or Pandas. Specifically, Red Panda is being confused as Bear very often (images 1, 2, 6, 9, 12, 21, 23, 24).
+
+2.  **Missed (21 cases):**
+    - Images 1-12 shown.
+    - 1: Bear (large)
+    - 2: Bear (large)
+    - 3: Panda (large)
+    - 4: Panda (large)
+    - 5: Panda (large)
+    - 6: Bear (large)
+    - 7: Bear (large)
+    - 8: Bear (large)
+    - 9: Bear (large)
+    - 10: Bear (large)
+    - 11: Bear (large)
+    - 12: Bear (large)
+    - The VLM answers list 21 missed.
+    - Bear (large) appears 11 times.
+    - Panda (large) appears 5 times.
+    - Panda (medium) appears 4 times.
+    - The missed cases seem to be dominated by Bears (large and medium) and Pandas (large and medium).
+    - Looking at the images:
+        - Image 3: Panda on a branch (obscured).
+        - Image 4: Two red pandas sleeping on a branch (obscured).
+        - Image 5: Panda eating bamboo (obscured by leaves).
+        - Image 6: Bear in bushes (obscured).
+        - Image 7: Bear on snow (clear). Wait, caption says Bear (large).
+        - Image 8: Bear (large).
+        - Image 9: Bear (large).
+        - Image 10: Bear (large).
+        - Image 11: Bear (large).
+        - Image 12: Bear (large).
+    - The missed images show animals that are partially occluded or in difficult poses/scenes.
+    - Red pandas are being missed (images 4, 5, 6, 9, 12, 19, 20, 21, 24). Wait, looking at the missed sheet, I see "panda" in 3, 4, 5. "bear" in 1, 2, 6, 7, 8, 9, 10, 11, 12.
+    - Actually, looking closely at the missed sheet images:
+        - Image 3 is a Red Panda (detected as panda in false alarms? No, this is the missed sheet). Wait, the missed sheet shows images where the detector *failed* to detect.
+        - Image 3: Red Panda on branch.
+        - Image 4: Red Panda on branch (two of them).
+        - Image 5: Panda eating bamboo.
+        - Image 6: Bear in bushes.
+        - Image 7: Bear on snow.
+        - Image 8: Bear.
+        - Image 9: Bear.
+        - Image 10: Bear.
+        - Image 11: Bear.
+        - Image 12: Bear.
+    - So, Red Pandas are being missed (images 3, 4). Bears are being missed (images 6, 7, 8, 9, 10, 11, 12).
+    - This suggests occlusion is a big factor for missed detections.
+
+3.  **Confused (2 cases):**
+    - 1: Bear (large) as panda. (Image shows a brown bear).
+    - 2: Panda (medium) as bear. (Image shows a Panda).
+    - The model is swapping classes for some images.
+
+**Plan for Generation:**
+The main issues are:
+1.  **False Alarms:** Red Pandas are frequently detected as Bears. Other animals (Raccoon, Wolf, Skunk, Lemur, etc.) are detected as Bears or Pandas.
+    - Red Panda is visually similar to Bear (black and white fur, round face, sometimes reddish).
+    - Small mammals in trees/branches are often confused.
+    - The detector seems to have a strong "bear" bias for small, furry, dark animals.
+2.  **Missed:** Bears and Pandas are missed, often due to occlusion (leaves, branches) or being small/low contrast.
+    - Red Pandas are often missed in trees.
+    - Bears are often missed in bushes or if partially occluded.
+    - Pandas are missed if eating bamboo or obscured.
+
+**Strategy:**
+- **Reduce False Alarms:** Generate "negative" images that look like bears/pandas but are not. Focus on the animals causing false alarms.
+    - Red Pandas (since they are confused as bears often).
+    - Ring-tailed Lemurs (confused as panda).
+    - Raccoons (confused as bear).
+    - Skunks (confused as panda).
+    - Wolves/Wolverines (confused as bear).
+- **Improve Detection (Reduce Missed):** Generate "positive" images of Bears and Pandas in various scenes, specifically targeting the missed cases.
+    - Bears/Pandas in trees/branches (occluded).
+    - Bears/Pandas eating bamboo/plants.
+    - Bears/Pandas in water (polar bears, etc. - though D_val has polar bears).
+    - Bears/Pandas with specific lighting (low light, bright sun).
+
+**Set Planning:**
+I have a budget of 30 images total for this round.
+I should prioritize reducing false alarms because 25% is quite high.
+I should also address the missed detections.
+
+**Set 1: Negative Images (False Alarms)**
+- Subject: "animal" (generic animals that look like bears/pandas).
+- Mode: "free".
+- Animals: List of confusing animals.
+- Captions: Describe scenes where these animals are present.
+- Target: Red Panda, Ring-tailed Lemur, Raccoon, Skunk, Wolf, Wolverine, Civet Cat, Black and white Lemur, Teddy Bear.
+- I need to make sure the captions name the animal correctly.
+
+**Set 2: Positive Images (Bear)**
+- Subject: "bear".
+- Mode: "layout".
+- Scenes: Various scenes to cover the missed cases.
+    - Bear in trees (occluded).
+    - Bear in bushes.
+    - Bear in water.
+    - Bear lying down.
+    - Bear standing.
+    - Bear close up.
+
+**Set 3: Positive Images (Panda)**
+- Subject: "panda".
+- Mode: "layout".
+- Scenes: Various scenes.
+    - Panda in trees (occluded).
+    - Panda eating bamboo.
+    - Panda lying down.
+    - Panda close up.
+    - Panda with other animals (to reduce confusion).
+
+**Refining the Plan:**
+The user instruction says: "You call no tools: you only write this round's sets."
+I need to write the JSON for the sets.
+
+**Set 1: Negative Images (Red Panda)**
+- Subject: "animal"
+- Mode: "free"
+- Animals: ["red panda"]
+- Scenes: Need 10 images.
+- Captions:
+    1. A red panda is sleeping on a tree branch. (Fixing the previous error: "sleeping on a tree branch" -> "A red panda is sleeping on a tree branch.")
+    2. A red panda is perched on a tree branch, looking towards the camera.
+    3. A red panda is perched on a tree branch, surrounded by green foliage.
+    4. A red panda is in the red bounding box. (Maybe too generic, let's vary).
+    5. A red panda is standing on a bamboo platform, eating a piece of food.
+    6. A red panda is eating bamboo.
+    7. A red panda is standing on the ground in front of a large rock.
+    8. A red panda is partially visible on the left side of the image.
+    9. A red panda is standing on the ground in a grassy area.
+    10. A red panda is climbing a tree in a zoo enclosure.
+
+Wait, the instruction says: "The names counted: red panda 12...". So Red Panda is the biggest culprit for false alarms.
+I should generate a set of Red Panda images to teach the model "This is NOT a bear".
+Actually, the instruction says: "A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+So if I generate "red panda" images, they will be labeled as "animal" (no box).
+If OWLv2 detects "red panda" and the VLM says "red panda" (and not bear/panda), the image is kept as a negative sample (no box).
+This is crucial. I need to ensure the VLM identifies them as Red Panda and not Bear/Panda.
+Red Panda is distinct from Bear and Panda.
+So generating Red Panda images in "free" mode (no box) should help reduce false alarms where Red Panda is detected as Bear/Panda.
+
+**Set 2: Negative Images (Other Confusing Animals)**
+- Subject: "animal"
+- Mode: "free"
+- Animals: ["raccoon", "wolf", "skunk", "lemur"] (combining ring-tailed and black and white).
+- Captions:
+    1. A raccoon is in the red bounding box.
+    2. A raccoon is sitting on the ground near some rocks.
+    3. A wolf is in the center of the image.
+    4. A skunk is standing in the grass, surrounded by green plants and white flowers.
+    5. A skunk is in the grass.
+    6. A lemur is sitting on a tree branch.
+    7. A lemur is resting on a rock.
+    8. A wolf is standing in the snow.
+    9. A raccoon is climbing a tree.
+    10. A skunk is walking on a path.
+
+**Set 3: Positive Images (Bear)**
+- Subject: "bear"
+- Mode: "layout"
+- Animals: ["bear"]
+- Scenes:
+    1. A bear is walking in a dense forest.
+    2. A bear is lying down in the snow.
+    3. A bear is swimming in a river.
+    4. A bear is eating honey from a tree.
+    5. A bear is looking at the camera in the wild.
+    6. A bear is playing with a stick.
+    7. A bear is sleeping in a cave.
+    8. A bear is walking on a rocky cliff.
+    9. A bear is interacting with a panda. (To reduce confusion).
+    10. A bear is in a zoo enclosure.
+
+**Set 4: Positive Images (Panda)**
+- Subject: "panda"
+- Mode: "layout"
+- Animals: ["panda"]
+- Scenes:
+    1. A panda is eating bamboo in a bamboo forest.
+    2. A panda is lying down on a rock.
+    3. A panda is climbing a tree.
+    4. A panda is swimming in a pool.
+    5. A panda is looking at the camera up close.
+    6. A panda is playing with a ball.
+    7. A panda is sleeping in a den.
+    8. A panda is walking on a path in the zoo.
+    9. A panda is interacting with a bear.
+    10. A panda is sitting on a log.
+
+I need to check the constraint: "all sets together at most 30 this round".
+I have 4 sets.
+Set 1: 10 images.
+Set 2: 10 images.
+Set 3: 10 images.
+Set 4: 10 images.
+Total: 40 images. Too many. I need to reduce.
+I should prioritize.
+The false alarm rate is 25%. The missed rate is 19.8%.
+False alarms are likely more damaging to the AP if they are high confidence.
+Red Panda is the biggest false alarm source (12/26).
+So Set 1 (Red Panda negatives) is high priority.
+Set 2 (Other negatives) is also important (Raccoon, Wolf, etc.).
+Set 3 (Bear positives) and Set 4 (Panda positives) are needed to improve AP and reduce missed.
+
+Let's combine or reduce.
+I can make one set for negatives and one for positives?
+No, the JSON structure allows multiple sets in the "sets" array.
+But I am limited to 30 images total.
+So I need to be careful.
+
+Let's group by subject.
+Subject "animal" (negatives).
+Subject "bear" (positives).
+Subject "panda" (positives).
+
+Maybe I can just generate 10 negatives and 10 positives (5 bear, 5 panda).
+Or 15 negatives and 15 positives.
+Or 20 negatives and 10 positives.
+
+Let's look at the missed counts.
+Bear missed: 11/50 (22%).
+Panda missed: 13/38 (34% approx, wait 4/15 + 5/38 = 4+6 = 10/53 approx 19%).
+Actually the table says: "missed bears and pandas: 19.8% (21/106 (20%))".
+Breakdown:
+- bear, large: 11/50 (22%)
+- bear, medium: 1/3 (33%)
+- panda, medium: 4/15 (27%)
+- panda, large: 5/38 (13%)
+So Bear Large is a big issue (22%). Panda Medium is also an issue (27%).
+
+False alarms:
+- Bear: 25/26 (96% of false alarms are bears).
+- Panda: 1/26.
+So the detector is WAY more likely to false alarm Bear than Panda.
+And Red Panda is the main culprit for Bear false alarms.
+
+So I should focus on:
+1. Red Panda negatives (to fix Bear false alarms).
+2. Bear positives (to fix Bear missed).
+3. Panda positives (to fix Panda missed, though Panda missed is lower than Bear missed).
+4. Maybe other negatives (Raccoon, Wolf) but Red Panda is the biggest issue.
+
+Let's try to fit 3 sets.
+Set 1: Animal (Red Panda negatives). 10 images.
+Set 2: Bear (Bear positives). 10 images.
+Set 3: Panda (Panda positives). 10 images.
+Total 30 images. Perfect.
+
+Wait, I need to check the "animals" field for "animal" subject.
+"animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+So for Set 1 (subject "animal"), I need to specify "animals": ["red panda", "raccoon", "wolf", "skunk", "lemur"].
+The instruction says: "animals has one name for the whole set or exactly one per caption."
+If I have 5 animals and 10 captions, I cycle them.
+So:
+1. red panda
+2. raccoon
+3. wolf
+4. skunk
+5. lemur
+6. red panda
+7. raccoon
+8. wolf
+9. skunk
+10. lemur
+
+Wait, the instruction says: "every caption is a full sentence that has its animal's name in it".
+And "animals has one name for the whole set or exactly one per caption."
+If I have one animal for the whole set, I can just repeat it.
+"animals": ["red panda"] for all 10 captions.
+This is easier to manage.
+
+Let's refine the captions for Set 1 (Red Panda negatives).
+1. A red panda is sleeping on a tree branch. (Fixed from previous error).
+2. A red panda is perched on a tree branch, looking towards the camera.
+3. A red panda is perched on a tree branch, surrounded by green foliage.
+4. A red panda is sitting on a rock in the grass.
+5. A red panda is eating bamboo in a bamboo forest.
+6. A red panda is walking on a log.
+7. A red panda is climbing a tree in the wild.
+8. A red panda is lying down in the shade.
+9. A red panda is standing in a grassy area.
+10. A red panda is looking at the camera from a distance.
+
+For Set 2 (Bear positives):
+Mode: "layout".
+Animals: ["bear"].
+Scenes:
+1. A bear is walking in a dense forest.
+2. A bear is lying down in the snow.
+3. A bear is swimming in a river.
+4. A bear is eating honey from a tree.
+5. A bear is looking at the camera in the wild.
+6. A bear is playing with a stick.
+7. A bear is sleeping in a cave.
+8. A bear is walking on a rocky cliff.
+9. A bear is interacting with a panda.
+10. A bear is in a zoo enclosure.
+
+For Set 3 (Panda positives):
+Mode: "layout".
+Animals: ["panda"].
+Scenes:
+1. A panda is eating bamboo in a bamboo forest.
+2. A panda is lying down on a rock.
+3. A panda is climbing a tree.
+4. A panda is swimming in a pool.
+5. A panda is looking at the camera up close.
+6. A panda is playing with a ball.
+7. A panda is sleeping in a den.
+8. A panda is walking on a path in the zoo.
+9. A panda is sitting on a log.
+10. A panda is interacting with a bear.
+
+Wait, I need to check the "animals" field again.
+"animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+So for Set 2 and Set 3, I don't need "animals".
+For Set 1, I need "animals": ["red panda"].
+
+One detail: "A name is plain words, written the same way in `animals` and in its captions".
+So "red panda" in animals, "red panda" in captions.
+"bear" in animals (if subject is animal), "bear" in captions.
+"panda" in animals, "panda" in captions.
+
+Wait, if subject is "bear", I don't put "animals".
+If subject is "animal", I put "animals".
+
+Let's check the constraint: "every caption is a full sentence that has its animal's name in it".
+Yes, my captions have "A red panda is...", "A bear is...", "A panda is...".
+
+One more thing: "The names counted: red panda 12, ring-tailed lemur 3, raccoon 2, skunk 2, tasmanian devil 1, civet cat 1, wolverine 1, black and white lemur 1, wolf 1, striped skunk 1, teddy bear 1."
+I should probably include Ring-tailed Lemur, Raccoon, Skunk, Wolf, Wolverine, Black and white Lemur, Teddy Bear in the negatives.
+But I only have 10 slots in Set 1.
+I should prioritize the ones that are most confused.
+Red Panda (12), Ring-tailed Lemur (3), Raccoon (2), Skunk (2).
+So 1+3+2+2 = 8.
+I can add Wolf (1) and Skunk (1 more). Or just stick to the top 10.
+Actually, I can make the "animals" list contain all of them, and cycle through them.
+"animals": ["red panda", "ring-tailed lemur", "raccoon", "skunk", "wolf", "wolverine", "black and white lemur", "teddy bear"]
+Wait, "black and white lemur" is two words. "animals" has one name for the whole set or exactly one per caption.
+If I have 8 animals, I need 8 captions.
+Or I can group them.
+"animals": ["lemur"] for "black and white lemur" and "ring-tailed lemur"? No, the caption must name the animal word for word.
+So "black and white lemur" is the name.
+So I need 8 animals in the list.
+Captions:
+1. A red panda is sleeping on a tree branch.
+2. A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.
+3. A raccoon is in the red bounding box.
+4. A raccoon is sitting on the ground near some rocks.
+5. A skunk is standing in the grass, surrounded by green plants and white flowers.
+6. A skunk is in the grass.
+7. A wolf is in the center of the image.
+8. A wolverine is standing in the snow.
+9. A black and white lemur is sitting on the grass.
+10. A teddy bear is sitting on a table in front of a row of mailboxes.
+
+This covers the top false alarms.
+
+Now for the positive sets (Bear and Panda).
+I have 10 slots for Bear and 10 slots for Panda.
+Total 30 images.
+
+Wait, I need to check if "bear" and "panda" subjects are allowed in "layout" mode.
+"subject: "bear" or "panda" for images with a box; any other subject for images with no box."
+Yes, bear and panda can be in layout mode.
+
+One detail: "mode: "free", or "layout" for bear and panda only."
+So for Set 2 and Set 3, mode must be "layout".
+For Set 1, mode must be "free".
+
+One detail: "animals: ... Leave it out for bear and panda."
+So for Set 2 and Set 3, "animals" key is not present.
+
+One detail: "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda".
+So for Set 1 (subject "animal"), I need "scenes".
+For Set 2 and Set 3, "scenes" is optional (but good to have).
+
+Let's refine the scenes for Set 2 and Set 3 to be diverse.
+Set 2 (Bear):
+1. A bear is walking in a dense forest.
+2. A bear is lying down in the snow.
+3. A bear is swimming in a river.
+4. A bear is eating honey from a tree.
+5. A bear is looking at the camera in the wild.
+6. A bear is playing with a stick.
+7. A bear is sleeping in a cave.
+8. A bear is walking on a rocky cliff.
+9. A bear is interacting with a panda.
+10. A bear is in a zoo enclosure.
+
+Set 3 (Panda):
+1. A panda is eating bamboo in a bamboo forest.
+2. A panda is lying down on a rock.
+3. A panda is climbing a tree.
+4. A panda is swimming in a pool.
+5. A panda is looking at the camera up close.
+6. A panda is playing with a ball.
+7. A panda is sleeping in a den.
+8. A panda is walking on a path in the zoo.
+9. A panda is sitting on a log.
+10. A panda is interacting with a bear.
+
+This looks like a solid plan.
+Set 1: 10 images, subject "animal", mode "free", animals list of confusing animals.
+Set 2: 10 images, subject "bear", mode "layout".
+Set 3: 10 images, subject "panda", mode "layout".
+
+Wait, I need to check the "animals" field for Set 1 again.
+"animals has one name for the whole set or exactly one per caption."
+If I have 10 images, I can have 10 animals in the list.
+So:
+"animals": ["red panda", "ring-tailed lemur", "raccoon", "skunk", "wolf", "wolverine", "black and white lemur", "teddy bear", "civet cat", "striped skunk"]
+This covers all the false alarm animals.
+
+Wait, "striped skunk" is distinct from "skunk"?
+The VLM answer says "skunk" for 13 and 16. And "striped skunk" is not listed in the counts, but maybe it's just "skunk".
+Actually, the counts say "skunk 2".
+So I will use "skunk".
+Wait, I see "striped skunk" in the VLM answers list (item 18).
+"A striped skunk is in the foreground of the image. (detected as panda 0.68)".
+So I should include "striped skunk" in the animals list if I want to cover it.
+But I only have 10 slots.
+I will prioritize Red Panda (12), Ring-tailed Lemur (3), Raccoon (2), Skunk (2).
+That's 1+3+2+2 = 8.
+I can add Wolf (1) and Teddy Bear (1).
+That makes 10.
+I'll skip Civet Cat, Black and white Lemur, Striped Skunk for now, or include them if I reduce the count elsewhere.
+Actually, I can just list the top 10 most frequent confusing animals.
+1. Red Panda (12)
+2. Ring-tailed Lemur (3)
+3. Raccoon (2)
+4. Skunk (2)
+5. Wolf (1)
+6. Wolverine (1)
+7. Black and white Lemur (1)
+8. Teddy Bear (1)
+9. Civet Cat (1)
+10. Striped Skunk (1) (since 18 is striped skunk, 13 and 16 are skunk, maybe I should just use "skunk" for all, but the VLM answer for 18 says "striped skunk". I should use the specific name if it appears).
+Actually, the counts are aggregated. "skunk 2" covers 13 and 16. "striped skunk" is item 18.
+So there are 3 skunks in total (2 skunk, 1 striped skunk).
+So I should include "skunk" and "striped skunk".
+But "animals" has one name for the whole set or exactly one per caption.
+If I have 10 captions, I can have 10 animals.
+So:
+["red panda", "ring-tailed lemur", "raccoon", "skunk", "wolf", "wolverine", "black and white lemur", "teddy bear", "civet cat", "striped skunk"]
+This covers all types.
+
+Wait, the instruction says: "animals has one name for the whole set or exactly one per caption."
+It doesn't say "one name per caption" implies distinct names.
+It says "one per caption, or one for all".
+So I can have ["red panda"] repeated 10 times.
+Or I can have 10 distinct names.
+I will use 10 distinct names to cover more ground.
+
+One catch: "A name is plain words, written the same way in `animals` and in its captions".
+So if I put "red panda" in animals, I must use "red panda" in the caption.
+If I put "skunk" in animals, I must use "skunk" in the caption.
+If I put "striped skunk" in animals, I must use "striped skunk" in the caption.
+This is fine.
+
+Let's construct the JSON.
+
+Set 1:
+- subject: "animal"
+- n: 10
+- mode: "free"
+- animals: ["red panda", "ring-tailed lemur", "raccoon", "skunk", "wolf", "wolverine", "black and white lemur", "teddy bear", "civet cat", "striped skunk"]
+- scenes: [
+    "A red panda is sleeping on a tree branch.",
+    "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+    "A raccoon is in the red bounding box.",
+    "A raccoon is sitting on the ground near some rocks.",
+    "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+    "A skunk is in the grass.",
+    "A wolf is in the center of the image.",
+    "A wolverine is standing in the snow.",
+    "A black and white lemur is sitting on the grass.",
+    "A teddy bear is sitting on a table in front of a row of mailboxes."
+  ]
+Wait, I need to make sure the captions match the animals list in order.
+1. red panda -> "A red panda is sleeping on a tree branch."
+2. ring-tailed lemur -> "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves."
+3. raccoon -> "A raccoon is in the red bounding box."
+4. raccoon -> "A raccoon is sitting on the ground near some rocks."
+5. skunk -> "A skunk is standing in the grass, surrounded by green plants and white flowers."
+6. skunk -> "A skunk is in the grass."
+7. wolf -> "A wolf is in the center of the image."
+8. wolverine -> "A wolverine is standing in the snow."
+9. black and white lemur -> "A black and white lemur is sitting on the grass."
+10. teddy bear -> "A teddy bear is sitting on a table in front of a row of mailboxes."
+
+Wait, I missed "civet cat" and "striped skunk" if I only have 10 slots.
+I have 10 slots.
+I can drop "civet cat" and "striped skunk" from the list, or drop some others.
+Red Panda (12) is the most important.
+Ring-tailed Lemur (3) is next.
+Raccoon (2) and Skunk (2) are next.
+Wolf (1), Wolverine (1), Black and white lemur (1), Teddy Bear (1).
+That's 1+3+2+2+1+1+1+1 = 11.
+I have 10 slots.
+I will drop "wolverine" or "civet cat".
+Let's drop "civet cat" (1).
+So:
+1. red panda
+2. ring-tailed lemur
+3. raccoon
+4. raccoon
+5. skunk
+6. skunk
+7. wolf
+8. wolverine
+9. black and white lemur
+10. teddy bear
+This covers 12+3+2+2+1+1+1+1 = 23 animals (counting duplicates).
+The total false alarms are 26.
+This covers most of them.
+
+Wait, I need to check the "missed" images again.
+Bear (large) 11/50.
+Panda (large) 5/38.
+Panda (medium) 4/15.
+Bear (medium) 1/3.
+So Bear and Panda are both missed a lot.
+I should generate positive images for both.
+
+Set 2 (Bear):
+- subject: "bear"
+- n: 10
+- mode: "layout"
+- animals: ["bear"] (leave out for bear/panda? No, "Leave it out for bear and panda." is for images with a box. Wait. "subject: "bear" or "panda" for images with a box". So for bear subject, images have a box. So "animals" is left out.)
+- scenes: [...] (10 captions)
+
+Set 3 (Panda):
+- subject: "panda"
+- n: 10
+- mode: "layout"
+- animals: [] (leave out)
+- scenes: [...] (10 captions)
+
+Total n = 10 + 10 + 10 = 30.
+This fits the limit.
+
+One detail: "animals: ... Leave it out for bear and panda."
+So for Set 2 and Set 3, I should not include "animals" key.
+For Set 1, I must include "animals" key.
+
+One detail: "scenes: ... Required for subjects other than bear and panda".
+So for Set 1, I must include "scenes".
+For Set 2 and Set 3, "scenes" is optional. But I will include it to specify the prompts.
+
+One detail: "Answer with JSON only, no other text".
+
+Let's double check the captions for Set 1.
+"A red panda is sleeping on a tree branch." - Names "red panda".
+"A ring-tailed lemur is perched on a tree branch, surrounded by green leaves." - Names "ring-tailed lemur".
+"A raccoon is in the red bounding box." - Names "raccoon".
+"A raccoon is sitting on the ground near some rocks." - Names "raccoon".
+"A skunk is standing in the grass, surrounded by green plants and white flowers." - Names "skunk".
+"A skunk is in
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "animal",
+      "n": 10,
+      "mode": "free",
+      "animals": [
+        "red panda",
+        "ring-tailed lemur",
+        "raccoon",
+        "raccoon",
+        "skunk",
+        "skunk",
+        "wolf",
+        "wolverine",
+        "black and white lemur",
+        "teddy bear"
+      ],
+      "scenes": [
+        "A red panda is sleeping on a tree branch.",
+        "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+        "A raccoon is in the red bounding box.",
+        "A raccoon is sitting on the ground near some rocks.",
+        "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+        "A skunk is in the grass.",
+        "A wolf is in the center of the image.",
+        "A wolverine is standing in the snow.",
+        "A black and white lemur is sitting on the grass.",
+        "A teddy bear is sitting on a table in front of a row of mailboxes."
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "A bear is walking in a dense forest.",
+        "A bear is lying down in the snow.",
+        "A bear is swimming in a river.",
+        "A bear is eating honey from a tree.",
+        "A bear is looking at the camera in the wild.",
+        "A bear is playing with a stick.",
+        "A bear is sleeping in a cave.",
+        "A bear is walking on a rocky cliff.",
+        "A bear is interacting with a panda.",
+        "A bear is in a zoo enclosure."
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "A panda is eating bamboo in a bamboo forest.",
+        "A panda is lying down on a rock.",
+        "A panda is climbing a tree.",
+        "A panda is swimming in a pool.",
+        "A panda is looking at the camera up close.",
+        "A panda is playing with a ball.",
+        "A panda is sleeping in a den.",
+        "A panda is walking on a path in the zoo.",
+        "A panda is sitting on a log.",
+        "A panda is interacting with a bear."
+      ]
+    }
+  ],
+  "reason": "The model confuses red pandas, raccoons, and other small mammals with bears/pandas, and misses bears/pandas in occluded scenes. This set generates negative examples of the confusing animals and positive examples of bears/pandas in diverse scenarios to improve both metrics."
+}

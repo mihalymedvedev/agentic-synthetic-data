@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795820159.80319,
+ "subject": "skunk",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A skunk is standing on the grass.",
+  "A skunk is walking on a path.",
+  "A skunk is in a garden.",
+  "A skunk is near a trash can.",
+  "A skunk is climbing a fence.",
+  "A skunk is sleeping in a bush.",
+  "A skunk is looking at the camera.",
+  "A skunk is eating from a bowl.",
+  "A skunk is playing in the snow.",
+  "A skunk is hiding behind a car."
+ ],
+ "animals": [
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk"
+ ],
+ "note": "workflow round 3",
+ "seed": 2309
+}

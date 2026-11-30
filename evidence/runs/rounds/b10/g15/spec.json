@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1795988453.280268,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is in the red bounding box.",
+  "A raccoon is perched on a ledge, looking directly at the camera.",
+  "A raccoon is in the trash."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 5",
+ "seed": 3614
+}

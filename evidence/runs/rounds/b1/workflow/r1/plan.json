@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "animal",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda sleeping on a tree branch",
+    "A raccoon sitting on the ground near some rocks",
+    "A civet cat perched on a tree branch",
+    "A ring-tailed lemur resting on the grass",
+    "A skunk standing in the grass",
+    "A wolf standing in the snow",
+    "A sloth hanging from a tree",
+    "An otter swimming in water",
+    "A teddy bear sitting on a table",
+    "A coati climbing a tree"
+   ],
+   "animals": [
+    "red panda",
+    "raccoon",
+    "civet cat",
+    "ring-tailed lemur",
+    "skunk",
+    "wolf",
+    "sloth",
+    "otter",
+    "teddy bear",
+    "coati"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear in the snow",
+    "A black bear in the forest",
+    "A brown bear in a zoo enclosure",
+    "A polar bear looking at the camera",
+    "A black bear eating honey",
+    "A brown bear swimming",
+    "A polar bear sleeping on ice",
+    "A black bear climbing a tree",
+    "A brown bear in a cave",
+    "A polar bear cub"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo",
+    "A giant panda climbing a tree",
+    "A giant panda sleeping",
+    "A giant panda in a zoo",
+    "A giant panda walking on leaves",
+    "A giant panda looking at the camera",
+    "A giant panda playing with a ball",
+    "A giant panda in a bamboo forest",
+    "A giant panda in an enclosure",
+    "A giant panda in water"
+   ]
+  }
+ ],
+ "reason": "The model has high false alarms (25%) primarily due to Red Pandas, Raccoons, Lemurs, and Skunks being detected as bears or pandas. It also misses Polar Bears and Black Bears. The generated sets address this by providing negative examples of look-alike animals (Set 1) and positive examples of diverse bear species and panda poses (Sets 2 & 3) to improve discrimination and recall."
+}

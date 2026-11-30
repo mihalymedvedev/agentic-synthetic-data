@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1795971430.2666082,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A large brown bear with a snout swimming in a river",
+  "A large brown bear sleeping on a rock",
+  "A large brown bear eating honey",
+  "A large brown bear looking at the camera in snow",
+  "A large brown bear roaring in the forest"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3514
+}

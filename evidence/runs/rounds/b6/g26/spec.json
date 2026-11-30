@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g26",
+ "charged": true,
+ "started": 1795873451.52403,
+ "subject": "bear",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A medium brown bear walking in a forest",
+  "A medium brown bear lying down in snow",
+  "A medium brown bear swimming in a lake",
+  "A medium brown bear climbing a tree",
+  "A medium brown bear eating honey"
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 2825
+}

@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1795981471.863745,
+ "subject": "bear",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda on a tree branch",
+  "A raccoon near water",
+  "A skunk on the ground",
+  "A lemur on the grass",
+  "A civet cat on a branch",
+  "A metal cage in a zoo",
+  "A donkey in a pen",
+  "A cat in the snow",
+  "A water buffalo in water",
+  "A tasmanian devil in grass"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3603
+}

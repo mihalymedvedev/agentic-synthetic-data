@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795922236.760237,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "a raccoon on a log",
+  "a skunk in the grass",
+  "a lemur in a tree",
+  "a teddy bear in a box",
+  "a red panda in the forest",
+  "a dog running",
+  "a cat sleeping",
+  "a cattle grazing",
+  "a squirrel in a tree",
+  "a monkey in a tree"
+ ],
+ "animals": [
+  "raccoon",
+  "skunk",
+  "lemur",
+  "teddy bear",
+  "red panda",
+  "dog",
+  "cat",
+  "cattle",
+  "squirrel",
+  "monkey"
+ ],
+ "note": "workflow round 3",
+ "seed": 3411
+}

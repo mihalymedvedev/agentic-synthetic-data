@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g17",
+ "charged": true,
+ "started": 1795959814.605334,
+ "subject": "wolverine",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A wolverine is standing on snow."
+ ],
+ "animals": [
+  "wolverine"
+ ],
+ "note": "workflow round 4",
+ "seed": 3116
+}

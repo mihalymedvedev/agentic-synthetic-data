@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w6",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1795947931.639901,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "a large bear in a zoo enclosure",
+  "a large bear walking in the snow",
+  "a large bear lying down on a rock",
+  "a large bear climbing a tree",
+  "a large bear swimming in water",
+  "a large bear eating bamboo",
+  "a large bear looking at the camera",
+  "a large bear in a grassy area",
+  "a large bear with a red ball",
+  "a large bear in a forest"
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3317
+}

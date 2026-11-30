@@ -1,0 +1,55 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 12,
+   "mode": "free",
+   "scenes": [
+    "A red panda climbing a tree",
+    "A red panda sleeping on a log",
+    "A red panda eating bamboo",
+    "A red panda in a zoo enclosure",
+    "A red panda looking at the camera",
+    "A red panda walking on grass",
+    "A red panda on a rock",
+    "A red panda playing with a ball",
+    "A red panda in a cage",
+    "A red panda on a branch",
+    "A red panda with leaves",
+    "A red panda on a tree"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon looking",
+    "A raccoon eating",
+    "A raccoon on a branch",
+    "A raccoon on a rock",
+    "A raccoon in a cage"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 6,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 6,
+   "mode": "layout",
+   "scenes": []
+  }
+ ],
+ "reason": "Focus on reducing false alarms from red panda and raccoon, and improving detection for bear and panda."
+}

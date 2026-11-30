@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795866400.8876438,
+ "subject": "red panda",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda sleeping in a cave",
+  "A red panda climbing a tree",
+  "A red panda eating bamboo",
+  "A red panda in a zoo enclosure",
+  "A red panda in the grass",
+  "A red panda walking in the forest",
+  "A red panda resting on a rock",
+  "A red panda in a burrow",
+  "A red panda looking at the camera",
+  "A red panda in a group"
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 2",
+ "seed": 2811
+}

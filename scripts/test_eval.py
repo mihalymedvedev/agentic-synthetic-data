@@ -35,8 +35,9 @@ def main() -> None:
         con = db.connect(DB_PATH)
         try:
             m = tr.model_row(con, name, roles=None)
-            done = con.execute("SELECT count(*) FROM det_ap WHERE name = ? AND split = ?",
-                               [name, split]).fetchone()[0]  # fmt: skip
+            done = con.execute(
+                "SELECT count(*) FROM det_ap WHERE name = ? AND split = ?", [name, split]
+            ).fetchone()[0]
         finally:
             con.close()
         if done:

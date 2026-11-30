@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795880103.588038,
+ "subject": "panda",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A panda standing next to a skunk in the grass.",
+  "A giant panda and a striped skunk near a tree.",
+  "A panda and a skunk in a forest.",
+  "A panda and a skunk by a fence.",
+  "A panda and a skunk on a path."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2909
+}

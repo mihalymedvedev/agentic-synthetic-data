@@ -5,9 +5,12 @@ from __future__ import annotations
 
 def confusion(pred: list[bool], truth: list[bool]) -> dict[str, int]:
     pairs = list(zip(pred, truth, strict=True))
-    return {"tp": sum(p and t for p, t in pairs), "fp": sum(p and not t for p, t in pairs),
-            "fn": sum(t and not p for p, t in pairs),
-            "tn": sum(not p and not t for p, t in pairs)}  # fmt: skip
+    return {
+        "tp": sum(p and t for p, t in pairs),
+        "fp": sum(p and not t for p, t in pairs),
+        "fn": sum(t and not p for p, t in pairs),
+        "tn": sum(not p and not t for p, t in pairs),
+    }
 
 
 def scores(pred: list[bool], truth: list[bool]) -> dict[str, float]:

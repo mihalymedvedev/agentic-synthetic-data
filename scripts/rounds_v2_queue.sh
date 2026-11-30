@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Four more Qwen3.5-9B runs in rounds, all with the image check v2, to compare agent mode and
 # workflow mode under the same check: q4 (agent), w3 (workflow), q5 (agent), w4 (workflow), one
-# after the other. q4 and w3 share their generation seeds, and so do q5 and w4 (SEED_BASE in
-# improve/server.py). Each run is scored as the other rounds runs (rounds_run.py final: the
+# after the other. q4 and w3 share their generation seeds, and so do q5 and w4 (seed_base in
+# configs/runs.toml). Each run is scored as the other rounds runs (rounds_run.py final: the
 # submitted image sets trained again on data seeds 1 and 2, scored on D_test). A failed run is
 # logged and the queue goes on. Needs rounds_run.py reference first. Detached:
 #   screen -dmS asd-v2 caffeinate -is zsh scripts/rounds_v2_queue.sh

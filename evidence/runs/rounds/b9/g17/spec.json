@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g17",
+ "charged": true,
+ "started": 1795938665.2363079,
+ "subject": "bear",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A small bear cub sitting on a rock.",
+  "A polar bear cub playing in snow.",
+  "A young brown bear looking at the camera.",
+  "A bear cub hiding in grass.",
+  "A small black bear on a log."
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3216
+}

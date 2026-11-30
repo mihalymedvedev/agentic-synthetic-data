@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795984264.640501,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is in the image.",
+  "A red panda is in the image.",
+  "A civet cat is in the image.",
+  "A wolverine is in the image.",
+  "A ring-tailed lemur is in the image.",
+  "A cat is in the image.",
+  "A stuffed animals is in the image.",
+  "A striped skunk is in the image.",
+  "A black and white ruffed lemur is in the image.",
+  "A tiger is in the image."
+ ],
+ "animals": [
+  "raccoon",
+  "red panda",
+  "civet cat",
+  "wolverine",
+  "ring-tailed lemur",
+  "cat",
+  "stuffed animals",
+  "striped skunk",
+  "black and white ruffed lemur",
+  "tiger"
+ ],
+ "note": "workflow round 3",
+ "seed": 3608
+}

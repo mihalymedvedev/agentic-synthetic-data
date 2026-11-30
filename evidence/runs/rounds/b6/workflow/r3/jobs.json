@@ -1,0 +1,29 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 10,
+   "job": "g15",
+   "kept": 10
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "job": "g16",
+   "kept": 5
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "job": "g17",
+   "kept": 10
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "job": "g18",
+   "kept": 5
+  }
+ ],
+ "train": "t03"
+}

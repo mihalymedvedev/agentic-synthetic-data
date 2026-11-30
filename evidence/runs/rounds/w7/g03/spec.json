@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795918289.286796,
+ "subject": "bear",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A large brown bear standing in a forest",
+  "A polar bear swimming in the water",
+  "A large black bear looking at the camera"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 3402
+}

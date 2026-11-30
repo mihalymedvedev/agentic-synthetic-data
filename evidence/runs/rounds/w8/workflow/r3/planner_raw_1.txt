@@ -1,0 +1,400 @@
+The user wants me to generate image sets for the current round of a bear/panda detector training task.
+My previous answer was rejected because the captions in `set 1 (other)` did not explicitly name the animal in the caption.
+The failure sheet shows that the model `t02` has:
+1.  **False alarms:** 8 images without a bear or panda are being detected.
+    *   Red panda (3 times)
+    *   Skunk (2 times)
+    *   Raccoon (1 time)
+    *   Other (2 times)
+    *   Current False Alarm Rate: 7.7% (31/200 on D_val).
+    *   Target: Lower false alarms. The previous best model (t01) had 15.0% false alarms. t02 has 15.5% on D_val, which is slightly worse than t01 (15.0%), but t01 is the best so far. Wait, looking at the "The current model (t02) on D_dev" section:
+        *   D_val AP: 56.7
+        *   D_val False Alarms: 15.5%
+    *   The prompt says: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    *   Comparing t01 (AP 53.5, FA 15.0%) to t02 (AP 56.7, FA 15.5%).
+    *   AP gain: +3.2. This is > 1.5.
+    *   FA change: 15.0 -> 15.5 (+0.5). This is not a cut of 3 points.
+    *   So t02 is a "weak round" in terms of FA reduction, but it improved AP significantly. The stop rule says "One weak round does not end the run". So I should continue.
+    *   However, I need to look at the specific failures on D_dev to guide the next generation.
+    *   D_dev False Alarms: 8 images.
+        *   1. red panda (should be panda/bear) -> False alarm on red panda.
+        *   2. other -> False alarm on other.
+        *   3. skunk -> False alarm on skunk.
+        *   4. red panda -> False alarm on red panda.
+        *   5. raccoon -> False alarm on raccoon.
+        *   6. skunk -> False alarm on skunk.
+        *   7. red panda -> False alarm on red panda.
+        *   8. other -> False alarm on other.
+    *   The main issue is "false alarms on look-alikes". The model is confusing red panda, skunk, raccoon with bears or pandas.
+    *   The goal is to improve AP (which is already up) and reduce False Alarms (which is still high at 15.5% on D_val, compared to 15.0% on t01). Actually, the prompt says "The stop rule is not met; 3 rounds are left. The best model on D_val so far: t01."
+    *   Wait, t02 has AP 56.7 on D_val. t01 had 53.5. So t02 is better on AP. But FA is 15.5% vs 15.0%. So t01 is still the best model on D_val (fewer false alarms).
+    *   I need to keep improving. The current best is t01.
+    *   The failures on D_dev for t02 show false alarms on: red panda, other, skunk, raccoon.
+    *   I need to generate images that teach the model *not* to confuse these animals with bears/pandas. This means generating "hard negative" examples or just more examples of these animals labeled correctly as "other" (or their specific species) so the model learns the distinction.
+    *   The task is to improve a bear/panda detector.
+    *   Strategy:
+        1.  **Reduce False Alarms:** The model is confusing Red Panda, Skunk, Raccoon with Bear/Panda. I should generate images of these animals (Red Panda, Skunk, Raccoon) and label them as "other". The prompt instructions say: "any other subject (a look-alike animal, an object): images with no box, free mode. `scenes` are required... `animals` names what each caption shows".
+        2.  **Improve AP:** The model is missing some bears and pandas.
+            *   Missed: bear (large) 13/50, bear (medium) 1/3, panda (medium) 5/15, panda (large) 7/38.
+            *   "bear (large)" seems to be the hardest class to detect (13/50 missed).
+            *   "bear, medium" is also tricky (1/3 missed, but small count).
+            *   "panda, large" is 7/38 missed (18%).
+            *   I should generate more images of "bear" (specifically brown bears, large size) and "panda" (giant pandas, large size) to help the model learn the features better.
+            *   The prompt says "bear" or "panda" for images with a box.
+    *   So I should generate two sets:
+        1.  `other`: Images of Red Panda, Skunk, Raccoon. This is crucial to stop the false alarms.
+        2.  `bear`: Images of bears (large) to help with AP.
+        3.  `panda`: Images of pandas (large) to help with AP.
+
+    *   Wait, I need to check the constraints. "at most 30 images for it, in one or more sets". "Every training uses the start set plus every image set you have kept so far".
+    *   I have used 60 images so far (10+5+10+5 other/bear/panda sets). Wait, Round 1: 30 images. Round 2: 20 images. Total 50. I have 100 images left (150 total budget).
+    *   I need to fix the caption issue from the previous round. "caption 2: the caption does not name its animal 'skunk': 'A red panda in the zoo'".
+    *   So in this round, I must ensure every caption in the `other` set explicitly names the animal.
+    *   Also, I need to address the false alarms.
+    *   Let's plan the sets.
+    *   Set 1: `other`. Subject: `other`. Mode: `free`.
+        *   I need to generate images of Red Panda, Skunk, Raccoon.
+        *   Why? Because the false alarms are on these animals.
+        *   Captions must name the animal.
+        *   Example: "A raccoon sleeping on a log", "A skunk walking in the grass", "A red panda climbing a tree".
+        *   I should generate enough images to cover the false alarms. There are 3 red panda, 2 skunk, 1 raccoon, 2 other in the top 8. Maybe generate 10-15 images of these animals.
+    *   Set 2: `bear`. Subject: `bear`. Mode: `free`.
+        *   Focus on "bear (large)". The failures show "bear (large)" is heavily missed (13/50).
+        *   Captions should describe bears clearly.
+    *   Set 3: `panda`. Subject: `panda`. Mode: `free`.
+        *   Focus on "panda (large)". Failures show "panda (large)" missed 7/38.
+        *   Captions should describe pandas clearly.
+
+    *   Wait, looking at the D_dev failures for t02:
+        *   False alarms: red panda (3), skunk (2), raccoon (1), other (2).
+        *   Missed: bear (large) (13), panda (large) (7).
+    *   The false alarms are the priority because t01 had 15.0% and t02 had 15.5%. I need to reduce false alarms to beat t01.
+    *   The missed rate is also important (22.6% vs 24.5% on D_dev for t01 vs t02). Actually t02 missed 22.6% (24/106), t01 missed 24.5% (26/106). So t02 is also better on missed.
+    *   So t02 is better on AP (56.7 vs 53.5) and missed (22.6% vs 24.5%), but worse on False Alarms (15.5% vs 15.0%).
+    *   However, the "stop rule" says: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round. One weak round does not end the run".
+    *   Wait, the comparison is against the *best model so far*. The best model so far is t01.
+    *   t02 vs t01: AP +3.2, FA +0.5.
+    *   This is a weak round (didn't cut FA by 3 points).
+    *   So I need to generate images that might fix the FA issue on D_val.
+    *   The D_val false alarms are 15.5%. t01 was 15.0%.
+    *   I need to lower the FA rate.
+    *   The specific false alarms on D_dev for t02 are: red panda, other, skunk, raccoon.
+    *   This suggests the model is very confused by these animals.
+    *   I should generate a dedicated `other` set with many images of these specific animals (Red Panda, Skunk, Raccoon) to teach the model "these are not bears or pandas".
+    *   I should also generate `bear` and `panda` sets to maintain the AP gain.
+
+    *   Let's refine the `other` set.
+        *   Animals: ["red panda", "skunk", "raccoon", "animal"] -> No, "animal" is refused. "other" is the subject.
+        *   I need to use specific animal names in the captions.
+        *   Animals list: ["red panda", "skunk", "raccoon"].
+        *   Mode: "free".
+        *   Scenes: I need to write 10 captions (or fewer, but let's aim for 10 to be safe and varied).
+        *   Captions must look like: "A red panda in the zoo", "A skunk walking on grass", "A raccoon in a tree".
+    *   Let's refine the `bear` set.
+        *   Subject: "bear".
+        *   Mode: "free".
+        *   Focus on large bears.
+        *   Animals: ["bear"]. (Leave out for bear/panda).
+        *   Scenes: "A large brown bear swimming in a river", "A large brown bear eating honey", "A large brown bear walking in the snow".
+    *   Let's refine the `panda` set.
+        *   Subject: "panda".
+        *   Mode: "free".
+        *   Focus on large pandas.
+        *   Animals: ["panda"].
+        *   Scenes: "A giant panda eating bamboo in the forest", "A giant panda sleeping on a rock", "A giant panda climbing a tree".
+
+    *   Wait, I need to check the "animals" field for non-bear/panda subjects.
+    *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   So for `other`, I need `animals`.
+    *   For `bear` and `panda`, I leave `animals` out.
+
+    *   Wait, the previous error was: "caption 2: the caption does not name its animal 'skunk': 'A red panda in the zoo'".
+    *   This implies that in the previous round, I generated an `other` set where the caption said "red panda" but the animal was `skunk`. This is confusing.
+    *   So in this round, I must make sure the caption matches the animal in the `animals` list.
+    *   I will generate 10 images for `other`.
+    *   I will generate 10 images for `bear`.
+    *   I will generate 10 images for `panda`.
+    *   Total 30 images.
+
+    *   Let's draft the JSON.
+
+    *   Set 1: `other`.
+        *   n: 10.
+        *   mode: "free".
+        *   animals: ["red panda", "skunk", "raccoon", "dog", "cat", "bear"] -> No, "bear" is a class. "other" images should not contain bears or pandas. But the instruction says "Leave it out for bear and panda". This implies for `bear` and `panda` subjects, I don't list animals. For `other` subject, I DO list animals.
+        *   Wait, the instruction says: "Leave it out for bear and panda." This refers to the `animals` key in the set object.
+        *   So for `subject: "other"`, I MUST include `animals`.
+        *   For `subject: "bear"`, I LEAVE OUT `animals`.
+        *   For `subject: "panda"`, I LEAVE OUT `animals`.
+        *   The `animals` list for `other` should contain the names of the animals shown in the captions.
+        *   I will use: ["red panda", "skunk", "raccoon", "dog", "cat", "otter", "beaver", "coyote", "fox", "wolf"]. Just a mix of animals that look like bears/pandas or just general animals.
+        *   Actually, to reduce false alarms, I should focus on the specific animals causing false alarms: red panda, skunk, raccoon.
+        *   Let's use: ["red panda", "skunk", "raccoon"].
+        *   Scenes:
+            1. "A red panda climbing a tree."
+            2. "A skunk walking on the grass."
+            3. "A raccoon eating from a trash can."
+            4. "A red panda sleeping in a cave."
+            5. "A skunk spraying its spray."
+            6. "A raccoon climbing a fence."
+            7. "A red panda looking at the camera."
+            8. "A skunk digging in the dirt."
+            9. "A raccoon playing with a ball."
+            10. "A red panda eating a leaf."
+
+    *   Set 2: `bear`.
+        *   n: 10.
+        *   mode: "free".
+        *   animals: (leave out).
+        *   scenes:
+            1. "A large brown bear swimming in the water."
+            2. "A large brown bear walking in the snow."
+            3. "A large brown bear eating a fish."
+            4. "A large brown bear sleeping on a log."
+            5. "A large brown bear playing with a ball."
+            6. "A large brown bear looking at the camera."
+            7. "A large brown bear climbing a rock."
+            8. "A large brown bear running in the forest."
+            9. "A large brown bear digging for honey."
+            10. "A large brown bear resting in the shade."
+
+    *   Set 3: `panda`.
+        *   n: 10.
+        *   mode: "free".
+        *   animals: (leave out).
+        *   scenes:
+            1. "A giant panda eating bamboo in the forest."
+            2. "A giant panda sleeping on a rock."
+            3. "A giant panda climbing a tree."
+            4. "A giant panda looking at the camera."
+            5. "A giant panda playing with a toy."
+            6. "A giant panda walking on grass."
+            7. "A giant panda resting near water."
+            8. "A giant panda eating a leaf."
+            9. "A giant panda climbing a rock."
+            10. "A giant panda looking away."
+
+    *   Wait, I need to check the "animals" constraint again.
+    *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   "each caption must name its animal".
+    *   So for `other` set, `animals` should be a list of 10 animals (one per caption).
+    *   For `bear` and `panda` sets, `animals` should be missing (or empty? "Leave it out" implies key not present).
+    *   The previous error was: "caption 2: the caption does not name its animal 'skunk': 'A red panda in the zoo'".
+    *   This means in the previous round, I had an `other` set with 10 images.
+    *   The `animals` list was probably `["red panda", "skunk", "raccoon", ...]`.
+    *   But caption 2 was "A red panda in the zoo" which corresponds to index 2 in the `animals` list.
+    *   If `animals` list had "skunk" at index 2, but caption said "red panda", that's the error.
+    *   So I must ensure caption index `i` contains the animal name `animals[i]`.
+
+    *   Plan for `other` set (10 images):
+        *   animals: ["red panda", "skunk", "raccoon", "dog", "cat", "wolf", "fox", "coyote", "otter", "beaver"]
+        *   scenes: ["A red panda climbing a tree.", "A skunk walking on the grass.", "A raccoon eating from a trash can.", "A dog sleeping on a bed.", "A cat sitting on a mat.", "A wolf howling at the moon.", "A fox running in the woods.", "A coyote looking at the camera.", "An otter swimming in the water.", "A beaver building a dam."]
+        *   Wait, "An otter" -> "otter". "A beaver" -> "beaver".
+        *   The instruction says: "each caption must name its animal".
+        *   So "A red panda...", "A skunk...", "A raccoon...", "A dog...", etc.
+
+    *   Wait, I need to check the `subject` constraint.
+    *   "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+    *   For `other`, images have no box.
+    *   For `bear` and `panda`, images have a box.
+    *   Mode: "free" for `other`? Yes, "any other subject... free mode".
+    *   Mode: "free" or "layout" for `bear` and `panda`.
+    *   I'll use "free" for all to save time, or "layout" if needed. The prompt says "free" is Z-Image-Turbo (~25s), "layout" is FLUX 3 Klein (~45s). I have 100 images left (150 total - 50 used). I have 30 images budget for this round.
+    *   10 * 25s = 250s. 3 * 45s = 135s. Total 100s.
+    *   Wait, the prompt says "at most 30 images for it, in one or more sets".
+    *   It doesn't restrict total time for the round, but "Budget: 5 rounds, 30 generated images and one training each".
+    *   So I can generate 30 images.
+    *   I will generate 10 `other`, 10 `bear`, 10 `panda`.
+
+    *   Wait, I need to check the `animals` field again.
+    *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   So for `subject: "other"`, I must include `animals`.
+    *   For `subject: "bear"`, I must NOT include `animals`.
+    *   For `subject: "panda"`, I must NOT include `animals`.
+
+    *   Let's check the previous error again.
+    *   "You call no tools: you only write this round's sets."
+    *   "Answer with JSON only, no other text."
+    *   "Your last answer was not usable: set 1 (other), caption 2: the caption does not name its animal 'skunk': 'A red panda in the zoo'. Fix only that: every set needs its scenes (full-sentence captions); "animals" is one name for all captions or one per caption, as many as the captions; and each caption must contain its animal's name word for word."
+
+    *   So I need to be very careful with the `other` set captions and `animals` list.
+    *   If I set `animals`: ["red panda", "skunk", "raccoon", "dog", "cat", "wolf", "fox", "coyote", "otter", "beaver"] (10 items).
+    *   Then I need 10 scenes.
+    *   Scene 1 must contain "red panda".
+    *   Scene 2 must contain "skunk".
+    *   Scene 3 must contain "raccoon".
+    *   Scene 4 must contain "dog".
+    *   Scene 5 must contain "cat".
+    *   Scene 6 must contain "wolf".
+    *   Scene 7 must contain "fox".
+    *   Scene 8 must contain "coyote".
+    *   Scene 9 must contain "otter".
+    *   Scene 10 must contain "beaver".
+
+    *   I will write the JSON now.
+
+```json
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda", "skunk", "raccoon", "dog", "cat", "wolf", "fox", "coyote", "otter", "beaver"],
+      "scenes": [
+        "A red panda climbing a tree in the zoo.",
+        "A skunk walking on the grass in the wild.",
+        "A raccoon eating from a trash can at night.",
+        "A dog sleeping on a wooden bench in the park.",
+        "A cat sleeping on a rock in the sun.",
+        "A wolf howling at the moon in the forest.",
+        "A fox running through the bushes in the woods.",
+        "A coyote looking at the camera in the night.",
+        "An otter swimming in the water in the river.",
+        "A beaver building a dam in the stream."
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "free"
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "free"
+    }
+  ],
+  "reason": "The current model has high false alarms on red panda, skunk, and raccoon, and misses large bears and pandas. This round generates negative examples (other) of these look-alike animals to reduce false alarms, and positive examples of large bears and pandas to improve detection recall."
+}
+```
+Wait, I need to check the `animals` field for `bear` and `panda` sets.
+"Leave it out for bear and panda."
+So I should not include the `animals` key for those sets.
+
+Also, I need to check the `scenes` for `bear` and `panda` sets.
+"Required for subjects other than bear and panda".
+So for `bear` and `panda` sets, I can leave `scenes` out?
+"scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda, and each caption must name its animal."
+Yes, for `bear` and `panda`, `scenes` are not required. I can omit them.
+
+So the JSON structure:
+Set 1 (other): has `animals`, has `scenes`.
+Set 2 (bear): no `animals`, no `scenes`.
+Set 3 (panda): no `animals`, no `scenes`.
+
+Wait, the instruction says "scenes: one caption per image... Required for subjects other than bear and panda".
+So for `bear` and `panda`, `scenes` is not required.
+For `other`, `scenes` is required.
+
+Let's double check the `animals` list for `other`.
+"animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+So for `other`, `animals` is required.
+
+Okay, I will construct the JSON carefully.
+
+Set 1:
+subject: "other"
+n: 10
+mode: "free"
+animals: ["red panda", "skunk", "raccoon", "dog", "cat", "wolf", "fox", "coyote", "otter", "beaver"]
+scenes: ["A red panda climbing a tree.", "A skunk walking on the grass.", "A raccoon eating from a trash can.", "A dog sleeping on a bench.", "A cat sleeping on a rock.", "A wolf howling at the moon.", "A fox running through the bushes.", "A coyote looking at the camera.", "An otter swimming in the water.", "A beaver building a dam."]
+
+Set 2:
+subject: "bear"
+n: 10
+mode: "free"
+
+Set 3:
+subject: "panda"
+n: 10
+mode: "free"
+
+Total 30 images.
+
+Reason:
+"The current model confuses red panda, skunk, and raccoon with bears/pandas, causing false alarms. This round adds negative examples of these animals (and others) to teach the model to distinguish them, while also adding more large bear and panda images to improve detection."
+
+One detail: "each caption must name its animal".
+My scenes for `other` set:
+1. "A red panda..." (animal: red panda) - OK.
+2. "A skunk..." (animal: skunk) - OK.
+3. "A raccoon..." (animal: raccoon) - OK.
+4. "A dog..." (animal: dog) - OK.
+5. "A cat..." (animal: cat) - OK.
+6. "A wolf..." (animal: wolf) - OK.
+7. "A fox..." (animal: fox) - OK.
+8. "A coyote..." (animal: coyote) - OK.
+9. "An otter..." (animal: otter) - OK.
+10. "A beaver..." (animal: beaver) - OK.
+
+The previous error was: "caption 2: the caption does not name its animal 'skunk': 'A red panda in the zoo'".
+So in the previous round, I must have had an `animals` list that didn't match the scene.
+In my current plan, I am matching them index by index.
+If I use `animals` list of 10 items, I need 10 scenes.
+The `generate_images` tool will cycle the `animals` list if `n` is larger than the list length?
+"cycled if there are fewer than n".
+So if I provide 10 animals and n=10, it will match 1-to-1.
+If I provide 5 animals and n=10, it will cycle.
+So I should provide exactly 10 animals for 10 scenes to ensure each caption matches the animal at that index.
+
+Wait, "animals: ... (one per caption, or one for all)".
+So I can have a list of 10 animals.
+And 10 scenes.
+The tool will match them.
+
+One more thing: "each caption must name its animal's name word for word".
+My scenes:
+"A red panda..." -> "red panda" is the animal.
+"A skunk..." -> "skunk" is the animal.
+"A raccoon..." -> "raccoon" is the animal.
+...
+This looks correct.
+
+I will write the JSON now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": [
+        "red panda",
+        "skunk",
+        "raccoon",
+        "dog",
+        "cat",
+        "wolf",
+        "fox",
+        "coyote",
+        "otter",
+        "beaver"
+      ],
+      "scenes": [
+        "A red panda climbing a tree in the zoo.",
+        "A skunk walking on the grass in the wild.",
+        "A raccoon eating from a trash can at night.",
+        "A dog sleeping on a wooden bench in the park.",
+        "A cat sleeping on a rock in the sun.",
+        "A wolf howling at the moon in the forest.",
+        "A fox running through the bushes in the woods.",
+        "A coyote looking at the camera in the night.",
+        "An otter swimming in the water in the river.",
+        "A beaver building a dam in the stream."
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "free"
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "free"
+    }
+  ],
+  "reason": "The current model has high false alarms on red panda, skunk, and raccoon, and misses large bears and pandas. This round generates negative examples of these look-alike animals to reduce false alarms, and positive examples of large bears and pandas to improve detection recall."
+}

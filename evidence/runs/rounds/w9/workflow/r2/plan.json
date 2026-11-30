@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda on a log",
+    "A skunk in the grass",
+    "A raccoon in a tree",
+    "A teddy bear in a basket",
+    "A lemur sitting on a rock",
+    "A red panda eating bamboo",
+    "A skunk spraying",
+    "A raccoon fishing",
+    "A teddy bear on a bed",
+    "A lemur in a tree"
+   ],
+   "animals": [
+    "red panda",
+    "skunk",
+    "raccoon",
+    "teddy bear",
+    "lemur",
+    "red panda",
+    "skunk",
+    "raccoon",
+    "teddy bear",
+    "lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in the forest",
+    "A large polar bear in the snow",
+    "A large black bear in a cave",
+    "A large bear swimming",
+    "A large bear eating fish",
+    "A large bear in the zoo",
+    "A large bear on a rock",
+    "A large bear sleeping",
+    "A large bear in the water",
+    "A large bear climbing a tree"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A medium giant panda eating bamboo",
+    "A medium giant panda playing in water",
+    "A medium giant panda climbing a tree",
+    "A medium giant panda sleeping",
+    "A medium giant panda in the zoo",
+    "A medium giant panda in the snow",
+    "A medium giant panda in the grass",
+    "A medium giant panda on a rock",
+    "A medium giant panda in the water",
+    "A medium giant panda in the cave"
+   ]
+  }
+ ],
+ "reason": "Generate 10 'other' images (red panda, skunk, raccoon, teddy bear, lemur) to reduce false alarms on D_dev, and 10 'bear' and 10 'panda' images (large bears, medium pandas) to reduce missed detections on D_dev, targeting the top error sources."
+}

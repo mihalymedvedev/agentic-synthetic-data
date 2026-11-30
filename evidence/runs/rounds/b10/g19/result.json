@@ -1,0 +1,18 @@
+{
+ "n_generated": 1,
+ "n_kept": 0,
+ "dropped": {
+  "OWLv2 does not find the wolverine": 1
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/b10/g19/raw/g19_000.png",
+   "OWLv2 does not find the wolverine"
+  ]
+ ],
+ "kept_list": "runs/rounds/b10/g19/kept.txt",
+ "check": "v2",
+ "gen_minutes": 0.32783333333333337,
+ "state": "finished",
+ "minutes": 0.41760684649149576
+}

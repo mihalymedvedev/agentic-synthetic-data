@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from agentic_synth.boxes import Box
-from agentic_synth.config import load_registry
+from agentic_synth.config import hub_pin, load_registry
 
 _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL)
 _JSON_RE = re.compile(r"(\[.*\]|\{.*\})", re.DOTALL)
@@ -63,7 +63,7 @@ class Vlm:
         from mlx_vlm import load
 
         self.repo = repo or load_registry()["vlm"]["judge"]["hf_repo"]
-        self.model, self.processor = load(self.repo)
+        self.model, self.processor = load(self.repo, **hub_pin(self.repo))
         self._yes_no: tuple[list[int], list[int]] | None = None
 
     def ask(self, image: str | Path, question: str, max_tokens: int = 200) -> str:
@@ -72,9 +72,14 @@ class Vlm:
 
         prompt = apply_chat_template(self.processor, self.model.config, question, num_images=1)
         out = generate(
-            self.model, self.processor, prompt, image=[str(image)],
-            max_tokens=max_tokens, temperature=0.0, verbose=False,
-        )  # fmt: skip
+            self.model,
+            self.processor,
+            prompt,
+            image=[str(image)],
+            max_tokens=max_tokens,
+            temperature=0.0,
+            verbose=False,
+        )
         return strip_thinking(getattr(out, "text", out))
 
     def p_yes(self, image: str | Path, question: str) -> float:

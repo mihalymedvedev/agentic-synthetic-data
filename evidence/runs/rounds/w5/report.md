@@ -1,0 +1,1 @@
+Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 5 rounds. Submitted t03: round 3: the fewest D_val false alarms (11.5%) among the rounds within 1 AP of start0 on D_val (AP 55.4). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far.

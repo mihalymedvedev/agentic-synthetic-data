@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 3,
+   "job": "g25",
+   "kept": 3
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "job": "g26",
+   "kept": 3
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "job": "g27",
+   "kept": 3
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "job": "g28",
+   "kept": 3
+  },
+  {
+   "subject": "red panda",
+   "n": 3,
+   "job": "g29",
+   "kept": 3
+  },
+  {
+   "subject": "stuffed animals",
+   "n": 3,
+   "job": "g30",
+   "kept": 3
+  },
+  {
+   "subject": "wolverine",
+   "n": 3,
+   "job": "g31",
+   "kept": 3
+  },
+  {
+   "subject": "raccoon",
+   "n": 3,
+   "job": "g32",
+   "kept": 3
+  },
+  {
+   "subject": "skunk",
+   "n": 3,
+   "job": "g33",
+   "kept": 3
+  }
+ ],
+ "train": "t05"
+}

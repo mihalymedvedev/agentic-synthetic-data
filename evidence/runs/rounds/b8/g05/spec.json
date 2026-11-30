@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795954302.076801,
+ "subject": "skunk",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A skunk is standing in the grass with its black and white stripe.",
+  "A skunk is walking on a dirt path near rocks.",
+  "A skunk is lying down on the ground, facing the camera.",
+  "A skunk is climbing on a tree trunk.",
+  "A skunk is in a backyard near a fence."
+ ],
+ "animals": [
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 3104
+}

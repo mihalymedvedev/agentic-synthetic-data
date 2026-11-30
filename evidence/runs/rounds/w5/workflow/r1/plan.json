@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda sleeping on a log",
+    "A red panda climbing a tree",
+    "A red panda eating bamboo",
+    "A red panda walking in the grass",
+    "A red panda looking at the camera",
+    "A red panda in a zoo enclosure",
+    "A red panda sleeping in a cave",
+    "A red panda playing with a ball",
+    "A red panda in the rain",
+    "A red panda in the sun"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A large brown bear walking in the woods",
+    "A polar bear swimming in the water",
+    "A black bear sitting on a rock",
+    "A brown bear looking at the camera",
+    "A bear hiding in the bushes",
+    "A bear eating honey",
+    "A bear in a cave",
+    "A bear in the snow",
+    "A bear in the forest",
+    "A bear looking up"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A medium-sized panda climbing a tree",
+    "A panda eating bamboo",
+    "A panda sitting on a bench",
+    "A panda walking in the grass",
+    "A panda looking at the camera",
+    "A panda in a zoo enclosure",
+    "A panda sleeping",
+    "A panda playing with a ball",
+    "A panda in the rain",
+    "A panda in the sun"
+   ]
+  }
+ ],
+ "reason": "To reduce false alarms on red pandas, raccoons, and skunks by generating negative samples labeled as 'other', and to improve detection of large bears and medium pandas by generating positive samples with varied scenes."
+}

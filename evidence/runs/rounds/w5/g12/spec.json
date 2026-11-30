@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w5",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795892806.792713,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A cow in a green field",
+  "A dog playing in the park",
+  "A cat sitting on a fence",
+  "A squirrel in a tree",
+  "A monkey on a branch",
+  "A bird in a tree",
+  "A rabbit in the grass",
+  "A deer in the forest",
+  "A horse in the pasture",
+  "A turtle on the ground"
+ ],
+ "animals": [
+  "cow",
+  "dog",
+  "cat",
+  "squirrel",
+  "monkey",
+  "bird",
+  "rabbit",
+  "deer",
+  "horse",
+  "turtle"
+ ],
+ "note": "workflow round 4",
+ "seed": 3011
+}

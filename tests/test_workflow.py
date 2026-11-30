@@ -1,12 +1,13 @@
 import asyncio
 import json
 import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from agentic_synth.improve import jobs, workflow
+from agentic_synth.improve import check, jobs, workflow
 from agentic_synth.improve.workflow import ROUND_IMAGES, parse_plan
 
 
@@ -15,23 +16,40 @@ def _answer(sets, reason="look-alikes first"):
 
 
 def test_plan_kept_as_generate_images_takes_it():
-    plan = parse_plan(_answer([
-        {"subject": "Red panda", "n": 10, "mode": "layout",
-         "scenes": ["A red panda on a branch", "A red panda in the snow"]},
-        {"subject": "bear", "n": 5, "mode": "layout", "animals": ["bear"]},
-    ]))  # fmt: skip
+    plan = parse_plan(
+        _answer(
+            [
+                {
+                    "subject": "Red panda",
+                    "n": 10,
+                    "mode": "layout",
+                    "scenes": ["A red panda on a branch", "A red panda in the snow"],
+                },
+                {"subject": "bear", "n": 5, "mode": "layout", "animals": ["bear"]},
+            ]
+        )
+    )
     red, bear = plan["sets"]
-    assert red == {"subject": "red panda", "n": 10, "mode": "free", "animals": ["red panda"],
-                   "scenes": ["A red panda on a branch", "A red panda in the snow"]}  # fmt: skip
+    assert red == {
+        "subject": "red panda",
+        "n": 10,
+        "mode": "free",
+        "animals": ["red panda"],
+        "scenes": ["A red panda on a branch", "A red panda in the snow"],
+    }
     assert bear == {"subject": "bear", "n": 5, "mode": "layout", "scenes": []}
     assert plan["reason"] == "look-alikes first"
 
 
 def test_plan_over_the_round_budget_is_scaled_down():
-    plan = parse_plan(_answer([
-        {"subject": "panda", "n": 30},
-        {"subject": "raccoon", "n": 30, "scenes": ["A raccoon on a fence"]},
-    ]))  # fmt: skip
+    plan = parse_plan(
+        _answer(
+            [
+                {"subject": "panda", "n": 30},
+                {"subject": "raccoon", "n": 30, "scenes": ["A raccoon on a fence"]},
+            ]
+        )
+    )
     ns = [s["n"] for s in plan["sets"]]
     assert sum(ns) == ROUND_IMAGES and min(ns) >= 1
 
@@ -43,7 +61,7 @@ def test_plan_over_the_round_budget_is_scaled_down():
         ([{"subject": "other", "n": 3, "animals": ["red panda"], "scenes": ["A forest"]}],
          "does not name"),
         ([{"subject": "other", "n": 3, "animals": ["skunk", "raccoon"],
-           "scenes": ["A skunk", "A raccoon", "A skunk again"]}], "one per caption"),
+           "scenes": ["A skunk", "A raccoon", "A rock in a field"]}], "one per caption"),
         ([], "no usable set"),
         # a set that generate_images would refuse goes back; once it was left out without a word
         ([{"subject": "bear", "n": 10}, {"subject": "panda", "n": 0}], r"set 2 \(panda\): n must"),
@@ -95,8 +113,10 @@ def test_a_count_that_is_no_number_is_refused_with_the_reason(n):
     ],
 )
 def test_submit_rule(rounds, pick):
-    hist = [{"round": k, "model": f"t{k:02d}", "val": {"mean": ap, "fa": fa}}
-            for k, (ap, fa) in enumerate(rounds, 1)]  # fmt: skip
+    hist = [
+        {"round": k, "model": f"t{k:02d}", "val": {"mean": ap, "fa": fa}}
+        for k, (ap, fa) in enumerate(rounds, 1)
+    ]
     got = workflow.pick_round(hist, {"mean": 52.3, "fa": 22.5})
     assert (got and got["round"]) == pick
 
@@ -171,29 +191,61 @@ def test_a_refused_or_failed_set_is_on_record_and_in_the_next_prompt(tmp_path, m
     monkeypatch.setattr(workflow, "ROOT", tmp_path)
     _job(tmp_path, "w1", "g01", {"kind": "generate"}, {"state": "finished", "n_kept": 4})
     _job(tmp_path, "w1", "g02", {"kind": "generate"}, {"state": "failed", "error": "no memory"})
-    sets = [{"subject": "raccoon", "n": 5, "job": "g01"},
-            {"subject": "skunk", "n": 5, "job": "g02"},  # once: KeyError 'n_kept' after a restart
-            {"subject": "bear", "n": 9, "job": None,
-             "refused": "9 images do not fit into this round"}]  # fmt: skip
+    sets = [
+        {"subject": "raccoon", "n": 5, "job": "g01"},
+        {"subject": "skunk", "n": 5, "job": "g02"},  # once: KeyError 'n_kept' after a restart
+        {"subject": "bear", "n": 9, "job": None, "refused": "9 images do not fit into this round"},
+    ]
     for s in sets:
         workflow.note_kept("w1", s)
     assert [s["kept"] for s in sets] == [4, 0, 0]
     assert sets[1]["failed"] == "no memory" and "failed" not in sets[0] and "failed" not in sets[2]
     text = workflow.history_text([{"round": 1, "sets": sets, "model": "t01", "report": "R."}])
-    assert text == ("Round 1: sets raccoon 5 (kept 4), skunk 5 (its generation failed: kept 0), "
-                    "bear 9 (refused by the server: 9 images do not fit into this round); model "
-                    "t01.\nR.")  # fmt: skip
+    assert text == (
+        "Round 1: sets raccoon 5 (kept 4), skunk 5 (its generation failed: kept 0), "
+        "bear 9 (refused by the server: 9 images do not fit into this round); model "
+        "t01.\nR."
+    )
 
 
 EVIDENCE = Path(__file__).parents[1] / "evidence" / "runs" / "rounds"
+
+
+def _answers_that_give(rd: Path, plan: dict, blind: bool) -> int:
+    """How many of a round's stored answers the plan check turns into the round's plan, for the
+    later workflow runs (reports/blind.md): exactly one has to. Their sent-back answers are not
+    checked as w1-w4's are, for two reasons. The check's way with an answer it would refuse was
+    extended while these runs ran (it matches a set's animals to its captions, and asks the
+    planner which words of a caption name the animal; namer.jsonl has what it said), so an
+    answer that was sent back may pass now. And a round that was started again has both
+    starts' answers on file, the later start's over the earlier one's of the same number: the
+    plan is then not the last file's."""
+    said = {}
+    if (rd / "namer.jsonl").exists():
+        for line in (rd / "namer.jsonl").read_text().splitlines():
+            x = json.loads(line)
+            said[(x["caption"], tuple(x["animals"]))] = x["said"]
+    example = check.BLIND_EXAMPLE if blind else check.EXAMPLE
+    n = 0
+    for f in sorted(rd.glob("planner_raw_*.txt")):
+        answer = f.read_text().split("</think>")[-1]
+        try:  # KeyError: a question the planner was not asked in the run, so not its plan
+            got = parse_plan(answer, example, blind, lambda c, a: said[(c, tuple(a))])
+        except (ValueError, TypeError, KeyError):
+            continue
+        n += got == plan
+    return n
 
 
 @pytest.mark.skipif(not EVIDENCE.is_dir(), reason="no evidence/ folder")
 def test_the_stored_runs_decisions_come_out_again():
     """The plan check, the stop rule and the submit rule on the records in evidence/: the same
     plans, stops and submissions as in the runs. JSON only; no model is read."""
+    from agentic_synth.config import run_registry
     from agentic_synth.improve.server import round_verdict, trainings
 
+    reg = run_registry()
+    later = {r.arm: r for r in (*reg.unlisted, *reg.blind)}  # reports/blind.md's runs
     plans = reports = 0
     for run_dir in sorted(p for p in EVIDENCE.iterdir() if (p / "calls.jsonl").exists()):
         a = jobs.Arm(run_dir.name, EVIDENCE)
@@ -209,12 +261,17 @@ def test_the_stored_runs_decisions_come_out_again():
         if not (run_dir / "workflow").is_dir():
             continue
         for rd in sorted((run_dir / "workflow").glob("r[0-9]*")):
+            plan = json.loads((rd / "plan.json").read_text())
+            if run_dir.name in later:
+                assert _answers_that_give(rd, plan, later[run_dir.name].blind) == 1, rd
+                plans += 1
+                continue
             *sent_back, accepted = sorted(rd.glob("planner_raw_*.txt"))
             for f in sent_back:
                 with pytest.raises((ValueError, TypeError)):
                     parse_plan(f.read_text().split("</think>")[-1])
             got = parse_plan(accepted.read_text().split("</think>")[-1])
-            assert got == json.loads((rd / "plan.json").read_text()), rd
+            assert got == plan, rd
             plans += 1
         rounds = json.loads((run_dir / "workflow" / "rounds.json").read_text())
         for h in rounds:
@@ -256,47 +313,73 @@ else:
 """
 
 
-@pytest.fixture
-def loop(tmp_path, monkeypatch):
-    """workflow.run(arm) on a jobs folder in tmp_path: returns (run, root, plans). `plans` are
-    the planner's answers, one per round, as the plan check would store them."""
+def _loop(tmp_path, monkeypatch, arm="w99"):
+    """workflow.run(arm) on a jobs folder in tmp_path: (run, root, plans, cmds). `plans` are the
+    planner's answers, one per round, as the plan check would store them; `cmds` the commands
+    of the subprocesses the loop started, where the runs load Qwen3.5-9B."""
     import sys
 
     import mcp
     import mcp.client.stdio
     from PIL import Image
 
-    from agentic_synth.improve import analysis
+    from agentic_synth.improve import analysis, server
     from agentic_synth.improve.server import build_server
 
+    monkeypatch.setitem(server.SEED_BASE, arm, 900)  # arm is no run of configs/runs.toml
     root = tmp_path / "rounds"
     img = tmp_path / "photo.png"
     Image.new("RGB", (64, 48), (120, 90, 60)).save(img)
-    preds = [{"image": str(img), "gt": [], "dets": [[0, 0.8, [0.1, 0.1, 0.5, 0.5]]]},
-             {"image": str(img), "gt": [[1, [0.0, 0.0, 0.5, 0.5]]], "dets": []}]  # fmt: skip
+    preds = [
+        {"image": str(img), "gt": [], "dets": [[0, 0.8, [0.1, 0.1, 0.5, 0.5]]]},
+        {"image": str(img), "gt": [[1, [0.0, 0.0, 0.5, 0.5]]], "dets": []},
+    ]
     monkeypatch.setattr(analysis, "kinds", lambda split: {str(img): "red panda"})
-    dev = analysis.summary(preds, {str(img): "red panda"}) | {"bear": 50.0, "panda": 60.0,
-                                                             "mean": 55.0}  # fmt: skip
+    dev = analysis.summary(preds, {str(img): "red panda"}) | {
+        "bear": 50.0,
+        "panda": 60.0,
+        "mean": 55.0,
+    }
     val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
     for ref in ("start0", "start1"):
-        d = _job(root, "reference", ref, {"kind": "train", "started": 0, "sets": [], "set_ids": [],
-                                          "train_seed": 0, "charged": False},
-                 {"state": "finished", "weights": "w.pt", "dev": dev, "val": val})  # fmt: skip
+        d = _job(
+            root,
+            "reference",
+            ref,
+            {
+                "kind": "train",
+                "started": 0,
+                "sets": [],
+                "set_ids": [],
+                "train_seed": 0,
+                "charged": False,
+            },
+            {"state": "finished", "weights": "w.pt", "dev": dev, "val": val},
+        )
         (d / "preds_dev.json").write_text(json.dumps(preds))
     (tmp_path / "worker.py").write_text(WORKER)
     worker = tmp_path / "python"  # what the server starts in place of the Python of a job
     worker.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{tmp_path / "worker.py"}" "$@"\n')
     worker.chmod(0o755)
     plans: list[list[dict]] = []
+    cmds: list[list[str]] = []
 
     def planner(cmd, **kw):  # in place of the subprocess that loads Qwen3.5-9B
+        cmds.append(cmd[3:])
         rd = Path(cmd[cmd.index("--dir") + 1])
+        if "look" in cmd:  # a blind run: the VLM's answer for each photo, here always the same
+            said = {"raw": "", "name": "Wolverine", "description": "A wolverine on snow."}
+            asked = json.loads((rd / "look.json").read_text())
+            looked = [{"case": c["case"], "image": c["image"]} | said for c in asked]
+            (rd / "looked.json").write_text(json.dumps(looked))
+            return
         (rd / "plan.json").write_text(json.dumps({"sets": plans.pop(0), "reason": "r"}))
 
     class Session:
         def __init__(self):
-            self.server = build_server(root=root, python=str(worker), arms=("w9",), rounds=5,
-                                       round_images=30)  # fmt: skip
+            self.server = build_server(
+                root=root, python=str(worker), arms=(arm,), rounds=5, round_images=30
+            )
 
         async def __aenter__(self):
             return self
@@ -309,7 +392,7 @@ def loop(tmp_path, monkeypatch):
 
         async def call_tool(self, name, args, read_timeout_seconds=None):
             if name == "wait":  # the server's own wait looks every 10 s: the job first
-                run = jobs.Arm("w9", root).job(args["job_id"])
+                run = jobs.Arm(arm, root).job(args["job_id"])
                 while jobs.result_of(run) is None:
                     await asyncio.sleep(0.005)
             try:
@@ -329,25 +412,60 @@ def loop(tmp_path, monkeypatch):
     monkeypatch.setattr(workflow.subprocess, "run", planner)
     monkeypatch.setattr(mcp.client.stdio, "stdio_client", lambda server: Stdio())
     monkeypatch.setattr(mcp, "ClientSession", lambda read, write: Session())
-    return (lambda: asyncio.run(workflow.run("w9"))), root, plans
+    return (lambda: asyncio.run(workflow.run(arm))), root, plans, cmds
+
+
+@pytest.fixture
+def loop(tmp_path, monkeypatch):
+    """The loop of the arm w99, an arm like w1-w4: (run, root, plans)."""
+    return _loop(tmp_path, monkeypatch)[:3]
+
+
+@pytest.fixture
+def blind_loop(tmp_path, monkeypatch):
+    """The loop of the arm b99, a blind-discovery arm like b1: (run, root, plans, cmds). Its one
+    false-alarm photo is a red panda by Open Images; the VLM calls it a wolverine."""
+    from agentic_synth.improve import server
+
+    monkeypatch.setattr(server, "BLIND_ARMS", {"b99"})
+    monkeypatch.setattr(workflow, "BLIND_ARMS", server.BLIND_ARMS)
+    return _loop(tmp_path, monkeypatch, "b99")
+
+
+@pytest.fixture
+def stop2_loop(tmp_path, monkeypatch):
+    """The loop of the arm w8, an arm like w5: stop rule v2 (stop = 2 in configs/runs.toml)."""
+    from agentic_synth.improve import server
+
+    monkeypatch.setattr(server, "STOP2_ARMS", {"w8"})
+    monkeypatch.setattr(workflow, "STOP2_ARMS", server.STOP2_ARMS)
+    return _loop(tmp_path, monkeypatch, "w8")[:3]
 
 
 def test_the_loop_goes_on_after_a_failed_set_and_trains_again_after_a_restart(loop):
     run, root, plans = loop
-    red = {"subject": "red panda", "n": 5, "mode": "free", "animals": ["red panda"],
-           "scenes": ["A red panda on a branch"]}  # fmt: skip
+    red = {
+        "subject": "red panda",
+        "n": 5,
+        "mode": "free",
+        "animals": ["red panda"],
+        "scenes": ["A red panda on a branch"],
+    }
     plans += [
-        [red, red | {"subject": "skunk", "animals": ["skunk"], "scenes": ["A skunk in grass"]},
-         {"subject": "bear", "n": 28, "mode": "free", "scenes": []}],  # 28 no longer fit
+        [
+            red,
+            red | {"subject": "skunk", "animals": ["skunk"], "scenes": ["A skunk in grass"]},
+            {"subject": "bear", "n": 28, "mode": "free", "scenes": []},
+        ],  # 28 no longer fit
         [{"subject": "panda", "n": 6, "mode": "layout", "scenes": []}],
-    ]  # fmt: skip
+    ]
     val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
     vals = [val | {"mean": 53.0, "fa": 20.0}, val | {"mean": 53.5, "fa": 19.0}]  # go on, then stop
     (root / "vals.json").write_text(json.dumps(vals))
     (root / "fail_next_training").touch()
     with pytest.raises(workflow.JobFailed, match="t01: t01 failed: the training was killed"):
         run()
-    d = root / "w9" / "workflow"
+    d = root / "w99" / "workflow"
     r1 = json.loads((d / "r1" / "jobs.json").read_text())
     assert [(s["job"], s["kept"]) for s in r1["sets"]] == [("g01", 4), ("g02", 0), (None, 0)]
     assert r1["sets"][2]["refused"].startswith("28 images do not fit into this round: 25 of 30")
@@ -359,17 +477,21 @@ def test_the_loop_goes_on_after_a_failed_set_and_trains_again_after_a_restart(lo
     assert r1["sets"][1]["failed"] == "the generator ran out of memory"
     assert (r1["train"], r1["failed_trainings"]) == ("t02", ["t01"])
     rounds = json.loads((d / "rounds.json").read_text())
-    assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [(1, "t02", False),
-                                                                    (2, "t03", True)]  # fmt: skip
+    assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [
+        (1, "t02", False),
+        (2, "t03", True),
+    ]
     prompt = (d / "r2" / "prompt.txt").read_text()
-    assert ("Round 1: sets red panda 5 (kept 4), skunk 5 (its generation failed: kept 0), bear 28 "
-            "(refused by the server: 28 images do not fit into this round: 25 of 30 are left. "
-            "Train to end the round.); model t02.") in prompt  # fmt: skip
+    assert (
+        "Round 1: sets red panda 5 (kept 4), skunk 5 (its generation failed: kept 0), bear 28 "
+        "(refused by the server: 28 images do not fit into this round: 25 of 30 are left. "
+        "Train to end the round.); model t02."
+    ) in prompt
     assert "**Round 1 on D_val** (start0 → t02)" in prompt  # the failed t01 was no round
-    final = json.loads((root / "w9" / "final.json").read_text())
+    final = json.loads((root / "w99" / "final.json").read_text())
     assert final["model"] == "t03" and final["set_ids"] == ["g01", "g03"]  # 19% is the fewest
     assert (final["images_used"], final["trainings_used"]) == (11, 2)
-    calls = [json.loads(x)["tool"] for x in (root / "w9" / "calls.jsonl").read_text().splitlines()]
+    calls = [json.loads(x)["tool"] for x in (root / "w99" / "calls.jsonl").read_text().splitlines()]
     assert calls.count("train") == 3 and calls.count("generate_images") == 4
     assert calls[-1] == "submit_final" and plans == []
 
@@ -402,7 +524,7 @@ def test_a_busy_gpu_is_waited_for_and_not_noted_as_a_refusal(loop, monkeypatch):
     plans += [[{"subject": "bear", "n": 5, "mode": "free", "scenes": []}]]
     val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
     (root / "vals.json").write_text(json.dumps([val | {"mean": 50.5, "fa": 29.0}]))  # then stop
-    jobs_json = root / "w9" / "workflow" / "r1" / "jobs.json"
+    jobs_json = root / "w99" / "workflow" / "r1" / "jobs.json"
     waits, noted = [], []
     sleep = asyncio.sleep
 
@@ -428,18 +550,305 @@ def test_a_busy_gpu_is_waited_for_and_not_noted_as_a_refusal(loop, monkeypatch):
     # nothing was on record while the set's call waited; while the training's did, the set
     # with its job, and no training
     assert noted[:2] == [False, False]
-    assert noted[2] == noted[3] == {"sets": [{"subject": "bear", "n": 5, "job": "g01"}],
-                                    "train": None}  # fmt: skip
+    assert (
+        noted[2] == noted[3] == {"sets": [{"subject": "bear", "n": 5, "job": "g01"}], "train": None}
+    )
     r1 = json.loads(jobs_json.read_text())
     assert r1 == {"sets": [{"subject": "bear", "n": 5, "job": "g01", "kept": 4}], "train": "t01"}
-    calls = [json.loads(x) for x in (root / "w9" / "calls.jsonl").read_text().splitlines()]
-    starts = [(c["tool"], c["error"], c["result"]) for c in calls
-              if c["tool"] in ("generate_images", "train")]  # fmt: skip
+    calls = [json.loads(x) for x in (root / "w99" / "calls.jsonl").read_text().splitlines()]
+    starts = [
+        (c["tool"], c["error"], c["result"])
+        for c in calls
+        if c["tool"] in ("generate_images", "train")
+    ]
     assert [(t, e) for t, e, _ in starts] == [("generate_images", True), ("generate_images", False),
                                               ("train", True), ("train", False)]  # fmt: skip
     assert starts[0][2] == "job final/q4_d1 is still running; one at a time"
     assert starts[2][2] == "job final/q4_d2 is still running; one at a time"
-    rounds = json.loads((root / "w9" / "workflow" / "rounds.json").read_text())
+    rounds = json.loads((root / "w99" / "workflow" / "rounds.json").read_text())
     assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [(1, "t01", True)]
-    final = json.loads((root / "w9" / "final.json").read_text())
+    final = json.loads((root / "w99" / "final.json").read_text())
     assert (final["model"], final["images_used"], final["trainings_used"]) == ("t01", 5, 1)
+
+
+# --- stop rule v2: one weak round does not end the run, two in a row do -------------------------
+
+
+def test_with_stop_rule_v2_the_loop_goes_on_after_a_weak_round_and_submits_the_best(stop2_loop):
+    run, root, plans = stop2_loop
+    bear = {"subject": "bear", "n": 5, "mode": "free", "scenes": []}
+    val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    # round 1 is weak: under the first rule the run's only round (the test of the busy GPU)
+    vals = [(50.5, 29.0), (53.0, 20.0), (52.0, 26.0), (53.0, 22.0)]
+    (root / "vals.json").write_text(json.dumps([val | {"mean": m, "fa": f} for m, f in vals]))
+    plans += [[bear]]
+    with pytest.raises(IndexError):  # the planner has no answer for round 2: the run breaks off
+        run()
+    d = root / "w8"
+    rounds = json.loads((d / "workflow" / "rounds.json").read_text())
+    assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [(1, "t01", False)]
+    assert rounds[0]["verdict"] == {
+        "prev": "start0", "weak": True, "weak_run": 1, "best": "t01", "submit": "t01",
+    }  # fmt: skip
+    assert not (d / "final.json").exists()
+    task = (d / "workflow" / "task.txt").read_text()
+    assert "after 2 weak rounds in a row, stop and submit" in task
+    assert "it is the last round" not in task
+
+    plans += [[bear]] * 3
+    run()  # the restart goes on with round 2: the weak round 1 is on record, and is one
+    rounds = json.loads((d / "workflow" / "rounds.json").read_text())
+    assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [
+        (1, "t01", False),
+        (2, "t02", False),
+        (3, "t03", False),  # worse than t02: weak
+        (4, "t04", True),  # 4 points fewer than t03, but 2 more than t02, the best: weak again
+    ]
+    assert [h["verdict"] for h in rounds[1:]] == [
+        {"prev": "t01", "weak": False, "weak_run": 0, "best": "t02", "submit": "t02"},
+        {"prev": "t02", "weak": True, "weak_run": 1, "best": "t02", "submit": "t02"},
+        {"prev": "t02", "weak": True, "weak_run": 2, "best": "t02", "submit": "t02"},
+    ]
+    prompt = (d / "workflow" / "r2" / "prompt.txt").read_text()
+    assert (
+        "A weak round: it added less than +1.5 AP to the best model so far (start0) and cut its "
+        "false alarms by less than 3 points. The stop rule is not met: it takes 2 weak rounds "
+        "in a row; 4 rounds are left. The best model on D_val so far: t01."
+    ) in prompt
+    assert "# The current model (t01) on D_dev (evaluate)" in prompt
+    assert "**Round 4 on D_val** (t02 → t04)" in rounds[3]["report"]
+    assert "The stop rule is met: weak round 2 in a row" in rounds[3]["report"]
+    assert "Submit t02: the fewest D_val false alarms" in rounds[3]["report"]
+    final = json.loads((d / "final.json").read_text())
+    assert final["model"] == "t02" and final["set_ids"] == ["g01", "g02"]  # not the last model
+    assert (final["images_used"], final["trainings_used"]) == (20, 4)
+    said = (d / "report.md").read_text()
+    assert (
+        said.startswith("Workflow mode: a fixed loop;")
+        and "4 rounds. Submitted t02: round 2" in said
+    )
+    assert said.endswith(
+        "Stop rule v2: the run ends after two weak rounds in a row, each compared with the "
+        "best D_val model so far."
+    )
+    assert plans == []
+
+    # a restart of a run that had stopped and not yet submitted: no round more, the same model
+    (d / "final.json").unlink()
+    run()
+    calls = [json.loads(x)["tool"] for x in (d / "calls.jsonl").read_text().splitlines()]
+    assert calls.count("train") == 4 and calls.count("submit_final") == 2
+    assert json.loads((d / "final.json").read_text())["model"] == "t02"
+    assert len(json.loads((d / "workflow" / "rounds.json").read_text())) == 4
+
+
+def test_a_blind_run_with_stop_rule_v2_ends_after_two_weak_rounds(blind_loop, monkeypatch):
+    from agentic_synth.improve import server
+
+    monkeypatch.setattr(server, "STOP2_ARMS", {"b99"})
+    monkeypatch.setattr(workflow, "STOP2_ARMS", server.STOP2_ARMS)
+    run, root, plans, cmds = blind_loop
+    plans += [[{"subject": "bear", "n": 5, "mode": "free", "scenes": []}]] * 2
+    val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    vals = [val | {"mean": 50.5, "fa": 29.0}, val | {"mean": 50.0, "fa": 29.5}]
+    (root / "vals.json").write_text(json.dumps(vals))
+    run()
+    d = root / "b99"
+    rounds = json.loads((d / "workflow" / "rounds.json").read_text())
+    assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [
+        (1, "t01", False),
+        (2, "t02", True),
+    ]
+    task = (d / "workflow" / "task.txt").read_text()  # the blind run's note and the v2 rule
+    assert "**What sets off the false alarms is not given.**" in task
+    assert "after 2 weak rounds in a row, stop and submit" in task
+    assert [c[0] for c in cmds] == ["look", "plan", "look", "plan"]
+    assert json.loads((d / "final.json").read_text())["model"] == "t01"  # 29.0%: the fewest
+    said = (d / "report.md").read_text()
+    assert said.startswith("Blind workflow mode: a fixed loop; no tool") and "Stop rule v2" in said
+
+
+# --- blind discovery: the tools name no kind, the VLM names the photos, the log has both ---------
+
+
+def test_a_blind_round_plans_from_the_vlms_names_and_logs_them_next_to_the_kinds(blind_loop):
+    run, root, plans, cmds = blind_loop
+    wolverine = {
+        "subject": "wolverine",
+        "n": 5,
+        "mode": "free",
+        "animals": ["wolverine"],
+        "scenes": ["A wolverine on snow"],
+    }
+    plans += [[wolverine], [{"subject": "bear", "n": 4, "mode": "free", "scenes": []}]]
+    val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    vals = [val | {"mean": 53.0, "fa": 20.0}, val | {"mean": 53.5, "fa": 19.0}]  # go on, then stop
+    (root / "vals.json").write_text(json.dumps(vals))
+    run()
+    d = root / "b99"
+    photo = str(root.parent / "photo.png")
+    for r, model in ((1, "start0"), (2, "t01")):
+        prompt = (d / "workflow" / f"r{r}" / "prompt.txt").read_text()
+        assert "This is a blind run: no tool says what is in the photos" in prompt
+        assert "**What sets off the false alarms is not given.**" in prompt  # the task text
+        assert (
+            f"{model}: 1 false alarms, cases 1-1 shown (page 1 of 1). Captions: 1. detected as "
+            "bear 0.80\n\n"
+        ) in prompt
+        assert "by what is in them" not in prompt
+        assert (
+            "# What the false-alarm photos show (the VLM's answers, one photo at a time; not "
+            "checked)\n\nAll 1 false alarms, the most confident first (the false-alarm sheet "
+            "shows cases 1-1):\n\n1. Wolverine: A wolverine on snow. (detected as bear 0.80)"
+            "\n\nThe names counted: wolverine 1."
+        ) in prompt
+        # the log for scoring the names: what the VLM said, and what Open Images says
+        assert json.loads((d / "blind" / f"naming_r{r}.json").read_text()) == [
+            {
+                "round": r,
+                "model": model,
+                "case": 1,
+                "image": photo,
+                "vlm_name": "Wolverine",
+                "vlm_description": "A wolverine on snow.",
+                "true_kind": "red panda",
+            }
+        ]
+    # The photo's kind is in the server's and the workflow's logs under blind/ (and in the
+    # stored results, as for every run). No tool's answer has it, and nothing the two model
+    # steps are given: the planner's prompt and the look step's list of photos. "raccoon", the
+    # example the other runs' texts give, is not there either.
+    shown = [json.loads(x) for x in (d / "blind" / "shown.jsonl").read_text().splitlines()]
+    kinds = [c["kind"] for row in shown if row["what"] == "false_alarms" for c in row["cases"]]
+    assert kinds == ["red panda", "red panda"]
+    calls = [json.loads(x) for x in (d / "calls.jsonl").read_text().splitlines()]
+    assert [c["tool"] for c in calls][:5] == ["get_task", "evaluate"] + ["show_failures"] * 3
+    seen = [c["result"] for c in calls] + [json.dumps(c["args"]) for c in calls]
+    given = [*(d / "workflow").rglob("*.txt"), *(d / "workflow").rglob("look.json")]
+    assert len(given) == 6  # task.txt, submitted.txt, and each round's prompt.txt and look.json
+    seen += [f.read_text() for f in given] + [(d / "report.md").read_text()]
+    assert not re.search(r"red panda|raccoon|shown\.jsonl|naming_r|blind/", "".join(seen))
+    # each round: the look step, then the plan, told that the run is blind
+    assert [c[0] for c in cmds] == ["look", "plan", "look", "plan"]
+    assert all(("--blind" in c) == (c[0] == "plan") for c in cmds)
+    assert (d / "report.md").read_text().startswith("Blind workflow mode: a fixed loop; no tool")
+    final = json.loads((d / "final.json").read_text())
+    assert final["model"] == "t02" and final["set_ids"] == ["g01", "g02"]
+
+
+def test_the_look_step_is_not_run_again_for_the_same_photos(blind_loop, monkeypatch):
+    run, root, plans, cmds = blind_loop
+    plans += [[{"subject": "bear", "n": 5, "mode": "free", "scenes": []}]] * 2
+    val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    (root / "vals.json").write_text(json.dumps([val | {"mean": 50.5, "fa": 29.0}]))
+    (root / "fail_next_training").touch()
+    with pytest.raises(workflow.JobFailed):
+        run()
+    rd = root / "b99" / "workflow" / "r1"
+    (rd / "plan.json").unlink()  # as after a restart that found no plan: the round's step 1 again
+    run()
+    assert [c[0] for c in cmds] == ["look", "plan", "plan"]
+    assert len(json.loads((root / "b99" / "blind" / "naming_r1.json").read_text())) == 1
+
+
+def test_the_vlms_answer_about_a_photo_is_read_as_a_name_and_a_description():
+    said = (
+        '```json\n{\n "name": "Red  Panda",\n "description": "A red panda\\non a branch."\n}\n```'
+    )
+    assert workflow.parse_name(said) == {
+        "name": "Red Panda",
+        "description": "A red panda on a branch.",
+    }
+    assert workflow.parse_name("<think>a bear?</think>\nIt is a dog.") == {
+        "name": "",
+        "description": "It is a dog.",
+    }
+    assert workflow.parse_name('{"name": ["cat"], "description": 3}') == {
+        "name": "",
+        "description": "",
+    }
+    assert workflow.parse_name('{"name": "cat"') == {"name": "", "description": '{"name": "cat"'}
+    assert [workflow.name_key(x) for x in ("A Red Panda.", "the  raccoon", "Antelope")] == [
+        "red panda",
+        "raccoon",
+        "antelope",
+    ]
+
+
+def test_the_planner_reads_every_named_photo_and_the_names_counted():
+    cases = [
+        {"case": k, "image": f"{k}.jpg", "dets": [[c, conf, [0, 0, 1, 1]]], "kind": "skunk"}
+        for k, (c, conf) in enumerate([(0, 0.9), (1, 0.8), (0, 0.3)], 1)
+    ]
+    looked = [
+        {"name": "Red Panda", "description": "A red panda on a branch."},
+        {"name": "a red panda", "description": ""},
+        {"name": "", "description": "Something dark in the grass."},
+    ]
+    text = workflow.seen_text(cases, looked, 7)
+    assert text == (
+        "The 3 most confident of the 7 false alarms, the most confident first (the false-alarm "
+        "sheet shows cases 1-3):\n\n"
+        "1. Red Panda: A red panda on a branch. (detected as bear 0.90)\n"
+        "2. a red panda: (no description) (detected as panda 0.80)\n"
+        "3. (no name): Something dark in the grass. (detected as bear 0.30)\n\n"
+        "The names counted: red panda 2, (no name) 1."
+    )
+    assert "skunk" not in text  # the record's kind is for the naming log alone
+    assert workflow.seen_text([], [], 0).startswith("The current model has no false alarms")
+
+
+def test_a_blind_runs_plan_check_gives_no_look_alike_as_its_example():
+    group = [{"subject": "animal", "n": 3, "scenes": ["An animal in a forest"]}]
+    with pytest.raises(ValueError, match=r"name the animal \(e\.g\. raccoon\)"):
+        parse_plan(_answer(group))
+    with pytest.raises(ValueError, match=r"name the animal \(e\.g\. heron\)") as e:
+        parse_plan(_answer(group), example="heron")
+    assert "raccoon" not in str(e.value)
+    assert "blind run" not in workflow.PREAMBLE and workflow.BLIND_PREAMBLE.startswith(
+        workflow.PREAMBLE.split("\n\n")[0] + "\n\nThis is a blind run: no tool says"
+    )
+    # the blind paragraphs come between PREAMBLE's two parts, and name no look-alike kind
+    head, rest = workflow.PREAMBLE.split("\n\n", 1)
+    assert workflow.BLIND_PREAMBLE.endswith("one per caption.\n\n" + rest)
+    added = workflow.BLIND_PREAMBLE.removeprefix(head).removesuffix(rest)
+    assert '("grey heron" for "A grey heron on\na log", never "grey_heron")' in added
+    assert not re.search(r"raccoon|skunk|red panda|teddy|cattle|\bdogs?\b|\bcats?\b", added)
+
+
+def test_a_caption_naming_its_animal_otherwise_is_mended_by_what_the_planner_says():
+    from agentic_synth.improve import workflow
+
+    ans = (
+        '{"sets": [{"subject": "other", "n": 2, "mode": "free", "scenes": '
+        '["A cow in a field.", "A herd of cattle on a hill."], "animals": ["cattle"]}]}'
+    )
+    asked = []
+
+    def namer(caption, animals):
+        asked.append(caption)
+        return "cow" if "cow" in caption else "NONE"
+
+    assert workflow.parse_plan(ans, namer=namer)["sets"][0]["animals"] == ["cow", "cattle"]
+    assert asked == ["A cow in a field."]  # only the caption the check would refuse
+    with pytest.raises(ValueError):  # with no planner to ask, refused as before
+        workflow.parse_plan(ans)
+    for said in ("bear", "animal", "heifer", "NONE", ""):  # not in the caption, or refused words
+        with pytest.raises(ValueError):
+            workflow.parse_plan(
+                ans.replace("A cow", "A bear-like animal"), namer=lambda c, a, said=said: said
+            )
+
+
+def test_animals_not_one_per_caption_are_matched_to_the_captions_by_name():
+    from agentic_synth.improve import workflow
+
+    ans = (
+        '{"sets": [{"subject": "other", "n": 3, "mode": "free", "scenes": ["A raccoon on a log.", '
+        '"A red panda in a tree.", "A cow by a fence."], "animals": '
+        '["raccoon", "red panda", "cattle", "skunk"]}]}'
+    )
+    got = workflow.parse_plan(ans, namer=lambda c, a: "cow")["sets"][0]["animals"]
+    assert got == ["raccoon", "red panda", "cow"]
+    with pytest.raises(ValueError):  # a caption that names none of them is still refused
+        workflow.parse_plan(ans.replace("A cow by a fence.", "A rock in a field."))

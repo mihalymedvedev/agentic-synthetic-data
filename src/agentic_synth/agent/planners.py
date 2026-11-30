@@ -14,7 +14,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from agentic_synth.config import load_registry
+from agentic_synth.config import hub_pin, load_registry
 
 CLAUDE_MODEL = "claude-opus-5-5"
 # $ per million tokens: input, output, cache read, cache write (5-minute TTL)
@@ -98,8 +98,10 @@ class ClaudePlanner:
 
     def start(self, system: str, task: str, tools: list[dict]) -> None:
         self.system = system
-        self.tools = [{"name": t["name"], "description": t["description"],
-                       "input_schema": t["input_schema"]} for t in tools]  # fmt: skip
+        self.tools = [
+            {"name": t["name"], "description": t["description"], "input_schema": t["input_schema"]}
+            for t in tools
+        ]
         self.messages = [{"role": "user", "content": task}]
 
     def step(self) -> Turn:
@@ -121,10 +123,14 @@ class ClaudePlanner:
         return Turn(
             text="\n".join(b.text for b in r.content if b.type == "text").strip(),
             calls=[Call(b.id, b.name, dict(b.input)) for b in r.content if b.type == "tool_use"],
-            stop=r.stop_reason, input_tokens=u.input_tokens, output_tokens=u.output_tokens,
-            cache_read_tokens=read, cache_write_tokens=write, model=r.model,
+            stop=r.stop_reason,
+            input_tokens=u.input_tokens,
+            output_tokens=u.output_tokens,
+            cache_read_tokens=read,
+            cache_write_tokens=write,
+            model=r.model,
             usd=cost(r.model, u.input_tokens, u.output_tokens, read, write),
-        )  # fmt: skip
+        )
 
     def give(self, results: list[Result], note: str = "") -> None:
         content: list[dict] = [
@@ -177,20 +183,31 @@ class LocalPlanner:
         self.model = self.repo
 
     def start(self, system: str, task: str, tools: list[dict]) -> None:
-        self.tools = [{"type": "function", "function": {
-            "name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
-            for t in tools]  # fmt: skip
+        self.tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t["name"],
+                    "description": t["description"],
+                    "parameters": t["input_schema"],
+                },
+            }
+            for t in tools
+        ]
         self.messages = [{"role": "system", "content": system}, {"role": "user", "content": task}]
 
     def generate(self) -> tuple[str, int, int, Any]:
         import mlx.core as mx
         from mlx_lm import generate, load
 
-        model, tok = load(self.repo)
+        model, tok = load(self.repo, **hub_pin(self.repo))
         prompt = tok.apply_chat_template(
-            self.messages, tools=self.tools, tokenize=False, add_generation_prompt=True,
+            self.messages,
+            tools=self.tools,
+            tokenize=False,
+            add_generation_prompt=True,
             enable_thinking=self.think,
-        )  # fmt: skip
+        )
         out = generate(model, tok, prompt, max_tokens=self.max_tokens, verbose=False)
         n_in, n_out, parser = len(tok.encode(prompt)), len(tok.encode(out)), tok.tool_parser
         del model, tok
@@ -202,14 +219,26 @@ class LocalPlanner:
         out, n_in, n_out, parser = self.generate()
         text, calls = parse_qwen(out, parser, self.tools)
         stop = "tool_use" if calls else ("max_tokens" if n_out >= self.max_tokens else "end_turn")
-        self.messages.append({"role": "assistant", "content": text, "tool_calls": [
-            {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.args}}
-            for c in calls]})  # fmt: skip
+        self.messages.append(
+            {
+                "role": "assistant",
+                "content": text,
+                "tool_calls": [
+                    {
+                        "id": c.id,
+                        "type": "function",
+                        "function": {"name": c.name, "arguments": c.args},
+                    }
+                    for c in calls
+                ],
+            }
+        )
         return Turn(text, calls, stop, n_in, n_out, model=self.repo)
 
     def give(self, results: list[Result], note: str = "") -> None:
         for r in results:
-            self.messages.append({"role": "tool", "tool_call_id": r.call_id, "name": r.name,
-                                  "content": r.content})  # fmt: skip
+            self.messages.append(
+                {"role": "tool", "tool_call_id": r.call_id, "name": r.name, "content": r.content}
+            )
         if note:
             self.messages.append({"role": "user", "content": note})

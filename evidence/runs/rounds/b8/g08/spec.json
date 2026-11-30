@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795957004.727385,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A large polar bear swimming in icy water.",
+  "A large brown bear standing in a forest.",
+  "A large black bear walking on a log.",
+  "A large grizzly bear climbing a tree.",
+  "A large sloth bear in a cave.",
+  "A large sun bear in a bamboo forest.",
+  "A large Asiatic black bear in the snow.",
+  "A large American black bear in a river.",
+  "A large Eurasian brown bear fishing.",
+  "A large cave bear fossil."
+ ],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 3107
+}

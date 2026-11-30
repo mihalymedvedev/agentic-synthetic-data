@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795918148.9657369,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A red panda climbing a tree",
+  "A raccoon in a trash can",
+  "A skunk in a grassy field"
+ ],
+ "animals": [
+  "red panda",
+  "raccoon",
+  "skunk"
+ ],
+ "note": "workflow round 1",
+ "seed": 3400
+}

@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "w6",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795912444.965025,
+ "subject": "bear",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "A medium brown bear lying in the grass",
+  "A medium black bear standing in the snow",
+  "A medium polar bear on a rock",
+  "A medium brown bear eating bamboo",
+  "A medium bear with a cub",
+  "A medium bear looking at the camera",
+  "A medium bear eating fruit",
+  "A medium bear in a tree"
+ ],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 3309
+}

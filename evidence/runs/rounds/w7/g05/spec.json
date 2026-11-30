@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795919750.990805,
+ "subject": "other",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A raccoon on a tree branch in a forest.",
+  "A raccoon sitting on a rock near water.",
+  "A raccoon peeking from behind leaves.",
+  "A raccoon walking on grass.",
+  "A raccoon in a zoo enclosure."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 2",
+ "seed": 3404
+}

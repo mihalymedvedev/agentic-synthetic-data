@@ -44,9 +44,12 @@ def names(con) -> dict[str, str]:
 
 def models(con) -> dict[str, dict[int, str]]:
     n = names(con)
-    return {"Experiment A's recipe": {s: n.get(t, t) for s, t in DEFAULT.items()},
-            "the agent's recipe": {s: n[f"agentrecipe_s{s}"] for s in SEEDS
-                                   if f"agentrecipe_s{s}" in n}}  # fmt: skip
+    return {
+        "Experiment A's recipe": {s: n.get(t, t) for s, t in DEFAULT.items()},
+        "the agent's recipe": {
+            s: n[f"agentrecipe_s{s}"] for s in SEEDS if f"agentrecipe_s{s}" in n
+        },
+    }
 
 
 def step_eval() -> None:
@@ -78,22 +81,30 @@ def step_report() -> None:
         if not a or any(c not in a for c in TARGETS):
             return None
         other = [v for k, v in a.items() if k not in TARGETS]
-        return {"mean": sum(a[c] for c in TARGETS) / len(TARGETS), **{c: a[c] for c in TARGETS},
-                "other": sum(other) / len(other) if other else float("nan")}  # fmt: skip
+        return {
+            "mean": sum(a[c] for c in TARGETS) / len(TARGETS),
+            **{c: a[c] for c in TARGETS},
+            "other": sum(other) / len(other) if other else float("nan"),
+        }
 
     keys = (("mean", "targets"), *((c, c) for c in TARGETS), ("other", "77 other classes"))
     head = "| recipe | seeds | " + " | ".join(lab for _, lab in keys) + " |"
     sep = "|---|---|" + "---|" * len(keys)
-    lines = ["# The agent's recipe on Experiment A", "",
-             "The bear/panda training supervisor's recipe (lr0 0.0008, mosaic off for the last 500 "
-             "steps) against Experiment A's (lr0 0.001, mosaic off for the last 100), on the main "
-             "result: 20 real images per class + 2x replay + the 136 judged pool images, 1000 "
-             "steps, training seed 0. AP50-95 x 100; mean (range) over data seeds 0, 1, 2. "
-             "\"77 other classes\": the base detector's classes, which fine-tuning "
-             "forgets."]  # fmt: skip
+    lines = [
+        "# The agent's recipe on Experiment A",
+        "",
+        "The bear/panda training supervisor's recipe (lr0 0.0008, mosaic off for the last 500 "
+        "steps) against Experiment A's (lr0 0.001, mosaic off for the last 100), on the main "
+        "result: 20 real images per class + 2x replay + the 136 judged pool images, 1000 "
+        "steps, training seed 0. AP50-95 x 100; mean (range) over data seeds 0, 1, 2. "
+        '"77 other classes": the base detector\'s classes, which fine-tuning '
+        "forgets.",
+    ]
     for split, label in SPLITS:
-        got = {arm: {s: sc for s, m in by.items() if (sc := scores(m, split))}
-               for arm, by in arms.items()}  # fmt: skip
+        got = {
+            arm: {s: sc for s, m in by.items() if (sc := scores(m, split))}
+            for arm, by in arms.items()
+        }
         lines += ["", f"## {label}", "", head, sep]
         for arm, by in got.items():
             lines.append(
@@ -104,8 +115,14 @@ def step_report() -> None:
         a, b = got["Experiment A's recipe"], got["the agent's recipe"]
         both = [s for s in SEEDS if s in a and s in b]
         diff = " | ".join(agg([b[s][k] - a[s][k] for s in both], True) for k, _ in keys)
-        lines += ["", "Paired change, same data seed:", "", head, sep,
-                  f"| agent's - A's | {len(both)} | {diff} |"]  # fmt: skip
+        lines += [
+            "",
+            "Paired change, same data seed:",
+            "",
+            head,
+            sep,
+            f"| agent's - A's | {len(both)} | {diff} |",
+        ]
     con.close()
     out = REPORTS_DIR / "recipe_transfer.md"
     out.write_text("\n".join(lines) + "\n")

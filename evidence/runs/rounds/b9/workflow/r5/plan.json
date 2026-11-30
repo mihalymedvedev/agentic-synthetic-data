@@ -1,0 +1,86 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A small bear cub sitting on a rock.",
+    "A polar bear cub playing in snow.",
+    "A young brown bear looking at the camera.",
+    "A bear cub hiding in grass.",
+    "A small black bear on a log."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A giant panda wearing a brown fur coat.",
+    "A giant panda with a bear-like face.",
+    "A panda lying down looking like a bear.",
+    "A panda standing next to a tree trunk.",
+    "A giant panda in a zoo enclosure."
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A striped skunk standing in the grass.",
+    "A skunk spraying its spray.",
+    "A skunk curled up on the ground.",
+    "A skunk walking on a path.",
+    "A skunk near a rock."
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A ring-tailed lemur in a tree.",
+    "A black and white lemur on the ground.",
+    "A lemur sitting on a branch.",
+    "A lemur looking at the camera.",
+    "A lemur in a zoo enclosure."
+   ],
+   "animals": [
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur"
+   ]
+  },
+  {
+   "subject": "cow",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A brown cow standing in a field.",
+    "A cow looking at the camera.",
+    "A cow grazing in grass.",
+    "A cow in a barn.",
+    "A cow eating hay."
+   ],
+   "animals": [
+    "cow",
+    "cow",
+    "cow",
+    "cow",
+    "cow"
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas, skunks, lemurs, and cows with bears or pandas, and misses small bears. I am generating clear images of these look-alikes to teach the model to reject them, and generating small bear images to reduce missed detections."
+}

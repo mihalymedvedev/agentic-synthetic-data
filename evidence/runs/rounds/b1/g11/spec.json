@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1795820269.974515,
+ "subject": "raccoon",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is scavenging in the trash.",
+  "A raccoon is sleeping on a tree branch.",
+  "A raccoon is walking on a path.",
+  "A raccoon is looking at the camera.",
+  "A raccoon is playing with a toy.",
+  "A raccoon is drinking from a bowl.",
+  "A raccoon is climbing a fence.",
+  "A raccoon is hiding in a bush.",
+  "A raccoon is eating from a bag.",
+  "A raccoon is swimming in a pond."
+ ],
+ "animals": [
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon"
+ ],
+ "note": "workflow round 3",
+ "seed": 2310
+}

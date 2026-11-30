@@ -3,20 +3,23 @@ them without a database lock: spec.json (what to train), progress.jsonl (one lin
 the D_dev curve), result.json (when done), stop (asks the worker to stop after this epoch).
 
 runs/tune/<arm>/<run_id>/  with arm = reference | agent | random | final.
+
+The data agent's jobs (improve/jobs.py) are kept the same way and start the same way. What both
+need is in jobrunner.py: the run as its files, the start lock, the start itself (spawn) and
+write_json.
 """
 
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 import sys
 import time
-from dataclasses import dataclass
 from pathlib import Path
 
+from agentic_synth import jobrunner
 from agentic_synth.config import RUNS_DIR
 from agentic_synth.data.bears import BEARS_DIR
+from agentic_synth.jobrunner import BUSY, running, spawn, start_lock
 from agentic_synth.tune import space
 
 TUNE_DIR = RUNS_DIR / "tune"
@@ -47,52 +50,14 @@ def train_list(config: dict, data_seed: int) -> list[str]:
     return lines
 
 
-@dataclass
-class Run:
-    dir: Path
-
-    @property
-    def run_id(self) -> str:
-        return self.dir.name
-
-    @property
-    def spec(self) -> dict:
-        return json.loads((self.dir / "spec.json").read_text())
-
-    @property
-    def result(self) -> dict | None:
-        f = self.dir / "result.json"
-        return json.loads(f.read_text()) if f.exists() else None
+class Run(jobrunner.Run):
+    """A tuning run: a job on disk, with its progress file and its charge of budget steps."""
 
     def progress(self) -> list[dict]:
         f = self.dir / "progress.jsonl"
         if not f.exists():
             return []
         return [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
-
-    def alive(self) -> bool:
-        try:
-            pid = int((self.dir / "pid").read_text())
-        except (FileNotFoundError, ValueError):
-            return False
-        try:  # our own child: reap it if it has ended, so it does not linger as a zombie
-            done, _ = os.waitpid(pid, os.WNOHANG)
-            return done != pid
-        except ChildProcessError:
-            pass
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
-            return False
-        except PermissionError:
-            return True
-        return True
-
-    def state(self) -> str:
-        r = self.result
-        if r is not None:
-            return r["state"]
-        return "running" if self.alive() else "failed"
 
     def steps_done(self) -> int:
         r = self.result
@@ -114,9 +79,11 @@ class Run:
 class Arm:
     """One tuner's runs (agent, random, ...) with its step budget."""
 
-    def __init__(self, name: str, budget_steps: int | None = None, data_seed: int = 0,
-                 root: Path = TUNE_DIR) -> None:  # fmt: skip
+    def __init__(
+        self, name: str, budget_steps: int | None = None, data_seed: int = 0, root: Path = TUNE_DIR
+    ) -> None:
         self.name = name
+        self.root = root
         self.dir = root / name
         self.budget_steps = budget_steps
         self.data_seed = data_seed
@@ -141,39 +108,68 @@ class Arm:
     def left(self) -> int | None:
         return None if self.budget_steps is None else self.budget_steps - self.spent()
 
-    def start(self, config: dict, train_seed: int = 0, note: str = "", curves: bool = True,
-              stop_epoch: int | None = None, data_seed: int | None = None,
-              eval_splits: tuple[str, ...] = ("dev",), charged: bool = True,
-              run_id: str | None = None, python: str = sys.executable) -> Run:  # fmt: skip
-        """Start a training in its own process (one at a time); raises ValueError if it does not
-        fit: another run is active, or the plan exceeds the steps left."""
+    def next_id(self) -> str:
+        n = len(self.runs())
+        while (self.dir / f"r{n + 1:02d}").exists():  # a folder left without its spec
+            n += 1
+        return f"r{n + 1:02d}"
+
+    def start(
+        self,
+        config: dict,
+        train_seed: int = 0,
+        note: str = "",
+        curves: bool = True,
+        stop_epoch: int | None = None,
+        data_seed: int | None = None,
+        eval_splits: tuple[str, ...] = ("dev",),
+        charged: bool = True,
+        run_id: str | None = None,
+        python: str = sys.executable,
+        replace: bool = False,
+    ) -> Run:
+        """Start a training in its own process; raises ValueError if it does not fit: a run is
+        still training, in any arm (there is one GPU), or the plan exceeds the steps left. The
+        check and the start are one step (start_lock): of two starters, the second finds the
+        first one's run. replace: train run_id again in its folder, which is emptied first. That
+        too is inside the step, after the check, so a run that still trains is never removed:
+        the call is refused as for any other running run."""
         config = space.validate(config)
-        if self.active() is not None:
-            raise ValueError(f"run {self.active().run_id} is still training; one at a time")
         seed = self.data_seed if data_seed is None else data_seed
         n_images = len(train_list(config, seed))
         p = space.plan(config, n_images)
         planned = p.steps if stop_epoch is None else min(p.epochs, stop_epoch) * p.per_epoch
-        left = self.left()
-        if charged and left is not None and planned > left:
-            raise ValueError(f"the plan needs {planned} steps ({p.epochs} epochs x {p.per_epoch}); "
-                             f"{left} are left")  # fmt: skip
-        if run_id is None:
-            run_id = f"r{len(self.runs()) + 1:02d}"
-        d = self.dir / run_id
-        d.mkdir(parents=True, exist_ok=False)
-        spec = {"arm": self.name, "run_id": run_id, "config": config, "train_seed": train_seed,
-                "data_seed": seed, "note": note, "curves": curves, "stop_epoch": stop_epoch,
-                "eval_splits": list(eval_splits), "charged": charged, "n_images": n_images,
-                "epochs": p.epochs, "per_epoch": p.per_epoch, "planned_steps": planned,
+        with start_lock(self.root):
+            busy = running(self.root)
+            if busy is not None:
+                raise ValueError(f"run {busy.spec['arm']}/{busy.run_id} {BUSY}")
+            left = self.left()
+            if charged and left is not None and planned > left:
+                raise ValueError(
+                    f"the plan needs {planned} steps ({p.epochs} epochs x "
+                    f"{p.per_epoch}); {left} are left"
+                )
+            run_id = run_id or self.next_id()
+            spec = {
+                "arm": self.name,
+                "run_id": run_id,
+                "config": config,
+                "train_seed": train_seed,
+                "data_seed": seed,
+                "note": note,
+                "curves": curves,
+                "stop_epoch": stop_epoch,
+                "eval_splits": list(eval_splits),
+                "charged": charged,
+                "n_images": n_images,
+                "epochs": p.epochs,
+                "per_epoch": p.per_epoch,
+                "planned_steps": planned,
                 "val_every_epochs": max(1, round(VAL_STEPS / p.per_epoch)),
-                "started": time.time()}  # fmt: skip
-        (d / "spec.json").write_text(json.dumps(spec, indent=1))
-        log = (d / "worker.log").open("w")
-        cmd = [python, "-m", "agentic_synth.tune.worker", str(d)]
-        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-        (d / "pid").write_text(str(proc.pid))
-        return Run(d)
+                "started": time.time(),
+            }
+            cmd = [python, "-m", "agentic_synth.tune.worker"]
+            return Run(spawn(self.dir / run_id, spec, cmd, replace).dir)
 
     def wait(self, run: Run, timeout_s: float | None = None, poll_s: float = 10.0) -> str:
         t0 = time.time()

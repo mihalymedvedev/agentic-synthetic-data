@@ -34,10 +34,18 @@ def nms(hits: list[tuple], iou_max: float = 0.5, contain_max: float = 1.01) -> l
     one box for a parking meter's head and another for head and pole."""
     kept: list[tuple] = []
     for h in sorted(hits, key=lambda h: h[0], reverse=True):
-        if all(k[1] != h[1] or (iou(k[2], h[2]) < iou_max
-               and containment(k[2], h[2]) < contain_max) for k in kept):  # fmt: skip
+        if all(
+            k[1] != h[1] or (iou(k[2], h[2]) < iou_max and containment(k[2], h[2]) < contain_max)
+            for k in kept
+        ):
             kept.append(h)
     return kept
+
+
+def nms_one(hits: list[tuple[float, Box]], iou_max: float = 0.5) -> list[tuple[float, Box]]:
+    """NMS over the (score, xyxy) hits of one label, as OWLv2 gives them for one query: the best
+    first, without the boxes that overlap a better one."""
+    return [(s, b) for s, _, b in nms([(s, 0, b) for s, b in hits], iou_max)]
 
 
 def match(preds: list[tuple], gts: list[tuple], iou_min: float = 0.5) -> tuple[int, int, int]:

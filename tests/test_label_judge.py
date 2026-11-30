@@ -80,9 +80,16 @@ class FakeLabeler:
 def test_ground_matches_the_closest_instance(tmp_path):
     img = tmp_path / "x.png"
     Image.new("RGB", (400, 300)).save(img)
-    d = {"image_id": "x", "class_name": "parking meter", "path": str(img), "main": [10, 10, 60, 90],
-         "boxes": [{"class_name": "parking meter", "box": [10, 10, 60, 90]},
-                   {"class_name": "parking meter", "box": [200, 10, 250, 90]}]}  # fmt: skip
+    d = {
+        "image_id": "x",
+        "class_name": "parking meter",
+        "path": str(img),
+        "main": [10, 10, 60, 90],
+        "boxes": [
+            {"class_name": "parking meter", "box": [10, 10, 60, 90]},
+            {"class_name": "parking meter", "box": [200, 10, 250, 90]},
+        ],
+    }
 
     class Other(FakeJudge):
         def ground(self, image, label, width, height):
@@ -145,8 +152,14 @@ def test_pseudo_label_writes_yolo_labels_and_links(tmp_path):
 
 
 def test_combine_scores_and_names_the_weakest_check():
-    good = {"p_present": 0.99, "p_real": 0.9, "p_crop": 0.95, "p_place": 0.92, "p_extra": 1.0,
-            "p_complete": 0.93}  # fmt: skip
+    good = {
+        "p_present": 0.99,
+        "p_real": 0.9,
+        "p_crop": 0.95,
+        "p_place": 0.92,
+        "p_extra": 1.0,
+        "p_complete": 0.93,
+    }
     out = jd.combine(good, True)
     assert out["score"] == pytest.approx(0.99 * 0.9 * 0.95 * 0.92 * 0.93, abs=1e-4)
     assert out["passed"] and out["weakest"] == "p_real"
@@ -178,8 +191,10 @@ class ExtraBoxLabeler(FakeLabeler):
     """Also finds a second, small "hydrant" in the corner of every image."""
 
     def label(self, paths):
-        return {p: (t + [(0.5, HYDRANT, [5, 5, 25, 25])], b) if t else (t, b)
-                for p, (t, b) in super().label(paths).items()}  # fmt: skip
+        return {
+            p: (t + [(0.5, HYDRANT, [5, 5, 25, 25])], b) if t else (t, b)
+            for p, (t, b) in super().label(paths).items()
+        }
 
 
 def test_judge_removes_further_boxes_that_fail_the_crop_check(tmp_path):
@@ -202,15 +217,21 @@ def test_judge_removes_further_boxes_that_fail_the_crop_check(tmp_path):
 def test_mcp_label_and_judge_after_generate(tmp_path):
     judge = FakeJudge()
     server = build_server(
-        backend_factory=FakeBackendImage, out_root=tmp_path, db_path=tmp_path / "t.duckdb",
-        priors={"fire hydrant": PRIORS}, labeler_factory=FakeLabeler,
-        judge_factory=lambda: judge, names=NAMES,
-    )  # fmt: skip
+        backend_factory=FakeBackendImage,
+        out_root=tmp_path,
+        db_path=tmp_path / "t.duckdb",
+        priors={"fire hydrant": PRIORS},
+        labeler_factory=FakeLabeler,
+        judge_factory=lambda: judge,
+        names=NAMES,
+    )
     names = {t.name for t in asyncio.run(server.list_tools())}
     assert {"generate_images", "pseudo_label", "judge_images"} <= names
-    gen_res = asyncio.run(server.call_tool(
-        "generate_images", {"class_name": "fire hydrant", "mode": "layout", "n": 3}
-    )).structured_content  # fmt: skip
+    gen_res = asyncio.run(
+        server.call_tool(
+            "generate_images", {"class_name": "fire hydrant", "mode": "layout", "n": 3}
+        )
+    ).structured_content
     run_id = gen_res["run_id"]
     with pytest.raises(ToolError):
         asyncio.run(server.call_tool("judge_images", {"run_id": run_id}))  # not labelled yet
@@ -235,7 +256,9 @@ def test_prefer_inner_keeps_the_meter_head():
     assert lb.prefer_inner([whole, unsure], {12}) == [whole, unsure]
     # other classes are left alone
     assert lb.prefer_inner([(0.4, 11, whole[2]), (0.33, 11, head[2])], {12}) == [
-        (0.4, 11, whole[2]), (0.33, 11, head[2])]  # fmt: skip
+        (0.4, 11, whole[2]),
+        (0.33, 11, head[2]),
+    ]
 
 
 def test_small_requests_match_by_centre_and_size():

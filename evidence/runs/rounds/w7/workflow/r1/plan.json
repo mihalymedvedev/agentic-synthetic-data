@@ -1,0 +1,55 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A red panda climbing a tree",
+    "A raccoon in a trash can",
+    "A skunk in a grassy field"
+   ],
+   "animals": [
+    "red panda",
+    "raccoon",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A dog running in a park",
+    "A teddy bear on a sofa",
+    "A civet in the bushes"
+   ],
+   "animals": [
+    "dog",
+    "teddy bear",
+    "civet"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A large brown bear standing in a forest",
+    "A polar bear swimming in the water",
+    "A large black bear looking at the camera"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A medium giant panda eating bamboo",
+    "A medium giant panda sitting in the enclosure",
+    "A medium giant panda climbing a tree"
+   ]
+  }
+ ],
+ "reason": "The current model (start0) has high false alarms (25.0%) primarily due to confusion with red panda (71%), raccoon (43%), and skunk (29%). It also misses many bear (22%) and panda (27% medium) images. This set generates 'other' images for the top false alarm animals to teach the model to reject them, and generates positive bear and panda images to improve detection rates."
+}

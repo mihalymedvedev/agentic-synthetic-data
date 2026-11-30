@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1795959644.067136,
+ "subject": "red panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "A red panda is partially visible on the left side of the image.",
+  "A red panda is perched on a tree branch, with its reddish-brown fur and distinctive white markings on its face.",
+  "A red panda is sleeping on a tree branch.",
+  "A red panda is walking on the ground in the forest."
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda"
+ ],
+ "note": "workflow round 4",
+ "seed": 3113
+}

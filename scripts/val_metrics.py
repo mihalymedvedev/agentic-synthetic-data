@@ -31,30 +31,19 @@ import re
 import time
 from pathlib import Path
 
-from agentic_synth.config import RUNS_DIR
+from agentic_synth.config import RUNS_DIR, run_registry
 from agentic_synth.data.bears import BEARS_DIR, NAMES
-from agentic_synth.detector.yolo import COMMON
+from agentic_synth.detector.yolo import common
 
 OUT = RUNS_DIR / "val_metrics"
+# The hand-made arms, then every agent run that is in the tables (configs/runs.toml): the free
+# runs, then the runs in rounds. summary.json keeps this order.
 PATTERNS = [
     "bears/real50_s{k}",
     "bears/real50_synth_s{k}",
     "bears/real50_pos_s{k}",
     "bears/real50_neg_s{k}",
-    "improve/final/a1_t0_d{k}",
-    "improve/final/a2_t0_d{k}",
-    "improve/final/q2_t0_d{k}",
-    "rounds/final/c1_d{k}",
-    "rounds/final/c2_d{k}",
-    "rounds/final/q1_d{k}",
-    "rounds/final/q2_d{k}",
-    "rounds/final/q3_d{k}",
-    "rounds/final/q4_d{k}",
-    "rounds/final/q5_d{k}",
-    "rounds/final/w1_d{k}",
-    "rounds/final/w2_d{k}",
-    "rounds/final/w3_d{k}",
-    "rounds/final/w4_d{k}",
+    *(r.scored for r in sorted(run_registry().runs, key=lambda r: r.folder) if r.scored),
 ]
 
 
@@ -122,10 +111,16 @@ def main() -> None:
     for name in names:
         w, stored = weights_and_stored(name)
         t0 = time.time()
-        common = {k: v for k, v in COMMON.items() if k not in ("workers", "plots", "verbose")}
-        r = YOLO(str(w)).val(data=str(BEARS_DIR / "test.yaml"), plots=False, verbose=False,
-                             project=str(OUT / "_ultralytics"), name=name.replace("/", "_"),
-                             exist_ok=True, **common)  # fmt: skip
+        shared = {k: v for k, v in common().items() if k not in ("workers", "plots", "verbose")}
+        r = YOLO(str(w)).val(
+            data=str(BEARS_DIR / "test.yaml"),
+            plots=False,
+            verbose=False,
+            project=str(OUT / "_ultralytics"),
+            name=name.replace("/", "_"),
+            exist_ok=True,
+            **shared,
+        )
         idx = [int(i) for i in r.box.ap_class_index]
         per_class = {
             NAMES[c]: {
@@ -133,30 +128,37 @@ def main() -> None:
                 "r": float(r.box.r[j]),
                 "map50": float(r.box.ap50[j]),
                 "map50_95": float(r.box.ap[j]),
-            }  # fmt: skip
+            }
             for j, c in enumerate(idx)
         }
-        check = {c: [round(stored[c], 4), round(per_class[c]["map50_95"], 4)]
-                 for c in NAMES if c in stored and stored[c] is not None}  # fmt: skip
+        check = {
+            c: [round(stored[c], 4), round(per_class[c]["map50_95"], 4)]
+            for c in NAMES
+            if c in stored and stored[c] is not None
+        }
         if any(abs(a - b) > 0.002 for a, b in check.values()):
             problems.append(f"{name}: stored vs now {check}")
         rec = {
             "name": name,
             "weights": str(w.relative_to(RUNS_DIR.parent)) if w.is_absolute() else str(w),
-            "p": float(r.box.mp), "r": float(r.box.mr),
-            "map50": float(r.box.map50), "map50_95": float(r.box.map),
+            "p": float(r.box.mp),
+            "r": float(r.box.mr),
+            "map50": float(r.box.map50),
+            "map50_95": float(r.box.map),
             "per_class": per_class,
             "confusion_at_0.25": confusion(name),
             "confusion_labels": [*NAMES, "background"],
             "check_map50_95": check,
-        }  # fmt: skip
+        }
         p = OUT / f"{name}.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(rec, indent=1))
         summary[name] = rec
-        print(f"{name:28s} {time.time() - t0:5.1f}s  P {rec['p']:.3f} R {rec['r']:.3f} "
-              f"mAP50 {rec['map50']:.3f} mAP50-95 {rec['map50_95']:.3f}  check {check}",
-              flush=True)  # fmt: skip
+        print(
+            f"{name:28s} {time.time() - t0:5.1f}s  P {rec['p']:.3f} R {rec['r']:.3f} "
+            f"mAP50 {rec['map50']:.3f} mAP50-95 {rec['map50_95']:.3f}  check {check}",
+            flush=True,
+        )
     done = len(summary)
     path = OUT / "summary.json"
     if args.only and path.exists():  # a partial run keeps the other models' entries

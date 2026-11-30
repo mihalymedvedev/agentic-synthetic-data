@@ -13,18 +13,20 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# The MLX packages (mflux, mlx-vlm, mlx-lm) are for Apple Silicon: on other platforms their
+# extras install nothing, and the tools that need them do not run.
 # Image generation (MLX).
-gen = ["mflux>=0.24"]
+gen = ["mflux>=0.24; sys_platform == 'darwin'"]
 # VLM judge and failure analyser (MLX).
-vlm = ["mlx-vlm>=0.7.12"]
-# Open-vocabulary pseudo-labelling (OWLv2 via transformers, MPS backend).
+vlm = ["mlx-vlm>=0.7.12; sys_platform == 'darwin'"]
+# Open-vocabulary pseudo-labelling (OWLv2 via transformers; the device is config.DEVICE).
 label = ["torch>=2.13", "transformers>=5.14"]
 # Detector training and COCO evaluation.
 train = ["ultralytics>=8.4", "pycocotools>=2.0.11"]
 # Agent: MCP server and the local planner (Qwen3.5 with mlx_lm). The API planner
 # (asd-agent --planner claude) also needs the `anthropic` package, which is in neither this
 # extra nor uv.lock: uv pip install anthropic
-agent = ["mcp>=2.3", "mlx-lm>=0.32"]
+agent = ["mcp>=2.3", "mlx-lm>=0.32; sys_platform == 'darwin'"]
 export = [
     "onnx>=1.12,<2",
     "onnxruntime>=1.20",
@@ -37,7 +39,11 @@ export = [
 dev = ["ruff>=0.17", "pytest>=9.2", "mcp>=2.3"]
 
 [tool.uv]
-# Mac-first project: lock and CI target Apple Silicon only.
+# Mac-first project: uv.lock is for Apple Silicon only. Elsewhere the model-free part (ruff and
+# the tests) installs without the lock, as CI's Linux job does:
+#   uv venv && uv pip install -e . --group dev
+# A Linux environment here ("sys_platform == 'linux' and platform_machine == 'x86_64'") needs a
+# `uv lock` with network access: PyTorch's Linux wheels depend on packages the Mac never fetched.
 environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
 
 [project.scripts]

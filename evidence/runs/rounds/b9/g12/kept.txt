@@ -1,0 +1,8 @@
+runs/rounds/b9/g12/images/g12_000.png
+runs/rounds/b9/g12/images/g12_001.png
+runs/rounds/b9/g12/images/g12_002.png
+runs/rounds/b9/g12/images/g12_003.png
+runs/rounds/b9/g12/images/g12_004.png
+runs/rounds/b9/g12/images/g12_005.png
+runs/rounds/b9/g12/images/g12_006.png
+runs/rounds/b9/g12/images/g12_007.png

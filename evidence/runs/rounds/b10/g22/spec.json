@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g22",
+ "charged": true,
+ "started": 1795988774.565082,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A sheep is standing behind a wire fence, partially obscured by the mesh."
+ ],
+ "animals": [
+  "sheep"
+ ],
+ "note": "workflow round 5",
+ "seed": 3621
+}

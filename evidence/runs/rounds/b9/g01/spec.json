@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795930260.3526149,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is in a snowy landscape.",
+  "A brown bear is in a forest with pine trees.",
+  "A black bear is in a dense forest.",
+  "A sun bear is in a tropical forest.",
+  "A polar bear is swimming in the ice.",
+  "A sloth is hanging from a tree branch.",
+  "A polar bear is sleeping on the ice.",
+  "A brown bear is eating fish in a river.",
+  "A black bear is walking in the woods.",
+  "A sun bear is climbing a tree."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 3200
+}

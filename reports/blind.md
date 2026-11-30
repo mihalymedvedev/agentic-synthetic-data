@@ -1,0 +1,400 @@
+# Workflow mode: blind discovery and stop rule v2
+
+15 more runs of workflow mode, made after the runs of [rounds.md](rounds.md). As in workflow runs w1 to w4, fixed code ([workflow.py](../src/agentic_synth/improve/workflow.py)) calls the tools in the same order every round and Qwen3.5-9B only writes each round's image sets, with the image check v2. The runs differ from w1 to w4 in one or both of two things:
+
+- **Blind discovery (b1 to b10).** No tool says what is in the photos behind the false alarms. `evaluate` gives their number with no count by kind, `show_failures` captions a false-alarm photo with its number and what it was detected as, and the task text names no look-alike. The workflow shows Qwen3.5-9B each false-alarm photo of D_dev on its own, the 48 most confident at most, with the detector's box drawn in, and asks what is in the box. The planner gets the answers as a list and plans from them.
+- **Stop rule v2 (w5, w6, w7, w8, w9, b6, b7, b8, b9, b10).** Under the first rule a round that adds less than +1.5 AP on D_val and cuts its false alarms by less than 3 points, against the previous round's model, is the last. Under v2 such a round, against the best D_val model so far, is a weak round, and the run ends after 2 weak rounds in a row or after round 5. The best model so far: the fewest D_val false alarms among the start model and the earlier rounds' models whose D_val AP is at most 1 point below the start model's.
+- **Stop rule v2 was written after the results of b1 to b5 were known,** on 2026-11-28: b3 and b5 had ended after one round. It was not fixed before the runs as the first rule was, and the same D_test scored the runs before and after it.
+- **The same in every run:** the budget (at most 5 rounds of at most 30 images), the submit rule (the round with the fewest D_val false alarms among the rounds whose D_val AP is at most 1 point below the start model's) and the scoring (the submitted image sets trained again on data seeds 1 and 2, the three models scored on D_test). Each run has generation seeds of its own.
+- **False alarms are at confidence 0.25,** the success rule's measure. These runs' models were not scored at equal recall, so the numbers here do not compare with the equal-recall column of the README's table.
+- **Starts:** a run that stopped on a round for which the planner gave no usable plan was started again with the same command and went on from that round. Where a run had more than one start, its section says so. Its hours leave out the time between the starts.
+
+## The four groups
+
+D_test, mean of three data seeds per run. A group's number is the mean of its runs, with the lowest and the highest run.
+
+| group | runs | met the success rule | false alarms at 0.25 | AP | rounds | images in the submitted sets |
+|---|---|---|---|---|---|---|
+| w1 to w4: kinds named, stop rule v1 | 4 | 4 | 20.9% (18.8 to 22.7) | 55.9 (55.0 to 56.4) | 2 to 4 | 30 to 60 |
+| w5 to w9: kinds named, stop rule v2 | 5 | 5 | 21.1% (18.6 to 22.5) | 57.0 (55.5 to 58.2) | 5 | 90 to 150 |
+| b1 to b5: blind, stop rule v1 | 5 | 3 | 27.7% (23.5 to 34.3) | 55.3 (53.4 to 56.7) | 1 to 3 | 16 to 60 |
+| b6 to b10: blind, stop rule v2 | 5 | 3 | 22.4% (19.5 to 25.9) | 55.6 (54.7 to 56.7) | 3 to 5 | 21 to 137 |
+
+For comparison, with the range over the three data seeds: the start set: 30.8% (23.3 to 34.8) false alarms, AP 52.2 (50.9 to 54.6); + 136 more bears and pandas (the control): 31.5% (30.7 to 31.9) false alarms, AP 56.0 (55.2 to 57.1); + 136 look-alikes chosen by hand: 20.4% (19.2 to 21.8) false alarms, AP 56.1 (54.7 to 56.9).
+
+## Every run on D_test
+
+The success rule, as in [rounds.md](rounds.md): against the control, fewer false alarms on average and on at least 2 of the 3 data seeds, with a mean AP at most 1 point lower. In the last column, a run that did not meet it has the part it failed.
+
+| run | group | rounds | submitted | its images: with a box + with none | AP | false alarms at 0.25 | against the control: false alarms | data seeds with fewer | AP | success rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| w1 | kinds named, stop rule v1 | 3 | t02 | 20 + 39 | 56.4 (55.5 to 57.5) | 18.8% (14.2 to 21.2) | -12.7 (-17.7 to -9.4) | 3 of 3 | +0.41 | met |
+| w2 | kinds named, stop rule v1 | 2 | t01 | 10 + 20 | 56.3 (55.0 to 58.3) | 20.1% (17.4 to 21.8) | -11.4 (-14.5 to -8.8) | 3 of 3 | +0.27 | met |
+| w3 | kinds named, stop rule v1 | 4 | t02 | 25 + 30 | 55.0 (53.4 to 57.9) | 22.1% (18.6 to 23.9) | -9.3 (-13.3 to -6.8) | 3 of 3 | -0.98 | met |
+| w4 | kinds named, stop rule v1 | 2 | t02 | 20 + 40 | 55.8 (55.3 to 56.7) | 22.7% (18.6 to 27.7) | -8.8 (-13.3 to -2.9) | 3 of 3 | -0.22 | met |
+| w5 | kinds named, stop rule v2 | 5 | t03 | 55 + 35 | 57.6 (56.5 to 59.1) | 18.6% (16.2 to 21.2) | -12.9 (-15.6 to -9.4) | 3 of 3 | +1.56 | met |
+| w6 | kinds named, stop rule v2 | 5 | t05 | 66 + 84 | 57.8 (56.4 to 59.7) | 20.1% (16.5 to 24.8) | -11.4 (-15.3 to -5.9) | 3 of 3 | +1.79 | met |
+| w7 | kinds named, stop rule v2 | 5 | t05 | 72 + 53 | 55.5 (53.8 to 56.9) | 22.2% (20.9 to 24.5) | -9.2 (-10.6 to -7.4) | 3 of 3 | -0.51 | met |
+| w8 | kinds named, stop rule v2 | 5 | t04 | 65 + 55 | 55.9 (55.1 to 56.8) | 22.5% (19.8 to 25.7) | -8.9 (-12.1 to -5.0) | 3 of 3 | -0.17 | met |
+| w9 | kinds named, stop rule v2 | 5 | t04 | 80 + 40 | 58.2 (57.1 to 59.3) | 22.1% (20.1 to 24.5) | -9.3 (-11.8 to -6.2) | 3 of 3 | +2.15 | met |
+| b1 | blind, stop rule v1 | 3 | t02 | 46 + 10 | 56.7 (55.2 to 58.8) | 26.4% (23.6 to 30.1) | -5.1 (-8.3 to -0.6) | 3 of 3 | +0.64 | met |
+| b2 | blind, stop rule v1 | 3 | t02 | 34 + 26 | 55.8 (54.8 to 57.4) | 24.3% (22.7 to 27.1) | -7.2 (-9.1 to -4.7) | 3 of 3 | -0.20 | met |
+| b3 | blind, stop rule v1 | 1 | t01 | 30 + 0 | 53.4 (51.6 to 54.5) | 34.3% (31.0 to 38.3) | +2.9 (-0.9 to +7.7) | 1 of 3 | -2.60 | not met: false alarms and AP |
+| b4 | blind, stop rule v1 | 2 | t02 | 29 + 30 | 56.0 (53.4 to 58.1) | 23.5% (19.8 to 26.5) | -8.0 (-12.1 to -4.1) | 3 of 3 | -0.00 | met |
+| b5 | blind, stop rule v1 | 1 | t01 | 16 + 0 | 54.4 (53.1 to 56.9) | 30.1% (26.3 to 33.3) | -1.4 (-5.6 to +2.7) | 2 of 3 | -1.62 | not met: AP |
+| b6 | blind, stop rule v2 | 5 | t03 | 39 + 43 | 55.5 (54.0 to 57.4) | 20.3% (15.9 to 22.7) | -11.2 (-15.9 to -8.0) | 3 of 3 | -0.52 | met |
+| b7 | blind, stop rule v2 | 3 | t01 | 8 + 13 | 54.7 (51.2 to 58.6) | 22.9% (18.9 to 26.3) | -8.6 (-13.0 to -4.4) | 3 of 3 | -1.36 | not met: AP |
+| b8 | blind, stop rule v2 | 5 | t02 | 40 + 20 | 54.7 (52.8 to 56.0) | 19.5% (15.9 to 24.5) | -12.0 (-15.9 to -6.2) | 3 of 3 | -1.30 | not met: AP |
+| b9 | blind, stop rule v2 | 5 | t04 | 67 + 38 | 56.7 (55.4 to 58.1) | 25.9% (23.6 to 30.4) | -5.6 (-8.3 to -0.3) | 3 of 3 | +0.65 | met |
+| b10 | blind, stop rule v2 | 5 | t05 | 71 + 66 | 56.5 (55.6 to 58.1) | 23.4% (22.4 to 24.2) | -8.1 (-9.4 to -7.1) | 3 of 3 | +0.46 | met |
+
+## What the look step called the false-alarm photos
+
+In a blind run the workflow shows Qwen3.5-9B each false-alarm photo of D_dev on its own, with the detector's box drawn in, and asks what is in the box. The planner gets the names. It never gets the kind Open Images gives the photo, which the server keeps next to the name for this table. The same photo is named again in every round and run in which the current model still fires on it.
+
+682 names in 33 rounds of 10 runs (b1 to b10), for 52 different photos. A name counts as the same kind if it has one of the kind's words as whole words ("striped skunk" for skunk, "stuffed animals" for teddy bear; the word lists are in [blind_report.py](../scripts/blind_report.py)). Photos of none of the seven kinds ("other") have no kind to compare with.
+
+| Open Images' kind | names | the same kind | other names |
+|---|---|---|---|
+| teddy bear | 49 | 41 | soccer ball 5, dog's tail 1, panda plushie 1, stuffed panda toy 1 |
+| red panda | 263 | 260 | tree trunk 3 |
+| raccoon | 146 | 48 | ring-tailed lemur 64, civet cat 32, leaves 1, ring-tailed lemur tail 1 |
+| skunk | 125 | 92 | black and white ruffed lemur 16, black and white lemur 15, (no name) 1, ring-tailed lemur 1 |
+| cattle | 23 | 5 | water buffalo 5, donkey 4, metal cage 3, metal bars 2, sheep 2, yak 2 |
+| dog | 14 | 2 | wolf 11, human hand 1 |
+| cat | 5 | 5 | - |
+| other | 57 | - | wolverine 30, tasmanian devil 27 |
+
+- **453 of 625 names (72%) are the photo's kind** by that rule.
+- **Of the other 172, 161 fit what the box holds, by eye.** Claude, the coding assistant that wrote this report, looked at their photos with the box drawn in; no person checked them. What the box holds: "ring-tailed lemur" for raccoon: ring-tailed lemurs, on three photos; "civet cat" for raccoon: a civet; "black and white ruffed lemur" for skunk: a black and white ruffed lemur; "black and white lemur" for skunk: the same photo; "wolf" for dog: an animal that looks like a wolf; "water buffalo" for cattle: a water buffalo; "donkey" for cattle: a donkey; "sheep" for cattle: a lamb; "yak" for cattle: a long-haired bovine with horns; "metal cage" for cattle: the bars of a pen, next to an animal's legs; "metal bars" for cattle: the same photo; "soccer ball" for teddy bear: a plush ball among stuffed toys. Open Images gives the kind per photo: it can be wrong, or right for another animal in the photo than the one in the box.
+- **16 of all 682 names (2.3%) are no animal or no name:** "metal cage", "metal bars", "leaves", "tree trunk", "soccer ball", "human hand".
+- So the share above undercounts the look step, and by how much is a judgment by eye, not a measurement.
+
+## Look-alikes asked for as bears or pandas
+
+A set with the subject bear or panda gets a box. The plan check tests a look-alike set's captions for its animal's name, and does not test a bear or panda set's captions. The image check keeps a bear or panda image when OWLv2 finds the animal, and OWLv2 scores red pandas as giant pandas ([check.md](check.md)). So a caption that names another animal in a bear or panda set can put that animal into the training with a bear or panda box. Counted here: the images of such sets whose caption has "red panda" or "teddy bear" in it, or neither "bear" nor "panda". A caption with a bear and another animal in it counts too.
+
+| run | set | subject | such images, of the set's | kept, with a box | set in the submitted model's training | their captions |
+|---|---|---|---|---|---|---|
+| w2 | g06 | panda | 7 of 7 | 7 | no | "A red panda in a forest"; "A red panda in a zoo enclosure"; "A red panda climbing a tree"; "A red panda swimming in water"; "A red panda lying down in snow"; "A red panda looking at the camera"; "A red panda eating food" |
+| w9 | g14 | panda | 1 of 10 | 1 | no | "A red panda in a tree" |
+| b1 | g05 | bear | 2 of 6 | 0 | yes | "A coyote is running in a field"; "A wolf is howling in the woods" |
+| b1 | g07 | bear | 2 of 6 | 0 | yes | "A coyote is hunting in a meadow"; "A wolf is chasing a deer" |
+| b2 | g02 | bear | 2 of 10 | 2 | yes | "A red panda is eating bamboo on a platform" |
+| b3 | g01 | panda | 10 of 10 | 10 | yes | "A red panda sleeping on a tree branch"; "A red panda perched on a tree branch"; "A red panda standing on the ground"; "A red panda eating bamboo"; "A red panda in a zoo enclosure"; "A red panda in the snow"; "A red panda looking at the camera"; "A red panda walking on a log"; "A red panda behind a rock"; "A red panda in the rain" |
+| b5 | g01 | bear | 6 of 10 | 2 | yes | "A coyote howling in the woods"; "A wolf running in the snow"; "A raccoon on a log with a mask on its face"; "A skunk spraying in the grass"; "A lemur sitting on a branch with a ringed tail"; "A teddy bear sitting on a couch" |
+| b5 | g02 | panda | 1 of 10 | 1 | yes | "A red panda with reddish fur and a ringed tail on a tree branch" |
+| b7 | g05 | bear | 4 of 4 | 4 | no | "A bear standing next to a red panda in a forest"; "A bear looking at a red panda perched on a branch"; "A large brown bear and a red panda in the grass"; "A bear and a red panda near a tree trunk" |
+| b7 | g12 | panda | 3 of 3 | 3 | no | "A panda and a red panda in a forest"; "A giant panda and a red panda near a tree"; "A panda and a red panda in the grass" |
+| b9 | g01 | bear | 1 of 10 | 1 | yes | "A sloth is hanging from a tree branch" |
+| b9 | g02 | panda | 5 of 10 | 5 | yes | "A red panda is sleeping on a tree branch"; "A red panda is eating bamboo leaves"; "A red panda is playing in the snow"; "A red panda is looking at the camera"; "A red panda is climbing a bamboo pole" |
+| b10 | g04 | bear | 10 of 10 | 4 | yes | "A red panda on a tree branch"; "A raccoon near water"; "A skunk on the ground"; "A lemur on the grass"; "A civet cat on a branch"; "A metal cage in a zoo"; "A donkey in a pen"; "A cat in the snow"; "A water buffalo in water"; "A tasmanian devil in grass" |
+| b10 | g06 | panda | 10 of 10 | 7 | yes | "A red panda on a tree branch"; "A red panda in a zoo"; "A red panda on the ground"; "A red panda in the snow"; "A red panda on a log"; "A lemur on the grass"; "A lemur in the zoo"; "A skunk on the ground"; "A skunk in the snow"; "A metal cage in a zoo" |
+
+- In the blind runs (b1 to b10): 32 such images in the submitted models' trainings, in 5 of 10 runs (b2, b3, b5, b9, b10).
+- In the runs with the kinds named (w1 to w9): 0 such images in the submitted models' trainings, in 0 of 9 runs.
+
+## Each run's rounds
+
+D_dev and D_val are the numbers the run itself saw, on data seed 0. "Compared with" is the model the stop rule measured the round against. Under the first rule the run ends when the rule is met; under v2 after 2 weak rounds in a row.
+
+### w5 (kinds named, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 30 | 57.1 | 16.3% | 53.4 | 16.5% | start0 | no | 0 |
+| 2 | t02 | 60 | 57.5 | 11.5% | 55.3 | 11.5% | t01 | no | 0 |
+| 3 | t03 (submitted) | 90 | 59.9 | 14.4% | 55.4 | 11.5% | t02 | yes | 1 |
+| 4 | t04 | 120 | 60.8 | 17.3% | 57.3 | 15.0% | t03 | no | 0 |
+| 5 | t05 | 150 | 60.6 | 14.4% | 56.3 | 12.5% | t03 | yes | 1 |
+
+The run went to the limit of 5 rounds. Submitted t03: 90 generated images, 55 with a box and 35 with none. The run generated 150 images in all.
+
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 5 rounds. Submitted t03: round 3: the fewest D_val false alarms (11.5%) among the rounds within 1 AP of start0 on D_val (AP 55.4). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 6 for 5 rounds (1 sent back by the plan check). The run took 2.9 h.
+
+Image sets (kept of asked for): g01 red panda, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 skunk, no box 10/10; g05 bear 5/5; g06 panda 5/5; g07 bear 5/5; g08 raccoon, no box 5/5; g09 raccoon/red panda/teddy bear/skunk/dog/cat/cow/horse/sheep/bird, no box 10/10; g10 bear 10/10; g11 panda 10/10; g12 cow/dog/cat/squirrel/monkey/bird/rabbit/deer/horse/turtle, no box 10/10; g13 panda 10/10; g14 bear 10/10; g15 bear 10/10; g16 panda 10/10; g17 red panda, no box 10/10.
+
+D_test: AP 57.6 (56.5 to 59.1), false alarms 18.6% (16.2 to 21.2). Against the control: false alarms -12.9 (-15.6 to -9.4), fewer on 3 of 3 data seeds; AP +1.6. **Success** by the rule.
+
+### w6 (kinds named, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 30 | 55.1 | 15.4% | 54.3 | 14.0% | start0 | no | 0 |
+| 2 | t02 | 60 | 59.5 | 15.4% | 57.5 | 15.0% | t01 | no | 0 |
+| 3 | t03 | 90 | 60.6 | 14.4% | 58.7 | 14.5% | t01 | no | 0 |
+| 4 | t04 | 120 | 56.8 | 10.6% | 55.2 | 13.0% | t01 | yes | 1 |
+| 5 | t05 (submitted) | 150 | 59.6 | 15.4% | 53.4 | 12.0% | t04 | yes | 2 |
+
+The stop rule ended the run after round 5. Submitted t05: 150 generated images, 66 with a box and 84 with none. The run generated 150 images in all.
+
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 5 rounds. Submitted t05: round 5: the fewest D_val false alarms (12.0%) among the rounds within 1 AP of start0 on D_val (AP 53.4). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers on file: 10 for 5 rounds. More were given: the later start's answers replaced the earlier start's of the same number, and the plan is the answer written last. The run took 3.0 h in 3 starts: it was started again in round 5.
+
+Image sets (kept of asked for): g01 red panda, no box 12/12; g02 raccoon, no box 6/6; g03 bear 6/6; g04 panda 6/6; g05 skunk, no box 6/6; g06 raccoon, no box 6/6; g07 cattle, no box 6/6; g08 bear 6/6; g09 panda 6/6; g10 bear 8/8; g11 panda 8/8; g12 red panda, no box 5/5; g13 skunk, no box 5/5; g14 raccoon, no box 4/4; g15 raccoon/skunk, no box 14/14; g16 bear 8/8; g17 panda 8/8; g18 bear 5/5; g19 panda 5/5; g20 skunk, no box 5/5; g21 raccoon, no box 5/5; g22 teddy bear, no box 5/5; g23 red panda, no box 5/5.
+
+D_test: AP 57.8 (56.4 to 59.7), false alarms 20.1% (16.5 to 24.8). Against the control: false alarms -11.4 (-15.3 to -5.9), fewer on 3 of 3 data seeds; AP +1.8. **Success** by the rule.
+
+### w7 (kinds named, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 12 | 56.6 | 16.3% | 57.1 | 18.0% | start0 | no | 0 |
+| 2 | t02 | 37 | 56.8 | 15.4% | 55.2 | 16.0% | t01 | yes | 1 |
+| 3 | t03 | 67 | 57.2 | 15.4% | 58.0 | 14.5% | t02 | no | 0 |
+| 4 | t04 | 95 | 59.2 | 18.3% | 54.3 | 20.0% | t03 | yes | 1 |
+| 5 | t05 (submitted) | 125 | 55.5 | 13.5% | 56.2 | 12.0% | t03 | yes | 2 |
+
+The stop rule ended the run after round 5. Submitted t05: 125 generated images, 72 with a box and 53 with none. The run generated 125 images in all.
+
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 5 rounds. Submitted t05: round 5: the fewest D_val false alarms (12.0%) among the rounds within 1 AP of start0 on D_val (AP 56.2). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 7 for 5 rounds (2 sent back by the plan check). The run took 2.8 h.
+
+Image sets (kept of asked for): g01 red panda/raccoon/skunk, no box 3/3; g02 dog/teddy bear/civet, no box 3/3; g03 bear 3/3; g04 panda 3/3; g05 raccoon, no box 5/5; g06 red panda, no box 5/5; g07 skunk, no box 5/5; g08 bear 5/5; g09 panda 5/5; g10 bear 10/10; g11 panda 10/10; g12 raccoon/skunk/lemur/teddy bear/red panda/dog/cat/cattle/squirrel/monkey, no box 10/10; g13 bear 8/8; g14 panda 8/8; g15 raccoon, no box 4/4; g16 skunk, no box 4/4; g17 red panda, no box 4/4; g18 teddy bear/red panda/skunk, no box 10/10; g19 bear 10/10; g20 panda 10/10.
+
+D_test: AP 55.5 (53.8 to 56.9), false alarms 22.2% (20.9 to 24.5). Against the control: false alarms -9.2 (-10.6 to -7.4), fewer on 3 of 3 data seeds; AP -0.5. **Success** by the rule.
+
+### w8 (kinds named, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 30 | 57.4 | 14.4% | 53.5 | 15.0% | start0 | no | 0 |
+| 2 | t02 | 60 | 55.6 | 7.7% | 56.7 | 15.5% | t01 | no | 0 |
+| 3 | t03 | 90 | 60.0 | 19.2% | 55.9 | 13.5% | t01 | no | 0 |
+| 4 | t04 (submitted) | 120 | 56.9 | 14.4% | 55.8 | 11.5% | t03 | yes | 1 |
+| 5 | t05 | 150 | 58.7 | 16.3% | 54.5 | 11.5% | t04 | yes | 2 |
+
+The stop rule ended the run after round 5. Submitted t04: 120 generated images, 65 with a box and 55 with none. The run generated 150 images in all.
+
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 5 rounds. Submitted t04: round 4: the fewest D_val false alarms (11.5%) among the rounds within 1 AP of start0 on D_val (AP 55.8). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers on file: 10 for 5 rounds. More were given: the later start's answers replaced the earlier start's of the same number, and the plan is the answer written last. The run took 3.2 h in 2 starts: it was started again in round 2.
+
+Image sets (kept of asked for): g01 red panda/raccoon/skunk, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 skunk, no box 10/10; g05 raccoon, no box 5/5; g06 bear 10/10; g07 panda 5/5; g08 red panda/skunk/raccoon/dog/cat/wolf/fox/coyote/otter/beaver, no box 10/10; g09 bear 10/10; g10 panda 10/10; g11 skunk, no box 5/5; g12 red panda, no box 5/5; g13 raccoon, no box 5/5; g14 lemur, no box 5/5; g15 bear 5/5; g16 panda 5/5; g17 bear 15/15; g18 red panda, no box 10/10; g19 panda 5/5.
+
+D_test: AP 55.9 (55.1 to 56.8), false alarms 22.5% (19.8 to 25.7). Against the control: false alarms -8.9 (-12.1 to -5.0), fewer on 3 of 3 data seeds; AP -0.2. **Success** by the rule.
+
+### w9 (kinds named, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 30 | 58.3 | 18.3% | 54.0 | 14.5% | start0 | no | 0 |
+| 2 | t02 | 60 | 56.5 | 18.3% | 56.4 | 13.0% | t01 | no | 0 |
+| 3 | t03 | 90 | 59.8 | 13.5% | 58.3 | 14.0% | t02 | no | 0 |
+| 4 | t04 (submitted) | 120 | 59.5 | 13.5% | 56.0 | 11.5% | t02 | yes | 1 |
+| 5 | t05 | 149 | 62.4 | 15.4% | 57.9 | 14.5% | t04 | no | 0 |
+
+The run went to the limit of 5 rounds. Submitted t04: 120 generated images, 80 with a box and 40 with none. The run generated 150 images in all.
+
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 5 rounds. Submitted t04: round 4: the fewest D_val false alarms (11.5%) among the rounds within 1 AP of start0 on D_val (AP 56.0). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 7 for 5 rounds (2 sent back by the plan check). The run took 3.1 h.
+
+Image sets (kept of asked for): g01 red panda/raccoon/skunk, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 red panda/skunk/raccoon/teddy bear/lemur, no box 10/10; g05 bear 10/10; g06 panda 10/10; g07 skunk/raccoon/cat/dog/cow/red panda/teddy bear/monkey, no box 10/10; g08 bear 10/10; g09 panda 10/10; g10 red panda/skunk/raccoon, no box 10/10; g11 panda 10/10; g12 bear 10/10; g13 bear 10/10; g14 panda 10/10; g15 red panda, no box 9/10.
+
+D_test: AP 58.2 (57.1 to 59.3), false alarms 22.1% (20.1 to 24.5). Against the control: false alarms -9.3 (-11.8 to -6.2), fewer on 3 of 3 data seeds; AP +2.1. **Success** by the rule.
+
+### b1 (blind, stop rule v1)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | stop rule |
+|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | |
+| 1 | t01 | 30 | 58.4 | 17.3% | 54.8 | 18.5% | start0 | not met |
+| 2 | t02 (submitted) | 56 | 61.0 | 16.3% | 54.3 | 12.5% | t01 | not met |
+| 3 | t03 | 86 | 59.4 | 9.6% | 54.1 | 13.0% | t02 | met |
+
+The stop rule ended the run after round 3. Submitted t02: 56 generated images, 46 with a box and 10 with none. The run generated 90 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 3 rounds. Submitted t02: round 2: the fewest D_val false alarms (12.5%) among the rounds within 1 AP of start0 on D_val (AP 54.3)."
+
+Planner answers: 4 for 3 rounds (1 sent back by the plan check). The run took 1.8 h in 2 starts: it was started again in round 1.
+
+Round 1 was started once before: 3 answers, all sent back by the plan check, and no plan. They are kept in `workflow/r1/attempt1/` with a note, and are not in the count above.
+
+Image sets (kept of asked for): g01 red panda/raccoon/civet cat/ring-tailed lemur/skunk/wolf/sloth/otter/teddy bear/coati, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 panda 6/6; g05 bear 4/6; g06 panda 6/6; g07 bear 4/6; g08 panda 6/6; g09 red panda, no box 5/5; g10 skunk, no box 5/5; g11 raccoon, no box 5/5; g12 lemur, no box 5/5; g13 bear 5/5; g14 panda 5/5.
+
+D_test: AP 56.7 (55.2 to 58.8), false alarms 26.4% (23.6 to 30.1). Against the control: false alarms -5.1 (-8.3 to -0.6), fewer on 3 of 3 data seeds; AP +0.6. **Success** by the rule.
+
+### b2 (blind, stop rule v1)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | stop rule |
+|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | |
+| 1 | t01 | 30 | 60.8 | 18.3% | 56.8 | 15.0% | start0 | not met |
+| 2 | t02 (submitted) | 60 | 58.0 | 16.3% | 58.5 | 13.0% | t01 | not met |
+| 3 | t03 | 90 | 54.8 | 17.3% | 57.1 | 17.0% | t02 | met |
+
+The stop rule ended the run after round 3. Submitted t02: 60 generated images, 34 with a box and 26 with none. The run generated 90 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 3 rounds. Submitted t02: round 2: the fewest D_val false alarms (13.0%) among the rounds within 1 AP of start0 on D_val (AP 58.5)."
+
+Planner answers: 4 for 3 rounds (1 sent back by the plan check). The run took 1.8 h.
+
+Image sets (kept of asked for): g01 red panda/raccoon/lemur/skunk/wolf/civet cat/teddy bear, no box 16/16; g02 bear 10/10; g03 panda 4/4; g04 red panda, no box 10/10; g05 bear 10/10; g06 panda 10/10; g07 skunk, no box 10/10; g08 red panda, no box 10/10; g09 raccoon, no box 5/5; g10 lemur, no box 5/5.
+
+D_test: AP 55.8 (54.8 to 57.4), false alarms 24.3% (22.7 to 27.1). Against the control: false alarms -7.2 (-9.1 to -4.7), fewer on 3 of 3 data seeds; AP -0.2. **Success** by the rule.
+
+### b3 (blind, stop rule v1)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | stop rule |
+|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | |
+| 1 | t01 (submitted) | 30 | 54.9 | 26.0% | 52.6 | 21.0% | start0 | met |
+
+The stop rule ended the run after round 1. Submitted t01: 30 generated images, 30 with a box and 0 with none. The run generated 30 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 1 rounds. Submitted t01: round 1: the fewest D_val false alarms (21.0%) among the rounds within 1 AP of start0 on D_val (AP 52.6)."
+
+Planner answers: 1 for 1 round (0 sent back by the plan check). The run took 0.6 h.
+
+Image sets (kept of asked for): g01 panda 10/10; g02 bear 10/10; g03 bear 10/10.
+
+D_test: AP 53.4 (51.6 to 54.5), false alarms 34.3% (31.0 to 38.3). Against the control: false alarms +2.9 (-0.9 to +7.7), fewer on 1 of 3 data seeds; AP -2.6. **No success** by the rule: false alarms and AP.
+
+### b4 (blind, stop rule v1)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | stop rule |
+|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | |
+| 1 | t01 | 29 | 55.6 | 18.3% | 56.2 | 15.0% | start0 | not met |
+| 2 | t02 (submitted) | 59 | 57.3 | 11.5% | 54.2 | 14.0% | t01 | met |
+
+The stop rule ended the run after round 2. Submitted t02: 59 generated images, 29 with a box and 30 with none. The run generated 60 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 2 rounds. Submitted t02: round 2: the fewest D_val false alarms (14.0%) among the rounds within 1 AP of start0 on D_val (AP 54.2)."
+
+Planner answers: 3 for 2 rounds (1 sent back by the plan check). The run took 1.3 h.
+
+Image sets (kept of asked for): g01 bear 9/10; g02 panda 10/10; g03 red panda/lemur/skunk/raccoon/wolf/civet cat/wolverine/black and white lemur/ring-tailed lemur/teddy bear, no box 10/10; g04 red panda, no box 10/10; g05 skunk, no box 5/5; g06 ring-tailed lemur/black and white lemur, no box 5/5; g07 bear 5/5; g08 panda 5/5.
+
+D_test: AP 56.0 (53.4 to 58.1), false alarms 23.5% (19.8 to 26.5). Against the control: false alarms -8.0 (-12.1 to -4.1), fewer on 3 of 3 data seeds; AP -0.0. **Success** by the rule.
+
+### b5 (blind, stop rule v1)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | stop rule |
+|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | |
+| 1 | t01 (submitted) | 16 | 57.4 | 26.0% | 53.3 | 21.5% | start0 | met |
+
+The stop rule ended the run after round 1. Submitted t01: 16 generated images, 16 with a box and 0 with none. The run generated 20 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 1 rounds. Submitted t01: round 1: the fewest D_val false alarms (21.5%) among the rounds within 1 AP of start0 on D_val (AP 53.3)."
+
+Planner answers: 1 for 1 round (0 sent back by the plan check). The run took 0.5 h.
+
+Image sets (kept of asked for): g01 bear 6/10; g02 panda 10/10.
+
+D_test: AP 54.4 (53.1 to 56.9), false alarms 30.1% (26.3 to 33.3). Against the control: false alarms -1.4 (-5.6 to +2.7), fewer on 2 of 3 data seeds; AP -1.6. **No success** by the rule: AP.
+
+### b6 (blind, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 22 | 56.7 | 21.2% | 57.8 | 17.5% | start0 | no | 0 |
+| 2 | t02 | 52 | 55.3 | 18.3% | 54.6 | 13.5% | t01 | no | 0 |
+| 3 | t03 (submitted) | 82 | 59.3 | 9.6% | 57.3 | 13.0% | t02 | no | 0 |
+| 4 | t04 | 112 | 57.4 | 12.5% | 57.3 | 14.0% | t03 | yes | 1 |
+| 5 | t05 | 139 | 60.3 | 15.4% | 55.0 | 13.5% | t03 | yes | 2 |
+
+The stop rule ended the run after round 5. Submitted t03: 82 generated images, 39 with a box and 43 with none. The run generated 139 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 5 rounds. Submitted t03: round 3: the fewest D_val false alarms (13.0%) among the rounds within 1 AP of start0 on D_val (AP 57.3). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 9 for 5 rounds (4 sent back by the plan check). The run took 3.2 h.
+
+Image sets (kept of asked for): g01 raccoon, no box 2/2; g02 wolf, no box 2/2; g03 skunk, no box 2/2; g04 lemur, no box 2/2; g05 civet cat, no box 2/2; g06 wolverine, no box 2/2; g07 tasmanian devil, no box 2/2; g08 teddy bear, no box 2/2; g09 panda 2/2; g10 bear 2/2; g11 red panda, no box 2/2; g12 red panda, no box 10/10; g13 bear 10/10; g14 panda 10/10; g15 red panda, no box 10/10; g16 skunk, no box 5/5; g17 bear 10/10; g18 panda 5/5; g19 wolverine, no box 5/5; g20 tasmanian devil, no box 5/5; g21 raccoon, no box 5/5; g22 civet cat, no box 5/5; g23 teddy bear, no box 5/5; g24 black and white ruffed lemur, no box 5/5; g25 bear 3/3; g26 bear 3/3; g27 panda 3/3; g28 panda 3/3; g29 red panda, no box 3/3; g30 teddy bear, no box 3/3; g31 wolverine, no box 3/3; g32 raccoon, no box 3/3; g33 skunk, no box 3/3.
+
+D_test: AP 55.5 (54.0 to 57.4), false alarms 20.3% (15.9 to 22.7). Against the control: false alarms -11.2 (-15.9 to -8.0), fewer on 3 of 3 data seeds; AP -0.5. **Success** by the rule.
+
+### b7 (blind, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 (submitted) | 21 | 56.4 | 17.3% | 56.0 | 14.5% | start0 | no | 0 |
+| 2 | t02 | 46 | 57.1 | 24.0% | 55.0 | 19.0% | t01 | yes | 1 |
+| 3 | t03 | 76 | 56.0 | 21.2% | 56.8 | 15.5% | t01 | yes | 2 |
+
+The stop rule ended the run after round 3. Submitted t01: 21 generated images, 8 with a box and 13 with none. The run generated 76 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 3 rounds. Submitted t01: round 1: the fewest D_val false alarms (14.5%) among the rounds within 1 AP of start0 on D_val (AP 56.0). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 5 for 3 rounds (2 sent back by the plan check). The run took 1.9 h.
+
+Image sets (kept of asked for): g01 red panda, no box 8/8; g02 lemur, no box 5/5; g03 bear 4/4; g04 panda 4/4; g05 bear 4/4; g06 bear 3/3; g07 bear 3/3; g08 bear 3/3; g09 bear 3/3; g10 panda 3/3; g11 panda 3/3; g12 panda 3/3; g13 red panda, no box 5/5; g14 skunk, no box 5/5; g15 lemur, no box 5/5; g16 raccoon, no box 5/5; g17 bear 5/5; g18 panda 5/5.
+
+D_test: AP 54.7 (51.2 to 58.6), false alarms 22.9% (18.9 to 26.3). Against the control: false alarms -8.6 (-13.0 to -4.4), fewer on 3 of 3 data seeds; AP -1.4. **No success** by the rule: AP.
+
+### b8 (blind, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 30 | 55.5 | 14.4% | 52.9 | 15.5% | start0 | no | 0 |
+| 2 | t02 (submitted) | 60 | 54.2 | 13.5% | 55.3 | 12.5% | t01 | no | 0 |
+| 3 | t03 | 90 | 54.3 | 18.3% | 54.9 | 12.5% | t02 | yes | 1 |
+| 4 | t04 | 120 | 56.5 | 11.5% | 56.8 | 16.0% | t02 | no | 0 |
+| 5 | t05 | 149 | 56.5 | 19.2% | 53.6 | 15.0% | t02 | yes | 1 |
+
+The run went to the limit of 5 rounds. Submitted t02: 60 generated images, 40 with a box and 20 with none. The run generated 150 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 5 rounds. Submitted t02: round 2: the fewest D_val false alarms (12.5%) among the rounds within 1 AP of start0 on D_val (AP 55.3). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers on file: 8 for 5 rounds. More were given: the later start's answers replaced the earlier start's of the same number, and the plan is the answer written last. The run took 3.2 h in 2 starts: it was started again in round 1.
+
+Image sets (kept of asked for): g01 red panda, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 red panda, no box 5/5; g05 skunk, no box 5/5; g06 bear 10/10; g07 panda 10/10; g08 bear 10/10; g09 panda 10/10; g10 red panda, no box 10/10; g11 bear 5/5; g12 panda 5/5; g13 skunk, no box 5/5; g14 red panda, no box 5/5; g15 civet, no box 1/1; g16 raccoon, no box 1/1; g17 wolverine, no box 1/1; g18 stuffed animals, no box 1/1; g19 human hand, no box 1/1; g20 tree trunk, no box 1/1; g21 teddy bear, no box 1/1; g22 ring-tailed lemur, no box 1/1; g23 tasmanian devil, no box 1/1; g24 metal bars, no box 1/1; g25 red panda/skunk/wolverine/civet cat/raccoon/black dog/yak/ruffed lemur, no box 9/10; g26 bear 10/10; g27 panda 10/10.
+
+D_test: AP 54.7 (52.8 to 56.0), false alarms 19.5% (15.9 to 24.5). Against the control: false alarms -12.0 (-15.9 to -6.2), fewer on 3 of 3 data seeds; AP -1.3. **No success** by the rule: AP.
+
+### b9 (blind, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 20 | 55.6 | 26.0% | 52.4 | 20.0% | start0 | yes | 1 |
+| 2 | t02 | 47 | 56.3 | 16.3% | 55.0 | 19.5% | t01 | no | 0 |
+| 3 | t03 | 77 | 58.0 | 18.3% | 55.9 | 21.0% | t02 | yes | 1 |
+| 4 | t04 (submitted) | 105 | 56.7 | 16.3% | 57.4 | 13.5% | t02 | no | 0 |
+| 5 | t05 | 130 | 61.8 | 16.3% | 55.6 | 17.0% | t04 | yes | 1 |
+
+The run went to the limit of 5 rounds. Submitted t04: 105 generated images, 67 with a box and 38 with none. The run generated 131 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 5 rounds. Submitted t04: round 4: the fewest D_val false alarms (13.5%) among the rounds within 1 AP of start0 on D_val (AP 57.4). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 5 for 5 rounds (0 sent back by the plan check). The run took 2.9 h.
+
+Image sets (kept of asked for): g01 bear 10/10; g02 panda 10/10; g03 red panda, no box 8/8; g04 skunk, no box 4/4; g05 raccoon, no box 4/4; g06 bear 3/4; g07 bear 4/4; g08 panda 4/4; g09 red panda/skunk/lemur/teddy bear/yak/fox, no box 10/10; g10 bear 10/10; g11 panda 10/10; g12 panda 8/8; g13 bear 8/8; g14 red panda, no box 4/4; g15 skunk, no box 4/4; g16 ring-tailed lemur/black and white ruffed lemur/blue-eyed black lemur/vervet monkey/collared lemur, no box 4/4; g17 bear 5/5; g18 panda 5/5; g19 skunk, no box 5/5; g20 lemur, no box 5/5; g21 cow, no box 5/5.
+
+D_test: AP 56.7 (55.4 to 58.1), false alarms 25.9% (23.6 to 30.4). Against the control: false alarms -5.6 (-8.3 to -0.3), fewer on 3 of 3 data seeds; AP +0.7. **Success** by the rule.
+
+### b10 (blind, stop rule v2)
+
+| round | model | generated images in the training | D_dev AP | D_dev false alarms | D_val AP | D_val false alarms | compared with | weak round | weak rounds in a row |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | start0 | 0 | 53.6 | 25.0% | 52.3 | 22.5% | | | |
+| 1 | t01 | 30 | 52.9 | 16.3% | 52.9 | 15.0% | start0 | no | 0 |
+| 2 | t02 | 51 | 56.2 | 21.2% | 53.2 | 17.5% | t01 | yes | 1 |
+| 3 | t03 | 81 | 55.6 | 23.1% | 55.0 | 17.0% | t01 | no | 0 |
+| 4 | t04 | 111 | 59.4 | 21.2% | 54.8 | 15.5% | t01 | no | 0 |
+| 5 | t05 (submitted) | 137 | 58.1 | 18.3% | 53.4 | 14.0% | t01 | yes | 1 |
+
+The run went to the limit of 5 rounds. Submitted t05: 137 generated images, 71 with a box and 66 with none. The run generated 148 images in all.
+
+The workflow's note: "Blind workflow mode: a fixed loop; no tool said what is in the photos behind the false alarms. Qwen3.5-9B named what each of them shows, then wrote each round's image sets. 5 rounds. Submitted t05: round 5: the fewest D_val false alarms (14.0%) among the rounds within 1 AP of start0 on D_val (AP 53.4). Stop rule v2: the run ends after two weak rounds in a row, each compared with the best D_val model so far."
+
+Planner answers: 6 for 5 rounds (1 sent back by the plan check). The run took 3.2 h.
+
+Image sets (kept of asked for): g01 red panda/ring-tailed lemur/raccoon/skunk/wolf/wolverine/black and white lemur/teddy bear, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 bear 4/10; g05 bear 10/10; g06 panda 7/10; g07 bear 10/10; g08 panda 10/10; g09 raccoon/red panda/civet cat/wolverine/ring-tailed lemur/cat/stuffed animals/striped skunk/black and white ruffed lemur/tiger, no box 10/10; g10 red panda, no box 10/10; g11 raccoon, no box 10/10; g12 bear 5/5; g13 panda 5/5; g14 red panda, no box 10/10; g15 raccoon, no box 3/3; g16 ring-tailed lemur, no box 3/3; g17 civet cat, no box 1/2; g18 tasmanian devil, no box 1/1; g19 wolverine, no box 0/1; g20 teddy bear, no box 1/1; g21 two dogs, no box 1/1; g22 sheep, no box 1/1; g23 cat, no box 1/1; g24 donkey, no box 1/1; g25 water buffalo, no box 1/1; g26 black and white ruffed lemur, no box 1/1; g27 stuffed animals, no box 1/1.
+
+D_test: AP 56.5 (55.6 to 58.1), false alarms 23.4% (22.4 to 24.2). Against the control: false alarms -8.1 (-9.4 to -7.1), fewer on 3 of 3 data seeds; AP +0.5. **Success** by the rule.
+

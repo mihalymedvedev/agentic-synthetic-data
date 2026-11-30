@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "w5",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1795889053.637116,
+ "subject": "panda",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A medium giant panda in a zoo enclosure",
+  "A medium giant panda eating bamboo",
+  "A medium giant panda in the wild",
+  "A medium giant panda walking",
+  "A medium giant panda lying down"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3005
+}

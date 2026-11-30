@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g24",
+ "charged": true,
+ "started": 1795871931.537477,
+ "subject": "black and white ruffed lemur",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A black and white ruffed lemur is sitting on the grass.",
+  "A black and white ruffed lemur is in a forest.",
+  "A black and white ruffed lemur is on a rock.",
+  "A black and white ruffed lemur is on a log.",
+  "A black and white ruffed lemur is in a zoo enclosure.",
+  "A black and white ruffed lemur is at night."
+ ],
+ "animals": [
+  "black and white ruffed lemur"
+ ],
+ "note": "workflow round 4",
+ "seed": 2823
+}

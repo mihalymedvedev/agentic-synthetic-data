@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-11-11. Qwen3.5-9B checked every box (scripts/bears_label_check.py); the 94 disagreements and a random 48 of the 707 agreements were looked at by Claude (coding assistant) on review sheets. The VLM was followed in 93 of 94 cases; 1 extra miss found earlier.",
+ "reviewed": "2026-11-11. Qwen3.5-9B checked every box (scripts/archive/bears_label_check.py); the 94 disagreements and a random 48 of the 707 agreements were looked at by Claude (coding assistant) on review sheets. The VLM was followed in 93 of 94 cases; 1 extra miss found earlier.",
  "rule": "drop_box: not a bear or panda (red panda, wolverine, otter, seal, ...); the animal stays as background. drop_image: toy, costume, statue, taxidermy diorama, or cannot tell.",
  "relabel": [],
  "drop_box": [

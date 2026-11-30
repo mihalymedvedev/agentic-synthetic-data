@@ -1,0 +1,200 @@
+[
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 1,
+  "image": "data/oi/images/226042dbf3ebdf47.jpg",
+  "vlm_name": "Bull",
+  "vlm_description": "A brown bull standing in the arena.",
+  "true_kind": "cattle"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 2,
+  "image": "data/oi/images/d108b0e7f41d900c.jpg",
+  "vlm_name": "Civet cat",
+  "vlm_description": "A civet cat is perched on a tree branch, partially obscured by the tree trunk.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 3,
+  "image": "data/oi/images/6e00fa053d780568.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 4,
+  "image": "data/oi/images/c623b7d474e11437.jpg",
+  "vlm_name": "Ring-tailed Lemur",
+  "vlm_description": "A group of ring-tailed lemurs resting on the grass near a tree.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 5,
+  "image": "data/oi/images/c137232242da09ee.jpg",
+  "vlm_name": "Tasmanian Devil",
+  "vlm_description": "A Tasmanian Devil is standing in a grassy area with tall plants in the background.",
+  "true_kind": "other"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 6,
+  "image": "data/oi/images/6d7c83a8cdcd358a.jpg",
+  "vlm_name": "Black and white ruffed lemur",
+  "vlm_description": "A black and white ruffed lemur is sitting on the grass.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 7,
+  "image": "data/oi/images/7e8cce5c8452258a.jpg",
+  "vlm_name": "Striped Skunk",
+  "vlm_description": "A striped skunk is in the foreground of the image.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 8,
+  "image": "data/oi/images/5661b5a391ec2217.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is standing on a bamboo platform.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 9,
+  "image": "data/oi/images/61b1b69035e76777.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is standing on a wire mesh structure filled with hay.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 10,
+  "image": "data/oi/images/d3c47da83afb39a6.jpg",
+  "vlm_name": "Wolverine",
+  "vlm_description": "A wolverine is in the center of the image, standing on snow.",
+  "true_kind": "other"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 11,
+  "image": "data/oi/images/48f817aa9d64b0b8.jpg",
+  "vlm_name": "Raccoon",
+  "vlm_description": "A raccoon is sitting on the ground.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 12,
+  "image": "data/oi/images/829fffcb43f3cec4.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by green leaves.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 13,
+  "image": "data/oi/images/98bf8042df9dd4c0.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is sleeping on a tree branch.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 14,
+  "image": "data/oi/images/9a0ff3c238ff2bc0.jpg",
+  "vlm_name": "stuffed animals",
+  "vlm_description": "A blue bin filled with stuffed animals, including a teddy bear and a panda, is placed on a concrete surface.",
+  "true_kind": "teddy bear"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 15,
+  "image": "data/oi/images/71db0429c14e2d88.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is in the box.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 16,
+  "image": "data/oi/images/1a815b736f2bcf06.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is standing on the ground in front of a large rock.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 17,
+  "image": "data/oi/images/f2931bffc3857e3d.jpg",
+  "vlm_name": "skunk",
+  "vlm_description": "A skunk is in the grass.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 18,
+  "image": "data/oi/images/91ff71a6ecc37cf8.jpg",
+  "vlm_name": "Ring-tailed lemur tail",
+  "vlm_description": "A black and white striped tail of a ring-tailed lemur hanging down from the stone wall.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 19,
+  "image": "data/oi/images/9ca4bdff1a8c8980.jpg",
+  "vlm_name": "panda plushie",
+  "vlm_description": "A panda plushie is in the box.",
+  "true_kind": "teddy bear"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 20,
+  "image": "data/oi/images/3fbaadde97db2ccd.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is in the middle of the image, partially obscured by green foliage.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 21,
+  "image": "data/oi/images/ea21f5b783da4f38.jpg",
+  "vlm_name": "skunk",
+  "vlm_description": "A skunk is on the ground under a wooden structure.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 2,
+  "model": "t01",
+  "case": 22,
+  "image": "data/oi/images/aa8d4b32566756dc.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is partially visible on the left side of the image.",
+  "true_kind": "red panda"
+ }
+]

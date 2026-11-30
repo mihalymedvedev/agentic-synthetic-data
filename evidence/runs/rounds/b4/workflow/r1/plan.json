@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A brown bear walking in the forest",
+    "A polar bear swimming in the water",
+    "A giant panda sleeping on a rock",
+    "A black bear looking at the camera",
+    "A brown bear eating honey",
+    "A polar bear on ice",
+    "A giant panda climbing a tree",
+    "A brown bear in a cave",
+    "A polar bear fishing",
+    "A giant panda eating bamboo"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo",
+    "A giant panda sleeping on a rock",
+    "A giant panda climbing a tree",
+    "A giant panda in an enclosure",
+    "A giant panda looking at the camera",
+    "A giant panda swimming",
+    "A giant panda walking on snow",
+    "A giant panda playing with a ball",
+    "A giant panda in a tree",
+    "A giant panda eating leaves"
+   ]
+  },
+  {
+   "subject": "animal",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is sleeping on a tree branch",
+    "A lemur is sitting on a tree branch",
+    "A skunk is standing in the grass",
+    "A raccoon is in the forest",
+    "A wolf is in the center of the image",
+    "A civet cat is perched on a tree branch",
+    "A wolverine is standing on snow",
+    "A black and white lemur is sitting on the grass",
+    "A ring-tailed lemur is perched on a tree branch",
+    "A yellow teddy bear with black ears is sitting on a table"
+   ],
+   "animals": [
+    "red panda",
+    "lemur",
+    "skunk",
+    "raccoon",
+    "wolf",
+    "civet cat",
+    "wolverine",
+    "black and white lemur",
+    "ring-tailed lemur",
+    "teddy bear"
+   ]
+  }
+ ],
+ "reason": "The current model (start0) has high false alarms (25%) due to confusion with red pandas, lemurs, skunks, raccoons, and other animals, and misses many bears. I will generate 10 bear images to improve detection of missed bears, 10 panda images to improve detection of missed pandas, and 10 negative images (red panda, lemur, skunk, raccoon, wolf, etc.) to reduce false alarms on these look-alike animals."
+}

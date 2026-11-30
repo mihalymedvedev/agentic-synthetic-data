@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g23",
+ "charged": true,
+ "started": 1795871821.314751,
+ "subject": "teddy bear",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A yellow teddy bear is sitting on a table.",
+  "A teddy bear is on a rock.",
+  "A teddy bear is in a forest.",
+  "A teddy bear is on a log.",
+  "A teddy bear is in a zoo enclosure.",
+  "A teddy bear is at night."
+ ],
+ "animals": [
+  "teddy bear"
+ ],
+ "note": "workflow round 4",
+ "seed": 2822
+}

@@ -17,6 +17,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
@@ -176,112 +177,139 @@ def _nan_to_none(d: dict) -> dict:
     return {k: (None if isinstance(v, float) and v != v else v) for k, v in d.items()}
 
 
-def build_server(
-    n_shot: int = 20,
-    data_seed: int = 0,
-    backend_factory: Callable[[], gen.Backend] = gen.MfluxBackend,
-    out_root: Path = gen.GEN_DIR,
-    db_path: Path | str = DB_PATH,
-    priors: dict[str, list[gen.Prior]] | None = None,
-    backgrounds: list[Path] | None = None,
-    labeler_factory: Callable[[], lb.Labeler] | None = None,
-    judge_factory: Callable[[], jd.Judge] | None = None,
-    names: list[str] | None = None,
-    trainer: Callable | None = None,
-    evaluator: Callable | None = None,
-    predictor_factory: Callable[[Path], fl.Predictor] | None = None,
-    describer_factory: Callable[[], fl.Vlm] | None = None,
-    failure_data: Callable[[], tuple[list[dict], dict, Path]] | None = None,
-    budget: Budget | None = None,
-    log_calls: bool = False,
-    eval_split: str = tr.SPLIT,
-    start_model: str | None = None,
-    base_runs: tuple[str, ...] = (),
-) -> MCPServer:
-    """budget: refuse calls that do not fit and count what ran (for planners outside the agent
-    loop, e.g. Claude Code). log_calls: one agent_steps row per tool call, under one
-    "mcp_session" run, so such a planner's run can be read back from DuckDB.
-    eval_split: where evaluate and train_detector score (dev_neg5000: D_dev + 5000 images without
-    a target). start_model: the model "baseline" stands for, and the reference of every
-    comparison. base_runs: judged runs in out_root that every training includes."""
-    server = MCPServer(name="agentic-synth", instructions=INSTRUCTIONS)
-    baseline_id = start_model or f"{BASELINE_ROLE}_n{n_shot}_s{data_seed}"
-    base_folders = tuple(out_root / r for r in base_runs)
-    for f in base_folders:
-        if not (f / "judge.json").exists():
-            raise ValueError(f"base run {f} has no judge.json")
-    spent = Spent()
+# The tools that count against the budget and are logged, in the order the server lists them:
+# Session's methods of these names. budget_status comes after them, and is neither.
+TOOLS = (
+    "generate_images",
+    "pseudo_label",
+    "judge_images",
+    "train_detector",
+    "evaluate",
+    "analyze_failures",
+)
+
+
+@dataclass
+class Session:
+    """One planner's session with the server: the experiment's settings (build_server's
+    arguments), what the session has spent so far, and the tools. A tool is the method of its
+    name (TOOLS, budget_status), and its docstring is the description the planner reads, as it
+    stands here: its wording, line breaks and indentation are part of the tool surface the runs
+    had."""
+
+    n_shot: int
+    data_seed: int
+    backend_factory: Callable[[], gen.Backend]
+    out_root: Path
+    db_path: Path | str
+    priors: dict[str, list[gen.Prior]] | None
+    backgrounds: list[Path] | None
+    labeler_factory: Callable[[], lb.Labeler] | None
+    judge_factory: Callable[[], jd.Judge] | None
+    names: list[str] | None
+    trainer: Callable | None
+    evaluator: Callable | None
+    predictor_factory: Callable[[Path], fl.Predictor] | None
+    describer_factory: Callable[[], fl.Vlm] | None
+    failure_data: Callable[[], tuple[list[dict], dict, Path]] | None
+    budget: Budget | None
+    log_calls: bool
+    eval_split: str
+    start_model: str | None
+    base_runs: tuple[str, ...]
+    spent: Spent = field(default_factory=Spent)
+    run_id: str | None = None  # the "mcp_session" run the calls are logged under
+    step: int = 0
     # the budget clock starts at the first tool call: an MCP client may start the server long
     # before its planner does anything
-    session = {"run_id": None, "step": 0, "started": False}
+    started: bool = False
 
-    def start_clock() -> None:
-        if not session["started"]:
-            session["started"] = True
-            spent.started = time.time()
+    def __post_init__(self) -> None:
+        self.baseline_id = self.start_model or f"{BASELINE_ROLE}_n{self.n_shot}_s{self.data_seed}"
+        self.base_folders = tuple(self.out_root / r for r in self.base_runs)
+        for f in self.base_folders:
+            if not (f / "judge.json").exists():
+                raise ValueError(f"base run {f} has no judge.json")
 
-    def log_call(name: str, args: dict, text: str, is_error: bool, t0: float) -> None:
-        con = db.connect(db_path)
+    def start_clock(self) -> None:
+        if not self.started:
+            self.started = True
+            self.spent.started = time.time()
+
+    def log_call(self, name: str, args: dict, text: str, is_error: bool, t0: float) -> None:
+        con = db.connect(self.db_path)
         try:
-            if session["run_id"] is None:
-                cfg = {"n_shot": n_shot, "data_seed": data_seed,
-                       "budget": budget.__dict__ if budget else None, "eval_split": eval_split,
-                       "start_model": start_model, "base_runs": list(base_runs)}  # fmt: skip
-                session["run_id"] = db.new_run(con, "mcp_session", cfg)
-            session["step"] += 1
-            db.insert_agent_step(con, session["run_id"], {
-                "step": session["step"], "kind": "tool", "name": name, "args": args,
-                "result": text[:20000], "is_error": is_error,
-                "seconds": round(time.time() - t0, 1), "minutes": spent.minutes()})  # fmt: skip
+            if self.run_id is None:
+                cfg = {
+                    "n_shot": self.n_shot,
+                    "data_seed": self.data_seed,
+                    "budget": self.budget.__dict__ if self.budget else None,
+                    "eval_split": self.eval_split,
+                    "start_model": self.start_model,
+                    "base_runs": list(self.base_runs),
+                }
+                self.run_id = db.new_run(con, "mcp_session", cfg)
+            self.step += 1
+            row = {
+                "step": self.step,
+                "kind": "tool",
+                "name": name,
+                "args": args,
+                "result": text[:20000],
+                "is_error": is_error,
+                "seconds": round(time.time() - t0, 1),
+                "minutes": self.spent.minutes(),
+            }
+            db.insert_agent_step(con, self.run_id, row)
         finally:
             con.close()
 
-    def tracked(fn):
+    def tracked(self, fn):
         """Budget check before the call, count and log after it."""
 
         @functools.wraps(fn)
         def inner(**kwargs):
-            start_clock()
+            self.start_clock()
             t0 = time.time()
-            why = refuse(budget, spent, fn.__name__, kwargs) if budget else None
+            why = refuse(self.budget, self.spent, fn.__name__, kwargs) if self.budget else None
             try:
                 if why:
-                    raise ToolError(f"over budget: {why}. {remaining(budget, spent, False)}")
+                    left = remaining(self.budget, self.spent, False)
+                    raise ToolError(f"over budget: {why}. {left}")
                 res = fn(**kwargs)
             except ToolError as e:
-                if log_calls:
-                    log_call(fn.__name__, kwargs, str(e), True, t0)
+                if self.log_calls:
+                    self.log_call(fn.__name__, kwargs, str(e), True, t0)
                 raise
-            spent.charge(fn.__name__, kwargs)
-            if log_calls:
-                log_call(fn.__name__, kwargs, res.model_dump_json(), False, t0)
+            self.spent.charge(fn.__name__, kwargs)
+            if self.log_calls:
+                self.log_call(fn.__name__, kwargs, res.model_dump_json(), False, t0)
             return res
 
         return inner
 
-    def model_of(model_id: str) -> dict:
+    def model_of(self, model_id: str) -> dict:
         if model_id in ("", "baseline"):
-            model_id = baseline_id
-        con = db.connect(db_path)
+            model_id = self.baseline_id
+        con = db.connect(self.db_path)
         try:
             m = tr.model_row(con, model_id)
         except ValueError as e:
             raise ToolError(f"{e}: use a model_id from train_detector, or 'baseline'") from e
         finally:
             con.close()
-        if (m["n_shot"], m["seed"]) != (n_shot, data_seed):
+        if (m["n_shot"], m["seed"]) != (self.n_shot, self.data_seed):
             raise ToolError(f"{model_id!r} belongs to another experiment (N, seed)")
         return m
 
-    def folder_of(run_id: str) -> Path:
-        folder = out_root / run_id
+    def folder_of(self, run_id: str) -> Path:
+        folder = self.out_root / run_id
         if not RUN_ID_RE.match(run_id) or not folder.is_dir() or not lb.sidecars(folder):
             raise ToolError(f"unknown run_id {run_id!r}: use the run_id generate_images returned")
         return folder
 
-    @server.tool()
-    @tracked
     def generate_images(
+        self,
         class_name: str,
         mode: str,
         n: int,
@@ -315,21 +343,38 @@ def build_server(
             raise ToolError(f"class_name must be one of {TARGETS}, got {class_name!r}")
         try:
             reqs = gen.plan_requests(
-                class_name, mode, n, seed, scenes=scenes,
-                priors=(priors or {}).get(class_name), backgrounds=backgrounds,
-                n_shot=n_shot, data_seed=data_seed, size=size or None,
-            )  # fmt: skip
+                class_name,
+                mode,
+                n,
+                seed,
+                scenes=scenes,
+                priors=(self.priors or {}).get(class_name),
+                backgrounds=self.backgrounds,
+                n_shot=self.n_shot,
+                data_seed=self.data_seed,
+                size=size or None,
+            )
         except ValueError as e:
             raise ToolError(str(e)) from e
-        con = db.connect(db_path)
+        con = db.connect(self.db_path)
         try:
-            run_id = db.new_run(con, "gen", {
-                "class_name": class_name, "mode": mode, "n": n, "seed": seed,
-                "scenes": scenes, "n_shot": n_shot, "data_seed": data_seed, "via": "mcp",
-            })  # fmt: skip
-            out = out_root / run_id
+            run_id = db.new_run(
+                con,
+                "gen",
+                {
+                    "class_name": class_name,
+                    "mode": mode,
+                    "n": n,
+                    "seed": seed,
+                    "scenes": scenes,
+                    "n_shot": self.n_shot,
+                    "data_seed": self.data_seed,
+                    "via": "mcp",
+                },
+            )
+            out = self.out_root / run_id
             t0 = time.perf_counter()
-            results = gen.generate_images(reqs, out, backend_factory(), con, run_id)
+            results = gen.generate_images(reqs, out, self.backend_factory(), con, run_id)
             secs = time.perf_counter() - t0
         finally:
             con.close()
@@ -338,14 +383,17 @@ def build_server(
             folder=str(out),
             n_images=len(results),
             seconds_per_image=round(secs / max(len(results), 1), 1),
-            images=[GeneratedImage(image_id=r["image_id"], path=r["path"], requested_box=
-                    [round(v, 1) for v in r["box"]] if r.get("box") else None)
-                    for r in results],
-        )  # fmt: skip
+            images=[
+                GeneratedImage(
+                    image_id=r["image_id"],
+                    path=r["path"],
+                    requested_box=[round(v, 1) for v in r["box"]] if r.get("box") else None,
+                )
+                for r in results
+            ],
+        )
 
-    @server.tool()
-    @tracked
-    def pseudo_label(run_id: str) -> LabelResult:
+    def pseudo_label(self, run_id: str) -> LabelResult:
         """Find and box the objects in the images of one generate_images run.
 
         The target object must be found by the open-vocabulary detector (OWLv2); in layout and
@@ -356,29 +404,33 @@ def build_server(
         Returns per image: kept or not, the reason, the IoU with the requested box and the
         number of boxes.
         """
-        folder = folder_of(run_id)
-        class_names = names or gen.class_names()
-        labeler = (labeler_factory or (lambda: lb.ModelLabeler(class_names)))()
-        con = db.connect(db_path)
+        folder = self.folder_of(run_id)
+        class_names = self.names or gen.class_names()
+        labeler = (self.labeler_factory or (lambda: lb.ModelLabeler(class_names)))()
+        con = db.connect(self.db_path)
         try:
             label_run = db.new_run(con, "label", {"gen_run": run_id, "base": lb.BASE_LABELER})
             ds = lb.pseudo_label(folder, labeler, class_names, con, label_run)
         finally:
             con.close()
-        images = [LabeledImage(
-            image_id=d["image_id"], kept=d["kept"], reason=d["reason"],
-            iou_requested=None if d["iou_req"] is None else round(d["iou_req"], 3),
-            n_target_boxes=sum(b["source"] == "owlv2" for b in d["boxes"]),
-            n_other_boxes=sum(b["source"] != "owlv2" for b in d["boxes"]),
-        ) for d in ds]  # fmt: skip
+        images = [
+            LabeledImage(
+                image_id=d["image_id"],
+                kept=d["kept"],
+                reason=d["reason"],
+                iou_requested=None if d["iou_req"] is None else round(d["iou_req"], 3),
+                n_target_boxes=sum(b["source"] == "owlv2" for b in d["boxes"]),
+                n_other_boxes=sum(b["source"] != "owlv2" for b in d["boxes"]),
+            )
+            for d in ds
+        ]
         reasons = dict(Counter(d["reason"] for d in ds))
         n_kept = sum(d["kept"] for d in ds)
-        return LabelResult(run_id=run_id, n_images=len(ds), n_kept=n_kept, reasons=reasons,
-                           images=images)  # fmt: skip
+        return LabelResult(
+            run_id=run_id, n_images=len(ds), n_kept=n_kept, reasons=reasons, images=images
+        )
 
-    @server.tool()
-    @tracked
-    def judge_images(run_id: str) -> JudgeResult:
+    def judge_images(self, run_id: str) -> JudgeResult:
         """Score the images pseudo_label kept with the vision-language model (Qwen3.5-9B).
 
         Six checks, each a probability of "yes": is the object there, is it a real photograph,
@@ -394,11 +446,11 @@ def build_server(
         Returns per image the score, pass flag, the weakest check and each answer, and a count
         of which check failed most often: use it to change the next prompts.
         """
-        folder = folder_of(run_id)
+        folder = self.folder_of(run_id)
         if not (folder / "labels.json").exists():
             raise ToolError(f"run pseudo_label on {run_id!r} first")
-        judge = (judge_factory or _load_vlm)()
-        con = db.connect(db_path)
+        judge = (self.judge_factory or _load_vlm)()
+        con = db.connect(self.db_path)
         try:
             judge_run = db.new_run(con, "judge", {"gen_run": run_id, "threshold": jd.THRESHOLD})
             js = jd.judge_images(folder, judge, con, judge_run)
@@ -406,18 +458,29 @@ def build_server(
             con.close()
             if hasattr(judge, "close"):
                 judge.close()
-        fields = ("image_id", "score", "passed", "weakest", *jd.PARTS, "iou_ground", "ground_ok",
-                  "n_dropped")  # fmt: skip
+        fields = (
+            "image_id",
+            "score",
+            "passed",
+            "weakest",
+            *jd.PARTS,
+            "iou_ground",
+            "ground_ok",
+            "n_dropped",
+        )
         images = [JudgedImage(**{k: j[k] for k in fields}) for j in js]
         return JudgeResult(
-            run_id=run_id, n_judged=len(js), n_passed=sum(j["passed"] for j in js),
+            run_id=run_id,
+            n_judged=len(js),
+            n_passed=sum(j["passed"] for j in js),
             mean_score=round(sum(j["score"] for j in js) / max(len(js), 1), 3),
-            weakest=dict(Counter(j["weakest"] for j in js if not j["passed"])), images=images,
-        )  # fmt: skip
+            weakest=dict(Counter(j["weakest"] for j in js if not j["passed"])),
+            images=images,
+        )
 
-    @server.tool()
-    @tracked
-    def train_detector(gen_run_ids: list[str], synth_share: float | None = None) -> TrainResult:
+    def train_detector(
+        self, gen_run_ids: list[str], synth_share: float | None = None
+    ) -> TrainResult:
         """Fine-tune the detector on the real images plus the synthetic images that passed
         judge_images in the given generation runs, and evaluate it on D_dev.
 
@@ -430,31 +493,36 @@ def build_server(
         images without synthetic ones) and the baseline's spread over three data seeds (a change
         smaller than that is noise), the AP of the other 77 classes (forgetting), and the counts.
         """
-        folders = [folder_of(r) for r in gen_run_ids]
+        folders = [self.folder_of(r) for r in gen_run_ids]
         if not folders:
             raise ToolError("give at least one judged generation run")
         try:
-            res = tr.train_detector(db_path, folders, n_shot, data_seed, synth_share,
-                                    trainer=trainer or tr.yolo.train,
-                                    evaluator=evaluator or tr.yolo.evaluate, split=eval_split,
-                                    reference=start_model, base_folders=base_folders)  # fmt: skip
+            res = tr.train_detector(
+                self.db_path,
+                folders,
+                self.n_shot,
+                self.data_seed,
+                synth_share,
+                trainer=self.trainer or tr.yolo.train,
+                evaluator=self.evaluator or tr.yolo.evaluate,
+                split=self.eval_split,
+                reference=self.start_model,
+                base_folders=self.base_folders,
+            )
         except ValueError as e:
             raise ToolError(str(e)) from e
         return TrainResult(**_nan_to_none(res))
 
-    @server.tool()
-    @tracked
-    def evaluate(model_id: str = "") -> EvalResult:
+    def evaluate(self, model_id: str = "") -> EvalResult:
         """AP per target class on D_dev of a trained model, next to the baseline and the
         baseline's spread over three data seeds. model_id "baseline" (or empty) is the baseline."""
-        m = model_of(model_id)
-        res = tr.evaluate(db_path, m["name"], evaluator or tr.yolo.evaluate, eval_split,
-                          start_model if start_model != m["name"] else None)  # fmt: skip
+        m = self.model_of(model_id)
+        reference = self.start_model if self.start_model != m["name"] else None
+        evaluator = self.evaluator or tr.yolo.evaluate
+        res = tr.evaluate(self.db_path, m["name"], evaluator, self.eval_split, reference)
         return EvalResult(**_nan_to_none(res))
 
-    @server.tool()
-    @tracked
-    def analyze_failures(model_id: str, class_name: str) -> FailureReport:
+    def analyze_failures(self, model_id: str, class_name: str) -> FailureReport:
         """Where a model misses one class on D_dev, and what to generate next.
 
         Every target object in D_dev is tagged in advance by its box (small, medium, large, cut
@@ -466,24 +534,24 @@ def build_server(
         """
         if class_name not in TARGETS:
             raise ToolError(f"class_name must be one of {TARGETS}, got {class_name!r}")
-        m = model_of(model_id)
-        class_names = names or gen.class_names()
-        if failure_data:
-            objects, tags, dev_list = failure_data()
+        m = self.model_of(model_id)
+        class_names = self.names or gen.class_names()
+        if self.failure_data:
+            objects, tags, dev_list = self.failure_data()
         else:
             if not fl.TAGS_PATH.exists():
                 raise ToolError("the D_dev tags are missing: run scripts/dev_tags.py once")
             objects, dev_list = fl.dev_objects(class_names), fl.YOLO_DIR / "dev.txt"
             tags = json.loads(fl.TAGS_PATH.read_text())
-        predictor = (predictor_factory or fl.YoloPredictor)(Path(m["weights"]))
+        predictor = (self.predictor_factory or fl.YoloPredictor)(Path(m["weights"]))
         report = fl.analyze(predictor, class_name, class_names, objects, tags, dev_list)
-        vlm = (describer_factory or _load_vlm)()
+        vlm = (self.describer_factory or _load_vlm)()
         try:
             report = fl.explain(vlm, report) | {"model_id": m["name"]}
         finally:
             if hasattr(vlm, "close"):
                 vlm.close()
-        con = db.connect(db_path)
+        con = db.connect(self.db_path)
         try:
             run = db.new_run(con, "failures", {"model": m["name"], "class_name": class_name})
             db.insert_failure_slices(con, run, report)
@@ -492,19 +560,80 @@ def build_server(
         fields = FailureReport.model_fields
         return FailureReport(**{k: v for k, v in report.items() if k in fields})
 
-    @server.tool()
-    def budget_status() -> BudgetStatus:
+    def budget_status(self) -> BudgetStatus:
         """What is left of the experiment's budget: minutes, generated images, training runs.
         Calls that do not fit are refused; check this before a large batch or a training."""
-        start_clock()
-        if budget is None:
-            return BudgetStatus(text="No budget is set for this server.", minutes_left=None,
-                                images_left=None, trainings_left=None)  # fmt: skip
-        return BudgetStatus(text=remaining(budget, spent, False),
-                            minutes_left=round(max(budget.minutes - spent.minutes(), 0), 1),
-                            images_left=budget.images - spent.images,
-                            trainings_left=budget.trainings - spent.trainings)  # fmt: skip
+        self.start_clock()
+        if self.budget is None:
+            return BudgetStatus(
+                text="No budget is set for this server.",
+                minutes_left=None,
+                images_left=None,
+                trainings_left=None,
+            )
+        budget, spent = self.budget, self.spent
+        return BudgetStatus(
+            text=remaining(budget, spent, False),
+            minutes_left=round(max(budget.minutes - spent.minutes(), 0), 1),
+            images_left=budget.images - spent.images,
+            trainings_left=budget.trainings - spent.trainings,
+        )
 
+
+def build_server(
+    n_shot: int = 20,
+    data_seed: int = 0,
+    backend_factory: Callable[[], gen.Backend] = gen.MfluxBackend,
+    out_root: Path = gen.GEN_DIR,
+    db_path: Path | str = DB_PATH,
+    priors: dict[str, list[gen.Prior]] | None = None,
+    backgrounds: list[Path] | None = None,
+    labeler_factory: Callable[[], lb.Labeler] | None = None,
+    judge_factory: Callable[[], jd.Judge] | None = None,
+    names: list[str] | None = None,
+    trainer: Callable | None = None,
+    evaluator: Callable | None = None,
+    predictor_factory: Callable[[Path], fl.Predictor] | None = None,
+    describer_factory: Callable[[], fl.Vlm] | None = None,
+    failure_data: Callable[[], tuple[list[dict], dict, Path]] | None = None,
+    budget: Budget | None = None,
+    log_calls: bool = False,
+    eval_split: str = tr.SPLIT,
+    start_model: str | None = None,
+    base_runs: tuple[str, ...] = (),
+) -> MCPServer:
+    """budget: refuse calls that do not fit and count what ran (for planners outside the agent
+    loop, e.g. Claude Code). log_calls: one agent_steps row per tool call, under one
+    "mcp_session" run, so such a planner's run can be read back from DuckDB.
+    eval_split: where evaluate and train_detector score (dev_neg5000: D_dev + 5000 images without
+    a target). start_model: the model "baseline" stands for, and the reference of every
+    comparison. base_runs: judged runs in out_root that every training includes."""
+    s = Session(
+        n_shot,
+        data_seed,
+        backend_factory,
+        out_root,
+        db_path,
+        priors,
+        backgrounds,
+        labeler_factory,
+        judge_factory,
+        names,
+        trainer,
+        evaluator,
+        predictor_factory,
+        describer_factory,
+        failure_data,
+        budget,
+        log_calls,
+        eval_split,
+        start_model,
+        base_runs,
+    )
+    server = MCPServer(name="agentic-synth", instructions=INSTRUCTIONS)
+    for name in TOOLS:
+        server.add_tool(s.tracked(getattr(s, name)))
+    server.add_tool(s.budget_status)
     return server
 
 
@@ -546,12 +675,22 @@ def main(argv: list[str] | None = None) -> None:
     args = p.parse_args(argv)
     budget = None
     if args.budget_minutes is not None:
-        budget = Budget(args.budget_minutes, args.budget_images, args.budget_trainings,
-                        usd=float("inf"), steps=10**9)  # fmt: skip
-    server = build_server(args.n_shot, args.data_seed, budget=budget,
-                          log_calls=args.log_calls or budget is not None,
-                          eval_split=args.eval_split, start_model=args.start_model,
-                          base_runs=tuple(args.base_runs))  # fmt: skip
+        budget = Budget(
+            args.budget_minutes,
+            args.budget_images,
+            args.budget_trainings,
+            usd=float("inf"),
+            steps=10**9,
+        )
+    server = build_server(
+        args.n_shot,
+        args.data_seed,
+        budget=budget,
+        log_calls=args.log_calls or budget is not None,
+        eval_split=args.eval_split,
+        start_model=args.start_model,
+        base_runs=tuple(args.base_runs),
+    )
     server.run("stdio")
 
 

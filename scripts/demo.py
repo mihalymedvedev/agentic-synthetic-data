@@ -19,6 +19,7 @@ import random
 import sys
 from pathlib import Path
 
+from agentic_synth import config
 from agentic_synth.config import RUNS_DIR
 from agentic_synth.data.bears import BEARS_DIR, NAMES
 
@@ -53,8 +54,13 @@ def default_images(n_pos: int = 4, n_neg: int = 2, seed: int = 0) -> list[tuple[
     return rng.sample(pos, n_pos) + rng.sample(neg, n_neg)
 
 
-def tile(img, dets: list[tuple[int, float, list[float]]], caption: str, w_out: int = 420,
-         h_out: int = 315):  # fmt: skip
+def tile(
+    img,
+    dets: list[tuple[int, float, list[float]]],
+    caption: str,
+    w_out: int = 420,
+    h_out: int = 315,
+):
     """The photo fitted into a w_out x h_out cell (centred), its boxes, and a caption below."""
     import cv2
     import numpy as np
@@ -73,10 +79,26 @@ def tile(img, dets: list[tuple[int, float, list[float]]], caption: str, w_out: i
         (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)
         top = p1[1] - th - 8 if p1[1] - th - 8 >= 0 else p1[1]  # inside the box at the top edge
         cv2.rectangle(canvas, (p1[0], top), (p1[0] + tw + 6, top + th + 8), COLORS[c], -1)
-        cv2.putText(canvas, label, (p1[0] + 3, top + th + 3), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
-                    (255, 255, 255), 1, cv2.LINE_AA)  # fmt: skip
-    cv2.putText(canvas, caption, (6, h_out + 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (60, 60, 60), 1,
-                cv2.LINE_AA)  # fmt: skip
+        cv2.putText(
+            canvas,
+            label,
+            (p1[0] + 3, top + th + 3),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.55,
+            (255, 255, 255),
+            1,
+            cv2.LINE_AA,
+        )
+    cv2.putText(
+        canvas,
+        caption,
+        (6, h_out + 24),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.6,
+        (60, 60, 60),
+        1,
+        cv2.LINE_AA,
+    )
     return canvas
 
 
@@ -87,30 +109,37 @@ def main() -> None:
     args = p.parse_args()
     weights = args.weights or default_weights()
     if weights is None or not weights.exists():
-        sys.exit("No detector found. Train one (scripts/tune_run.py or scripts/bears_run.py) and "
-                 "export it (scripts/edge_export.py), or pass --weights.")  # fmt: skip
+        sys.exit(
+            "No detector found. Train one (scripts/tune_run.py or scripts/bears_run.py) and "
+            "export it (scripts/edge_export.py), or pass --weights."
+        )
     if args.images:
         exts = {".jpg", ".jpeg", ".png"}
         items = [(q, q.name) for q in sorted(args.images.iterdir()) if q.suffix.lower() in exts]
     elif (BEARS_DIR / "test.txt").exists():
         items = default_images()
     else:
-        sys.exit("No images: pass a folder of photos (make demo IMAGES=<folder>) or build the "
-                 "bear data (uv run asd-build-bears).")  # fmt: skip
+        sys.exit(
+            "No images: pass a folder of photos (make demo IMAGES=<folder>) or build the "
+            "bear data (uv run asd-build-bears)."
+        )
 
     import cv2
     import numpy as np
     from ultralytics import YOLO
 
     model = YOLO(str(weights), task="detect")
-    device = "mps" if weights.suffix == ".pt" else "cpu"
+    device = config.DEVICE if weights.suffix == ".pt" else "cpu"
     print(f"model: {weights} ({device})")
     tiles = []
     for path, what in items:
         r = model.predict(str(path), conf=CONF, imgsz=640, device=device, verbose=False)[0]
-        dets = [(int(c), float(f), b) for c, f, b in
-                zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist(),
-                    strict=True)]  # fmt: skip
+        dets = [
+            (int(c), float(f), b)
+            for c, f, b in zip(
+                r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist(), strict=True
+            )
+        ]
         found = ", ".join(f"{NAMES[c]} {f:.2f}" for c, f, _ in dets) or "nothing"
         name = path.name if what == path.name else f"{path.name}: {what}"
         print(f"{name} -> {found}  ({r.speed['inference']:.0f} ms)")

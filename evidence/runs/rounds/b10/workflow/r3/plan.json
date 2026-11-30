@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear is standing in a forest.",
+    "A brown bear is swimming in a river.",
+    "A brown bear is eating honey in a tree.",
+    "A brown bear is walking on snow.",
+    "A brown bear is lying on a rock.",
+    "A brown bear is looking at the camera.",
+    "A brown bear is climbing a tree.",
+    "A brown bear is sleeping.",
+    "A brown bear is playing with a log.",
+    "A brown bear is hunting."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo in a zoo.",
+    "A giant panda is sleeping on a rock.",
+    "A giant panda is walking on grass.",
+    "A giant panda is looking at the camera.",
+    "A giant panda is playing with a child.",
+    "A giant panda is climbing a tree.",
+    "A giant panda is eating bamboo.",
+    "A giant panda is lying down.",
+    "A giant panda is walking.",
+    "A giant panda is standing."
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in the image.",
+    "A red panda is in the image.",
+    "A civet cat is in the image.",
+    "A wolverine is in the image.",
+    "A ring-tailed lemur is in the image.",
+    "A cat is in the image.",
+    "A stuffed animals is in the image.",
+    "A striped skunk is in the image.",
+    "A black and white ruffed lemur is in the image.",
+    "A tiger is in the image."
+   ],
+   "animals": [
+    "raccoon",
+    "red panda",
+    "civet cat",
+    "wolverine",
+    "ring-tailed lemur",
+    "cat",
+    "stuffed animals",
+    "striped skunk",
+    "black and white ruffed lemur",
+    "tiger"
+   ]
+  }
+ ],
+ "reason": "The model is missing many bears and confusing bears with raccoons, wolverines, and other animals. It is also confusing pandas with red pandas and lemurs. This set generates positive examples for bears and pandas to improve recall, and negative examples for the look-alike animals causing false alarms."
+}

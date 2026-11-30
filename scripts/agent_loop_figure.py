@@ -86,8 +86,11 @@ def tile(path: str | Path, boxes: list[tuple[list[float], str]], name: str) -> N
         x0, x1 = ((v * w - box[0]) * sx for v in (b[0], b[2]))
         y0, y1 = ((v * h - box[1]) * sy for v in (b[1], b[3]))
         half = LW / 2  # keep the whole line inside the tile
-        draw.rectangle((max(half, x0), max(half, y0), min(TW - half, x1), min(TH - half, y1)),
-                       outline=colour, width=LW)  # fmt: skip
+        draw.rectangle(
+            (max(half, x0), max(half, y0), min(TW - half, x1), min(TH - half, y1)),
+            outline=colour,
+            width=LW,
+        )
     im.save(OUT / f"{name}.jpg", quality=85, optimize=True, progressive=True)
 
 
@@ -158,8 +161,10 @@ def main() -> None:
             assert not kept and why == outcome and v2, image
             print(f"  {image}: OWLv2's best box scores {best}; check v2 keeps it")
         tile(path, [(b, COLOUR["owl"]) for _, b in labels], f"3_{name}")
-        print(f"3_{name}: {image}, subject {spec['subject']!r}, {outcome}; "
-              f"OWLv2 boxes: {len(labels)}; {caption(spec, image)!r}")  # fmt: skip
+        print(
+            f"3_{name}: {image}, subject {spec['subject']!r}, {outcome}; "
+            f"OWLv2 boxes: {len(labels)}; {caption(spec, image)!r}"
+        )
 
     files = sorted(OUT.glob("*.jpg"))
     print(f"{len(files)} tiles in {OUT}, {sum(f.stat().st_size for f in files) / 1e3:.0f} kB")

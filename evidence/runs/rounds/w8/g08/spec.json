@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795968197.971961,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda climbing a tree in the zoo.",
+  "A skunk walking on the grass in the wild.",
+  "A raccoon eating from a trash can at night.",
+  "A dog sleeping on a wooden bench in the park.",
+  "A cat sleeping on a rock in the sun.",
+  "A wolf howling at the moon in the forest.",
+  "A fox running through the bushes in the woods.",
+  "A coyote looking at the camera in the night.",
+  "An otter swimming in the water in the river.",
+  "A beaver building a dam in the stream."
+ ],
+ "animals": [
+  "red panda",
+  "skunk",
+  "raccoon",
+  "dog",
+  "cat",
+  "wolf",
+  "fox",
+  "coyote",
+  "otter",
+  "beaver"
+ ],
+ "note": "workflow round 3",
+ "seed": 3507
+}

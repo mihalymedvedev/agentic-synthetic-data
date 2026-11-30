@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795979311.6555011,
+ "subject": "animal",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda is sleeping on a tree branch.",
+  "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+  "A raccoon is in the red bounding box.",
+  "A raccoon is sitting on the ground near some rocks.",
+  "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+  "A skunk is in the grass.",
+  "A wolf is in the center of the image.",
+  "A wolverine is standing in the snow.",
+  "A black and white lemur is sitting on the grass.",
+  "A teddy bear is sitting on a table in front of a row of mailboxes."
+ ],
+ "animals": [
+  "red panda",
+  "ring-tailed lemur",
+  "raccoon",
+  "raccoon",
+  "skunk",
+  "skunk",
+  "wolf",
+  "wolverine",
+  "black and white lemur",
+  "teddy bear"
+ ],
+ "note": "workflow round 1",
+ "seed": 3600
+}

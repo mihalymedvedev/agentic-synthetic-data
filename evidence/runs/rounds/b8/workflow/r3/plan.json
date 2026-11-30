@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large polar bear swimming in icy water.",
+    "A large brown bear standing in a forest.",
+    "A large black bear walking on a log.",
+    "A large grizzly bear climbing a tree.",
+    "A large sloth bear in a cave.",
+    "A large sun bear in a bamboo forest.",
+    "A large Asiatic black bear in the snow.",
+    "A large American black bear in a river.",
+    "A large Eurasian brown bear fishing.",
+    "A large cave bear fossil."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo in a zoo enclosure.",
+    "A giant panda walking on a rocky path.",
+    "A giant panda sleeping in the grass.",
+    "A giant panda climbing a tree.",
+    "A giant panda playing with a ball.",
+    "A giant panda drinking water.",
+    "A giant panda with a bamboo stalk.",
+    "A giant panda in a bamboo forest.",
+    "A giant panda in a grassy field.",
+    "A giant panda on a rock."
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is standing on a wire cage.",
+    "A red panda is in a grassy area.",
+    "A red panda is climbing a rock.",
+    "A red panda is eating bamboo.",
+    "A red panda is in a bamboo forest.",
+    "A red panda on a wooden platform.",
+    "A red panda in a zoo enclosure.",
+    "A red panda sleeping in a den.",
+    "A red panda with a baby."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  }
+ ],
+ "reason": "The model missed 20 large bears and 5 large pandas, so I generated 10 layout images for each class to improve recall. I also generated 10 free-mode images of red pandas, the most frequent false alarm cause, to reduce false alarms. This set prioritizes the most impactful errors while staying within the 30-image budget."
+}

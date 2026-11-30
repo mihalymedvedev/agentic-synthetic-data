@@ -1,0 +1,96 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch.",
+    "A red panda is eating bamboo.",
+    "A red panda is sleeping on a log.",
+    "A red panda is walking on the ground.",
+    "A red panda is climbing a tree.",
+    "A red panda is in a zoo enclosure.",
+    "A red panda is in the rain.",
+    "A red panda is looking at the camera.",
+    "A red panda is holding a fruit.",
+    "A red panda is playing with a stick."
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing on the grass.",
+    "A skunk is walking on a path.",
+    "A skunk is near a fence.",
+    "A skunk is in the snow.",
+    "A skunk is in a garden."
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A ring-tailed lemur is sitting on a branch.",
+    "A black and white lemur is sleeping on the grass.",
+    "A ring-tailed lemur is eating fruit.",
+    "A black and white lemur is climbing a tree.",
+    "A ring-tailed lemur is looking at the camera."
+   ],
+   "animals": [
+    "ring-tailed lemur",
+    "black and white lemur",
+    "ring-tailed lemur",
+    "black and white lemur",
+    "ring-tailed lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A brown bear is walking in the forest.",
+    "A polar bear is swimming in the water.",
+    "A bear is sleeping on a log.",
+    "A bear is eating honeycomb.",
+    "A bear is looking at the camera."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo.",
+    "A giant panda is sleeping on a rock.",
+    "A giant panda is playing with its cub.",
+    "A giant panda is in a zoo enclosure.",
+    "A giant panda is looking at the camera."
+   ]
+  }
+ ],
+ "reason": "The failure analysis shows the detector confuses red pandas with bears/pandas (8 cases) and other animals like skunks and lemurs (3 cases). It also misses many bears and pandas. I generated sets for red panda, skunk, and lemur to reduce false alarms, and sets for bear and panda to improve detection of missed animals."
+}

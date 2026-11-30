@@ -10,8 +10,10 @@ from agentic_synth.agent.loop import SYSTEM
 BUDGET = Budget(minutes=210, images=120, trainings=3)
 TASK = "Improve the detector on fire hydrant, stop sign and parking meter."
 
-budget_text = (f"{BUDGET.minutes:.0f} minutes, {BUDGET.images} generated images, "
-               f"{BUDGET.trainings} training runs")  # fmt: skip
+budget_text = (
+    f"{BUDGET.minutes:.0f} minutes, {BUDGET.images} generated images, "
+    f"{BUDGET.trainings} training runs"
+)
 system = SYSTEM.format(n_shot=20, budget=budget_text).replace(
     "After every turn you get the budget that is left; a tool call that does not fit is refused.",
     "budget_status tells you what is left; the server refuses a tool call that does not fit.",

@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1795988653.943079,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A tasmanian devil is standing in the grass."
+ ],
+ "animals": [
+  "tasmanian devil"
+ ],
+ "note": "workflow round 5",
+ "seed": 3617
+}

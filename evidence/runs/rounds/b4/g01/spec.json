@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b4",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795839131.135551,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A brown bear walking in the forest",
+  "A polar bear swimming in the water",
+  "A giant panda sleeping on a rock",
+  "A black bear looking at the camera",
+  "A brown bear eating honey",
+  "A polar bear on ice",
+  "A giant panda climbing a tree",
+  "A brown bear in a cave",
+  "A polar bear fishing",
+  "A giant panda eating bamboo"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2600
+}

@@ -270,8 +270,15 @@ def insert_prompt(
     )
     if scene:
         instruction += f" {scene}"
-    element = [{"id": TAG, "from": None, "src_bbox": None, "tgt_bbox": grid,
-                "desc": obj[0].upper() + obj[1:] + "."}]  # fmt: skip
+    element = [
+        {
+            "id": TAG,
+            "from": None,
+            "src_bbox": None,
+            "tgt_bbox": grid,
+            "desc": obj[0].upper() + obj[1:] + ".",
+        }
+    ]
     return f"{instruction} {json.dumps(element)}"
 
 

@@ -1,11 +1,19 @@
 # Model registry. One entry per model; tools read their model from here.
 # Only one large model is loaded at a time (36 GB unified memory budget).
+#
+# revision: the commit of the model's Hugging Face repo that every run here used. It is the one
+# snapshot of each repo in the cache of the machine that ran the experiments.
+# - The judge (also the local agent) and the labeller are loaded at their revision, so a later
+#   change of a repo does not change a run (config.hub_pin).
+# - The generators: mflux 0.24.0, the version in uv.lock, loads these two repos at these commits
+#   itself, and the 8-bit copies in models/ were made from them (their mflux_model.json says so).
 
 [generators.z-image-turbo]
 role = "free"                      # free generation, boxes come from pseudo-labelling
 cli = "mflux-generate-z-image-turbo"
 base_model = "z-image-turbo"
 hf_repo = "Tongyi-MAI/Z-Image-Turbo"
+revision = "f332072aa78be7aecdf3ee76d5c247082da564a6"
 license = "apache-2.0"
 gated = false
 steps = 9
@@ -17,7 +25,8 @@ role = "layout"                    # bounding boxes in the prompt; also box-guid
 cli = "mflux-generate-flux3"
 base_model = "flux3-image-klein"
 hf_repo = "black-forest-labs/flux-3-image-klein"
-license = "flux-kommunity-license (non-commercial)"
+revision = "8454017f9ebaada30c998fccd9f67a80c7580f68"
+license = "flux-kommunity-license-v1.0 (non-commercial; commercial outputs under a revenue limit)"
 gated = true                       # accept the licence on the HF page and run `hf auth login` first
 steps = 16
 quantize = 8
@@ -25,8 +34,10 @@ saved_path = "models/flux3-klein-q8"
 
 [vlm.judge]
 hf_repo = "mlx-community/Qwen3.5-9B-4bit"   # natively multimodal; can also serve as the local planner
+revision = "8b2b98c00a6b4d291155e4890773ca8f769aee53"
 license = "apache-2.0"
 
 [labeler.owlv2]
 hf_repo = "google/owlv2-base-patch16-ensemble"
+revision = "cfd3195ba4ea9592eec887ded089f4c08eff231d"
 license = "apache-2.0"

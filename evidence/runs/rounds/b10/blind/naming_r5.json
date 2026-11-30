@@ -1,0 +1,200 @@
+[
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 1,
+  "image": "data/oi/images/d108b0e7f41d900c.jpg",
+  "vlm_name": "Civet cat",
+  "vlm_description": "A civet cat is perched on a tree branch, partially obscured by the tree trunk.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 2,
+  "image": "data/oi/images/6e00fa053d780568.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 3,
+  "image": "data/oi/images/c137232242da09ee.jpg",
+  "vlm_name": "Tasmanian Devil",
+  "vlm_description": "A Tasmanian Devil is standing in the grass.",
+  "true_kind": "other"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 4,
+  "image": "data/oi/images/91ff71a6ecc37cf8.jpg",
+  "vlm_name": "Ring-tailed lemur",
+  "vlm_description": "A ring-tailed lemur sitting on a stone ledge with its long, striped tail hanging down.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 5,
+  "image": "data/oi/images/98bf8042df9dd4c0.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is curled up and sleeping on a mossy tree branch.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 6,
+  "image": "data/oi/images/890c6c17a01f8134.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is in the red bounding box.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 7,
+  "image": "data/oi/images/71db0429c14e2d88.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is in the box.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 8,
+  "image": "data/oi/images/829fffcb43f3cec4.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, looking towards the camera.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 9,
+  "image": "data/oi/images/9a0ff3c238ff2bc0.jpg",
+  "vlm_name": "stuffed animals",
+  "vlm_description": "Three stuffed animals are in a blue trash bin.",
+  "true_kind": "teddy bear"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 10,
+  "image": "data/oi/images/61b1b69035e76777.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is standing on a hay-filled wire cage.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 11,
+  "image": "data/oi/images/c623b7d474e11437.jpg",
+  "vlm_name": "Ring-tailed Lemur",
+  "vlm_description": "A ring-tailed lemur is sitting on the grass, looking to the left.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 12,
+  "image": "data/oi/images/1a815b736f2bcf06.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is standing on the ground in front of a large rock.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 13,
+  "image": "data/oi/images/a3304bb1d2461f92.jpg",
+  "vlm_name": "raccoon",
+  "vlm_description": "A raccoon is in the red bounding box.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 14,
+  "image": "data/oi/images/d3c47da83afb39a6.jpg",
+  "vlm_name": "Wolverine",
+  "vlm_description": "A wolverine is in the center of the image.",
+  "true_kind": "other"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 15,
+  "image": "data/oi/images/6d7c83a8cdcd358a.jpg",
+  "vlm_name": "Black and white ruffed lemur",
+  "vlm_description": "A black and white ruffed lemur is sitting on the grass.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 16,
+  "image": "data/oi/images/9ca4bdff1a8c8980.jpg",
+  "vlm_name": "Teddy Bear",
+  "vlm_description": "A yellow teddy bear with black ears and a black nose is sitting on a table, holding a pen.",
+  "true_kind": "teddy bear"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 17,
+  "image": "data/oi/images/7c22828b2936e9f2.jpg",
+  "vlm_name": "Two dogs",
+  "vlm_description": "Two dogs, one large and one small, are lying on the grass.",
+  "true_kind": "dog"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 18,
+  "image": "data/oi/images/270014837523e494.jpg",
+  "vlm_name": "sheep",
+  "vlm_description": "A sheep is standing behind a wire fence, partially obscured by the mesh.",
+  "true_kind": "cattle"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 19,
+  "image": "data/oi/images/9406e646a608d626.jpg",
+  "vlm_name": "Raccoon",
+  "vlm_description": "A raccoon is perched on a ledge, looking directly at the camera.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 20,
+  "image": "data/oi/images/0d2eb362375d5d44.jpg",
+  "vlm_name": "cat",
+  "vlm_description": "A gray cat is lying on the floor.",
+  "true_kind": "cat"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 21,
+  "image": "data/oi/images/4fe7e6a68490affb.jpg",
+  "vlm_name": "donkey",
+  "vlm_description": "A donkey is standing behind a fence, being fed by a man.",
+  "true_kind": "cattle"
+ },
+ {
+  "round": 5,
+  "model": "t04",
+  "case": 22,
+  "image": "data/oi/images/77f1ce5dd3b7d6eb.jpg",
+  "vlm_name": "Water Buffalo",
+  "vlm_description": "A water buffalo with large horns and a rope around its head, being held by a person.",
+  "true_kind": "cattle"
+ }
+]

@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "q1",
+ "job_id": "t04",
+ "charged": true,
+ "started": 1794913725.395891,
+ "sets": [
+  "runs/rounds/q1/g03/kept.txt",
+  "runs/rounds/q1/g04/kept.txt"
+ ],
+ "set_ids": [
+  "g03",
+  "g04"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "Round 2: Train with start model plus g03 (15 bear) and g04 (15 panda).",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 1
+}

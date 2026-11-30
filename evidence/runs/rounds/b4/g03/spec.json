@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b4",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795839731.877194,
+ "subject": "animal",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda is sleeping on a tree branch",
+  "A lemur is sitting on a tree branch",
+  "A skunk is standing in the grass",
+  "A raccoon is in the forest",
+  "A wolf is in the center of the image",
+  "A civet cat is perched on a tree branch",
+  "A wolverine is standing on snow",
+  "A black and white lemur is sitting on the grass",
+  "A ring-tailed lemur is perched on a tree branch",
+  "A yellow teddy bear with black ears is sitting on a table"
+ ],
+ "animals": [
+  "red panda",
+  "lemur",
+  "skunk",
+  "raccoon",
+  "wolf",
+  "civet cat",
+  "wolverine",
+  "black and white lemur",
+  "ring-tailed lemur",
+  "teddy bear"
+ ],
+ "note": "workflow round 1",
+ "seed": 2602
+}

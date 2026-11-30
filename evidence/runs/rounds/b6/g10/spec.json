@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795864952.8940842,
+ "subject": "bear",
+ "n": 2,
+ "mode": "layout",
+ "scenes": [
+  "A bear is fishing in a river.",
+  "A bear is walking in the forest.",
+  "A bear is sleeping in a cave.",
+  "A bear is playing with a stick in a zoo.",
+  "A bear is swimming in a river."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2809
+}

@@ -1,0 +1,102 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A bear standing next to a red panda in a forest.",
+    "A bear looking at a red panda perched on a branch.",
+    "A large brown bear and a red panda in the grass.",
+    "A bear and a red panda near a tree trunk.",
+    "A bear and a red panda in a zoo enclosure.",
+    "A bear and a red panda on a rock."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A bear standing next to a civet cat on a tree branch.",
+    "A bear and a civet cat in a grassy area.",
+    "A large bear and a civet cat near a bush.",
+    "A bear and a civet cat by a log.",
+    "A bear and a civet cat in a forest."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A bear and a ring-tailed lemur on a log.",
+    "A bear and a lemur on a tree branch.",
+    "A large bear and a lemur in the grass.",
+    "A bear and a lemur near a rock.",
+    "A bear and a lemur near a tree."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A bear standing next to a skunk in the grass.",
+    "A large bear and a striped skunk near a tree.",
+    "A bear and a skunk in a forest.",
+    "A bear and a skunk by a fence.",
+    "A bear and a skunk on a path."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A bear and a tasmanian devil in a grassy area.",
+    "A large bear and a tasmanian devil near a bush.",
+    "A bear and a tasmanian devil in a forest.",
+    "A bear and a tasmanian devil by a tree.",
+    "A bear and a tasmanian devil on a path."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A panda standing next to a skunk in the grass.",
+    "A giant panda and a striped skunk near a tree.",
+    "A panda and a skunk in a forest.",
+    "A panda and a skunk by a fence.",
+    "A panda and a skunk on a path."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A panda and a ring-tailed lemur on a log.",
+    "A giant panda and a lemur on a tree branch.",
+    "A panda and a lemur in the grass.",
+    "A panda and a lemur near a rock.",
+    "A panda and a lemur near a tree."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A panda and a red panda in a forest.",
+    "A giant panda and a red panda near a tree.",
+    "A panda and a red panda in the grass.",
+    "A panda and a red panda by a fence.",
+    "A panda and a red panda on a path."
+   ]
+  }
+ ],
+ "reason": "The current model confuses red panda, civet cat, skunk, lemur, tasmanian devil, and red panda with bears or pandas. It also misses bears and pandas when they appear with these look-alikes. Generating images with these combinations in 'layout' mode will teach the model to correctly identify bears and pandas in the presence of these confusing look-alikes, reducing false alarms and missed detections."
+}

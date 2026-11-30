@@ -41,8 +41,11 @@ def main() -> None:
     for f in YOLO_DIR.glob("*.txt"):
         if f.name != "test2.txt":
             used |= {line.rsplit("/", 1)[1] for line in f.read_text().split()}
-    targets = sorted(i for i in train.images if has_target(train, i, TARGETS)
-                     and train.images[i]["file_name"] not in used)  # fmt: skip
+    targets = sorted(
+        i
+        for i in train.images
+        if has_target(train, i, TARGETS) and train.images[i]["file_name"] not in used
+    )
     negatives = sorted(i for i in train.images if not has_target(train, i, TARGETS))
     random.Random(0).shuffle(negatives)  # the order splits.py and dev_negatives.py drew from
     dev_neg = json.loads((YOLO_DIR / "dev_neg.json").read_text())
@@ -60,11 +63,22 @@ def main() -> None:
     lst = write_list(train, ids, "train2017", "test2")
     write_dataset_yaml("test2", lst, lst, train.names)  # train key unused
     counts = instance_counts(train, targets)
-    (YOLO_DIR / "test2.json").write_text(json.dumps({
-        "target_images": len(targets), "negatives": len(neg), "negatives_from": start,
-        "instances": counts, "image_ids": ids}))  # fmt: skip
-    print(f"[test2] {len(targets)} target images ({counts}) + {len(neg)} negatives = {len(ids)} "
-          f"images, {time.time() - t0:.0f} s", flush=True)  # fmt: skip
+    (YOLO_DIR / "test2.json").write_text(
+        json.dumps(
+            {
+                "target_images": len(targets),
+                "negatives": len(neg),
+                "negatives_from": start,
+                "instances": counts,
+                "image_ids": ids,
+            }
+        )
+    )
+    print(
+        f"[test2] {len(targets)} target images ({counts}) + {len(neg)} negatives = {len(ids)} "
+        f"images, {time.time() - t0:.0f} s",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

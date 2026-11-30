@@ -14,8 +14,11 @@ from agentic_synth.tools.generate import class_names
 
 def main() -> None:
     objects = fl.dev_objects(class_names())
-    print(f"[tags] {len(objects)} target objects in D_dev:",
-          dict(Counter(o["class_name"] for o in objects)), flush=True)  # fmt: skip
+    print(
+        f"[tags] {len(objects)} target objects in D_dev:",
+        dict(Counter(o["class_name"] for o in objects)),
+        flush=True,
+    )
     vlm = Vlm()
     tags = fl.tag_objects(vlm, objects)
     vlm.close()

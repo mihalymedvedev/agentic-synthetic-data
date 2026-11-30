@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "w6",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795910194.297502,
+ "subject": "cattle",
+ "n": 6,
+ "mode": "free",
+ "scenes": [
+  "cattle in field",
+  "cattle in barn",
+  "cattle in pen",
+  "cattle in mud",
+  "cattle in grass",
+  "cattle in forest"
+ ],
+ "animals": [
+  "cattle"
+ ],
+ "note": "workflow round 2",
+ "seed": 3306
+}

@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A red panda in a forest",
+    "A teddy bear on a blanket",
+    "A skunk in the grass",
+    "A dog in a park",
+    "A cat on a mat",
+    "A cow in a field",
+    "A horse in a stable",
+    "A sheep in a field",
+    "A bird on a branch"
+   ],
+   "animals": [
+    "raccoon",
+    "red panda",
+    "teddy bear",
+    "skunk",
+    "dog",
+    "cat",
+    "cow",
+    "horse",
+    "sheep",
+    "bird"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A bear in a cave",
+    "A bear in a river",
+    "A bear in the snow",
+    "A bear in a zoo",
+    "A bear in the wild",
+    "A bear eating honey",
+    "A bear sleeping",
+    "A bear playing",
+    "A bear looking at the camera",
+    "A bear in the water"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A panda eating bamboo",
+    "A panda on a rock",
+    "A panda in the zoo",
+    "A panda in the wild",
+    "A panda sleeping",
+    "A panda playing",
+    "A panda looking at the camera",
+    "A panda in the water",
+    "A panda on a tree",
+    "A panda in a vehicle"
+   ]
+  }
+ ],
+ "reason": "The current model (t02) has a high false alarm rate (11.5%) primarily on raccoons, red pandas, and teddy bears, and is missing many large bears and medium/large pandas. This round generates 30 images: 10 negative images for the top false alarm sources (raccoon, red panda, teddy bear, skunk, etc.) to reduce false alarms, and 20 positive images for bears and pandas (varied scenes) to improve detection rates. This aims to improve AP and reduce false alarms on D_val."
+}

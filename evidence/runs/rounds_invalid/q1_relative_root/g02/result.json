@@ -1,0 +1,133 @@
+{
+ "n_generated": 30,
+ "n_kept": 0,
+ "dropped": {
+  "OWLv2 does not find the other": 30
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/q1/g02/raw/g02_000.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_001.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_002.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_003.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_004.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_005.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_006.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_007.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_008.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_009.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_010.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_011.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_012.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_013.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_014.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_015.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_016.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_017.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_018.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_019.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_020.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_021.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_022.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_023.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_024.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_025.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_026.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_027.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_028.png",
+   "OWLv2 does not find the other"
+  ],
+  [
+   "runs/rounds/q1/g02/raw/g02_029.png",
+   "OWLv2 does not find the other"
+  ]
+ ],
+ "kept_list": "runs/rounds/q1/g02/kept.txt",
+ "gen_minutes": 10.786833333333334,
+ "state": "finished",
+ "minutes": 10.968360900878906
+}

@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795831158.354184,
+ "subject": "look_alike",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is sitting on the ground near some rocks.",
+  "A raccoon is climbing a tree.",
+  "A raccoon is in the bushes.",
+  "A raccoon is walking on the path.",
+  "A raccoon is in the grass."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 3",
+ "seed": 2408
+}

@@ -1,0 +1,118 @@
+{
+ "run": "rounds_invalid/q1_relative_root",
+ "experiment": "B data agent, in rounds: Qwen3.5-9B's first try at run 1, discarded",
+ "discarded": "The harness started the server with a relative jobs folder, which doubled the path in each training's data file: all four trainings failed, and nothing was submitted. Started again, with the folder fixed, as rounds/q1. In no report.",
+ "started_utc": "2026-11-17T09:01:47Z",
+ "task_opened_utc": "2026-11-17T09:01:47Z",
+ "ended_utc": "2026-11-17T11:29:26Z",
+ "hours": 2.46,
+ "working_hours": 2.46,
+ "tool_calls": 109,
+ "tool_errors": 63,
+ "tools": {
+  "generate_images": 68,
+  "status": 19,
+  "wait": 12,
+  "train": 4,
+  "show_failures": 3,
+  "get_task": 1,
+  "evaluate": 1,
+  "show_images": 1
+ },
+ "agent": "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac",
+ "planner": {
+  "model": null,
+  "steps": 109,
+  "prompt_tokens": 1953442,
+  "output_tokens": 22620,
+  "model_hours": 1.59,
+  "peak_memory_gb": 10.6,
+  "stop": null
+ },
+ "files": {
+  "rounds_invalid/q1_relative_root/calls.jsonl": {
+   "bytes": 68427,
+   "paths_made_relative": 8
+  },
+  "rounds_invalid/q1_relative_root/g01/spec.json": {
+   "bytes": 736,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g01/result.json": {
+   "bytes": 2801,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g02/spec.json": {
+   "bytes": 730,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g02/result.json": {
+   "bytes": 2801,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g03/spec.json": {
+   "bytes": 240,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g03/result.json": {
+   "bytes": 208,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g04/spec.json": {
+   "bytes": 243,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g04/result.json": {
+   "bytes": 209,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g05/spec.json": {
+   "bytes": 565,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g05/result.json": {
+   "bytes": 199,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g06/spec.json": {
+   "bytes": 754,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/g06/result.json": {
+   "bytes": 200,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/t01/spec.json": {
+   "bytes": 421,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/t01/result.json": {
+   "bytes": 2453,
+   "paths_made_relative": 13
+  },
+  "rounds_invalid/q1_relative_root/t02/spec.json": {
+   "bytes": 335,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/t02/result.json": {
+   "bytes": 2454,
+   "paths_made_relative": 13
+  },
+  "rounds_invalid/q1_relative_root/t03/spec.json": {
+   "bytes": 403,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/t03/result.json": {
+   "bytes": 2453,
+   "paths_made_relative": 13
+  },
+  "rounds_invalid/q1_relative_root/t04/spec.json": {
+   "bytes": 402,
+   "paths_made_relative": 0
+  },
+  "rounds_invalid/q1_relative_root/t04/result.json": {
+   "bytes": 2453,
+   "paths_made_relative": 13
+  }
+ }
+}

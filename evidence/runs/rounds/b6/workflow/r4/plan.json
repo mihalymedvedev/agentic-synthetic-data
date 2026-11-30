@@ -1,0 +1,101 @@
+{
+ "sets": [
+  {
+   "subject": "wolverine",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow.",
+    "A wolverine is walking on a rock.",
+    "A wolverine is in a forest.",
+    "A wolverine is on a log.",
+    "A wolverine is in a zoo enclosure.",
+    "A wolverine is at night."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A Tasmanian Devil is standing in grass.",
+    "A Tasmanian Devil is in a forest.",
+    "A Tasmanian Devil is on a rock.",
+    "A Tasmanian Devil is on a log.",
+    "A Tasmanian Devil is in a zoo enclosure.",
+    "A Tasmanian Devil is at night."
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in a red box.",
+    "A raccoon is on a rock.",
+    "A raccoon is in a forest.",
+    "A raccoon is on a log.",
+    "A raccoon is in a zoo enclosure.",
+    "A raccoon is at night."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "civet cat",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch.",
+    "A civet cat is in a forest.",
+    "A civet cat is on a rock.",
+    "A civet cat is on a log.",
+    "A civet cat is in a zoo enclosure.",
+    "A civet cat is at night."
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "teddy bear",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A yellow teddy bear is sitting on a table.",
+    "A teddy bear is on a rock.",
+    "A teddy bear is in a forest.",
+    "A teddy bear is on a log.",
+    "A teddy bear is in a zoo enclosure.",
+    "A teddy bear is at night."
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "black and white ruffed lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A black and white ruffed lemur is sitting on the grass.",
+    "A black and white ruffed lemur is in a forest.",
+    "A black and white ruffed lemur is on a rock.",
+    "A black and white ruffed lemur is on a log.",
+    "A black and white ruffed lemur is in a zoo enclosure.",
+    "A black and white ruffed lemur is at night."
+   ],
+   "animals": [
+    "black and white ruffed lemur"
+   ]
+  }
+ ],
+ "reason": "The model is generating false alarms on animals that look like bears or pandas (wolverine, tasmanian devil, raccoon, civet cat, teddy bear, ruffed lemur). Generating negative examples for these animals should help the model distinguish them from bears and pandas. I am generating 6 images for each of the 6 most problematic false alarm animals, for a total of 36 images, which exceeds the 30 image budget. I will adjust the number of images per set to fit the budget. I will generate 5 images for each of the 6 animals."
+}

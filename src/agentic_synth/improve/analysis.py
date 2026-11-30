@@ -13,11 +13,12 @@ import json
 import re
 from pathlib import Path
 
-from agentic_synth.boxes import iou
+from agentic_synth import config
 from agentic_synth.data.bears import BEARS_DIR, NAMES
-from agentic_synth.detector.bears_eval import CONF, MATCH_IOU
+from agentic_synth.detector.bears_eval import CONF, detected_as
 
 SIZES = (("small", 0.02), ("medium", 0.15), ("large", 1.01))  # box area / image area
+GRID = [round(0.01 + 0.005 * i, 3) for i in range(189)]  # thresholds 0.010 ... 0.950, for curve()
 
 
 def size_of(box: list[float]) -> str:
@@ -47,22 +48,28 @@ def kinds(split: str) -> dict[str, str]:
     return out
 
 
-def predict(weights: Path, split: str, device: str = "mps") -> list[dict]:
-    """[{image, gt: [[cls, xyxy]], dets: [[cls, conf, xyxy]]}] with normalized boxes."""
+def predict(weights: Path, split: str, device: str | None = None) -> list[dict]:
+    """[{image, gt: [[cls, xyxy]], dets: [[cls, conf, xyxy]]}] with normalized boxes. device:
+    config.DEVICE if none is given."""
     from ultralytics import YOLO
 
     from agentic_synth.tools.generate import label_path, read_yolo
 
+    device = device or config.DEVICE
     model = YOLO(str(weights))
     images = (BEARS_DIR / f"{split}.txt").read_text().split()
     out = []
     for k in range(0, len(images), 32):
         batch = images[k : k + 32]
-        for img, r in zip(batch, model.predict(batch, conf=CONF, device=device, verbose=False),
-                          strict=True):  # fmt: skip
-            dets = [[int(c), round(float(f), 3), [round(v, 4) for v in b]] for c, f, b in
-                    zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxyn.tolist(),
-                        strict=True)]  # fmt: skip
+        for img, r in zip(
+            batch, model.predict(batch, conf=CONF, device=device, verbose=False), strict=True
+        ):
+            dets = [
+                [int(c), round(float(f), 3), [round(v, 4) for v in b]]
+                for c, f, b in zip(
+                    r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxyn.tolist(), strict=True
+                )
+            ]
             gt = [[c, list(b)] for c, b in read_yolo(label_path(Path(img)))]
             out.append({"image": img, "gt": gt, "dets": dets})
     return out
@@ -71,11 +78,17 @@ def predict(weights: Path, split: str, device: str = "mps") -> list[dict]:
 def match(p: dict) -> list[dict]:
     """For each true box: what it was detected as (a class name) or 'missed'."""
     out = []
+    preds = [(d[0], d[2]) for d in p["dets"]]
     for c, b in p["gt"]:
-        best = max(p["dets"], key=lambda d: iou(d[2], b), default=None)
-        hit = best is not None and iou(best[2], b) >= MATCH_IOU
-        out.append({"cls": NAMES[c], "size": size_of(b), "box": b,
-                    "as": NAMES[best[0]] if hit else "missed"})  # fmt: skip
+        hit = detected_as(b, preds)
+        out.append(
+            {
+                "cls": NAMES[c],
+                "size": size_of(b),
+                "box": b,
+                "as": "missed" if hit is None else NAMES[hit],
+            }
+        )
     return out
 
 
@@ -102,10 +115,15 @@ def summary(preds: list[dict], neg_kind: dict[str, str]) -> dict:
     n_neg = sum(v[1] for v in fa.values())
     n_miss = sum(miss[c][0] for c in NAMES if c in miss)
     n_box = sum(miss[c][1] for c in NAMES if c in miss)
-    return {"fa": 100 * n_fa / max(1, n_neg), "fa_n": [n_fa, n_neg],
-            "fa_by_kind": dict(sorted(fa.items(), key=lambda kv: -kv[1][0] / max(1, kv[1][1]))),
-            "missed": 100 * n_miss / max(1, n_box), "missed_n": [n_miss, n_box],
-            "missed_by": miss, "mixed": mixed}  # fmt: skip
+    return {
+        "fa": 100 * n_fa / max(1, n_neg),
+        "fa_n": [n_fa, n_neg],
+        "fa_by_kind": dict(sorted(fa.items(), key=lambda kv: -kv[1][0] / max(1, kv[1][1]))),
+        "missed": 100 * n_miss / max(1, n_box),
+        "missed_n": [n_miss, n_box],
+        "missed_by": miss,
+        "mixed": mixed,
+    }
 
 
 def kind_words(what: str, kind: str, neg_kind: dict[str, str]) -> frozenset[str]:
@@ -153,9 +171,15 @@ def failures(preds: list[dict], neg_kind: dict[str, str], what: str, kind: str =
                 )
                 if bad and words <= {m["cls"], m["size"]}:
                     area = (m["box"][2] - m["box"][0]) * (m["box"][3] - m["box"][1])
-                    out.append(p | {"why": f"{m['cls']} ({m['size']})" + (
-                        f" as {m['as']}" if what == "confused" else ""), "rank": area,
-                        "focus": m["box"]})  # fmt: skip
+                    out.append(
+                        p
+                        | {
+                            "why": f"{m['cls']} ({m['size']})"
+                            + (f" as {m['as']}" if what == "confused" else ""),
+                            "rank": area,
+                            "focus": m["box"],
+                        }
+                    )
     return sorted(out, key=lambda x: -x["rank"])
 
 
@@ -166,6 +190,40 @@ def success(d_fa: list[float], d_ap: float) -> bool:
     counted at confidence 0.25 (CONF), not at equal recall; d_ap: the mean difference of AP50-95
     x 100 over the data seeds."""
     return sum(d_fa) / len(d_fa) < 0 and sum(x < 0 for x in d_fa) >= 2 and d_ap >= -1
+
+
+def curve(gts: list[list], dets: list[list]) -> list[dict]:
+    """A model at every threshold of GRID: {t, fa, missed}, in percent. fa: the images without a
+    bear or panda that get a detection at confidence t or above; missed: the true boxes that
+    none of those detections finds (detected_as). gts: each image's [class, box] labels; dets:
+    its [class, confidence, box] detections, down to a confidence at or below GRID's first."""
+    out = []
+    n_neg = sum(1 for g in gts if not g)
+    n_obj = sum(len(g) for g in gts)
+    for t in GRID:
+        neg_hit = missed = 0
+        for g, d in zip(gts, dets, strict=True):
+            preds = [(c, b) for c, s, b in d if s >= t]
+            if not g:
+                neg_hit += bool(preds)
+            for _, b in g:
+                missed += detected_as(b, preds) is None
+        out.append({"t": t, "fa": 100 * neg_hit / n_neg, "missed": 100 * missed / n_obj})
+    return out
+
+
+def at_threshold(curve: list[dict], t: float) -> dict:
+    """The curve's point at threshold t, which must be one of its thresholds."""
+    return next(p for p in curve if abs(p["t"] - t) < 1e-9)
+
+
+def at_recall(curve: list[dict], recall: float) -> dict | None:
+    """The curve's point with the highest threshold that still reaches the recall, in percent of
+    the true boxes found; None if no threshold does. The headline number, false alarms at equal
+    recall, is this point's fa, with the recall the control has at CONF: a model that boxes less
+    has fewer false alarms at a fixed threshold, and finds fewer bears and pandas too."""
+    ok = [p for p in curve if 100 - p["missed"] >= recall - 1e-9]
+    return max(ok, key=lambda p: p["t"]) if ok else None
 
 
 def sheet(items: list[dict], title: str, tile: int = 300, cols: int = 4) -> bytes:
@@ -188,8 +246,11 @@ def sheet(items: list[dict], title: str, tile: int = 300, cols: int = 4) -> byte
         im = im.resize((max(1, round(w * s)), max(1, round(h * s))))
         d = ImageDraw.Draw(im)
         for _, b in it.get("gt", []):
-            d.rectangle([b[0] * im.width, b[1] * im.height, b[2] * im.width, b[3] * im.height],
-                        outline=(40, 170, 60), width=3)  # fmt: skip
+            d.rectangle(
+                [b[0] * im.width, b[1] * im.height, b[2] * im.width, b[3] * im.height],
+                outline=(40, 170, 60),
+                width=3,
+            )
         for c, conf, b in it.get("dets", []):
             box = [b[0] * im.width, b[1] * im.height, b[2] * im.width, b[3] * im.height]
             d.rectangle(box, outline=colors.get(c, (200, 0, 200)), width=3)

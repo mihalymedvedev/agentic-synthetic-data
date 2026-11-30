@@ -20,6 +20,15 @@
     "pool_panda": 212,
     "pool_neg": 37320
   },
+  "pool_neg_by_kind": {
+    "Teddy bear": 978,
+    "Red panda": 308,
+    "Raccoon": 306,
+    "Skunk": 11,
+    "Cattle": 2915,
+    "Dog": 20529,
+    "Cat": 12273
+  },
   "sets": {
     "test": {
       "images": 581,
@@ -108,6 +117,58 @@
       "panda_boxes": 0,
       "bear_images": 0,
       "panda_images": 0
+    }
+  },
+  "negatives_by_kind": {
+    "test": {
+      "Teddy bear": 43,
+      "Red panda": 65,
+      "Raccoon": 46,
+      "Skunk": 44,
+      "Cattle": 43,
+      "Dog": 43,
+      "Cat": 42,
+      "other": 13
+    },
+    "dev": {
+      "Teddy bear": 15,
+      "Red panda": 17,
+      "Raccoon": 14,
+      "Skunk": 14,
+      "Cattle": 14,
+      "Dog": 14,
+      "Cat": 14,
+      "other": 2
+    },
+    "neg_s0": {
+      "Teddy bear": 5,
+      "Red panda": 1,
+      "Raccoon": 2,
+      "Skunk": 1,
+      "Cattle": 14,
+      "Dog": 115,
+      "Cat": 62
+    },
+    "neg_s1": {
+      "Teddy bear": 3,
+      "Red panda": 2,
+      "Raccoon": 2,
+      "Cattle": 18,
+      "Dog": 106,
+      "Cat": 69
+    },
+    "real_n10_s2": {
+      "other": 1
+    },
+    "real_n50_s2": {
+      "other": 2
+    },
+    "neg_s2": {
+      "Teddy bear": 3,
+      "Red panda": 3,
+      "Cattle": 26,
+      "Dog": 107,
+      "Cat": 61
     }
   },
   "oi_split_of_test": {

@@ -1,0 +1,58 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A red panda eating bamboo",
+    "A raccoon on a log",
+    "A raccoon on a street",
+    "A skunk on the ground",
+    "A red panda on a rock",
+    "A raccoon in a trash can",
+    "A skunk in a box",
+    "A red panda walking",
+    "A raccoon looking at camera"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "raccoon",
+    "raccoon",
+    "skunk",
+    "red panda",
+    "raccoon",
+    "skunk",
+    "red panda",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A bear head close up",
+    "A bear walking in the woods",
+    "A polar bear in the snow",
+    "A brown bear in water",
+    "A bear lying down"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A panda eating bamboo",
+    "A panda sitting on a rock",
+    "A panda in the bushes",
+    "A panda climbing a tree",
+    "A panda looking at camera"
+   ]
+  }
+ ],
+ "reason": "The current model (start0) has high false alarms on red pandas, raccoons, and skunks, and misses many bears and pandas. I am generating negative images for these look-alike animals to reduce false positives, and positive images for bears and pandas to improve detection and reduce misses."
+}

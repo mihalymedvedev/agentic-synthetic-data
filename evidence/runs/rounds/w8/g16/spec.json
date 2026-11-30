@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g16",
+ "charged": true,
+ "started": 1795971570.520192,
+ "subject": "panda",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A giant panda with black ears eating bamboo in the wild",
+  "A giant panda walking on a rocky path",
+  "A giant panda playing with a ball in a zoo",
+  "A giant panda looking at the camera with bamboo",
+  "A giant panda sleeping on a log"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3515
+}

@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1795965912.80585,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A skunk on a log",
+  "A skunk in the grass",
+  "A skunk in the forest",
+  "A skunk close up",
+  "A skunk walking",
+  "A skunk sleeping",
+  "A skunk with tail up",
+  "A skunk with tail down",
+  "A skunk in a tree",
+  "A skunk eating"
+ ],
+ "animals": [
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 3503
+}

@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795986425.561485,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is swimming in the water.",
+  "A brown bear is standing in the forest.",
+  "A black bear is eating honey.",
+  "A sloth bear is sitting on a rock.",
+  "A sun bear is climbing a tree."
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3611
+}

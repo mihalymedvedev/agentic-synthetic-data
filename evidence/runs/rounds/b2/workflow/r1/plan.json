@@ -1,0 +1,50 @@
+{
+ "sets": [
+  {
+   "subject": "look_alike",
+   "n": 16,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch surrounded by green foliage",
+    "A raccoon is sitting on the ground near some rocks",
+    "A lemur is sitting on the grass in a forest",
+    "A skunk is standing in the grass with white flowers",
+    "A wolf is standing in a snowy area",
+    "A civet cat is perched on a tree trunk",
+    "A teddy bear is sitting on a table"
+   ],
+   "animals": [
+    "red panda",
+    "raccoon",
+    "lemur",
+    "skunk",
+    "wolf",
+    "civet cat",
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is lying on a rock in the snow",
+    "A brown bear is standing in a forest",
+    "A black bear is walking on snow",
+    "A red panda is eating bamboo on a platform"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo in an enclosure",
+    "A giant panda is climbing a tree",
+    "A giant panda is sleeping on a log",
+    "A giant panda is walking on the ground"
+   ]
+  }
+ ],
+ "reason": "The model is heavily confused by red pandas, raccoons, lemurs, skunks, and wolves, which are being detected as bears or pandas. I am generating negative examples (look-alikes) for these animals to teach the model to reject them, and positive examples for polar bears and brown bears to reduce missed detections. I am also adding giant panda examples to help distinguish pandas from red pandas."
+}

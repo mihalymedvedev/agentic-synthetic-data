@@ -1,0 +1,53 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 4,
+   "job": "g05",
+   "kept": 4
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "job": "g06",
+   "kept": 3
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "job": "g07",
+   "kept": 3
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "job": "g08",
+   "kept": 3
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "job": "g09",
+   "kept": 3
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "job": "g10",
+   "kept": 3
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "job": "g11",
+   "kept": 3
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "job": "g12",
+   "kept": 3
+  }
+ ],
+ "train": "t02"
+}

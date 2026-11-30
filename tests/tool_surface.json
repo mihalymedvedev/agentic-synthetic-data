@@ -1,0 +1,547 @@
+{
+ "asd-improve": {
+  "instructions": "Improve a bear/panda detector with generated training data. Call get_task first, with the arm your instructions name.",
+  "tools": [
+   {
+    "name": "get_task",
+    "description": "The task, the rules, the budget and the start model's D_dev results. Call it first,\n        with the arm your instructions name. It waits until your run may start (up to 50 minutes\n        per call); if it says the run is not open yet, call it again.",
+    "input_schema": {
+     "properties": {
+      "arm": {
+       "title": "Arm",
+       "type": "string"
+      }
+     },
+     "required": [
+      "arm"
+     ],
+     "title": "get_taskArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "evaluate",
+    "description": "D_dev results of one or more models side by side: AP, false alarms (overall and by\n        what Open Images says is in each photo), missed bears and pandas by class and size, and\n        bear/panda mix-ups. Models: start0, start1, or your trainings (t01, ...).",
+    "input_schema": {
+     "properties": {
+      "models": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Models",
+       "type": "array"
+      }
+     },
+     "required": [
+      "models"
+     ],
+     "title": "evaluateArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "show_failures",
+    "description": "An image sheet of a model's worst D_dev cases. what: false_alarms (photos without a\n        bear or panda that got a detection, most confident first), missed (bears and pandas\n        with no detection, largest first) or confused (a bear detected as panda or the other way\n        round). kind narrows it: a kind from evaluate's false-alarm list, or a class or size for\n        missed. Green: true boxes; red: detected as bear; orange: detected as panda.",
+    "input_schema": {
+     "properties": {
+      "model": {
+       "title": "Model",
+       "type": "string"
+      },
+      "what": {
+       "default": "false_alarms",
+       "title": "What",
+       "type": "string"
+      },
+      "kind": {
+       "default": "",
+       "title": "Kind",
+       "type": "string"
+      },
+      "n": {
+       "default": 12,
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "model"
+     ],
+     "title": "show_failuresArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "generate_images",
+    "description": "Generate one image set (at most 60 images), then the check. subject: \"bear\" or\n        \"panda\" for images with a box, anything else for images with no box (then scenes are\n        required). mode: free or layout (bear and panda only). scenes: captions, one per image,\n        cycled. animals: for images with no box, the animal each caption shows (one per caption,\n        or one for all; default: subject); each caption must name it. note: why you want this\n        set (kept in the log). Returns a job id; follow it with wait. Every generated image\n        counts against the budget.",
+    "input_schema": {
+     "properties": {
+      "subject": {
+       "title": "Subject",
+       "type": "string"
+      },
+      "n": {
+       "title": "N",
+       "type": "integer"
+      },
+      "mode": {
+       "default": "free",
+       "title": "Mode",
+       "type": "string"
+      },
+      "scenes": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Scenes"
+      },
+      "animals": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Animals"
+      },
+      "note": {
+       "default": "",
+       "title": "Note",
+       "type": "string"
+      }
+     },
+     "required": [
+      "subject",
+      "n"
+     ],
+     "title": "generate_imagesArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "show_images",
+    "description": "An image sheet of a generated set: kept images with their boxes (green), or with\n        dropped=true the images the check dropped, with the reason.",
+    "input_schema": {
+     "properties": {
+      "image_set": {
+       "title": "Image Set",
+       "type": "string"
+      },
+      "n": {
+       "default": 12,
+       "title": "N",
+       "type": "integer"
+      },
+      "dropped": {
+       "default": false,
+       "title": "Dropped",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "image_set"
+     ],
+     "title": "show_imagesArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "train",
+    "description": "Train the start set plus the given image sets (your generation job ids) with the fixed\n        recipe, then evaluate. An empty list trains the start set alone; leaving image_sets out\n        uses every finished image set you have. About 19\n        minutes. Returns a job id (the model's name); follow it with wait.",
+    "input_schema": {
+     "properties": {
+      "image_sets": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Image Sets"
+      },
+      "train_seed": {
+       "default": 0,
+       "title": "Train Seed",
+       "type": "integer"
+      },
+      "note": {
+       "default": "",
+       "title": "Note",
+       "type": "string"
+      }
+     },
+     "title": "trainArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wait",
+    "description": "Wait for a job (default: the running one) to finish, up to max_minutes (at most 15),\n        then report it: a set's kept and dropped counts, or a model's D_dev results.",
+    "input_schema": {
+     "properties": {
+      "job_id": {
+       "default": "",
+       "title": "Job Id",
+       "type": "string"
+      },
+      "max_minutes": {
+       "default": 10,
+       "title": "Max Minutes",
+       "type": "number"
+      }
+     },
+     "title": "waitArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "status",
+    "description": "Your image sets and models so far, and the budget.",
+    "input_schema": {
+     "properties": {},
+     "title": "statusArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "submit_final",
+    "description": "Submit the model you trust most (a training of yours, or start0) with a report in\n        Markdown. Its image sets are what gets retrained and tested. Once only; nothing may be\n        running.",
+    "input_schema": {
+     "properties": {
+      "model": {
+       "title": "Model",
+       "type": "string"
+      },
+      "report": {
+       "title": "Report",
+       "type": "string"
+      }
+     },
+     "required": [
+      "model",
+      "report"
+     ],
+     "title": "submit_finalArguments",
+     "type": "object"
+    }
+   }
+  ]
+ },
+ "asd-tune": {
+  "instructions": "Tools to tune and supervise the training of a 2-class detector (bear, panda; YOLO26n fine-tuned from a COCO-style base detector). Start with get_task: it has the goal, the budget in optimizer steps, every knob you may change, and the default recipe's results. One training runs at a time (about 1 s per step). watch shows its losses and D_dev curve; stop_training ends it early and gives the unused steps back. Finish with submit_final.",
+  "tools": [
+   {
+    "name": "get_task",
+    "description": "The goal, the rules, the budget, every knob with its range and default, and the default\n        recipe's D_dev results. Read this first. If the default recipe's reference runs are still\n        training, it waits for them (up to an hour).",
+    "input_schema": {
+     "properties": {},
+     "title": "get_taskArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "start_training",
+    "description": "Start one training (returns at once). config: the knobs to change, e.g.\n        {\"lr0\": 0.003, \"steps\": 1500}; omitted knobs keep the default. train_seed: 0-9. note: why\n        you run it, for the log. Refused while another run trains or if the plan needs more steps\n        than are left.",
+    "input_schema": {
+     "properties": {
+      "config": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Config"
+      },
+      "train_seed": {
+       "default": 0,
+       "title": "Train Seed",
+       "type": "integer"
+      },
+      "note": {
+       "default": "",
+       "title": "Note",
+       "type": "string"
+      }
+     },
+     "title": "start_trainingArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "watch",
+    "description": "Wait until the run ends or max_minutes pass (1-20), then report its progress: epoch,\n        losses, learning rate, the D_dev curve so far and, when done, its D_dev result.\n        run_id: empty for the run that is training (or the latest one).",
+    "input_schema": {
+     "properties": {
+      "run_id": {
+       "default": "",
+       "title": "Run Id",
+       "type": "string"
+      },
+      "max_minutes": {
+       "default": 5.0,
+       "title": "Max Minutes",
+       "type": "number"
+      }
+     },
+     "title": "watchArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "stop_training",
+    "description": "Stop a run at the end of its current epoch; last.pt at that step is then evaluated on\n        D_dev (about 1.5 min). The steps it did not train go back to the budget. reason: for the\n        log.",
+    "input_schema": {
+     "properties": {
+      "run_id": {
+       "title": "Run Id",
+       "type": "string"
+      },
+      "reason": {
+       "default": "",
+       "title": "Reason",
+       "type": "string"
+      }
+     },
+     "required": [
+      "run_id"
+     ],
+     "title": "stop_trainingArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "list_runs",
+    "description": "Every run so far, the default recipe's reference runs included: what changed from\n        the default, steps, and the D_dev results. ok: within the false-alarm limit.",
+    "input_schema": {
+     "properties": {},
+     "title": "list_runsArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "submit_final",
+    "description": "Submit the run whose recipe you trust most (one of yours or a reference run), with a\n        report in Markdown: what you tried, what you learned, why this recipe. Can be done once;\n        no training can start after it.",
+    "input_schema": {
+     "properties": {
+      "run_id": {
+       "title": "Run Id",
+       "type": "string"
+      },
+      "report": {
+       "title": "Report",
+       "type": "string"
+      }
+     },
+     "required": [
+      "run_id",
+      "report"
+     ],
+     "title": "submit_finalArguments",
+     "type": "object"
+    }
+   }
+  ]
+ },
+ "agentic-synth": {
+  "instructions": "Tools for improving a few-shot object detector (YOLO26n, COCO) on rare classes with synthetic images: fire hydrant, stop sign, parking meter. All models run locally; one image takes roughly 10-40 s, so keep batches small and look at the results before asking for more. The usual order for a batch: generate_images, then pseudo_label (boxes; drops images where the object is missing or misplaced), then judge_images (the VLM scores what is left; only images that pass should be used for training). Then train_detector on the judged runs (about 25-40 min), which reports the D_dev AP per class next to the baseline and the baseline's spread over seeds: a change smaller than the spread is noise. analyze_failures shows where a model misses (recall per condition: small, night, partly hidden, ...) with words to put in the next scenes, and what its false alarms are.",
+  "tools": [
+   {
+    "name": "generate_images",
+    "description": "Generate n synthetic photos of one target class and save them with their metadata.\n\n        class_name: \"fire hydrant\", \"stop sign\" or \"parking meter\".\n        mode: \"free\" (Z-Image-Turbo, text only, no box), \"layout\" (FLUX 3 Klein, the object is\n            placed at a box copied from a real training example) or \"insert\" (FLUX 3 Klein edit:\n            the object is added into a real COCO street photo at such a box).\n        n: number of images, 1-100.\n        seed: different seeds give different prompts, boxes and images.\n        scenes: optional scene descriptions to use instead of the built-in templates, cycled\n            over the n images. Plain English, one photo each (place, light, weather, viewpoint,\n            the object and its look). Do not write boxes or JSON; the tool adds them.\n        size: optional \"small\", \"medium\" or \"large\" (COCO's sizes: under 32 x 32 px, up to\n            96 x 96 px, larger, in a 640 px photo). In layout and insert mode it sets the box;\n            in free mode it adds words, and the size is not guaranteed. Without it, boxes follow\n            the real examples and are never small. Scene words alone do not change a box.\n\n        Returns the run id, the output folder, seconds per image and, per image, its id, path\n        and requested box (xyxy pixels; null in free mode). The requested box is not a label.\n        ",
+    "input_schema": {
+     "properties": {
+      "class_name": {
+       "title": "Class Name",
+       "type": "string"
+      },
+      "mode": {
+       "title": "Mode",
+       "type": "string"
+      },
+      "n": {
+       "title": "N",
+       "type": "integer"
+      },
+      "seed": {
+       "default": 0,
+       "title": "Seed",
+       "type": "integer"
+      },
+      "scenes": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Scenes"
+      },
+      "size": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Size"
+      }
+     },
+     "required": [
+      "class_name",
+      "mode",
+      "n"
+     ],
+     "title": "generate_imagesArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "pseudo_label",
+    "description": "Find and box the objects in the images of one generate_images run.\n\n        The target object must be found by the open-vocabulary detector (OWLv2); in layout and\n        insert mode it must also be where it was requested (IoU >= 0.5), otherwise the image is\n        dropped. The label is the detected box, not the requested one. Other objects (cars,\n        people, ...) get labels from a second detector. Takes about 2-3 s per image.\n\n        Returns per image: kept or not, the reason, the IoU with the requested box and the\n        number of boxes.\n        ",
+    "input_schema": {
+     "properties": {
+      "run_id": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "run_id"
+     ],
+     "title": "pseudo_labelArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "judge_images",
+    "description": "Score the images pseudo_label kept with the vision-language model (Qwen3.5-9B).\n\n        Six checks, each a probability of \"yes\": is the object there, is it a real photograph,\n        does a crop of the label box show the object, is nothing strange about where the object is\n        or how big it is, a class-specific check (stop sign: lettering not garbled; parking\n        meter: the box holds the head, not the pole), and does every object of the class have a\n        box. The VLM also draws its own box, which must overlap the label (ground_ok). Further\n        target boxes whose crop is not the object are removed from the labels first. An image\n        passes with score (product of the six) >= 0.15 and that agreement; this matched a\n        person's verdict with 85% precision and 89% recall on held-out images. About 7 s per\n        image. Run pseudo_label first.\n\n        Returns per image the score, pass flag, the weakest check and each answer, and a count\n        of which check failed most often: use it to change the next prompts.\n        ",
+    "input_schema": {
+     "properties": {
+      "run_id": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "run_id"
+     ],
+     "title": "judge_imagesArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "train_detector",
+    "description": "Fine-tune the detector on the real images plus the synthetic images that passed\n        judge_images in the given generation runs, and evaluate it on D_dev.\n\n        Every run starts from the same base weights with the same recipe and 1000 steps, so runs\n        differ only in their data. synth_share: the synthetic share among the target-class images\n        (synthetic / (synthetic + real)), sampled with the data seed; leave it out to use every\n        image that passed. Takes about 25-40 minutes.\n\n        Returns the model id, the AP per target class on D_dev next to the baseline (the same real\n        images without synthetic ones) and the baseline's spread over three data seeds (a change\n        smaller than that is noise), the AP of the other 77 classes (forgetting), and the counts.\n        ",
+    "input_schema": {
+     "properties": {
+      "gen_run_ids": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Gen Run Ids",
+       "type": "array"
+      },
+      "synth_share": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Synth Share"
+      }
+     },
+     "required": [
+      "gen_run_ids"
+     ],
+     "title": "train_detectorArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "evaluate",
+    "description": "AP per target class on D_dev of a trained model, next to the baseline and the\n        baseline's spread over three data seeds. model_id \"baseline\" (or empty) is the baseline.",
+    "input_schema": {
+     "properties": {
+      "model_id": {
+       "default": "",
+       "title": "Model Id",
+       "type": "string"
+      }
+     },
+     "title": "evaluateArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "analyze_failures",
+    "description": "Where a model misses one class on D_dev, and what to generate next.\n\n        Every target object in D_dev is tagged in advance by its box (small, medium, large, cut\n        off by the edge, one of several) and by the VLM (night, snow/rain/fog, partly hidden,\n        blurry, unusual look, seen from the side or behind). Returns the recall per tag, lowest\n        first, each with words to put in the next scenes; the weakest of these; missed objects\n        detected as another class; what the false alarms show; and the largest missed objects,\n        described by the VLM. About half a minute. model_id \"baseline\" is the baseline.\n        ",
+    "input_schema": {
+     "properties": {
+      "model_id": {
+       "title": "Model Id",
+       "type": "string"
+      },
+      "class_name": {
+       "title": "Class Name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "model_id",
+      "class_name"
+     ],
+     "title": "analyze_failuresArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "budget_status",
+    "description": "What is left of the experiment's budget: minutes, generated images, training runs.\n        Calls that do not fit are refused; check this before a large batch or a training.",
+    "input_schema": {
+     "properties": {},
+     "title": "budget_statusArguments",
+     "type": "object"
+    }
+   }
+  ]
+ }
+}

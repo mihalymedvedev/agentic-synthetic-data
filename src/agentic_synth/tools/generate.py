@@ -138,8 +138,9 @@ def generic_priors(n: int = 500, seed: int = 0) -> list[Prior]:
 def street_backgrounds() -> list[Path]:
     names = class_names()
     street = {names.index(c) for c in STREET_CLASSES}
-    return [p for p in list_images("base_train")
-            if street & {c for c, _ in read_yolo(label_path(p))}]  # fmt: skip
+    return [
+        p for p in list_images("base_train") if street & {c for c, _ in read_yolo(label_path(p))}
+    ]
 
 
 def place_box(
@@ -214,11 +215,19 @@ def plan_requests(
             prompt = prompts.layout_prompt(class_name, xyxy_to_grid(box, width, height), rng, scene)
         else:
             prompt = prompts.insert_prompt(class_name, xyxy_to_grid(box, width, height), rng, scene)
-        reqs.append(GenRequest(
-            image_id=f"{slug(class_name)}_{mode}_s{seed}_{i:04d}", mode=mode,
-            class_name=class_name, seed=seed * 10_000 + i, width=width, height=height,
-            prompt=prompt, box=box, background=str(bg) if bg else None,
-        ))  # fmt: skip
+        reqs.append(
+            GenRequest(
+                image_id=f"{slug(class_name)}_{mode}_s{seed}_{i:04d}",
+                mode=mode,
+                class_name=class_name,
+                seed=seed * 10_000 + i,
+                width=width,
+                height=height,
+                prompt=prompt,
+                box=box,
+                background=str(bg) if bg else None,
+            )
+        )
     return reqs
 
 
@@ -246,8 +255,10 @@ class MfluxBackend:
 
         spec = generators()[name]
         saved = spec.saved_dir.is_dir()
-        kw = {"model_path": str(spec.saved_dir) if saved else None,
-              "quantize": None if saved else spec.quantize}  # fmt: skip
+        kw = {
+            "model_path": str(spec.saved_dir) if saved else None,
+            "quantize": None if saved else spec.quantize,
+        }
         if name == "z-image-turbo":
             from mflux.models.z_image.variants import ZImageTurbo
 
@@ -264,8 +275,13 @@ class MfluxBackend:
     def generate(self, req: GenRequest) -> Image.Image:
         self._load(req.generator)
         steps = generators()[req.generator].steps
-        common = {"seed": req.seed, "prompt": req.prompt, "num_inference_steps": steps,
-                  "width": req.width, "height": req.height}  # fmt: skip
+        common = {
+            "seed": req.seed,
+            "prompt": req.prompt,
+            "num_inference_steps": steps,
+            "width": req.width,
+            "height": req.height,
+        }
         if req.mode == "insert":
             out = self._model.generate_image(image_paths=[req.background], **common)
         elif req.mode == "layout":
@@ -302,8 +318,11 @@ def generate_images(
             else:
                 t0 = time.perf_counter()
                 backend.generate(r).convert("RGB").save(png)
-                row = asdict(r) | {"generator": gen, "path": str(png),
-                                   "gen_s": round(time.perf_counter() - t0, 2)}  # fmt: skip
+                row = asdict(r) | {
+                    "generator": gen,
+                    "path": str(png),
+                    "gen_s": round(time.perf_counter() - t0, 2),
+                }
                 meta.write_text(json.dumps(row, indent=1))
             if con is not None and run_id is not None:
                 db.insert_gen_image(con, run_id, row)
@@ -340,8 +359,9 @@ def main(argv: list[str] | None = None) -> None:
 
     con = db.connect()
     run_id = db.new_run(con, "gen", vars(args) | {"out": str(args.out)})
-    reqs = plan_requests(args.class_name, args.mode, args.n, args.seed,
-                         n_shot=args.n_shot, data_seed=args.data_seed)  # fmt: skip
+    reqs = plan_requests(
+        args.class_name, args.mode, args.n, args.seed, n_shot=args.n_shot, data_seed=args.data_seed
+    )
     out = args.out or GEN_DIR / run_id
     t0 = time.perf_counter()
     results = generate_images(reqs, out, MfluxBackend(), con, run_id)

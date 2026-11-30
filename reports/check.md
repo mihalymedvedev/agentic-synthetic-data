@@ -21,8 +21,10 @@ wolverines and badgers, and propose naming the species or comparing OWLv2's scor
 that check, with the VLM as a second opinion.
 
 No image was generated for this report. OWLv2 and the VLM scored 1489 stored images again
-([scripts/check_eval.py](../scripts/check_eval.py)). Their scores give back v1's recorded
-decision for 342 of the 343 generated look-alikes.
+([scripts/check_eval.py](../scripts/check_eval.py)), and the report uses 1425 of them, the
+sets below. The other 64 are the 62 generated bears and pandas that the runs'
+check had dropped, and 2 D_dev photos of other animals. The scores give back v1's
+recorded decision for 342 of the 343 generated look-alikes.
 
 ## The images
 

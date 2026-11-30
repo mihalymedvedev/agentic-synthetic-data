@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795880303.963497,
+ "subject": "panda",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A panda and a red panda in a forest.",
+  "A giant panda and a red panda near a tree.",
+  "A panda and a red panda in the grass.",
+  "A panda and a red panda by a fence.",
+  "A panda and a red panda on a path."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2911
+}

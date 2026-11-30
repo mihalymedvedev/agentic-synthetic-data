@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1795954412.295507,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A large brown bear is walking through the forest.",
+  "A polar bear is standing on the ice, looking at the camera.",
+  "A bear is lying down on a rock, looking relaxed.",
+  "A black and white panda is sitting on the ground.",
+  "A bear is climbing up a tree.",
+  "A polar bear is swimming in the water.",
+  "A brown bear is eating honey from a tree.",
+  "A panda is walking on a rocky path.",
+  "A bear is hugging a tree trunk.",
+  "A polar bear is playing with a toy."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3105
+}

@@ -174,10 +174,18 @@ def insert_gen_bench(con: duckdb.DuckDBPyConnection, run_id: str, row: dict) -> 
 
 
 def insert_det_run(
-    con: duckdb.DuckDBPyConnection, run_id: str, name: str, role: str, n_shot: int | None,
-    seed: int | None, epochs: int, train_images: int, start_weights: str, weights: str,
+    con: duckdb.DuckDBPyConnection,
+    run_id: str,
+    name: str,
+    role: str,
+    n_shot: int | None,
+    seed: int | None,
+    epochs: int,
+    train_images: int,
+    start_weights: str,
+    weights: str,
     train_s: float,
-) -> None:  # fmt: skip
+) -> None:
     con.execute(
         "INSERT INTO det_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [run_id, name, role, n_shot, seed, epochs, train_images, start_weights, weights, train_s],
@@ -185,9 +193,14 @@ def insert_det_run(
 
 
 def insert_det_ap(
-    con: duckdb.DuckDBPyConnection, run_id: str, name: str, split: str, class_name: str,
-    ap50: float, ap50_95: float,
-) -> None:  # fmt: skip
+    con: duckdb.DuckDBPyConnection,
+    run_id: str,
+    name: str,
+    split: str,
+    class_name: str,
+    ap50: float,
+    ap50_95: float,
+) -> None:
     con.execute(
         "INSERT INTO det_ap VALUES (?, ?, ?, ?, ?, ?)",
         [run_id, name, split, class_name, ap50, ap50_95],
@@ -213,9 +226,20 @@ def insert_synth_label(con: duckdb.DuckDBPyConnection, run_id: str, folder: str,
     n_target = sum(b["source"] == "owlv2" and b["class_name"] in TARGETS for b in d["boxes"])
     con.execute(
         "INSERT INTO synth_labels VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [run_id, folder, d["image_id"], d["class_name"], d["mode"], d["kept"], d["reason"],
-         d["iou_req"], n_target, len(d["boxes"]) - n_target, json.dumps(d["boxes"])],
-    )  # fmt: skip
+        [
+            run_id,
+            folder,
+            d["image_id"],
+            d["class_name"],
+            d["mode"],
+            d["kept"],
+            d["reason"],
+            d["iou_req"],
+            n_target,
+            len(d["boxes"]) - n_target,
+            json.dumps(d["boxes"]),
+        ],
+    )
 
 
 def insert_judge_score(con: duckdb.DuckDBPyConnection, run_id: str, folder: str, j: dict) -> None:
@@ -234,9 +258,16 @@ def replace_human_labels(con: duckdb.DuckDBPyConnection, folder: str, labels: di
     for image_id, h in labels.items():
         con.execute(
             "INSERT INTO human_labels VALUES (?, ?, ?, ?, ?, ?, ?)",
-            [folder, image_id, h["class_name"], h["mode"], h["verdict"], h.get("reason"),
-             h.get("at")],
-        )  # fmt: skip
+            [
+                folder,
+                image_id,
+                h["class_name"],
+                h["mode"],
+                h["verdict"],
+                h.get("reason"),
+                h.get("at"),
+            ],
+        )
 
 
 def insert_failure_slices(con: duckdb.DuckDBPyConnection, run_id: str, report: dict) -> None:
@@ -251,14 +282,27 @@ def insert_failure_slices(con: duckdb.DuckDBPyConnection, run_id: str, report: d
 def insert_agent_step(con: duckdb.DuckDBPyConnection, run_id: str, row: dict) -> None:
     con.execute(
         "INSERT INTO agent_steps VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [run_id, row["step"], row["kind"], row["name"], json.dumps(row.get("args")),
-         row.get("text", row.get("result")), row.get("is_error"), row.get("seconds"),
-         row.get("minutes"), row.get("input_tokens"), row.get("output_tokens"), row.get("usd")],
-    )  # fmt: skip
+        [
+            run_id,
+            row["step"],
+            row["kind"],
+            row["name"],
+            json.dumps(row.get("args")),
+            row.get("text", row.get("result")),
+            row.get("is_error"),
+            row.get("seconds"),
+            row.get("minutes"),
+            row.get("input_tokens"),
+            row.get("output_tokens"),
+            row.get("usd"),
+        ],
+    )
 
 
 def insert_agent_run(con: duckdb.DuckDBPyConnection, s: dict) -> None:
     cols = ["run_id", "planner", "model", "stop", "steps", "minutes", "images", "trainings",
             "usd", "report"]  # fmt: skip
-    con.execute(f"INSERT INTO agent_runs ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
-                [s[c] for c in cols])  # fmt: skip
+    con.execute(
+        f"INSERT INTO agent_runs ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
+        [s[c] for c in cols],
+    )

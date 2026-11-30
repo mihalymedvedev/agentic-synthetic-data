@@ -1,0 +1,12 @@
+{
+ "kind": "analyze",
+ "arm": "final",
+ "job_id": "w7_d0",
+ "charged": false,
+ "started": 1795927850.279401,
+ "weights": "runs/yolo/rounds_w7_t05/weights/last.pt",
+ "eval_splits": [
+  "test"
+ ],
+ "data_seed": 0
+}

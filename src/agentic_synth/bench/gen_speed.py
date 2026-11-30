@@ -52,7 +52,13 @@ def parse_swap_gb(swapusage: str) -> float | None:
 
 
 def swap_used_gb() -> float | None:
-    out = subprocess.run(["sysctl", "vm.swapusage"], capture_output=True, text=True, check=False)
+    """macOS's swap in use; None where there is no `sysctl vm.swapusage`."""
+    try:
+        out = subprocess.run(
+            ["sysctl", "vm.swapusage"], capture_output=True, text=True, check=False
+        )
+    except OSError:  # no sysctl at all: not a Mac
+        return None
     return parse_swap_gb(out.stdout)
 
 
@@ -165,8 +171,9 @@ def main(argv: list[str] | None = None) -> None:
     for name in args.models:
         for size in args.sizes:
             print(f"[bench] {name} @ {size}px ...", flush=True)
-            row = bench_one(gens[name], size, args.n, PROMPTS[args.prompt_class],
-                            RUNS_DIR / "bench_images")  # fmt: skip
+            row = bench_one(
+                gens[name], size, args.n, PROMPTS[args.prompt_class], RUNS_DIR / "bench_images"
+            )
             row["machine"] = machine
             db.insert_gen_bench(con, run_id, row)
             rows.append(row)

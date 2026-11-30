@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1795871590.861734,
+ "subject": "raccoon",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is in a red box.",
+  "A raccoon is on a rock.",
+  "A raccoon is in a forest.",
+  "A raccoon is on a log.",
+  "A raccoon is in a zoo enclosure.",
+  "A raccoon is at night."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 4",
+ "seed": 2820
+}

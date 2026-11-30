@@ -11,12 +11,14 @@ __pycache__/
 /runs/
 /lab/
 /data/*
-# ...except the three small files that define the bear/panda splits (data/bears.py reads them).
+# ...except the small files that define the bear/panda sets (data/bears.py reads them): the label
+# fixes, the two manifests, and the sets themselves as lists of Open Images image ids.
 !/data/yolo_bears/
 /data/yolo_bears/*
 !/data/yolo_bears/label_fixes.json
 !/data/yolo_bears/manifest.json
 !/data/yolo_bears/val_manifest.json
+!/data/yolo_bears/ids/
 
 # Model weights: not distributed in this version (see weights/README.md and THIRD_PARTY.md).
 *.safetensors

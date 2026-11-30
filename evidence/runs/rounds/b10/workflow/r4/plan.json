@@ -1,0 +1,69 @@
+{
+ "sets": [
+  {
+   "subject": "red_panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is sitting on a tree branch.",
+    "A red panda is eating bamboo.",
+    "A red panda is walking on the ground.",
+    "A red panda is sleeping on a rock.",
+    "A red panda is in a zoo enclosure.",
+    "A red panda is perched on a log.",
+    "A red panda is looking at the camera.",
+    "A red panda is climbing a tree.",
+    "A red panda is playing with a toy.",
+    "A red panda is near a bush."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on a log.",
+    "A raccoon is in the grass.",
+    "A raccoon is near a trash can.",
+    "A raccoon is looking at the camera.",
+    "A raccoon is climbing a tree.",
+    "A raccoon is walking on the ground.",
+    "A raccoon is near a rock.",
+    "A raccoon is in a forest.",
+    "A raccoon is sleeping on a branch.",
+    "A raccoon is eating food."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is swimming in the water.",
+    "A brown bear is standing in the forest.",
+    "A black bear is eating honey.",
+    "A sloth bear is sitting on a rock.",
+    "A sun bear is climbing a tree."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo.",
+    "A giant panda is sleeping on a rock.",
+    "A giant panda is playing with a toy.",
+    "A giant panda is walking in the snow.",
+    "A giant panda is climbing a tree."
+   ]
+  }
+ ],
+ "reason": "The current model (t03) has high false alarms on red pandas, raccoons, and ring-tailed lemurs, and misses many large bears and pandas. This set generates 10 red panda and 10 raccoon images (labeled as 'no box') to teach the detector that these look-alikes are not bears or pandas, and 5 bear and 5 panda images (with boxes) to improve recall for the target classes."
+}

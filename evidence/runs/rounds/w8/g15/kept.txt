@@ -1,0 +1,5 @@
+runs/rounds/w8/g15/images/g15_000.png
+runs/rounds/w8/g15/images/g15_001.png
+runs/rounds/w8/g15/images/g15_002.png
+runs/rounds/w8/g15/images/g15_003.png
+runs/rounds/w8/g15/images/g15_004.png

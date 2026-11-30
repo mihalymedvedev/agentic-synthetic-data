@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w9",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795997227.648701,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A skunk spraying on a rock",
+  "A raccoon climbing a tree",
+  "A cat sleeping on grass",
+  "A dog running in the woods",
+  "A cow grazing in a field",
+  "A red panda climbing a tree",
+  "A teddy bear on a blanket",
+  "A monkey swinging on a vine",
+  "A skunk rolling in dirt",
+  "A raccoon washing its face"
+ ],
+ "animals": [
+  "skunk",
+  "raccoon",
+  "cat",
+  "dog",
+  "cow",
+  "red panda",
+  "teddy bear",
+  "monkey",
+  "skunk",
+  "raccoon"
+ ],
+ "note": "workflow round 3",
+ "seed": 3706
+}

@@ -1,0 +1,468 @@
+{
+ "run": "rounds/w6",
+ "experiment": "B workflow mode, in rounds, image check v2, stop rule v2",
+ "started_utc": "2026-11-28T23:09:22Z",
+ "task_opened_utc": "2026-11-28T23:09:22Z",
+ "ended_utc": "2026-11-29T10:54:34Z",
+ "hours": 11.75,
+ "working_hours": 11.75,
+ "tool_calls": 93,
+ "tool_errors": 0,
+ "tools": {
+  "wait": 33,
+  "generate_images": 23,
+  "show_failures": 21,
+  "evaluate": 7,
+  "train": 5,
+  "get_task": 3,
+  "submit_final": 1
+ },
+ "agent": "workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B 4-bit writes each round's image sets, same Mac",
+ "planner": {
+  "model": "Qwen3.5-9B 4-bit (mlx-vlm), thinking on",
+  "rounds_planned": 5,
+  "answers": 10,
+  "answers_sent_back": 5,
+  "model_hours": 0.53,
+  "starts": 3,
+  "answers_note": "the answers on file: in the round that was started again, the later start's answers replaced the earlier start's of the same number"
+ },
+ "files": {
+  "rounds/w6/calls.jsonl": {
+   "bytes": 57817,
+   "paths_made_relative": 15
+  },
+  "rounds/w6/final.json": {
+   "bytes": 5118,
+   "paths_made_relative": 23
+  },
+  "rounds/w6/report.md": {
+   "bytes": 308,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g01/spec.json": {
+   "bytes": 629,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g01/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g01/kept.txt": {
+   "bytes": 456,
+   "paths_made_relative": 12
+  },
+  "rounds/w6/g02/spec.json": {
+   "bytes": 388,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g02/result.json": {
+   "bytes": 224,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g02/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g03/spec.json": {
+   "bytes": 227,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g03/result.json": {
+   "bytes": 222,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g03/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g04/spec.json": {
+   "bytes": 229,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g04/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g04/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g05/spec.json": {
+   "bytes": 361,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g05/result.json": {
+   "bytes": 224,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g05/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g06/spec.json": {
+   "bytes": 371,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g06/result.json": {
+   "bytes": 213,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g06/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g07/spec.json": {
+   "bytes": 363,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g07/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g07/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g08/spec.json": {
+   "bytes": 338,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g08/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g08/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g09/spec.json": {
+   "bytes": 351,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g09/result.json": {
+   "bytes": 211,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g09/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/w6/g10/spec.json": {
+   "bytes": 522,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g10/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g10/kept.txt": {
+   "bytes": 304,
+   "paths_made_relative": 8
+  },
+  "rounds/w6/g11/spec.json": {
+   "bytes": 548,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g11/result.json": {
+   "bytes": 223,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g11/kept.txt": {
+   "bytes": 304,
+   "paths_made_relative": 8
+  },
+  "rounds/w6/g12/spec.json": {
+   "bytes": 402,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g12/result.json": {
+   "bytes": 224,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g12/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g13/spec.json": {
+   "bytes": 364,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g13/result.json": {
+   "bytes": 224,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g13/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g14/spec.json": {
+   "bytes": 359,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g14/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g14/kept.txt": {
+   "bytes": 152,
+   "paths_made_relative": 4
+  },
+  "rounds/w6/g15/spec.json": {
+   "bytes": 774,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g15/result.json": {
+   "bytes": 214,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g15/kept.txt": {
+   "bytes": 532,
+   "paths_made_relative": 14
+  },
+  "rounds/w6/g16/spec.json": {
+   "bytes": 225,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g16/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g16/kept.txt": {
+   "bytes": 304,
+   "paths_made_relative": 8
+  },
+  "rounds/w6/g17/spec.json": {
+   "bytes": 226,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g17/result.json": {
+   "bytes": 223,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g17/kept.txt": {
+   "bytes": 304,
+   "paths_made_relative": 8
+  },
+  "rounds/w6/g18/spec.json": {
+   "bytes": 583,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g18/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g18/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g19/spec.json": {
+   "bytes": 601,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g19/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g19/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g20/spec.json": {
+   "bytes": 528,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g20/result.json": {
+   "bytes": 213,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g20/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g21/spec.json": {
+   "bytes": 550,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g21/result.json": {
+   "bytes": 212,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g21/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g22/spec.json": {
+   "bytes": 575,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g22/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g22/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/g23/spec.json": {
+   "bytes": 574,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/g23/result.json": {
+   "bytes": 213,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/g23/kept.txt": {
+   "bytes": 190,
+   "paths_made_relative": 5
+  },
+  "rounds/w6/t01/spec.json": {
+   "bytes": 433,
+   "paths_made_relative": 4
+  },
+  "rounds/w6/t01/result.json": {
+   "bytes": 2062,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/t02/spec.json": {
+   "bytes": 643,
+   "paths_made_relative": 9
+  },
+  "rounds/w6/t02/result.json": {
+   "bytes": 2056,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/t03/spec.json": {
+   "bytes": 852,
+   "paths_made_relative": 14
+  },
+  "rounds/w6/t03/result.json": {
+   "bytes": 2053,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/t04/spec.json": {
+   "bytes": 978,
+   "paths_made_relative": 17
+  },
+  "rounds/w6/t04/result.json": {
+   "bytes": 2058,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/t05/spec.json": {
+   "bytes": 1229,
+   "paths_made_relative": 23
+  },
+  "rounds/w6/t05/result.json": {
+   "bytes": 2059,
+   "paths_made_relative": 1
+  },
+  "rounds/w6/workflow/rounds.json": {
+   "bytes": 17732,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/submitted.txt": {
+   "bytes": 153,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r1/prompt.txt": {
+   "bytes": 7861,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r2/prompt.txt": {
+   "bytes": 8652,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r3/prompt.txt": {
+   "bytes": 9618,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r4/prompt.txt": {
+   "bytes": 10579,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r5/prompt.txt": {
+   "bytes": 11662,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r1/planner_raw_0.txt": {
+   "bytes": 23672,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r1/planner_raw_1.txt": {
+   "bytes": 26963,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r2/planner_raw_0.txt": {
+   "bytes": 26023,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r3/planner_raw_0.txt": {
+   "bytes": 26261,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r3/planner_raw_1.txt": {
+   "bytes": 28012,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r3/planner_raw_2.txt": {
+   "bytes": 28836,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r4/planner_raw_0.txt": {
+   "bytes": 25607,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r5/planner_raw_0.txt": {
+   "bytes": 26288,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r5/planner_raw_1.txt": {
+   "bytes": 27567,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r5/planner_raw_2.txt": {
+   "bytes": 27307,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r1/plan.json": {
+   "bytes": 1096,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r2/plan.json": {
+   "bytes": 1545,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r3/plan.json": {
+   "bytes": 2094,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r4/plan.json": {
+   "bytes": 996,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r5/plan.json": {
+   "bytes": 2774,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r1/jobs.json": {
+   "bytes": 326,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r2/jobs.json": {
+   "bytes": 400,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r3/jobs.json": {
+   "bytes": 397,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r4/jobs.json": {
+   "bytes": 253,
+   "paths_made_relative": 0
+  },
+  "rounds/w6/workflow/r5/jobs.json": {
+   "bytes": 470,
+   "paths_made_relative": 0
+  }
+ }
+}

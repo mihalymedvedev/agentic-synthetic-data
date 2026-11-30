@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795828499.9169579,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is swimming in the ice.",
+  "A polar bear is standing on the ice.",
+  "A black bear is walking in the woods.",
+  "A black bear is looking at the camera.",
+  "A spectacled bear is climbing a tree.",
+  "A spectacled bear is resting on a rock.",
+  "A brown bear is fishing in a river.",
+  "A brown bear is walking in the forest.",
+  "A brown bear is sleeping on a log.",
+  "A brown bear is looking at the camera."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2404
+}

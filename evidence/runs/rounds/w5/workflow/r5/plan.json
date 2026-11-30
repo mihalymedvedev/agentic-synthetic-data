@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A bear in a zoo enclosure",
+    "A bear walking in the snow",
+    "A bear sitting on a rock",
+    "A bear in water",
+    "A bear looking at the camera",
+    "A bear sleeping",
+    "A bear climbing a tree",
+    "A bear eating food",
+    "A bear in a forest",
+    "A bear in a cave"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A panda eating bamboo",
+    "A panda walking in the zoo",
+    "A panda sleeping on a rock",
+    "A panda in water",
+    "A panda looking at the camera",
+    "A panda playing with a ball",
+    "A panda climbing a tree",
+    "A panda in a forest",
+    "A panda in a cave",
+    "A panda in the snow"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A red panda on a branch",
+    "A red panda in the forest",
+    "A red panda in the snow",
+    "A red panda in the zoo",
+    "A red panda eating",
+    "A red panda sleeping",
+    "A red panda looking at the camera",
+    "A red panda in a cave",
+    "A red panda in a forest"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  }
+ ],
+ "reason": "The current model t04 has high false alarms (15%) mainly from red panda (41%), skunk (29%), and raccoon (21%). It also misses bear (large) and panda (large). This round generates 10 bear and 10 panda images (layout mode) to improve detection of missed instances, and 10 red panda images (free mode) to reduce false alarms on this confusing look-alike, focusing on the most impactful errors on D_dev."
+}

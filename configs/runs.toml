@@ -1,0 +1,396 @@
+# Run registry: Experiment B's agent runs, one entry each, in the order of the reports' tables.
+# What the code knows about a run it reads from here (config.run_registry): the asd-improve
+# server its arms and generation seeds, the report scripts their rows, the evidence export its
+# manifests. A new run needs its entry first.
+#
+# arm        the run's name. Its jobs are in runs/improve/<arm> (mode "free") or in
+#            runs/rounds/<arm> ("rounds", "workflow"); q1 and q2 are a run in each folder
+# mode       free: 150 images and 4 trainings, used as the agent likes
+#            rounds: up to 5 rounds of at most 30 images and one training each
+#            workflow: rounds, where fixed code calls the tools and the model only writes each
+#            round's image sets (improve/workflow.py)
+# model      opus: Opus 5.5, in a Claude Code session
+#            qwen: Qwen3.5-9B on the same Mac, in this repo's agent loop (improve/qwen_agent.py)
+#            or as the workflow's planner
+# check      the version of the image check its generated images went through (improve/check.py)
+# seed_base  its generation seeds: an image set's seed is seed_base + the set's number, + 1000
+#            in rounds (improve/server.py). Runs with the same base share their seeds. The
+#            server does not start for an arm that has no entry here
+# boxed, no_box
+#            the images of its submitted sets that the check kept: bears and pandas with a box,
+#            look-alikes with none. evidence/ has the same counts (tests/test_config.py)
+# scored     the models that stand for the run in the reports' tables: its submitted sets
+#            trained on data seeds k = 0, 1, 2. Without it the run is in no table
+# note       added to its row in the detection-metrics table (reports/val_metrics.md)
+# blind      true: a blind-discovery run. The server's tools do not say what is in the photos
+#            behind the false alarms: evaluate has no breakdown by kind, show_failures no kind
+#            in its captions, the task text no look-alike's name (improve/server.py,
+#            BlindSession). The run has to see it in the images. Rounds or workflow mode only.
+#            These runs are config.run_registry().blind, not its .runs: the first reports'
+#            tables (rounds.md, matched_recall.md, val_metrics.md, agent_cost.md) go through
+#            .runs and do not list them. reports/blind.md does (scripts/blind_report.py), and
+#            the evidence export has them
+# stop       the stop rule's version in a rounds or workflow run (improve/rules.py). 1, or
+#            left out: a round that adds less than +1.5 AP on D_val and cuts its false alarms
+#            by less than 3 points against the previous round's model is the last. 2: such a
+#            round, against the best D_val model so far, is a weak round, and the run ends
+#            after two weak rounds in a row (rules.verdicts)
+# listed     false: a run that is not blind and is kept out of the first reports' tables like
+#            the blind runs: config.run_registry().unlisted, not its .runs. Those tables need
+#            each run's models again (false alarms at equal recall), which was not done for
+#            these runs. reports/blind.md and the evidence export have them
+
+[generated]
+# Images generated outside the agents' runs (scripts/bears_run.py).
+start_set = 396   # S: bears and pandas with a box, in every training set from the start model on
+by_hand = 136     # the control's extra bears and pandas, and as many look-alikes chosen by hand
+
+# --- Opus 5.5 ---------------------------------------------------------------------------------
+# Both free runs submitted a model trained at training seed 1. The tables have their sets trained
+# at seed 0, like the control (improve_run.py seed0).
+
+[[run]]
+arm = "a1"
+mode = "free"
+model = "opus"
+check = 1
+seed_base = 100
+boxed = 70
+no_box = 28
+scored = "improve/final/a1_t0_d{k}"
+
+[[run]]
+arm = "a2"
+mode = "free"
+model = "opus"
+check = 1
+seed_base = 200
+boxed = 96
+no_box = 18
+scored = "improve/final/a2_t0_d{k}"
+
+[[run]]
+arm = "c1"
+mode = "rounds"
+model = "opus"
+check = 1
+seed_base = 500
+boxed = 44
+no_box = 32
+scored = "rounds/final/c1_d{k}"
+
+[[run]]
+arm = "c2"
+mode = "rounds"
+model = "opus"
+check = 1
+seed_base = 600
+boxed = 0
+no_box = 19
+scored = "rounds/final/c2_d{k}"
+
+# --- Qwen3.5-9B as the agent ------------------------------------------------------------------
+# Both q1 runs submitted the start model at training seed 1: no image set of their own. The
+# rounds runs q1 and q2 saved their models over the free runs' of the same names, so free q1 is
+# in no table, and free q2 is there with its sets trained again (improve_run.py seed0 q2).
+
+[[run]]
+arm = "q1"
+mode = "free"
+model = "qwen"
+check = 1
+seed_base = 300
+boxed = 0
+no_box = 0
+
+[[run]]
+arm = "q2"
+mode = "free"
+model = "qwen"
+check = 1
+seed_base = 400
+boxed = 120
+no_box = 28
+scored = "improve/final/q2_t0_d{k}"
+note = "sets trained again"
+
+[[run]]
+arm = "q1"
+mode = "rounds"
+model = "qwen"
+check = 1
+seed_base = 300
+boxed = 0
+no_box = 0
+scored = "rounds/final/q1_d{k}"
+note = "start model, seed 1"
+
+[[run]]
+arm = "q2"
+mode = "rounds"
+model = "qwen"
+check = 1
+seed_base = 400
+boxed = 0
+no_box = 14
+scored = "rounds/final/q2_d{k}"
+
+[[run]]
+arm = "q3"
+mode = "rounds"
+model = "qwen"
+check = 2
+seed_base = 900   # it was given none: 900 was the server's default then, and w1 ran on it too
+boxed = 15
+no_box = 10
+scored = "rounds/final/q3_d{k}"
+
+[[run]]
+arm = "q4"
+mode = "rounds"
+model = "qwen"
+check = 2
+seed_base = 1100  # as w3
+boxed = 0
+no_box = 30
+scored = "rounds/final/q4_d{k}"
+
+[[run]]
+arm = "q5"
+mode = "rounds"
+model = "qwen"
+check = 2
+seed_base = 1200  # as w4
+boxed = 30
+no_box = 0
+scored = "rounds/final/q5_d{k}"
+
+# --- Workflow mode, Qwen3.5-9B writes the image sets -----------------------------------------
+
+[[run]]
+arm = "w1"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 900   # it was given none: the server's default then, as q3
+boxed = 20
+no_box = 39
+scored = "rounds/final/w1_d{k}"
+
+[[run]]
+arm = "w2"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 700
+boxed = 10
+no_box = 20
+scored = "rounds/final/w2_d{k}"
+
+[[run]]
+arm = "w3"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1100  # as q4
+boxed = 25
+no_box = 30
+scored = "rounds/final/w3_d{k}"
+
+[[run]]
+arm = "w4"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1200  # as q5
+boxed = 20
+no_box = 40
+scored = "rounds/final/w4_d{k}"
+
+# --- Blind discovery: workflow mode, Qwen3.5-9B names the false alarms and writes the sets ----
+# As w1-w4, but nothing tells the run which look-alikes the detector fires on: the workflow asks
+# Qwen3.5-9B what each false-alarm photo shows and plans from its answers. What it said, next
+# to what Open Images says, is in runs/rounds/<arm>/blind/ (improve/workflow.py). Fresh
+# generation seeds: no other run's. Their report is reports/blind.md.
+
+[[run]]
+arm = "b1"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1300
+boxed = 46
+no_box = 10
+blind = true
+scored = "rounds/final/b1_d{k}"
+
+[[run]]
+arm = "b2"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1400
+boxed = 34
+no_box = 26
+blind = true
+scored = "rounds/final/b2_d{k}"
+
+[[run]]
+arm = "b3"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1500
+boxed = 30
+no_box = 0
+blind = true
+scored = "rounds/final/b3_d{k}"
+
+[[run]]
+arm = "b4"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1600
+boxed = 29
+no_box = 30
+blind = true
+scored = "rounds/final/b4_d{k}"
+
+[[run]]
+arm = "b5"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1700
+boxed = 16
+no_box = 0
+blind = true
+scored = "rounds/final/b5_d{k}"
+
+# --- Stop rule v2: workflow mode, two weak rounds in a row end the run -------------------------
+# b3 and b5 ended after one round: one weak round was enough, and the rule's 3 points of false
+# alarms are within D_val's noise (one photo is 0.5 points). These runs are as b1-b5 (b6, b7)
+# and as w1-w4 (w5), with stop = 2. Fresh generation seeds: no other run's. w5 is not blind, so
+# listed = false keeps it out of the first reports' tables, which are what they were; their
+# text describes the first stop rule. These runs' report is reports/blind.md.
+
+[[run]]
+arm = "b6"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1800
+boxed = 39
+no_box = 43
+blind = true
+stop = 2
+scored = "rounds/final/b6_d{k}"
+
+[[run]]
+arm = "b7"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 1900
+boxed = 8
+no_box = 13
+blind = true
+stop = 2
+scored = "rounds/final/b7_d{k}"
+
+[[run]]
+arm = "w5"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2000
+boxed = 55
+no_box = 35
+stop = 2
+listed = false
+scored = "rounds/final/w5_d{k}"
+
+[[run]]
+arm = "b8"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2100
+boxed = 40
+no_box = 20
+blind = true
+stop = 2
+scored = "rounds/final/b8_d{k}"
+
+[[run]]
+arm = "b9"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2200
+boxed = 67
+no_box = 38
+blind = true
+stop = 2
+scored = "rounds/final/b9_d{k}"
+
+[[run]]
+arm = "w6"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2300
+boxed = 66
+no_box = 84
+stop = 2
+listed = false
+scored = "rounds/final/w6_d{k}"
+
+[[run]]
+arm = "w7"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2400
+boxed = 72
+no_box = 53
+stop = 2
+listed = false
+scored = "rounds/final/w7_d{k}"
+
+[[run]]
+arm = "w8"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2500
+boxed = 65
+no_box = 55
+stop = 2
+listed = false
+scored = "rounds/final/w8_d{k}"
+
+[[run]]
+arm = "b10"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2600
+boxed = 71
+no_box = 66
+blind = true
+stop = 2
+scored = "rounds/final/b10_d{k}"
+
+[[run]]
+arm = "w9"
+mode = "workflow"
+model = "qwen"
+check = 2
+seed_base = 2700
+boxed = 80
+no_box = 40
+stop = 2
+listed = false
+scored = "rounds/final/w9_d{k}"

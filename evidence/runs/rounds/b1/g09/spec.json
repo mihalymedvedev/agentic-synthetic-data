@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795820039.616066,
+ "subject": "red panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A red panda is eating bamboo.",
+  "A red panda is sleeping on a branch.",
+  "A red panda is walking on a path.",
+  "A red panda is perched on a tree branch.",
+  "A red panda is looking at the camera.",
+  "A red panda is standing on a hay bale.",
+  "A red panda is in the forest.",
+  "A red panda is playing with a toy.",
+  "A red panda is drinking from a bowl.",
+  "A red panda is climbing a tree."
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda"
+ ],
+ "note": "workflow round 3",
+ "seed": 2308
+}

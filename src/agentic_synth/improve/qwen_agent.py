@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 
 from agentic_synth.agent.planners import parse_qwen
-from agentic_synth.config import REPO_ROOT, load_registry
+from agentic_synth.config import REPO_ROOT, hub_pin, load_registry
 from agentic_synth.improve.jobs import IMPROVE_DIR
 
 PROMPT = REPO_ROOT / "prompts" / "improve_agent.md"
@@ -70,11 +70,21 @@ class Qwen:
 
     def __init__(self, tools: list[dict], task: str, repo: str = "") -> None:
         self.repo = repo or load_registry()["vlm"]["judge"]["hf_repo"]
-        self.tools = [{"type": "function", "function": {
-            "name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
-            for t in tools]  # fmt: skip
-        self.messages: list[dict] = [{"role": "system", "content": SYSTEM},
-                                     {"role": "user", "content": task}]  # fmt: skip
+        self.tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t["name"],
+                    "description": t["description"],
+                    "parameters": t["input_schema"],
+                },
+            }
+            for t in tools
+        ]
+        self.messages: list[dict] = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": task},
+        ]
         self.images: list[str] = []  # in the order of the {"type": "image"} items
 
     def prompt(self) -> tuple[list[dict], list[str]]:
@@ -103,37 +113,66 @@ class Qwen:
         from mlx_vlm import generate, load
 
         t0 = time.time()
-        model, proc = load(self.repo)
+        model, proc = load(self.repo, **hub_pin(self.repo))
         messages, images = self.prompt()
         prompt = proc.apply_chat_template(
-            messages, tools=self.tools, tokenize=False, add_generation_prompt=True,
+            messages,
+            tools=self.tools,
+            tokenize=False,
+            add_generation_prompt=True,
             enable_thinking=True,
-        )  # fmt: skip
-        r = generate(model, proc, prompt, image=images or None, max_tokens=MAX_TOKENS,
-                     verbose=False, **SAMPLING)  # fmt: skip
+        )
+        r = generate(
+            model,
+            proc,
+            prompt,
+            image=images or None,
+            max_tokens=MAX_TOKENS,
+            verbose=False,
+            **SAMPLING,
+        )
         out = getattr(r, "text", r)
-        stats = {"prompt_tokens": getattr(r, "prompt_tokens", 0),
-                 "output_tokens": getattr(r, "generation_tokens", 0),
-                 "peak_gb": round(getattr(r, "peak_memory", 0) or 0, 1),
-                 "images": len(images)}  # fmt: skip
+        stats = {
+            "prompt_tokens": getattr(r, "prompt_tokens", 0),
+            "output_tokens": getattr(r, "generation_tokens", 0),
+            "peak_gb": round(getattr(r, "peak_memory", 0) or 0, 1),
+            "images": len(images),
+        }
         del model, proc
         gc.collect()
         mx.clear_cache()
         thinking, text, calls, closed = parse_answer(out, self.tools)
-        self.messages.append({"role": "assistant", "content": text, "tool_calls": [
-            {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.args}}
-            for c in calls]})  # fmt: skip
+        self.messages.append(
+            {
+                "role": "assistant",
+                "content": text,
+                "tool_calls": [
+                    {
+                        "id": c.id,
+                        "type": "function",
+                        "function": {"name": c.name, "arguments": c.args},
+                    }
+                    for c in calls
+                ],
+            }
+        )
         cut = stats["output_tokens"] >= MAX_TOKENS or (not closed and not calls)
-        return {"thinking": thinking, "text": text, "calls": calls, "cut": cut,
-                "seconds": round(time.time() - t0, 1)} | stats  # fmt: skip
+        return {
+            "thinking": thinking,
+            "text": text,
+            "calls": calls,
+            "cut": cut,
+            "seconds": round(time.time() - t0, 1),
+        } | stats
 
     def tool_result(self, call_id: str, name: str, text: str, images: list[str]) -> None:
         content: str | list[dict] = text
         if images:
             content = [{"type": "text", "text": text}] + [{"type": "image"} for _ in images]
             self.images += images
-        self.messages.append({"role": "tool", "tool_call_id": call_id, "name": name,
-                              "content": content})  # fmt: skip
+        self.messages.append(
+            {"role": "tool", "tool_call_id": call_id, "name": name, "content": content}
+        )
 
     def user(self, text: str) -> None:
         self.messages.append({"role": "user", "content": text})
@@ -149,9 +188,10 @@ async def run(arm: str, root: Path, server_args: list[str], prompt: Path = PROMP
     log_path = d / "agent.jsonl"
     task = prompt.read_text().replace("{ARM}", arm)
     server = StdioServerParameters(
-        command=sys.executable, cwd=REPO_ROOT,
+        command=sys.executable,
+        cwd=REPO_ROOT,
         args=["-m", "agentic_synth.improve.server", "--root", str(root), *server_args],
-    )  # fmt: skip
+    )
     t_start = time.time()
 
     def log(row: dict) -> None:
@@ -161,8 +201,10 @@ async def run(arm: str, root: Path, server_args: list[str], prompt: Path = PROMP
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         listed = await session.list_tools()
-        tools = [{"name": t.name, "description": t.description or "",
-                  "input_schema": t.input_schema} for t in listed.tools]  # fmt: skip
+        tools = [
+            {"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
+            for t in listed.tools
+        ]
         q = Qwen(tools, task)
         steps = nudges = n_img = 0
         stop = "steps"
@@ -173,11 +215,20 @@ async def run(arm: str, root: Path, server_args: list[str], prompt: Path = PROMP
             st = await asyncio.to_thread(q.step)
             steps += 1
             calls = st.pop("calls")
-            log({"step": steps, "kind": "model", **st,
-                 "calls": [{"name": c.name, "args": c.args} for c in calls]})  # fmt: skip
+            log(
+                {
+                    "step": steps,
+                    "kind": "model",
+                    **st,
+                    "calls": [{"name": c.name, "args": c.args} for c in calls],
+                }
+            )
             names = [c.name for c in calls]
-            print(f"[qwen {arm}] step {steps}: {st['seconds']} s, {st['prompt_tokens']} in, "
-                  f"{st['output_tokens']} out, calls {names}", flush=True)  # fmt: skip
+            print(
+                f"[qwen {arm}] step {steps}: {st['seconds']} s, {st['prompt_tokens']} in, "
+                f"{st['output_tokens']} out, calls {names}",
+                flush=True,
+            )
             if not calls:
                 nudges += 1
                 if nudges > MAX_NUDGES:
@@ -209,14 +260,28 @@ async def run(arm: str, root: Path, server_args: list[str], prompt: Path = PROMP
                 if len(text) > MAX_RESULT_CHARS:
                     text = text[:MAX_RESULT_CHARS] + " ...[cut]"
                 q.tool_result(c.id, c.name, ("Error: " if err else "") + text, images)
-                log({"step": steps, "kind": "tool", "name": c.name, "args": c.args,
-                     "error": err, "result": text[:4000], "images": images,
-                     "seconds": round(time.time() - t0, 1)})  # fmt: skip
+                log(
+                    {
+                        "step": steps,
+                        "kind": "tool",
+                        "name": c.name,
+                        "args": c.args,
+                        "error": err,
+                        "result": text[:4000],
+                        "images": images,
+                        "seconds": round(time.time() - t0, 1),
+                    }
+                )
             if (d / "final.json").exists():
                 stop = "submitted"
                 break
-    summary = {"arm": arm, "model": q.repo, "stop": stop, "steps": steps,
-               "hours": round((time.time() - t_start) / 3600, 2)}  # fmt: skip
+    summary = {
+        "arm": arm,
+        "model": q.repo,
+        "stop": stop,
+        "steps": steps,
+        "hours": round((time.time() - t_start) / 3600, 2),
+    }
     log({"kind": "end"} | summary)
     return summary
 

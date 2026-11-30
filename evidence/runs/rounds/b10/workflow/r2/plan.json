@@ -1,0 +1,56 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda on a tree branch",
+    "A raccoon near water",
+    "A skunk on the ground",
+    "A lemur on the grass",
+    "A civet cat on a branch",
+    "A metal cage in a zoo",
+    "A donkey in a pen",
+    "A cat in the snow",
+    "A water buffalo in water",
+    "A tasmanian devil in grass"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear on ice",
+    "A polar bear in water",
+    "A brown bear in the forest",
+    "A sun bear on a tree",
+    "A black bear in the snow",
+    "A bear lying on the ground",
+    "A bear eating honey",
+    "A bear standing in the snow",
+    "A bear on a log",
+    "A bear in a zoo"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda on a tree branch",
+    "A red panda in a zoo",
+    "A red panda on the ground",
+    "A red panda in the snow",
+    "A red panda on a log",
+    "A lemur on the grass",
+    "A lemur in the zoo",
+    "A skunk on the ground",
+    "A skunk in the snow",
+    "A metal cage in a zoo"
+   ]
+  }
+ ],
+ "reason": "The model is confused by Red Pandas, Raccoons, Skunks, Lemurs, and other animals being detected as bears or pandas. I will generate negative examples (images with no box) for these look-alike animals to reduce false alarms. I will also generate diverse positive examples for bears and pandas (using layout mode) to improve detection coverage and clarify the distinction between the two classes, addressing the missed detections and confusion."
+}

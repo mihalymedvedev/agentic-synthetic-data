@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g23",
+ "charged": true,
+ "started": 1795959995.45584,
+ "subject": "tasmanian devil",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A Tasmanian Devil is standing on grass with its head turned upwards."
+ ],
+ "animals": [
+  "tasmanian devil"
+ ],
+ "note": "workflow round 4",
+ "seed": 3122
+}

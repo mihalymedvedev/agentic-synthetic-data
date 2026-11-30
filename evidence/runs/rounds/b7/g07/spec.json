@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795879833.0681732,
+ "subject": "bear",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A bear and a ring-tailed lemur on a log.",
+  "A bear and a lemur on a tree branch.",
+  "A large bear and a lemur in the grass.",
+  "A bear and a lemur near a rock.",
+  "A bear and a lemur near a tree."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2906
+}

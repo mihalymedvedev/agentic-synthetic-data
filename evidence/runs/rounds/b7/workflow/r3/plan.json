@@ -1,0 +1,77 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda perched on a tree branch.",
+    "A red panda walking on the ground.",
+    "A red panda sleeping on a tree branch.",
+    "A red panda in the center of the image.",
+    "A red panda standing on a wire cage."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk lying on the ground.",
+    "A skunk standing in the grass.",
+    "A skunk on a rock.",
+    "A skunk in the grass.",
+    "A striped skunk is in the foreground of the image."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A lemur sitting on the grass.",
+    "A lemur perched on a tree branch.",
+    "A group of lemurs resting on the grass.",
+    "A lemur sitting on a stone ledge.",
+    "A lemur perched on a tree branch, surrounded by green leaves."
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon sitting on the ground near some rocks.",
+    "A raccoon in the woods.",
+    "A raccoon sitting on a log.",
+    "A raccoon near a trash can.",
+    "A raccoon in the grass."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": []
+  }
+ ],
+ "reason": "The current model (t02) has high false alarms (24% on D_dev, 19% on D_val) due to confusion with look-alike animals like red pandas, skunks, raccoons, and lemurs. Generating negative examples of these animals (labeled as their true names) should help the model learn to distinguish them from bears and pandas, reducing false alarms. Generating more diverse bear and panda images in 'layout' mode should help reduce missed detections."
+}

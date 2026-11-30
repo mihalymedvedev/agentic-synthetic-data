@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g26",
+ "charged": true,
+ "started": 1795988895.208371,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A black and white ruffed lemur is sitting on the grass."
+ ],
+ "animals": [
+  "black and white ruffed lemur"
+ ],
+ "note": "workflow round 5",
+ "seed": 3625
+}

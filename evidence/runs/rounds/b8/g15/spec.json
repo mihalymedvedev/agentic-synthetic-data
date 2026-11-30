@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1795959754.319754,
+ "subject": "civet",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A civet cat is perched on a tree branch, partially obscured by the tree trunk."
+ ],
+ "animals": [
+  "civet"
+ ],
+ "note": "workflow round 4",
+ "seed": 3114
+}

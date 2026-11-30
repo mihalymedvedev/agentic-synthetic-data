@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "animal",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch.",
+    "A red panda is walking on a path.",
+    "A skunk is standing in the grass.",
+    "A skunk is standing on a rock.",
+    "A wolverine is standing on snow.",
+    "A civet cat is perched on a tree branch.",
+    "A raccoon is in a wooded area.",
+    "A black dog is standing on a grassy area.",
+    "A yak is standing on a rocky hill.",
+    "A ruffed lemur is sitting on a log."
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "skunk",
+    "skunk",
+    "wolverine",
+    "civet cat",
+    "raccoon",
+    "black dog",
+    "yak",
+    "ruffed lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is swimming in the water.",
+    "A polar bear is lying on the ice.",
+    "A brown bear is walking in the forest.",
+    "A brown bear is eating a fish.",
+    "A black bear is standing in the woods.",
+    "Two bear cubs are playing in the grass.",
+    "A bear is climbing a tree.",
+    "A bear is sleeping on a log.",
+    "A bear is walking on a path.",
+    "A bear is roaring."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo.",
+    "A giant panda is sitting on the grass.",
+    "A giant panda is walking on a path.",
+    "A giant panda is climbing a tree.",
+    "A giant panda is swimming in the water.",
+    "A giant panda is lying on a rock.",
+    "A giant panda is looking at the camera.",
+    "A giant panda is playing with a stick.",
+    "A giant panda is sleeping.",
+    "A giant panda is running."
+   ]
+  }
+ ],
+ "reason": "The current model (t04) has high false alarms (11.5%) due to confusion with red pandas, skunks, and other animals, and missed detections for large bears and medium/large pandas. This set generates negative images for the top false-alarm animals to teach the model to ignore them, and positive images for polar bears, brown bears, black bears, and giant pandas to improve detection of missed classes."
+}

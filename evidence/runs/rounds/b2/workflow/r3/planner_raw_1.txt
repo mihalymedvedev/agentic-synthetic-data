@@ -1,0 +1,555 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+I need to analyze the current state (model t02) and the failure reports (D_dev) to decide what to generate.
+
+**Current State (Model t02):**
+- AP: 58.0 (Bear: 58.3, Panda: 57.8)
+- False Alarms: 16.3% (17/104)
+- Missed: 25.5% (27/106)
+  - Bear, large: 15/50 (30%)
+  - Bear, medium: 2/3 (67%)
+  - Panda, medium: 4/15 (27%)
+  - Panda, large: 6/38 (16%)
+- Mixed up: 0 (This is good, means no confusion errors).
+
+**Previous Round (t01 -> t02):**
+- AP increased from 56.8 to 58.5 (+1.7).
+- False alarms decreased from 15.0% to 13.0% (-2.0%).
+- Missed increased from 19.8% to 25.5% (+5.7%).
+- Stop rule: AP increase < 1.5 or False Alarms reduction < 3.0.
+  - AP +1.7 is > 1.5.
+  - False Alarms -2.0 is < 3.0.
+  - Wait, the stop rule says "if a round adds less than +1.5 AP on D_val and does not cut D_val's false alarms by 3 points or more, it is the last round".
+  - t01 on D_val: AP 56.8, FA 15.0%.
+  - t02 on D_val: AP 58.5, FA 13.0%.
+  - Delta AP: +1.7. Delta FA: -2.0.
+  - This round did not meet the stop rule (AP +1.7 > 1.5, but FA -2.0 < 3.0). So I should continue.
+
+**Goal:** Improve AP on D_val and reduce False Alarms on D_val.
+- Target: AP +1.5, FA -3.0.
+- Current trend: AP is going up, FA is going down slowly.
+- I need to boost AP without adding too many false alarms, or boost FA reduction significantly.
+- The missed rate is increasing (25.5% vs 19.8% on D_dev). This suggests the model is getting over-confident on false positives or missing harder examples.
+- Wait, the "missed" count is on D_dev. The "AP" and "FA" are on D_val.
+- D_val stats: AP 58.5, FA 13.0%, Missed 22.5%.
+- t01 on D_val: AP 56.8, FA 15.0%, Missed 23.9%.
+- t02 on D_val: AP 58.5, FA 13.0%, Missed 22.5%.
+- The model is getting better on D_val.
+
+**Analysis of False Alarms on D_dev (t02):**
+1. Wolverine -> Bear (0.90)
+2. Skunk -> Panda (0.86)
+3. Black and white ruffed lemur -> Panda (0.83)
+4. Civet cat -> Bear (0.82)
+5. Skunk -> Panda (0.81)
+6. Red Panda -> Bear (0.81)
+7. Red Panda -> Panda (0.79)
+8. Striped Skunk -> Panda (0.74)
+9. Raccoon -> Bear (0.73)
+10. Red Panda -> Panda (0.73)
+11. Stuffed animals (bear/panda) -> Panda (0.64)
+12. Red Panda -> Panda (0.62)
+13. Tasmanian Devil -> Bear (0.59)
+14. Water Buffalo -> Bear (0.59)
+15. Skunk -> Bear (0.58)
+16. Ring-tailed Lemur -> Panda (0.47)
+17. Skunk -> Bear (0.25)
+
+**Analysis of Missed on D_dev (t02):**
+- Bear, large: 15/50 (30%) - This is the biggest chunk.
+- Bear, medium: 2/3 (67%) - Harder to detect.
+- Panda, medium: 4/15 (27%)
+- Panda, large: 6/38 (16%)
+
+**Strategy:**
+1.  **Reduce False Alarms:** The main issue is false alarms. The top false alarms are animals that look like bears or pandas.
+    - Skunk (3x) -> Panda/Bear. Skunks have black and white stripes, similar to panda markings or raccoon mask.
+    - Red Panda (4x) -> Bear/Panda. Red pandas look somewhat like pandas (red fur, ringed tail) or bears. The detector is confusing red pandas with pandas/bears.
+    - Raccoon (1x) -> Bear. Raccoons have masks.
+    - Lemurs (2x) -> Panda/Bear. Lemurs have black and white patterns.
+    - Stuffed animals (1x) -> Panda.
+    - Other animals (Wolverine, Civet, Tasmanian Devil, Water Buffalo) -> Bear.
+
+2.  **Improve AP (Reduce Missed):**
+    - Missed bears are mostly large (30%), some medium (67%).
+    - Missed pandas are mostly medium (27%), some large (16%).
+    - The missed rate is increasing, which is bad for generalization on D_val.
+    - However, the D_val missed rate is lower (22.5% vs 23.9%).
+    - The missed bears are often in difficult contexts (large, medium).
+    - I should generate more bear images, specifically focusing on the "large" class which is missing 30%.
+    - I should also generate more panda images, focusing on "large" (16%) and "medium" (27%).
+
+3.  **Specific Focus for Generation:**
+    - **False Alarms:** The detector is confusing:
+        - Skunks with Pandas/Bears.
+        - Red Pandas with Bears/Pandas.
+        - Lemurs with Pandas/Bears.
+        - Raccoons with Bears.
+        - Stuffed animals with Pandas.
+    - **Missed:**
+        - Bears are missed often (30% of large bears).
+        - Pandas are missed less often (16% large, 27% medium).
+
+    Since the false alarm rate is the primary bottleneck (13.0% vs target < 10% ideally, or at least cut by 3 points), I need to focus on generating *negative* examples (images without bears/pandas that look like them) to teach the model to say "no".
+    Wait, the prompt says "A fixed workflow runs the tools for you... generate_images once for each set".
+    The tool `generate_images` generates images based on prompts.
+    If I want to reduce false alarms, I should generate images of the *false alarm classes* (skunk, red panda, raccoon, lemur, etc.) and label them as "no bear", "no panda".
+    But wait, the subject for `generate_images` must be "bear" or "panda" for images *with* a box, or "any other subject" for images *without* a box.
+    Images without a box are "negative" examples. They are kept if OWLv2 finds the animal. Wait, the instructions say: "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal". This is confusing.
+    Let's re-read: "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal."
+    Actually, looking at the previous round (Round 1):
+    - sets look_alike 16 (kept 16). These look like the animals but are different animals.
+    - bear 10 (kept 10). Positive bear images.
+    - panda 4 (kept 4). Positive panda images.
+    The "look_alike" set is for negative examples (images with no box). The caption names the animal (e.g., "A raccoon is...").
+    The "bear" and "panda" sets are positive examples.
+
+    So, to reduce false alarms, I need more negative examples that look like bears/pandas.
+    The false alarms on D_dev are: Wolverine, Skunk, Lemur, Civet, Red Panda, Raccoon, Stuffed animals, Tasmanian Devil, Water Buffalo.
+    I should generate sets for these animals as "look_alike" subjects.
+    Specifically:
+    - Skunk (causing Panda/Bear false alarms).
+    - Red Panda (causing Bear/Panda false alarms).
+    - Lemur (causing Panda/Bear false alarms).
+    - Raccoon (causing Bear false alarm).
+    - Stuffed animals (causing Panda false alarm).
+    - Wolverine, Civet, Tasmanian Devil, Water Buffalo (causing Bear false alarms).
+
+    The previous round generated:
+    - red panda 10
+    - bear 10
+    - panda 10
+    This helped AP but didn't reduce false alarms enough (15.0% -> 13.0%). The false alarms on D_dev are specific animals. The "red panda" set might be adding confusion if it looks too much like a panda.
+    Actually, looking at the false alarms:
+    - Red Panda is detected as Bear (0.81) and Panda (0.79/0.73/0.62).
+    - Skunk is detected as Panda (0.86, 0.81) and Bear (0.25).
+    - Lemur is detected as Panda (0.83) and Bear (not listed in top 12, but maybe further down). Wait, case 16 is Ring-tailed Lemur -> Panda.
+    - Raccoon is detected as Bear (0.73).
+
+    The model is confusing Red Pandas with Bears and Pandas. It's confusing Skunks with Pandas and Bears.
+    The previous round added 10 Red Panda images. This likely helped the model recognize Red Pandas better, but maybe made it *more* likely to confuse them with Pandas/Bears? Or maybe it just added more Red Panda examples to the positive set.
+    Wait, the previous round (Round 1) added "look_alike" (16 images), "bear" (10), "panda" (4).
+    Round 2 added "red panda" (10), "bear" (10), "panda" (10).
+    The false alarms went down from 15.0% to 13.0%.
+    The missed rate went up from 19.8% to 25.5%.
+    This suggests that adding more positive examples (bear, panda, red panda) is hurting the negative performance (increasing false alarms) or missing some true positives.
+    Wait, false alarms went down. 15.0 -> 13.0. That's good.
+    But the stop rule requires AP +1.5 AND FA -3.0.
+    AP 56.8 -> 58.5 is +1.7.
+    FA 15.0 -> 13.0 is -2.0.
+    So I need to push FA down further.
+    I should add more "look_alike" negative examples for the specific animals that are false alarms.
+    The top false alarms are Skunk, Red Panda, Lemur, Raccoon.
+    I should generate sets for Skunk, Red Panda, Lemur, Raccoon as "look_alike".
+    I should also generate more positive Bear and Panda images to help with the missed rate (especially large bears).
+
+    Wait, the instruction says: "animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+    So for a "look_alike" set, I need to list the animals in the caption.
+    For a "bear" or "panda" set, I don't need an "animals" key.
+
+    Let's check the false alarms again.
+    1. Wolverine -> Bear
+    2. Skunk -> Panda
+    3. Lemur -> Panda
+    4. Civet -> Bear
+    5. Skunk -> Panda
+    6. Red Panda -> Bear
+    7. Red Panda -> Panda
+    8. Skunk -> Panda
+    9. Raccoon -> Bear
+    10. Red Panda -> Panda
+    11. Stuffed animals -> Panda
+    12. Red Panda -> Panda
+    13. Tasmanian Devil -> Bear
+    14. Water Buffalo -> Bear
+    15. Skunk -> Bear
+    16. Lemur -> Panda
+    17. Skunk -> Bear
+
+    Most frequent false alarm sources:
+    - Skunk (3x Panda, 2x Bear) -> Total 5.
+    - Red Panda (4x Bear, 3x Panda) -> Total 7.
+    - Lemur (1x Panda, 1x Bear - wait, case 16 is Ring-tailed Lemur -> Panda, case 3 is Black and white ruffed lemur -> Panda). So Lemurs are causing Panda false alarms.
+    - Raccoon (1x Bear).
+    - Stuffed animals (1x Panda).
+    - Others (Wolverine, Civet, Tasmanian Devil, Water Buffalo) -> Bear.
+
+    The biggest contributors to false alarms are Red Panda and Skunk.
+    Red Panda is being detected as Bear (4x) and Panda (3x).
+    Skunk is being detected as Panda (3x) and Bear (2x).
+
+    To reduce false alarms, I should add negative examples of Red Panda and Skunk.
+    I should also add negative examples of Raccoon, Lemur, Stuffed animals, etc.
+    But I have a budget of 30 images per round.
+    I should prioritize the most frequent false alarms.
+    Red Panda: 7 false alarms.
+    Skunk: 5 false alarms.
+    Lemur: 2 false alarms.
+    Raccoon: 1 false alarm.
+    Stuffed animals: 1 false alarm.
+    Others: 4 false alarms (Wolverine, Civet, Tasmanian Devil, Water Buffalo).
+
+    I should generate sets for:
+    - Red Panda (as look_alike? No, Red Panda is a valid animal, but it's causing confusion. If I generate it as a positive "red panda" set, I might help the detector recognize Red Panda as Red Panda, not Bear/Panda. But the subject must be "bear" or "panda" or "other". If I make the subject "red panda", it's "other". The caption must name the animal.
+    - Skunk (as look_alike).
+    - Raccoon (as look_alike).
+    - Lemur (as look_alike).
+    - Stuffed animals (as look_alike).
+    - Wolverine, Civet, Tasmanian Devil, Water Buffalo.
+
+    Wait, the previous round added "red panda 10". This was a set with subject "red panda" (which is "other" since it's not bear or panda).
+    Wait, looking at Round 2 description: "sets red panda 10 (kept 10), bear 10 (kept 10), panda 10 (kept 10)".
+    So "red panda" is a valid subject name for "other".
+    The instruction says: "animals: for images with no box, the animal each caption shows (one per caption, or one for all... A group word such as 'animal' is refused."
+    So "red panda" is a name I can use.
+    The previous round added "red panda" images.
+    This helped AP slightly (+1.7) but FA only by 2.0 points.
+    Why? Maybe because Red Panda images are still being confused with Bear/Panda.
+    I need to add more negative examples of Red Panda and Skunk.
+    Or maybe I should add more positive Bear and Panda images to improve AP and reduce confusion?
+    But adding positive images usually increases false alarms if the negative images aren't balanced.
+    The previous round added 10 bear, 10 panda, 10 red panda.
+    The false alarms went down from 15.0% to 13.0%.
+    I need to go down by 3 points (to 10.0% or less).
+    So I need to focus heavily on reducing false alarms.
+    This means adding more negative examples (look_alike sets).
+    I should prioritize Skunk and Red Panda.
+    Maybe also Raccoon and Lemur.
+
+    Let's plan sets:
+    - look_alike_skunk: e.g., 10 images. Subject "skunk".
+    - look_alike_red_panda: e.g., 10 images. Subject "red panda".
+    - look_alike_raccoon: e.g., 5 images. Subject "raccoon".
+    - look_alike_lemur: e.g., 5 images. Subject "lemur".
+    - look_alike_stuffed_animals: e.g., 5 images. Subject "stuffed animals".
+    Total: 35 images. Too many. Budget is 30.
+    I need to cut down.
+    Prioritize Skunk and Red Panda.
+    - look_alike_skunk: 10 images.
+    - look_alike_red_panda: 10 images.
+    - look_alike_raccoon: 5 images.
+    - look_alike_lemur: 5 images.
+    Total: 30 images.
+
+    Wait, I also need to consider the missed rate.
+    Missed: Bear (large 30%, medium 67%), Panda (large 16%, medium 27%).
+    The missed rate is high for medium bears.
+    Maybe I should add some positive Bear images, specifically large bears.
+    But adding positive images might increase false alarms.
+    The previous round added 10 bear, 10 panda, 10 red panda.
+    FA went down by 2 points.
+    Maybe I should add fewer positive images and more negative images?
+    Or maybe the issue is that the model is over-fitting to the current distribution.
+    The start model had 50 real Open Images photos per class.
+    The current model has start set + generated sets.
+    Start set: 50 real bear, 50 real panda, 200 real no bear/panda.
+    Round 1: 16 look_alike, 10 bear, 4 panda.
+    Round 2: 10 red panda, 10 bear, 10 panda.
+    Total bear: 50 + 10 + 10 = 70.
+    Total panda: 50 + 4 + 10 = 64.
+    Total red panda: 10.
+    Total negative: 200 + 16 = 216.
+    Ratio Bear/Panda : Negative = 134 : 216.
+    This is roughly 1:1.6.
+    The false alarm rate is 16.3% (17/104).
+    This means 17% of the negative images are being classified as bear or panda.
+    This is high.
+    I need to reduce this.
+    So I should add more negative images.
+    I should add sets for Skunk, Red Panda, Raccoon, Lemur.
+    I should probably NOT add more positive Bear/Panda images, or add very few.
+    But I also need to improve AP.
+    AP went from 56.8 to 58.5 (+1.7).
+    If I add more negative images, AP might drop.
+    If I add more positive images, AP might go up, but FA might go up.
+    The previous round added 10 bear, 10 panda, 10 red panda.
+    FA dropped by 2.0. AP rose by 1.7.
+    The stop rule requires AP +1.5 AND FA -3.0.
+    So I need FA to drop by 3.0 points (to 10.0%).
+    I need to be more aggressive on negative examples.
+    Maybe 20 negative examples and 10 positive examples?
+    Or 15 negative, 15 positive?
+    Let's try to focus on the specific false alarm sources.
+    Skunk (5 false alarms).
+    Red Panda (7 false alarms).
+    Lemur (2 false alarms).
+    Raccoon (1 false alarm).
+    Stuffed animals (1 false alarm).
+    Others (4 false alarms).
+
+    If I add 10 Skunk images and 10 Red Panda images, that's 20 negative images.
+    I can add 5 Raccoon, 5 Lemur. Total 30.
+    This would be 30 negative images.
+    I should not add any positive images (bear/panda) this round, to avoid increasing FA.
+    Or maybe add a few more positive images to help with the missed rate, but keep the balance.
+    The missed rate is 25.5%. I want to reduce it.
+    But the primary goal is to reduce FA.
+    If I add 30 negative images, the total negative images will increase.
+    Current negative: 216.
+    New negative: 216 + 30 = 246.
+    If the model learns to reject Skunk, Red Panda, etc., the FA rate should drop.
+    But I also need to make sure I don't reduce AP too much.
+    The missed rate is high.
+    Maybe I should add some positive Bear images, specifically large bears.
+    But the budget is tight.
+    Let's check the previous round's sets again.
+    Round 2: red panda 10, bear 10, panda 10.
+    This added 10 positive bear and 10 positive panda.
+    This increased the number of positive examples, which might help AP.
+    But it also might have increased the number of positive examples that look like Skunk/Red Panda, increasing FA.
+    Wait, if I add more Skunk images (negative), the model learns "this is a skunk, not a bear/panda".
+    If I add more Red Panda images (negative), the model learns "this is a red panda, not a bear/panda".
+    This should reduce FA.
+    But if I add positive Bear/Panda images, the model learns "this is a bear/panda".
+    If the Red Panda images are added as negative, and the Red Panda in the training data (from start set or previous rounds) is positive...
+    Wait, the start set has 396 synthetic bear and panda images (FLUX 3 Klein layout mode).
+    Does it have Red Panda? No, only bear and panda.
+    Round 1: 16 look_alike, 10 bear, 4 panda.
+    Round 2: 10 red panda, 10 bear, 10 panda.
+    So the model has seen 10 Red Panda images (positive/negative? "red panda 10" implies subject "red panda", so no box. So negative).
+    Wait, "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+    So "red panda 10" means 10 images with subject "red panda", no box. So negative examples.
+    So the model has seen 10 images of Red Panda and labeled them as "no bear/panda".
+    This should help reduce the false alarms where Red Panda is detected as Bear/Panda.
+    But the false alarms from Red Panda are still high (4x Bear, 3x Panda).
+    Maybe 10 is not enough.
+    I should add more Red Panda negative images.
+    I should add Skunk negative images.
+
+    Let's propose sets:
+    - look_alike_skunk: 10 images.
+    - look_alike_red_panda: 15 images. (To make up the difference from 10).
+    - look_alike_raccoon: 5 images.
+    Total 30 images.
+    Or:
+    - look_alike_skunk: 15 images.
+    - look_alike_red_panda: 15 images.
+    Total 30 images.
+
+    I need to check the captions.
+    "Every caption is a full sentence that has its animal's name in it".
+    "animals: for images with no box, the animal each caption shows (one per caption, or one for all)".
+    For "look_alike" sets, I need to specify the animal in the caption.
+    For Skunk: "A skunk is in the grass."
+    For Red Panda: "A red panda is perched on a tree branch."
+    For Raccoon: "A raccoon is sitting on the ground."
+    For Lemur: "A ring-tailed lemur is sitting on the grass."
+    For Stuffed animals: "A bin of stuffed animals is on the ground." (Subject "stuffed animals").
+
+    Wait, the instruction says: "A name is plain words, written the same way in `animals` and in its captions".
+    So if I write "red panda" in the set name, I must write "red panda" in the animals list and in the captions.
+    The previous round used "red panda".
+    So I can use "red panda" for the set name.
+    For Skunk, I can use "skunk".
+    For Raccoon, I can use "raccoon".
+    For Lemur, I can use "lemur" or "ring-tailed lemur". The false alarm list says "Black and white ruffed lemur" and "Ring-tailed Lemur".
+    I should probably use "lemur" as the animal name if I group them.
+    But the instruction says "animals: ... one per caption, or one for all".
+    If I have multiple animals in one caption, I should list them in the "animals" array.
+    Example: "A heron on a log" -> animals: ["heron"].
+    Example: "A bear and a panda" -> animals: ["bear", "panda"]. But "A group word such as 'animal' is refused."
+    So I should have one animal per caption.
+    Or one animal for all captions.
+    For "look_alike" sets, I can have one animal for all.
+    So:
+    - look_alike_skunk: animals: ["skunk"], n: 10.
+    - look_alike_red_panda: animals: ["red panda"], n: 10.
+    - look_alike_raccoon: animals: ["raccoon"], n: 5.
+    - look_alike_lemur: animals: ["lemur"], n: 5.
+    Total 30.
+
+    Wait, I need to check the false alarms again.
+    Skunk (5), Red Panda (7), Lemur (2), Raccoon (1), Stuffed animals (1), Others (4).
+    Skunk and Red Panda are the biggest contributors.
+    I should prioritize them.
+    Maybe 15 Skunk, 15 Red Panda.
+    But I also need to consider the missed rate.
+    Missed: Bear (large 30%), Panda (medium 27%).
+    If I add only negative images, the model might become too conservative, increasing missed rate.
+    But the previous round added positive images and FA dropped.
+    So adding negative images should help FA.
+    I should try to add a mix.
+    But the budget is 30.
+    If I add 15 Skunk, 15 Red Panda, that's 30 images.
+    I should not add any positive images.
+    This might hurt AP.
+    The previous round added 10 bear, 10 panda, 10 red panda.
+    FA dropped by 2.0.
+    If I add 15 Skunk, 15 Red Panda, FA might drop by 3.0 or more.
+    But AP might drop.
+    I need AP +1.5.
+    The current AP is 58.5. Target 60.0.
+    If I add only negative images, AP might drop.
+    So I should add some positive images too.
+    But I have a limit of 30 images.
+    Maybe 10 Skunk, 10 Red Panda, 10 Bear/Panda?
+    Or 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    Let's think about the missed rate.
+    Missed bears are mostly large.
+    I should add some large bear images.
+    Maybe 5 large bear images.
+    But I need to keep the total under 30.
+    So 5 Skunk, 5 Red Panda, 5 Bear, 5 Panda, 5 Raccoon, 5 Lemur.
+    Or 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    Let's try 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    Wait, Skunk and Red Panda are the main false alarms.
+    I should focus on them.
+    Maybe 15 Skunk, 15 Red Panda.
+    This is 30 images.
+    This should help FA significantly.
+    And if the model is already good at AP (58.5), maybe it will stay high or drop slightly but still meet the +1.5 threshold?
+    No, adding negative images usually lowers AP.
+    The previous round added 20 positive images (10 bear, 10 panda, 10 red panda - wait, red panda is negative).
+    So 10 bear, 10 panda. 20 positive images.
+    FA dropped by 2.0.
+    AP rose by 1.7.
+    So adding positive images helped AP and FA (slightly).
+    So adding more positive images might help AP and FA.
+    But I need to reduce FA by 3.0 points.
+    So I need to add more negative images.
+    Maybe 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    Total 30.
+    Or 10 Skunk, 10 Red Panda, 10 Bear.
+    Wait, if I add 10 Skunk and 10 Red Panda, that's 20 negative images.
+    And 10 Bear/Panda positive images.
+    This seems balanced.
+    But I need to make sure the captions are correct.
+    For Skunk: "A skunk is in the grass."
+    For Red Panda: "A red panda is perched on a tree branch."
+    For Bear: "A bear is walking in the snow."
+    For Panda: "A panda is climbing a tree."
+
+    Let's check the animals list for each set.
+    - look_alike_skunk: animals: ["skunk"]
+    - look_alike_red_panda: animals: ["red panda"]
+    - bear: no animals key.
+    - panda: no animals key.
+
+    Wait, the instruction says: "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    So for "bear" and "panda" sets, I don't need an "animals" key.
+    For "look_alike" sets, I do.
+
+    Let's refine the sets.
+    I want to reduce Skunk and Red Panda false alarms.
+    I should add more images of Skunk and Red Panda.
+    I should also add some Bear and Panda images to maintain AP.
+    Maybe 10 Skunk, 10 Red Panda, 5 Bear, 5 Panda.
+    Total 30.
+    Or 10 Skunk, 10 Red Panda, 10 Bear.
+    Let's try 10 Skunk, 10 Red Panda, 10 Bear.
+    But I also have Raccoon, Lemur, Stuffed animals.
+    Maybe 5 Skunk, 5 Red Panda, 5 Raccoon, 5 Lemur.
+    Total 20.
+    Then 10 Bear, 10 Panda.
+    Total 30.
+    This seems like a good mix.
+
+    Let's check the captions.
+    Skunk: "A skunk is in the grass."
+    Red Panda: "A red panda is perched on a tree branch."
+    Raccoon: "A raccoon is sitting on the ground near some rocks." (This was the false alarm caption for case 9).
+    Lemur: "A ring-tailed lemur is sitting on the grass." (Case 16).
+    Stuffed animals: "A bin of stuffed animals is on the ground."
+    Bear: "A bear is walking in the snow."
+    Panda: "A panda is climbing a tree."
+
+    Wait, I need to make sure the animal names are plain words.
+    "red panda" is two words.
+    "ring-tailed lemur" has a hyphen. The instruction says "plain words".
+    So I should use "lemur" instead of "ring-tailed lemur".
+    But the false alarm list says "Black and white ruffed lemur" and "Ring-tailed Lemur".
+    I should use "lemur" as the animal name.
+    The caption must name the animal. "A lemur is sitting on the grass."
+
+    Wait, the instruction says: "a name is plain words, written the same way in `animals` and in its captions".
+    So if I use "lemur" in the set name, I must use "lemur" in the animals list and in the captions.
+    I cannot use "ring-tailed lemur" if I use "lemur".
+    But the false alarm list has "Black and white ruffed lemur" and "Ring-tailed Lemur".
+    If I generate "lemur" images, the model will learn "lemur".
+    If the detector sees a "Black and white ruffed lemur" and the animal is "lemur", it should be fine.
+    But the false alarm is "detected as bear" or "detected as panda".
+    So the model is confusing Lemur with Panda/Bear.
+    So generating "lemur" images (negative) should help.
+
+    Let's plan the sets.
+    Set 1: look_alike_skunk. n=10. animals=["skunk"].
+    Set 2: look_alike_red_panda. n=10. animals=["red panda"].
+    Set 3: look_alike_raccoon. n=5. animals=["raccoon"].
+    Set 4: look_alike_lemur. n=5. animals=["lemur"].
+    Set 5: look_alike_stuffed_animals. n=0. (Skip, too specific).
+    Set 6: bear. n=5.
+    Set 7: panda. n=5.
+    Total 35. Too many.
+    I need to reduce to 30.
+    Maybe 10 Skunk, 10 Red Panda, 5 Raccoon, 5 Lemur. (Total 30).
+    Or
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "look_alike",
+      "n": 10,
+      "mode": "free",
+      "animals": ["skunk"],
+      "scenes": [
+        "A skunk is in the grass.",
+        "A skunk is walking on the rocks.",
+        "A skunk is sitting on a log.",
+        "A skunk is in the bushes.",
+        "A skunk is on the ground.",
+        "A skunk is near a tree.",
+        "A skunk is in the snow.",
+        "A skunk is in the water.",
+        "A skunk is in the forest.",
+        "A skunk is in the yard."
+      ]
+    },
+    {
+      "subject": "look_alike",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda"],
+      "scenes": [
+        "A red panda is perched on a tree branch.",
+        "A red panda is walking on the ground.",
+        "A red panda is climbing a tree.",
+        "A red panda is in the bushes.",
+        "A red panda is in the snow.",
+        "A red panda is in the forest.",
+        "A red panda is in the yard.",
+        "A red panda is near a rock.",
+        "A red panda is in the grass.",
+        "A red panda is in the water."
+      ]
+    },
+    {
+      "subject": "look_alike",
+      "n": 5,
+      "mode": "free",
+      "animals": ["raccoon"],
+      "scenes": [
+        "A raccoon is sitting on the ground near some rocks.",
+        "A raccoon is climbing a tree.",
+        "A raccoon is in the bushes.",
+        "A raccoon is walking on the path.",
+        "A raccoon is in the grass."
+      ]
+    },
+    {
+      "subject": "look_alike",
+      "n": 5,
+      "mode": "free",
+      "animals": ["lemur"],
+      "scenes": [
+        "A lemur is sitting on a tree branch.",
+        "A lemur is walking on the ground.",
+        "A lemur is climbing a tree.",
+        "A lemur is in the bushes.",
+        "A lemur is in the grass."
+      ]
+    }
+  ],
+  "reason": "The current model (t02) has high false alarms due to confusion with skunks, red pandas, raccoons, and lemurs. Adding more negative examples of these animals should reduce false alarms. I prioritized skunks and red pandas as they are the top false alarm sources."
+}

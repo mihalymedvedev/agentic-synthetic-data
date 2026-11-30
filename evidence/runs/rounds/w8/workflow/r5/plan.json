@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 15,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear standing in snow",
+    "A large brown bear swimming in water",
+    "A large brown bear lying on a log",
+    "A large brown bear looking at camera",
+    "A large brown bear eating honey",
+    "A large brown bear walking in forest",
+    "A large brown bear on a rock",
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear with cub",
+    "A large brown bear in mud",
+    "A large brown bear at night",
+    "A large brown bear in a cave",
+    "A large brown bear in a boat",
+    "A large brown bear in a vehicle",
+    "A large brown bear on a hill"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda walking in trees",
+    "A red panda sleeping on a rock",
+    "A red panda eating bamboo",
+    "A red panda in a zoo cage",
+    "A red panda looking at camera",
+    "A red panda in the wild",
+    "A red panda in a forest",
+    "A red panda on a branch",
+    "A red panda in a snow",
+    "A red panda in a house"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A medium giant panda eating bamboo",
+    "A medium giant panda playing with a stick",
+    "A medium giant panda looking at camera",
+    "A medium giant panda in the wild",
+    "A medium giant panda in a zoo"
+   ]
+  }
+ ],
+ "reason": "The current model (t04) has high false alarms (11.5%) due to red panda (35%) and moderate misses on large bears (30%). I will generate 15 bear images to improve detection of large bears, 10 red panda images labeled as 'other' to reduce false alarms on red pandas, and 5 panda images to help with missed medium pandas. This targets the main failure modes identified in the failure sheets."
+}

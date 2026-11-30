@@ -1,0 +1,70 @@
+{
+ "sets": [
+  {
+   "subject": "panda",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A giant panda is resting on a bamboo platform in a zoo enclosure.",
+    "A giant panda is walking on a log in a forest.",
+    "A giant panda is climbing a tree.",
+    "A giant panda is eating bamboo leaves.",
+    "A giant panda is lying down on a rock.",
+    "A giant panda is swimming in a pool."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A polar bear is walking on ice.",
+    "A black bear is fishing by a river.",
+    "A brown bear is standing in a forest.",
+    "A grizzly bear is climbing a tree.",
+    "A coyote is running in a field.",
+    "A wolf is howling in the woods."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A giant panda is playing with a ball.",
+    "A giant panda is sleeping under a tree.",
+    "A giant panda is looking at the camera.",
+    "A giant panda is running on grass.",
+    "A giant panda is sitting on a rock.",
+    "A giant panda is eating a bamboo shoot."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A polar bear is swimming in the ocean.",
+    "A black bear is sleeping in a cave.",
+    "A brown bear is swimming in a lake.",
+    "A grizzly bear is eating honey.",
+    "A coyote is hunting in a meadow.",
+    "A wolf is chasing a deer."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A giant panda is sitting on a rock in a zoo.",
+    "A giant panda is walking on a path in a forest.",
+    "A giant panda is climbing a rock.",
+    "A giant panda is playing with a toy.",
+    "A giant panda is sleeping in a den.",
+    "A giant panda is eating bamboo in the snow."
+   ]
+  }
+ ],
+ "reason": ""
+}

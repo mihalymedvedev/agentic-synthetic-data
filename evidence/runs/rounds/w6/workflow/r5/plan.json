@@ -1,0 +1,119 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "a large bear in a zoo enclosure",
+    "a large bear walking in the snow",
+    "a large bear lying down on a rock",
+    "a large bear climbing a tree",
+    "a large bear swimming in water",
+    "a large bear eating bamboo",
+    "a large bear looking at the camera",
+    "a large bear in a grassy area",
+    "a large bear with a red ball",
+    "a large bear in a forest"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "a large panda eating bamboo in a zoo",
+    "a large panda climbing a tree",
+    "a large panda lying down on a rock",
+    "a large panda in a grassy area",
+    "a large panda looking at the camera",
+    "a large panda in a forest",
+    "a large panda with a red panda nearby",
+    "a large panda in a snowy area",
+    "a large panda in a cave",
+    "a large panda in a water enclosure"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "a skunk lying on a rock",
+    "a skunk walking in the grass",
+    "a skunk in a tree",
+    "a skunk in a zoo enclosure",
+    "a skunk with a baby",
+    "a skunk in a snowy area",
+    "a skunk in a forest",
+    "a skunk looking at the camera",
+    "a skunk in a cave",
+    "a skunk in a water enclosure"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "a raccoon climbing a tree",
+    "a raccoon walking in the grass",
+    "a raccoon in a zoo enclosure",
+    "a raccoon in a forest",
+    "a raccoon with a baby",
+    "a raccoon in a snowy area",
+    "a raccoon in a cave",
+    "a raccoon looking at the camera",
+    "a raccoon in a water enclosure",
+    "a raccoon in a house"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "a teddy bear lying on the floor",
+    "a teddy bear in a box",
+    "a teddy bear in a zoo enclosure",
+    "a teddy bear in a forest",
+    "a teddy bear with a baby",
+    "a teddy bear in a snowy area",
+    "a teddy bear in a cave",
+    "a teddy bear looking at the camera",
+    "a teddy bear in a water enclosure",
+    "a teddy bear in a house"
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "a red panda climbing a tree",
+    "a red panda walking in the grass",
+    "a red panda in a zoo enclosure",
+    "a red panda in a forest",
+    "a red panda with a baby",
+    "a red panda in a snowy area",
+    "a red panda in a cave",
+    "a red panda looking at the camera",
+    "a red panda in a water enclosure",
+    "a red panda in a house"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  }
+ ],
+ "reason": ""
+}

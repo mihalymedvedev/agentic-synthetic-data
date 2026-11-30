@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda on a tree branch",
+    "A red panda in a bamboo forest",
+    "A red panda in a zoo enclosure",
+    "A red panda eating",
+    "A red panda looking at camera",
+    "A skunk on a log",
+    "A skunk in the grass",
+    "A skunk walking",
+    "A raccoon in a tree",
+    "A raccoon on a street"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "skunk",
+    "skunk",
+    "skunk",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A panda eating bamboo in the forest",
+    "A panda climbing a tree",
+    "A panda lying down on a rock",
+    "A panda swimming in water",
+    "A panda with a baby panda",
+    "A panda on a stone platform",
+    "A panda in a bamboo grove",
+    "A panda looking at the camera",
+    "A panda in the shade",
+    "A panda in the sun"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A bear in the forest",
+    "A bear swimming in water",
+    "A bear eating honey",
+    "A bear looking at camera",
+    "A bear on a log",
+    "A bear in a cave",
+    "A bear in the snow",
+    "A bear in the mud",
+    "A bear in the grass",
+    "A bear in the leaves"
+   ]
+  }
+ ],
+ "reason": "The current model (t03) has high false alarms on red panda, skunk, and raccoon, and misses medium pandas. This round generates negative images of these look-alike animals to reduce false alarms and positive images of bears and pandas to improve detection, focusing on the weakest slices identified in the failure analysis."
+}

@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795864531.8343391,
+ "subject": "wolf",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A wolf is in the center of the image.",
+  "A wolf is walking in the forest.",
+  "A wolf is howling at the moon.",
+  "A wolf is playing with a stick.",
+  "A wolf is sleeping in a cave."
+ ],
+ "animals": [
+  "wolf",
+  "wolf",
+  "wolf",
+  "wolf",
+  "wolf"
+ ],
+ "note": "workflow round 1",
+ "seed": 2801
+}

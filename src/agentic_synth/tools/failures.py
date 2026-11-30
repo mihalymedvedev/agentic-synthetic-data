@@ -5,12 +5,13 @@ from its box (small / medium / large by COCO's pixel areas, cut off by the image
 several in the image) and from the VLM. Night and bad weather are clear-cut (most answers are near
 0, P(yes) >= 0.5 is the tag). Partly hidden, blurry, unusual look and steep angle are not: the
 median answer is 0.6-0.8, so 0.5 would tag nearly everything (114 of 119 hydrants "at an angle").
-Their ranking is sound, though (checked by eye on the top and bottom of each), so these tags go
-to the top quarter of each class. The tags do not depend on the detector, so an analysis only
-runs the detector on D_dev and counts: recall per tag shows the conditions it misses most, and
-each tag maps to a phrase the planner can put into the next scenes. Missed objects that another
-class covers are counted as confusions, and the VLM names what the false alarms really are.
-Detections count from CONF, and match a ground-truth box of the class at IoU >= MATCH_IOU.
+Their ranking looked right at the top and bottom of each (an informal look, not a measurement),
+so these tags go to the top quarter of each class. The tags do not depend on the detector, so an
+analysis only runs the detector on D_dev and counts: recall per tag shows the conditions it
+misses most, and each tag maps to a phrase the planner can put into the next scenes. Missed
+objects that another class covers are counted as confusions, and the VLM names what the false
+alarms really are. Detections count from CONF, and match a ground-truth box of the class at
+IoU >= MATCH_IOU.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from typing import Protocol
 
 from PIL import Image
 
+from agentic_synth import config
 from agentic_synth.boxes import Box, iou
 from agentic_synth.config import RUNS_DIR
 from agentic_synth.data.splits import TARGETS, YOLO_DIR
@@ -58,8 +60,9 @@ HINTS = {  # tag -> words for the next scenes
 ABSOLUTE = ("night", "weather")  # P(yes) >= 0.5; the other VLM tags: the top TOP_SHARE per class
 TOP_SHARE = 0.25
 NAME_Q = "What is the object in the middle of this picture? Answer with two or three words."
-DESCRIBE_Q = ("Describe this photo in one short sentence: the place, the light, and how the {c} "
-              "looks in it.")  # fmt: skip
+DESCRIBE_Q = (
+    "Describe this photo in one short sentence: the place, the light, and how the {c} looks in it."
+)
 
 
 class Vlm(Protocol):
@@ -92,8 +95,15 @@ def dev_objects(names: list[str], dev_list: Path = YOLO_DIR / "dev.txt") -> list
                 size = "small" if area < SMALL else "large" if area >= LARGE else "medium"
                 edge = min(px[0], px[1], w - px[2], h - px[3]) <= 2
                 tags = [size] + ["truncated"] * edge + ["crowd"] * (len(boxes) > 1)
-                out.append({"key": f"{path.stem}|{cls}|{k}", "path": str(path), "tags": tags,
-                            "class_name": cls, "box": [round(v, 1) for v in px]})  # fmt: skip
+                out.append(
+                    {
+                        "key": f"{path.stem}|{cls}|{k}",
+                        "path": str(path),
+                        "tags": tags,
+                        "class_name": cls,
+                        "box": [round(v, 1) for v in px],
+                    }
+                )
     return out
 
 
@@ -104,11 +114,14 @@ def tag_objects(vlm: Vlm, objects: list[dict], cache: Path = TAGS_PATH, every: i
     todo = [o for o in objects if o["key"] not in done]
     for n, o in enumerate(todo, 1):
         path, cls, stem = Path(o["path"]), o["class_name"], o["key"].replace("|", "_")
-        on = {"image": path,
-              "context": jd.crop(path, o["box"], CROPS / f"{stem}_ctx.jpg", pad=0.5),
-              "crop": jd.crop(path, o["box"], CROPS / f"{stem}.jpg")}  # fmt: skip
-        done[o["key"]] = {t: round(vlm.p_yes(on[where], q.format(c=cls)), 4)
-                          for t, (q, where) in VLM_TAGS.items()}  # fmt: skip
+        on = {
+            "image": path,
+            "context": jd.crop(path, o["box"], CROPS / f"{stem}_ctx.jpg", pad=0.5),
+            "crop": jd.crop(path, o["box"], CROPS / f"{stem}.jpg"),
+        }
+        done[o["key"]] = {
+            t: round(vlm.p_yes(on[where], q.format(c=cls)), 4) for t, (q, where) in VLM_TAGS.items()
+        }
         if n % every == 0 or n == len(todo):
             cache.parent.mkdir(parents=True, exist_ok=True)
             cache.write_text(json.dumps(done, indent=0))
@@ -123,14 +136,21 @@ def vlm_tag_sets(objects: list[dict], vlm_tags: dict) -> dict[str, list[str]]:
     for t in VLM_TAGS:
         ps = sorted(vlm_tags[o["key"]].get(t, 0.0) for o in objects if o["key"] in vlm_tags)
         cut[t] = 0.5 if t in ABSOLUTE or not ps else max(0.5, ps[int(len(ps) * (1 - TOP_SHARE))])
-    return {o["key"]: [t for t, p in vlm_tags[o["key"]].items() if p >= cut[t]]
-            for o in objects if o["key"] in vlm_tags}  # fmt: skip
+    return {
+        o["key"]: [t for t, p in vlm_tags[o["key"]].items() if p >= cut[t]]
+        for o in objects
+        if o["key"] in vlm_tags
+    }
 
 
 def analyze(
-    predictor: Predictor, class_name: str, names: list[str], objects: list[dict],
-    vlm_tags: dict, dev_list: Path = YOLO_DIR / "dev.txt",
-) -> dict:  # fmt: skip
+    predictor: Predictor,
+    class_name: str,
+    names: list[str],
+    objects: list[dict],
+    vlm_tags: dict,
+    dev_list: Path = YOLO_DIR / "dev.txt",
+) -> dict:
     """Recall per tag, confusions and false alarms of one class on D_dev, without the VLM."""
     cls = names.index(class_name)
     paths = [Path(p) for p in dev_list.read_text().split()]
@@ -146,13 +166,15 @@ def analyze(
         gt_by_path.setdefault(o["path"], []).append(o)
     found, false_alarms, confused = set(), [], Counter()
     for path in paths:
-        mine = sorted([p for p in preds.get(path, []) if p[1] == cls and p[0] >= CONF],
-                      key=lambda p: -p[0])  # fmt: skip
+        mine = sorted(
+            [p for p in preds.get(path, []) if p[1] == cls and p[0] >= CONF], key=lambda p: -p[0]
+        )
         gts = gt_by_path.get(str(path), [])
         free = {o["key"] for o in gts}
         for conf, _, box in mine:  # greedy, most confident first
-            best = max((o for o in gts if o["key"] in free), default=None,
-                       key=lambda o: iou(box, o["box"]))  # fmt: skip
+            best = max(
+                (o for o in gts if o["key"] in free), default=None, key=lambda o: iou(box, o["box"])
+            )
             if best and iou(box, best["box"]) >= MATCH_IOU:
                 free.discard(best["key"])
                 found.add(best["key"])
@@ -161,8 +183,11 @@ def analyze(
         for o in gts:
             if o["key"] in found:
                 continue
-            others = [p for p in preds.get(path, []) if p[1] != cls and p[0] >= CONF
-                      and iou(p[2], o["box"]) >= MATCH_IOU]  # fmt: skip
+            others = [
+                p
+                for p in preds.get(path, [])
+                if p[1] != cls and p[0] >= CONF and iou(p[2], o["box"]) >= MATCH_IOU
+            ]
             if others:
                 confused[names[max(others, key=lambda p: p[0])[1]]] += 1
     n = len(objs)
@@ -177,12 +202,18 @@ def analyze(
     missed = [o | {"tags": tags_of(o)} for o in objs if o["key"] not in found]
     missed.sort(key=lambda o: -(o["box"][2] - o["box"][0]) * (o["box"][3] - o["box"][1]))
     false_alarms.sort(key=lambda f: -f["conf"])
-    return {"class_name": class_name, "n_objects": n, "n_found": len(found),
-            "recall": round(recall, 3), "n_false_alarms": len(false_alarms),
-            "slices": slices,
-            "weakest": [s["hint"] for s in slices if s["recall"] < recall - 0.05][:3],
-            "confused_with": dict(confused.most_common()),
-            "missed": missed, "false_alarms": false_alarms}  # fmt: skip
+    return {
+        "class_name": class_name,
+        "n_objects": n,
+        "n_found": len(found),
+        "recall": round(recall, 3),
+        "n_false_alarms": len(false_alarms),
+        "slices": slices,
+        "weakest": [s["hint"] for s in slices if s["recall"] < recall - 0.05][:3],
+        "confused_with": dict(confused.most_common()),
+        "missed": missed,
+        "false_alarms": false_alarms,
+    }
 
 
 def explain(vlm: Vlm, report: dict, n_examples: int = 5, n_alarms: int = 15) -> dict:
@@ -195,8 +226,9 @@ def explain(vlm: Vlm, report: dict, n_examples: int = 5, n_alarms: int = 15) -> 
     examples = []
     for o in report["missed"][:n_examples]:
         text = vlm.ask(o["path"], DESCRIBE_Q.format(c=report["class_name"]), max_tokens=60)
-        examples.append({"image": o["path"], "box": o["box"], "tags": o["tags"],
-                         "description": text.strip()})  # fmt: skip
+        examples.append(
+            {"image": o["path"], "box": o["box"], "tags": o["tags"], "description": text.strip()}
+        )
     return report | {"false_alarms_on": dict(names.most_common()), "examples": examples}
 
 
@@ -210,9 +242,16 @@ class YoloPredictor:
         model, out = YOLO(str(self.weights)), {}
         for k in range(0, len(paths), 32):
             batch = paths[k : k + 32]
-            res = model.predict([str(p) for p in batch], conf=0.05, max_det=300, device="mps",
-                                verbose=False)  # fmt: skip
+            res = model.predict(
+                [str(p) for p in batch], conf=0.05, max_det=300, device=config.DEVICE, verbose=False
+            )
             for p, r in zip(batch, res, strict=True):
-                out[p] = list(zip(r.boxes.conf.tolist(), [int(c) for c in r.boxes.cls.tolist()],
-                                  r.boxes.xyxy.tolist(), strict=True))  # fmt: skip
+                out[p] = list(
+                    zip(
+                        r.boxes.conf.tolist(),
+                        [int(c) for c in r.boxes.cls.tolist()],
+                        r.boxes.xyxy.tolist(),
+                        strict=True,
+                    )
+                )
         return out

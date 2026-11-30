@@ -1,14 +1,18 @@
 """Baseline report from DuckDB: AP50-95 per target class and N, mean and spread over seeds.
 
+The database, runs/asd.duckdb, is local and not in git or in evidence/. Where it is missing or
+has no such run, on a clone, the report is not written: reports/baseline.md stays as published.
+
 Usage: uv run asd-report-baseline   (writes reports/baseline.md)
 """
 
 from __future__ import annotations
 
 import statistics
+from pathlib import Path
 
 from agentic_synth import db
-from agentic_synth.config import REPORTS_DIR
+from agentic_synth.config import DB_PATH, REPORTS_DIR
 from agentic_synth.data.splits import TARGETS
 from agentic_synth.detector.yolo import BASELINE_ROLE
 
@@ -66,17 +70,28 @@ def table(rows: list[tuple], split: str) -> list[str]:
     return out
 
 
-def main() -> None:
-    con = db.connect()
-    rows = con.execute(QUERY, [BASELINE_ROLE, OLD_ROLE]).fetchall()
-    lines = ["# Baseline: few-shot fine-tunes without synthetic data", "",
-             "AP50-95 × 100, mean ± standard deviation over seeds. Recipe: AdamW 1e-3, no bias "
-             "warmup, 1000 steps, mosaic off for the last ~100 steps. The old-recipe rows "
-             "(Ultralytics auto, AdamW 1.2e-4) are kept for comparison.", ""]  # fmt: skip
+def main(path: Path = DB_PATH, out: Path = REPORTS_DIR / "baseline.md") -> None:
+    rows = []
+    if Path(path).exists():  # db.connect would make an empty database, and its folder
+        rows = db.connect(path).execute(QUERY, [BASELINE_ROLE, OLD_ROLE]).fetchall()
+    if not rows:
+        raise SystemExit(
+            f"[report] {path} has no base or baseline run: {out.name} was not written. The "
+            "database is local; the published report was made on the machine that ran the "
+            "trainings (asd-train-base, asd-baseline)."
+        )
+    lines = [
+        "# Baseline: few-shot fine-tunes without synthetic data",
+        "",
+        "AP50-95 × 100, mean ± standard deviation over seeds. Recipe: AdamW 1e-3, no bias "
+        "warmup, 1000 steps, mosaic off for the last ~100 steps. The old-recipe rows "
+        "(Ultralytics auto, AdamW 1.2e-4) are kept for comparison.",
+        "",
+    ]
     for split in ("test", "dev"):
         lines += table(rows, split) + [""]
     text = "\n".join(lines)
-    (REPORTS_DIR / "baseline.md").write_text(text)
+    out.write_text(text)
     print(text)
 
 

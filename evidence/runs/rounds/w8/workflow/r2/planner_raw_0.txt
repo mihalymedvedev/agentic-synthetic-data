@@ -1,0 +1,523 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+The current model is `t01`.
+I need to analyze the failure sheets provided for `t01` to identify weaknesses and then generate image sets to address them.
+
+**Analysis of Failure Sheets for `t01`:**
+
+1.  **False Alarms (15 total, 12 shown):**
+    *   `raccoon`: The model is confusing raccoons for bears/pandas. (1 shown in top row, 1 in 3rd row).
+    *   `skunk`: The model is confusing skunks for bears/pandas. (2 shown in top row, 2 in 3rd row).
+    *   `red panda`: The model is confusing red pandas for bears/pandas. (1 shown in top row, 3 in 2nd row).
+    *   `cattle`: 1 false alarm (3rd row).
+    *   `other`: 2 false alarms (1 in top row, 1 in 2nd row).
+
+    *Observation:* The main source of false alarms are animals that look somewhat similar to bears/pandas (raccoon, skunk, red panda) or just generic "other" images where the model is hallucinating a box. Specifically, red pandas, raccoons, and skunks are being triggered.
+
+2.  **Missed Bears/Pandas (26 total, 12 shown):**
+    *   `bear (large)`: Many missed. (1, 2, 3, 5, 8, 9, 10, 11 shown).
+    *   `panda (large)`: 4 missed. (4, 6, 7, 12 shown).
+    *   `panda (medium)`: 1 missed (not shown in top 12, but noted in stats).
+
+    *Observation:* Large bears are being missed frequently. Large pandas are also being missed, but less so than large bears. This suggests the model struggles with the size variation or specific poses of large bears.
+
+3.  **Confused (2 total):**
+    *   `bear (large) as panda`: The model thinks a large bear is a panda.
+    *   `panda (medium) as bear`: The model thinks a medium panda is a bear.
+
+    *Observation:* There is some class confusion, but it's relatively low (1 each). The stats show 1 panda as bear and 1 bear as panda. This suggests the boundary is somewhat clear but needs reinforcement for edge cases (like medium pandas vs large bears).
+
+**Strategy for Round 2:**
+
+*   **False Alarms:** I need to generate "negative" images (images without bears/pandas) that look like the false alarms to teach the model to suppress false positives.
+    *   **Target:** Raccoon, Skunk, Red Panda, Cattle, other (generic nature scenes).
+    *   **Reason:** The current model is over-triggering on these look-alikes. I need to show it what these animals look like *without* a bear/panda box.
+    *   **Set:** "other" (negative images).
+    *   **Mode:** "free" or "layout" (since it's "other", no box).
+    *   **Reasoning:** Generate images of raccoons, skunks, red pandas, cattle, and generic scenes to teach the model "this is not a bear/panda". This directly addresses the high false alarm rate on these specific classes.
+
+*   **Missed Bears/Pandas:** I need to generate "positive" images (images with bears/pandas) that are hard to detect.
+    *   **Target:** Large bears (missed 8 times), Large pandas (missed 4 times), Medium pandas (missed 1 time).
+    *   **Reason:** The model is missing large bears significantly. It needs more examples of large bears in various poses/environments. It also misses large pandas sometimes.
+    *   **Set:** "bear" and "panda".
+    *   **Mode:** "layout".
+    *   **Reasoning:** Since I need to generate images with boxes, I should use "layout" mode to ensure the boxes are placed correctly on the target animal. This will help the model learn the features of large bears and large pandas better.
+    *   **Specific focus:** I should try to generate images that look like the missed ones. The missed bear images seem to be in natural settings (trees, grass, rocks). The missed panda image is also in a tree.
+    *   **Scenes:** I should vary the scenes to cover the diversity found in the missed images (trees, grass, rocks, water, zoo enclosures).
+
+*   **Confusion:**
+    *   The confusion is low (1 each). I might not need a specific set for this, or I can focus on the "missed" categories which often overlap with confusion. If I generate more hard examples of large bears and large pandas, I might reduce confusion. However, the primary driver of bad performance seems to be false alarms on look-alikes.
+    *   Actually, looking at the stats: `bear (large)` missed 26% (13/50). `panda (large)` missed 18% (7/38). The false alarms are the bigger issue (15/104 = 14.4%).
+    *   Wait, the prompt says: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    *   Current False Alarms: 15.0%. Target: < 12.0% (15 - 3 = 12).
+    *   Current AP: 53.5. Target: > 55.0 (53.5 + 1.5).
+    *   I need to prioritize reducing false alarms significantly.
+
+    *   **Set 1: Negative Images (False Alarms)**
+        *   Subject: "other" (images with no box).
+        *   Animals: ["raccoon", "skunk", "red panda", "cattle", "other", "dog", "cat", "teddy bear"].
+        *   Reason: The failure sheet shows raccoon, skunk, red panda, cattle, other, teddy bear being triggered. I need to provide many examples of these to show the model they are not bears/pandas.
+        *   Mode: "free". Since there are no boxes, "free" is appropriate. I can generate a set of images for each of these animals.
+        *   Count: Let's aim for 10-15 images per problematic animal class.
+        *   Scenes: I should pick scenes that look like the ones in the false alarms.
+            *   Raccoon: tree, ground, urban (drain).
+            *   Skunk: grass, tree.
+            *   Red Panda: tree, grass.
+            *   Cattle: barn/hay.
+            *   Other: nature scenes.
+
+    *   **Set 2: Positive Images (Missed Bears/Pandas)**
+        *   Subject: "bear" and "panda".
+        *   Mode: "layout".
+        *   Reason: To improve recall (AP). The model is missing large bears and large pandas.
+        *   Count: 10-15 images.
+        *   Scenes: Diverse scenes.
+            *   Bear: trees, grass, rocks, water, zoo.
+            *   Panda: trees, grass, rocks, water, zoo.
+
+    *   **Set 3: Confused Images (Optional but helpful)**
+        *   Subject: "bear" and "panda".
+        *   Mode: "layout".
+        *   Reason: To clarify the boundary.
+        *   Count: Maybe 5 images.
+        *   Scenes: Similar to the confused images (e.g., brown bear looking like panda, panda looking like bear).
+
+    *   **Constraint:** Total images <= 30.
+    *   I have 4 rounds left. I should be aggressive on false alarms but also boost AP.
+    *   Let's check the stats again.
+        *   False alarms: 15/104 (14.4%).
+        *   Missed: 26/106 (24.5%).
+        *   Confused: 2/106 (2%).
+    *   The false alarm rate is 15/104. The missed rate is 26/106.
+    *   If I reduce false alarms by 3 points (to 11.5%), I need to generate negative images.
+    *   If I reduce missed by a significant amount, I need positive images.
+    *   The "other" false alarms are: raccoon (3/14 -> 21%), skunk (3/14 -> 21%), red panda (5/17 -> 29%), cattle (1/14 -> 7%).
+    *   The "bear" false alarms: 1/15 (teddy bear).
+    *   The "panda" false alarms: 0/14.
+    *   So the main culprits are Red Panda, Skunk, Raccoon.
+    *   I should generate a dedicated set for "other" images containing these specific animals.
+    *   I should also generate a dedicated set for "bear" and "panda" to improve recall on the missed ones.
+
+    *   **Plan:**
+        1.  **Set "other"**: Generate 15 images.
+            *   Mix of raccoon, skunk, red panda, cattle, dog, cat, teddy bear, generic nature.
+            *   Mode: "free".
+            *   Scenes: Vary them (tree, grass, urban, zoo).
+        2.  **Set "bear"**: Generate 10 images.
+            *   Mode: "layout".
+            *   Scenes: Trees, grass, rocks, water.
+        3.  **Set "panda"**: Generate 10 images.
+            *   Mode: "layout".
+            *   Scenes: Trees, grass, rocks, water.
+
+    *   Wait, I need to be careful about the "animals" field for "other" subject.
+    *   "for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   So for "other" subject, I need `animals`: ["raccoon", "skunk", "red panda", "cattle", "dog", "cat", "teddy bear"].
+    *   Wait, the failure sheet shows "teddy bear" is also a false alarm (1/15). So I should include it.
+    *   Actually, looking at the failure sheet images:
+        *   Row 1: raccoon, other, skunk, red panda.
+        *   Row 2: skunk, other, skunk, raccoon.
+        *   Row 3: cattle, other, red panda, red panda.
+    *   So the false alarms are: raccoon, skunk, red panda, cattle, other.
+    *   The "teddy bear" false alarm is mentioned in the stats but not shown in the top 12. It's 1/15.
+    *   The "red panda" false alarm is 5/17 (29%). This is the highest false alarm rate for a specific "animal" class (excluding generic "other").
+    *   The "skunk" false alarm is 3/14 (21%).
+    *   The "raccoon" false alarm is 3/14 (21%).
+    *   So I should prioritize generating "other" images with raccoon, skunk, red panda, cattle.
+
+    *   **Set "bear"**:
+        *   Missed: bear (large) 13/50 (26%).
+        *   I need to generate bear images.
+        *   Mode: "layout".
+        *   Scenes: The missed bear images seem to be in trees, grass, rocks.
+        *   I should generate bears in these settings.
+
+    *   **Set "panda"**:
+        *   Missed: panda (large) 7/38 (18%).
+        *   I need to generate panda images.
+        *   Mode: "layout".
+        *   Scenes: The missed panda image is in a tree.
+        *   I should generate pandas in trees and other settings.
+
+    *   **Total Images:** 15 + 10 + 10 = 35. Too many. I need to limit to 30.
+    *   Let's reduce.
+    *   Prioritize "other" because false alarms are hurting the score more (15 vs 26 missed, but false alarms are a percentage of 104 images, missed is percentage of 106. Wait, AP is (TP + 0.5*FP) / (TP + FP + FN). Actually AP is usually (TP / (TP + FN)). The metric says "AP50-95... false alarms: the share of photos without a bear or panda on which the detector fires".
+    *   So False Alarms = FP / (Total Negative Images).
+    *   Missed = FN / (Total Positive Images).
+    *   Current False Alarms: 15/104 = 14.4%.
+    *   Current Missed: 26/106 = 24.5%.
+    *   To improve AP, I need to reduce FN or increase TP.
+    *   To improve False Alarms, I need to reduce FP.
+    *   If I generate 30 negative images, they will be added to the training set. This should help reduce FP.
+    *   If I generate 30 positive images, they will be added to the training set. This should help reduce FN.
+    *   I have 30 image budget.
+    *   I should probably split it. Maybe 15 negative, 15 positive.
+    *   Or maybe focus on the most problematic classes.
+    *   Red Panda false alarms are high (29%).
+    *   Bear large missed is high (26%).
+    *   I'll generate a set for "other" with specific animals: raccoon, skunk, red panda, cattle.
+    *   I'll generate a set for "bear" and "panda" combined? No, the subject must be "bear" or "panda".
+    *   So I can have two sets: one for "bear", one for "panda".
+    *   Or one set for "other".
+    *   If I do one set for "other" (15 images) and one set for "bear" (15 images), that's 30.
+    *   Wait, I can have multiple sets. "one or more sets (every generated image counts, kept or not)".
+    *   So I can have Set 1: "other", n=15. Set 2: "bear", n=15.
+    *   This covers 30 images.
+
+    *   **Refining "other" set:**
+        *   Animals: ["raccoon", "skunk", "red panda", "cattle", "dog", "cat", "teddy bear"].
+        *   Mode: "free".
+        *   Scenes: I need to cycle through scenes.
+        *   The failure sheet shows:
+            *   raccoon: tree, ground.
+            *   skunk: grass, tree.
+            *   red panda: tree, grass.
+            *   cattle: hay/barn.
+            *   other: nature, urban (drain).
+        *   I should cover these.
+        *   Scenes: ["tree", "grass", "rock", "water", "zoo", "urban", "hay", "log"].
+        *   I'll make sure to include red panda, skunk, raccoon, cattle prominently.
+
+    *   **Refining "bear" set:**
+        *   Subject: "bear".
+        *   Mode: "layout".
+        *   Scenes: ["tree", "grass", "rock", "water", "zoo"].
+        *   Reason: To catch large bears in various settings.
+
+    *   **Refining "panda" set:**
+        *   Subject: "panda".
+        *   Mode: "layout".
+        *   Scenes: ["tree", "grass", "rock", "water", "zoo"].
+        *   Reason: To catch large pandas in various settings.
+
+    *   Wait, I only have 30 images total.
+    *   If I do "other" (15) + "bear" (15), that's 30.
+    *   Or "other" (15) + "panda" (15).
+    *   Or "bear" (15) + "panda" (15).
+    *   Or "bear" (10) + "panda" (10) + "other" (10).
+    *   Given the high false alarms on "red panda", "skunk", "raccoon", I should prioritize "other".
+    *   Given the high missed "bear (large)", I should prioritize "bear".
+    *   Given the missed "panda (large)", I should prioritize "panda".
+    *   The missed rate for bear is 26%, panda is 18%. So bear is worse.
+    *   The false alarm rate for red panda is 29%, skunk 21%, raccoon 21%.
+    *   So I need to address both.
+    *   Maybe 10 images for "other" (focusing on red panda, skunk, raccoon), 10 for "bear", 10 for "panda".
+    *   Or 15 for "other", 15 for "bear".
+    *   Let's look at the "confused" stats. 1 panda as bear, 1 bear as panda.
+    *   This suggests the model is not confident in distinguishing them, or just missing them.
+    *   If I generate more "other" images that look like bears/pandas but aren't, it might confuse the model further? No, "other" images are negative. They teach the model "this is not a bear/panda". This reduces false positives.
+    *   If I generate more "bear" and "panda" images, it teaches the model "this is a bear/panda". This reduces false negatives.
+    *   So I need both.
+    *   Let's do:
+        *   Set 1: "other", n=10. (Focus on raccoon, skunk, red panda, cattle).
+        *   Set 2: "bear", n=10. (Focus on large bears).
+        *   Set 3: "panda", n=10. (Focus on large pandas).
+    *   Total 30.
+
+    *   **Prompt Construction:**
+        *   **Set 1: "other"**
+            *   Mode: "free".
+            *   Animals: ["raccoon", "skunk", "red panda", "cattle", "dog", "cat", "teddy bear"].
+            *   Scenes: ["a raccoon on a tree", "a skunk on grass", "a red panda in a tree", "cattle in a barn", "a dog in the grass", "a cat on a fence", "a teddy bear in a box", "a nature scene with rocks"].
+            *   Reason: To reduce false alarms on look-alike animals (raccoon, skunk, red panda, cattle).
+        *   **Set 2: "bear"**
+            *   Mode: "layout".
+            *   Scenes: ["a large bear in a tree", "a large bear on grass", "a large bear on rocks", "a large bear in water", "a large bear in a zoo enclosure"].
+            *   Reason: To improve detection of large bears in various environments.
+        *   **Set 3: "panda"**
+            *   Mode: "layout".
+            *   Scenes: ["a large panda in a tree", "a large panda on grass", "a large panda on rocks", "a large panda in water", "a large panda in a zoo enclosure"].
+            *   Reason: To improve detection of large pandas in various environments.
+
+    *   Wait, the prompt says "n: the images in the set; all sets together at most 30 this round."
+    *   So 10 + 10 + 10 = 30. Perfect.
+    *   The prompt says "Leave it out for bear and panda." for `animals`.
+    *   The prompt says "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda".
+    *   So for "other", I need `scenes`.
+    *   For "bear" and "panda", I don't need `animals`.
+
+    *   Let's refine the scenes for "other".
+    *   I want to cover the specific false alarms.
+    *   1. raccoon
+    *   2. skunk
+    *   3. red panda
+    *   4. cattle
+    *   5. dog (0/14, so maybe not needed, but good for diversity)
+    *   6. cat (0/14, so maybe not needed)
+    *   7. teddy bear (1/15, so helpful)
+    *   8. other generic (2/2, so helpful)
+    *   I'll cycle through these 8 scenes. 30 images / 8 scenes = ~3.75 cycles.
+    *   So I'll have:
+        1. raccoon on tree
+        2. skunk on grass
+        3. red panda in tree
+        4. cattle in barn
+        5. dog in grass
+        6. cat on fence
+        7. teddy bear in box
+        8. nature scene
+        9. raccoon on log
+        10. skunk in tree
+        11. red panda on grass
+        12. cattle in field
+        13. dog in woods
+        14. cat in house
+        15. teddy bear on shelf
+        16. urban scene
+        17. raccoon in bush
+        18. skunk on rock
+        19. red panda in cave
+        20. cattle in pasture
+        21. dog in park
+        22. cat on wall
+        23. teddy bear in bag
+        24. snowy scene
+        25. raccoon on branch
+        26. skunk on log
+        27. red panda in nest
+        28. cattle in stable
+        29. dog on street
+        30. cat in box
+
+    *   Wait, I need to make sure the scenes are distinct enough or cover the variance.
+    *   Actually, for "free" mode, the scenes are just used to construct the prompt.
+    *   For "layout" mode, the scenes are used to construct the prompt, and the box is placed by the prompt.
+    *   I should make the scenes descriptive.
+
+    *   **Set 2: "bear"**
+        *   Mode: "layout".
+        *   Scenes: ["a large brown bear standing in a tree", "a large brown bear walking on grass", "a large brown bear lying on rocks", "a large brown bear swimming in water", "a large brown bear in a zoo enclosure"].
+        *   Reason: To improve detection of large bears.
+
+    *   **Set 3: "panda"**
+        *   Mode: "layout".
+        *   Scenes: ["a large panda climbing a tree", "a large panda eating bamboo on grass", "a large panda sleeping on rocks", "a large panda swimming in water", "a large panda in a zoo enclosure"].
+        *   Reason: To improve detection of large pandas.
+
+    *   Wait, I need to check the "animals" field for "other".
+    *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   So for "other", I need `animals`.
+    *   I'll set `animals`: ["raccoon", "skunk", "red panda", "cattle", "dog", "cat", "teddy bear", "other"].
+    *   Wait, "other" is the subject. So the animal in the caption should be the specific animal if it's not generic "other".
+    *   The prompt says: "A group word such as "animal" is refused."
+    *   So I need specific animal names.
+    *   The failure sheet has: raccoon, other, skunk, red panda, cattle, teddy bear.
+    *   So I should include these.
+    *   Scene 1: "A raccoon on a tree" -> animal: "raccoon"
+    *   Scene 2: "A skunk on grass" -> animal: "skunk"
+    *   Scene 3: "A red panda in a tree" -> animal: "red panda"
+    *   Scene 4: "Cattle in a barn" -> animal: "cattle"
+    *   Scene 5: "A dog in the grass" -> animal: "dog"
+    *   Scene 6: "A cat on a fence" -> animal: "cat"
+    *   Scene 7: "A teddy bear in a box" -> animal: "teddy bear"
+    *   Scene 8: "A nature scene with rocks" -> animal: "other" (or leave it out? No, "one for all (the default is the subject)". Subject is "other". So animal is "other".)
+    *   Wait, the instruction says: "each caption must name its animal".
+    *   So for "A nature scene with rocks", the animal is "other".
+    *   This works.
+
+    *   Let's refine the scenes to be more varied and cover the failure modes.
+    *   The failure sheet shows:
+        *   raccoon: tree, ground.
+        *   skunk: grass, tree.
+        *   red panda: tree, grass.
+        *   cattle: hay/barn.
+        *   other: nature, urban (drain).
+    *   I should cover these specific contexts.
+    *   Scene 1: "A raccoon on a tree branch" -> animal: "raccoon"
+    *   Scene 2: "A skunk walking on grass" -> animal: "skunk"
+    *   Scene 3: "A red panda in a tree" -> animal: "red panda"
+    *   Scene 4: "Cattle in a hay barn" -> animal: "cattle"
+    *   Scene 5: "A dog in the grass" -> animal: "dog"
+    *   Scene 6: "A cat on a fence" -> animal: "cat"
+    *   Scene 7: "A teddy bear in a box" -> animal: "teddy bear"
+    *   Scene 8: "A nature scene with rocks" -> animal: "other"
+    *   Scene 9: "A raccoon on a log" -> animal: "raccoon"
+    *   Scene 10: "A skunk on a rock" -> animal: "skunk"
+    *   Scene 11: "A red panda on grass" -> animal: "red panda"
+    *   Scene 12: "Cattle in a field" -> animal: "cattle"
+    *   Scene 13: "A dog in the woods" -> animal: "dog"
+    *   Scene 14: "A cat in a house" -> animal: "cat"
+    *   Scene 15: "A teddy bear on a shelf" -> animal: "teddy bear"
+    *   Scene 16: "An urban street scene" -> animal: "other"
+    *   Scene 17: "A raccoon in a bush" -> animal: "raccoon"
+    *   Scene 18: "A skunk on a log" -> animal: "skunk"
+    *   Scene 19: "A red panda in a cave" -> animal: "red panda"
+    *   Scene 20: "Cattle in a pasture" -> animal: "cattle"
+    *   Scene 21: "A dog in a park" -> animal: "dog"
+    *   Scene 22: "A cat on a wall" -> animal: "cat"
+    *   Scene 23: "A teddy bear in a bag" -> animal: "teddy bear"
+    *   Scene 24: "A snowy forest scene" -> animal: "other"
+    *   Scene 25: "A raccoon on a branch" -> animal: "raccoon"
+    *   Scene 26: "A skunk on a branch" -> animal: "skunk"
+    *   Scene 27: "A red panda in a nest" -> animal: "red panda"
+    *   Scene 28: "Cattle in a stable" -> animal: "cattle"
+    *   Scene 29: "A dog on a street" -> animal: "dog"
+    *   Scene 30: "A cat in a box" -> animal: "cat"
+
+    *   Wait, I need to make sure I don't exceed 30 images.
+    *   Set 1: "other", n=10.
+    *   Set 2: "bear", n=10.
+    *   Set 3: "panda", n=10.
+    *   Total 30.
+
+    *   For "bear" and "panda", mode "layout".
+    *   Scenes for "bear":
+        *   "A large brown bear standing in a tree"
+        *   "A large brown bear walking on grass"
+        *   "A large brown bear lying on rocks"
+        *   "A large brown bear swimming in water"
+        *   "A large brown bear in a zoo enclosure"
+    *   Wait, I need 10 images. I need to cycle 2 times? Or just vary the scenes.
+    *   The instruction says "scenes: one caption per image (cycled if there are fewer than n)".
+    *   So if I provide 5 scenes, and n=10, it will cycle.
+    *   But I want variety.
+    *   Maybe I should just provide 10 distinct scenes.
+    *   "A large brown bear standing in a tree"
+    *   "A large brown bear walking on grass"
+    *   "A large brown bear lying on rocks"
+    *   "A large brown bear swimming in water"
+    *   "A large brown bear in a zoo enclosure"
+    *   "A large brown bear climbing a tree"
+    *   "A large brown bear digging in dirt"
+    *   "A large brown bear eating honeycomb"
+    *   "A large brown bear in a cave"
+    *   "A large brown bear in a river"
+    *   This seems good.
+
+    *   Scenes for "panda":
+        *   "A large panda climbing a tree"
+        *   "A large panda eating bamboo on grass"
+        *   "A large panda sleeping on rocks"
+        *   "A large panda swimming in water"
+        *   "A large panda in a zoo enclosure"
+        *   "A large panda climbing a rock"
+        *   "A large panda sleeping on a log"
+        *   "A large panda eating bamboo in the rain"
+        *   "A large panda in a cave"
+        *   "A large panda in a river"
+        *   This seems good.
+
+    *   Wait, I need to check the "animals" field for "other" again.
+    *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   So for "other", I need `animals`.
+    *   I'll set `animals`: ["raccoon", "skunk", "red panda", "cattle", "dog", "cat", "teddy bear", "other"].
+    *   Wait, if I have 10 images, and 8 animals, I need to cycle.
+    *   Image 1: raccoon
+    *   Image 2: skunk
+    *   Image 3: red panda
+    *   Image 4: cattle
+    *   Image 5: dog
+    *   Image 6: cat
+    *   Image 7: teddy bear
+    *   Image 8: other
+    *   Image 9: raccoon
+    *   Image 10: skunk
+    *   This covers the false alarms.
+
+    *   Wait, the failure sheet has "red panda" appearing 5 times in 17 images.
+    *   It has "skunk" appearing 3 times in 14 images.
+    *   It has "raccoon" appearing 3 times in 14 images.
+    *   It has "cattle" appearing 1 time in 14 images.
+    *   It has "other" appearing 2 times in 2 images.
+    *   So I should prioritize raccoon, skunk, red panda.
+    *   In my 10 images, I have:
+        *   1: raccoon
+        *   2: skunk
+        *   3: red panda
+        *   4: cattle
+        *   5: dog
+        *   6: cat
+        *   7: teddy bear
+        *   8: other
+        *   9: raccoon
+        *   10: skunk
+    *   This gives 2 raccoon, 2 skunk, 1 red panda, 1 cattle, 1 dog, 1 cat, 1 teddy bear, 1 other.
+    *   This might not be enough red panda.
+    *   But I can't generate 30 images for "other" alone. I need to include "bear" and "panda" to improve AP.
+    *   Maybe I should do:
+        *   Set 1: "other", n=15. (Focus on raccoon, skunk, red panda).
+        *   Set 2: "bear", n=15.
+    *   Or Set 1: "other", n=10. Set 2: "bear", n=10. Set 3: "panda", n=10.
+    *   With 10 images for "other", I can't cover all false alarms well.
+    *   Maybe I should just do one set for "other" with n=30?
+    *   "You call no tools: you only write this round's sets."
+    *   "Answer with JSON only".
+    *   The JSON structure is `{"sets": [{"subject": "...", "n": 10, ...}, ...]}`.
+    *   So I can have multiple sets.
+    *   If I do 3 sets of 10, that's 30 images.
+    *   Set 1: "other", n=10.
+    *   Set 2: "bear", n=10.
+    *   Set 3: "panda", n=10.
+    *   This is balanced.
+
+    *   Let's check the scenes for "other" again.
+    *   I want to make sure I cover the false alarms.
+    *   1. raccoon on tree
+    *   2. skunk on grass
+    *   3. red panda in tree
+    *   4. cattle in barn
+    *   5. dog in grass
+    *   6. cat on fence
+    *   7. teddy bear in box
+    *   8. nature scene
+
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": ["raccoon", "skunk", "red panda", "cattle", "dog", "cat", "teddy bear", "other"],
+      "scenes": [
+        "a raccoon on a tree",
+        "a skunk on grass",
+        "a red panda in a tree",
+        "cattle in a barn",
+        "a dog in the grass",
+        "a cat on a fence",
+        "a teddy bear in a box",
+        "a nature scene with rocks",
+        "a raccoon on a log",
+        "a skunk on a rock"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "a large brown bear standing in a tree",
+        "a large brown bear walking on grass",
+        "a large brown bear lying on rocks",
+        "a large brown bear swimming in water",
+        "a large brown bear in a zoo enclosure",
+        "a large brown bear climbing a tree",
+        "a large brown bear digging in dirt",
+        "a large brown bear eating honeycomb",
+        "a large brown bear in a cave",
+        "a large brown bear in a river"
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "a large panda climbing a tree",
+        "a large panda eating bamboo on grass",
+        "a large panda sleeping on rocks",
+        "a large panda swimming in water",
+        "a large panda in a zoo enclosure",
+        "a large panda climbing a rock",
+        "a large panda sleeping on a log",
+        "a large panda eating bamboo in the rain",
+        "a large panda in a cave",
+        "a large panda in a river"
+      ]
+    }
+  ],
+  "reason": "The model is missing large bears and pandas, and falsely detecting raccoons, skunks, red pandas, and cattle. This set generates negative images (other) to reduce false alarms on these look-alike animals, and positive images (bear, panda) in diverse settings to improve recall on large specimens."
+}

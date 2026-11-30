@@ -1,0 +1,79 @@
+{
+ "sets": [
+  {
+   "subject": "skunk",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "skunk in grass",
+    "skunk in water",
+    "skunk on rock",
+    "skunk in wood",
+    "skunk in snow",
+    "skunk in enclosure"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "raccoon in tree",
+    "raccoon on log",
+    "raccoon in trash",
+    "raccoon in water",
+    "raccoon on ground",
+    "raccoon in zoo"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "cattle",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "cattle in field",
+    "cattle in barn",
+    "cattle in pen",
+    "cattle in mud",
+    "cattle in grass",
+    "cattle in forest"
+   ],
+   "animals": [
+    "cattle"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 6,
+   "mode": "layout",
+   "scenes": [
+    "bear in snow",
+    "bear in forest",
+    "bear in zoo",
+    "bear in water",
+    "bear on rock",
+    "bear in tree"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 6,
+   "mode": "layout",
+   "scenes": [
+    "panda in zoo",
+    "panda in bamboo",
+    "panda in enclosure",
+    "panda in water",
+    "panda on rock",
+    "panda in grass"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarm rates for skunk (29%), raccoon (21%), and cattle (21%), and high miss rates for panda (medium) (40%) and bear (large) (36%). I will generate negative images for skunk, raccoon, and cattle to reduce false alarms, and positive images for bear (large) and panda (medium) to reduce missed detections."
+}

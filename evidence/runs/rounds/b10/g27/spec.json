@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g27",
+ "charged": true,
+ "started": 1795988925.369046,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "Three stuffed animals are in a blue trash bin."
+ ],
+ "animals": [
+  "stuffed animals"
+ ],
+ "note": "workflow round 5",
+ "seed": 3626
+}

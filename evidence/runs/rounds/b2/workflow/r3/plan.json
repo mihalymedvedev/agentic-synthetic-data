@@ -1,0 +1,75 @@
+{
+ "sets": [
+  {
+   "subject": "look_alike",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A skunk is in the grass.",
+    "A skunk is walking on the rocks.",
+    "A skunk is sitting on a log.",
+    "A skunk is in the bushes.",
+    "A skunk is on the ground.",
+    "A skunk is near a tree.",
+    "A skunk is in the snow.",
+    "A skunk is in the water.",
+    "A skunk is in the forest.",
+    "A skunk is in the yard."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "look_alike",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch.",
+    "A red panda is walking on the ground.",
+    "A red panda is climbing a tree.",
+    "A red panda is in the bushes.",
+    "A red panda is in the snow.",
+    "A red panda is in the forest.",
+    "A red panda is in the yard.",
+    "A red panda is near a rock.",
+    "A red panda is in the grass.",
+    "A red panda is in the water."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "look_alike",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on the ground near some rocks.",
+    "A raccoon is climbing a tree.",
+    "A raccoon is in the bushes.",
+    "A raccoon is walking on the path.",
+    "A raccoon is in the grass."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "look_alike",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A lemur is sitting on a tree branch.",
+    "A lemur is walking on the ground.",
+    "A lemur is climbing a tree.",
+    "A lemur is in the bushes.",
+    "A lemur is in the grass."
+   ],
+   "animals": [
+    "lemur"
+   ]
+  }
+ ],
+ "reason": "The current model (t02) has high false alarms due to confusion with skunks, red pandas, raccoons, and lemurs. Adding more negative examples of these animals should reduce false alarms. I prioritized skunks and red pandas as they are the top false alarm sources."
+}

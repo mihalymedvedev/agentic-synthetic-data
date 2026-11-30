@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g25",
+ "charged": true,
+ "started": 1795988865.048022,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A water buffalo with large horns and a rope around its head, being held by a person."
+ ],
+ "animals": [
+  "water buffalo"
+ ],
+ "note": "workflow round 5",
+ "seed": 3624
+}

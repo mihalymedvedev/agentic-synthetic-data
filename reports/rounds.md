@@ -109,7 +109,7 @@ Model steps: 17; the run took 0.71 h and ended by: submitted.
 
 Submitted t02 (sets: g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13); 83 images, 3 rounds.
 
-The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 3 rounds. Submitted t02: round 2: the fewest D_val false alarms (11.5%) among the rounds within 1 AP of start0 on D_val (AP 57.0).”
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 3 rounds. Submitted t02: round 2: the fewest D_val false alarms (11.5%) among the rounds within 1 AP of start0 on D_val (AP 57.0)."
 
 Planner answers: 5 for 3 rounds (2 sent back by the plan check); the run took 1.8 h.
 
@@ -125,7 +125,7 @@ Image sets (kept of asked for): g01 red panda, no box 5/5; g02 raccoon, no box 5
 
 Submitted t01 (sets: g01, g02, g03); 58 images, 2 rounds.
 
-The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 2 rounds. Submitted t01: round 1: the fewest D_val false alarms (14.5%) among the rounds within 1 AP of start0 on D_val (AP 54.6).”
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 2 rounds. Submitted t01: round 1: the fewest D_val false alarms (14.5%) among the rounds within 1 AP of start0 on D_val (AP 54.6)."
 
 Planner answers: 2 for 2 rounds (0 sent back by the plan check); the run took 1.1 h.
 
@@ -143,7 +143,7 @@ Image sets (kept of asked for): g01 red panda, no box 10/10; g02 raccoon, no box
 
 Submitted t02 (sets: g01, g02, g03, g04, g05, g06, g07, g08); 113 images, 4 rounds.
 
-The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 4 rounds. Submitted t02: round 2: the fewest D_val false alarms (12.5%) among the rounds within 1 AP of start0 on D_val (AP 52.3).”
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 4 rounds. Submitted t02: round 2: the fewest D_val false alarms (12.5%) among the rounds within 1 AP of start0 on D_val (AP 52.3)."
 
 Planner answers: 5 for 4 rounds (1 sent back by the plan check); the run took 2.3 h.
 
@@ -159,7 +159,7 @@ Image sets (kept of asked for): g01 red panda/raccoon/skunk/dog/cattle/cat/squir
 
 Submitted t02 (sets: g01, g02, g03, g04, g05, g06); 60 images, 2 rounds.
 
-The workflow's note: “Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 2 rounds. Submitted t02: round 2: the fewest D_val false alarms (14.0%) among the rounds within 1 AP of start0 on D_val (AP 55.2).”
+The workflow's note: "Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. 2 rounds. Submitted t02: round 2: the fewest D_val false alarms (14.0%) among the rounds within 1 AP of start0 on D_val (AP 55.2)."
 
 Planner answers: 3 for 2 rounds (1 sent back by the plan check); the run took 1.2 h.
 
@@ -188,7 +188,7 @@ Every round's model of c1, c2, q1 and q2 (data seed 0) scored on D_test after th
 | q2 | 3 | t03 | 52.6 | 50.8 | 20.0% | 27.1% |
 
 - Round-to-round changes with the same sign on D_val and D_test: AP 8 of 11; false alarms 10 of 11.
-- Of the changes at least as large as the stop rule's (D_val AP ±1.5, false alarms ±3 points): AP 6 of 6; false alarms 8 of 8.
+- Of the changes at least as large as the stop rule's (D_val AP +/-1.5, false alarms +/-3 points): AP 6 of 6; false alarms 8 of 8.
 - c1 submitted t03; its best round on D_test AP: t03.
 - c2 submitted t01; its best round on D_test AP: t02.
 - q1 submitted start1; its best round on D_test AP: t01.
@@ -198,33 +198,33 @@ Every round's model of c1, c2, q1 and q2 (data seed 0) scored on D_test after th
 
 | training set | seeds | AP | look-alikes with a detection, % | missed, % |
 |---|---|---|---|---|
-| start set (real50 + S) | 3 | 52.2 (50.9 … 54.6) | 30.8 (23.3 … 34.8) | 22.2 (21.0 … 23.7) |
-| + 136 more bears and pandas (control) | 3 | 56.0 (55.2 … 57.1) | 31.5 (30.7 … 31.9) | 21.3 (20.3 … 22.0) |
-| + 136 hand-made look-alikes | 3 | 56.1 (54.7 … 56.9) | 20.4 (19.2 … 21.8) | 20.5 (18.9 … 21.6) |
-| 150 images, free use: a1 (Claude Code, Opus 5.5) | 3 | 58.2 (56.7 … 58.9) | 21.8 (19.5 … 26.0) | 19.2 (16.5 … 21.3) |
-| 150 images, free use: a2 (Claude Code, Opus 5.5) | 3 | 59.6 (59.4 … 59.8) | 26.3 (22.4 … 28.3) | 17.4 (16.2 … 19.2) |
-| 150 images, free use: q1 (Qwen3.5-9B, local) | 3 | 54.1 (51.9 … 55.4) | 29.6 (26.8 … 33.0) | 21.3 (18.6 … 23.7) |
-| 150 images, free use: q2 (Qwen3.5-9B, local) | 3 | 58.0 (57.0 … 58.6) | 22.7 (19.2 … 25.7) | 21.6 (19.6 … 24.1) |
-| in rounds: c1 (Claude Code, Opus 5.5) | 3 | 59.2 (58.8 … 59.5) | 21.8 (20.1 … 24.5) | 18.6 (18.2 … 18.9) |
-| in rounds: c2 (Claude Code, Opus 5.5) | 3 | 55.6 (54.2 … 58.0) | 21.7 (20.1 … 24.8) | 20.2 (18.2 … 21.3) |
-| in rounds: q1 (Qwen3.5-9B, local) | 3 | 53.9 (51.8 … 55.1) | 31.3 (26.8 … 33.6) | 21.0 (18.9 … 22.3) |
-| in rounds: q2 (Qwen3.5-9B, local) | 3 | 55.5 (54.3 … 56.6) | 26.8 (21.8 … 30.1) | 20.5 (19.2 … 22.3) |
-| in rounds: q3 (Qwen3.5-9B, local, check v2) | 3 | 54.4 (52.7 … 55.6) | 24.6 (19.5 … 29.2) | 21.4 (19.2 … 24.1) |
-| in rounds: q4 (Qwen3.5-9B, local, check v2) | 3 | 56.4 (55.2 … 57.3) | 21.7 (19.5 … 25.1) | 20.8 (18.9 … 22.3) |
-| in rounds: q5 (Qwen3.5-9B, local, check v2) | 3 | 53.6 (50.7 … 56.4) | 29.2 (26.0 … 33.3) | 20.7 (17.2 … 23.4) |
-| in rounds: w1 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 56.4 (55.5 … 57.5) | 18.8 (14.2 … 21.2) | 20.7 (19.2 … 22.3) |
-| in rounds: w2 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 56.3 (55.0 … 58.3) | 20.1 (17.4 … 21.8) | 21.0 (20.3 … 22.0) |
-| in rounds: w3 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 55.0 (53.4 … 57.9) | 22.1 (18.6 … 23.9) | 21.1 (19.6 … 23.0) |
-| in rounds: w4 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 55.8 (55.3 … 56.7) | 22.7 (18.6 … 27.7) | 21.9 (19.2 … 23.7) |
+| start set (real50 + S) | 3 | 52.2 (50.9 to 54.6) | 30.8 (23.3 to 34.8) | 22.2 (21.0 to 23.7) |
+| + 136 more bears and pandas (control) | 3 | 56.0 (55.2 to 57.1) | 31.5 (30.7 to 31.9) | 21.3 (20.3 to 22.0) |
+| + 136 hand-made look-alikes | 3 | 56.1 (54.7 to 56.9) | 20.4 (19.2 to 21.8) | 20.5 (18.9 to 21.6) |
+| 150 images, free use: a1 (Claude Code, Opus 5.5) | 3 | 58.2 (56.7 to 58.9) | 21.8 (19.5 to 26.0) | 19.2 (16.5 to 21.3) |
+| 150 images, free use: a2 (Claude Code, Opus 5.5) | 3 | 59.6 (59.4 to 59.8) | 26.3 (22.4 to 28.3) | 17.4 (16.2 to 19.2) |
+| 150 images, free use: q1 (Qwen3.5-9B, local) | 3 | 54.1 (51.9 to 55.4) | 29.6 (26.8 to 33.0) | 21.3 (18.6 to 23.7) |
+| 150 images, free use: q2 (Qwen3.5-9B, local) | 3 | 58.0 (57.0 to 58.6) | 22.7 (19.2 to 25.7) | 21.6 (19.6 to 24.1) |
+| in rounds: c1 (Claude Code, Opus 5.5) | 3 | 59.2 (58.8 to 59.5) | 21.8 (20.1 to 24.5) | 18.6 (18.2 to 18.9) |
+| in rounds: c2 (Claude Code, Opus 5.5) | 3 | 55.6 (54.2 to 58.0) | 21.7 (20.1 to 24.8) | 20.2 (18.2 to 21.3) |
+| in rounds: q1 (Qwen3.5-9B, local) | 3 | 53.9 (51.8 to 55.1) | 31.3 (26.8 to 33.6) | 21.0 (18.9 to 22.3) |
+| in rounds: q2 (Qwen3.5-9B, local) | 3 | 55.5 (54.3 to 56.6) | 26.8 (21.8 to 30.1) | 20.5 (19.2 to 22.3) |
+| in rounds: q3 (Qwen3.5-9B, local, check v2) | 3 | 54.4 (52.7 to 55.6) | 24.6 (19.5 to 29.2) | 21.4 (19.2 to 24.1) |
+| in rounds: q4 (Qwen3.5-9B, local, check v2) | 3 | 56.4 (55.2 to 57.3) | 21.7 (19.5 to 25.1) | 20.8 (18.9 to 22.3) |
+| in rounds: q5 (Qwen3.5-9B, local, check v2) | 3 | 53.6 (50.7 to 56.4) | 29.2 (26.0 to 33.3) | 20.7 (17.2 to 23.4) |
+| in rounds: w1 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 56.4 (55.5 to 57.5) | 18.8 (14.2 to 21.2) | 20.7 (19.2 to 22.3) |
+| in rounds: w2 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 56.3 (55.0 to 58.3) | 20.1 (17.4 to 21.8) | 21.0 (20.3 to 22.0) |
+| in rounds: w3 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 55.0 (53.4 to 57.9) | 22.1 (18.6 to 23.9) | 21.1 (19.6 to 23.0) |
+| in rounds: w4 (workflow mode, Qwen3.5-9B plans, check v2) | 3 | 55.8 (55.3 to 56.7) | 22.7 (18.6 to 27.7) | 21.9 (19.2 to 23.7) |
 
-- **c1: success** by the rule fixed before the runs. Against the control: false alarms -9.6 (-11.8 … -6.2), AP +3.2.
-- **c2: success** by the rule fixed before the runs. Against the control: false alarms -9.7 (-11.8 … -5.9), AP -0.5.
-- **q1: no success** by the rule fixed before the runs. Against the control: false alarms -0.2 (-5.0 … +2.9), AP -2.1.
-- **q2: success** by the rule fixed before the runs. Against the control: false alarms -4.6 (-10.0 … -1.8), AP -0.5.
-- **q3: no success** by the rule fixed before the runs. Against the control: false alarms -6.9 (-12.4 … -1.5), AP -1.7.
-- **q4: success** by the rule fixed before the runs. Against the control: false alarms -9.7 (-12.4 … -5.6), AP +0.4.
-- **q5: no success** by the rule fixed before the runs. Against the control: false alarms -2.3 (-5.9 … +2.7), AP -2.5.
-- **w1: success** by the rule fixed before the runs. Against the control: false alarms -12.7 (-17.7 … -9.4), AP +0.4.
-- **w2: success** by the rule fixed before the runs. Against the control: false alarms -11.4 (-14.5 … -8.8), AP +0.3.
-- **w3: success** by the rule fixed before the runs. Against the control: false alarms -9.3 (-13.3 … -6.8), AP -1.0.
-- **w4: success** by the rule fixed before the runs. Against the control: false alarms -8.8 (-13.3 … -2.9), AP -0.2.
+- **c1: success** by the rule fixed before the runs. Against the control: false alarms -9.6 (-11.8 to -6.2), AP +3.2.
+- **c2: success** by the rule fixed before the runs. Against the control: false alarms -9.7 (-11.8 to -5.9), AP -0.5.
+- **q1: no success** by the rule fixed before the runs. Against the control: false alarms -0.2 (-5.0 to +2.9), AP -2.1.
+- **q2: success** by the rule fixed before the runs. Against the control: false alarms -4.6 (-10.0 to -1.8), AP -0.5.
+- **q3: no success** by the rule fixed before the runs. Against the control: false alarms -6.9 (-12.4 to -1.5), AP -1.7.
+- **q4: success** by the rule fixed before the runs. Against the control: false alarms -9.7 (-12.4 to -5.6), AP +0.4.
+- **q5: no success** by the rule fixed before the runs. Against the control: false alarms -2.3 (-5.9 to +2.7), AP -2.5.
+- **w1: success** by the rule fixed before the runs. Against the control: false alarms -12.7 (-17.7 to -9.4), AP +0.4.
+- **w2: success** by the rule fixed before the runs. Against the control: false alarms -11.4 (-14.5 to -8.8), AP +0.3.
+- **w3: success** by the rule fixed before the runs. Against the control: false alarms -9.3 (-13.3 to -6.8), AP -1.0.
+- **w4: success** by the rule fixed before the runs. Against the control: false alarms -8.8 (-13.3 to -2.9), AP -0.2.

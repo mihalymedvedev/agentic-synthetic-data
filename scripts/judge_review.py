@@ -139,9 +139,18 @@ def items_for(folder: Path, seed: int = 0) -> list[dict]:
             continue
         w, h = Image.open(d["path"]).size
         boxes = [b["box"] for b in d["boxes"] if b["class_name"] in TARGETS]
-        out.append({"image_id": d["image_id"], "class_name": d["class_name"],
-                    "class_hu": HU[d["class_name"]], "mode": d["mode"], "path": d["path"],
-                    "width": w, "height": h, "boxes": boxes})  # fmt: skip
+        out.append(
+            {
+                "image_id": d["image_id"],
+                "class_name": d["class_name"],
+                "class_hu": HU[d["class_name"]],
+                "mode": d["mode"],
+                "path": d["path"],
+                "width": w,
+                "height": h,
+                "boxes": boxes,
+            }
+        )
     random.Random(seed).shuffle(out)
     return out
 
@@ -178,17 +187,22 @@ def serve(folder: Path, port: int) -> ThreadingHTTPServer:
             if self.path != "/label":
                 return self._send(404, b"not found", "text/plain")
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            ok = (data.get("image_id") in by_id and data.get("verdict") in ("good", "bad")
-                  and (data.get("reason") is None or data["reason"] in REASONS))  # fmt: skip
+            ok = (
+                data.get("image_id") in by_id
+                and data.get("verdict") in ("good", "bad")
+                and (data.get("reason") is None or data["reason"] in REASONS)
+            )
             if not ok:
                 return self._send(400, b"bad label", "text/plain")
             item = by_id[data["image_id"]]
             with lock:
                 labels[data["image_id"]] = {
-                    "verdict": data["verdict"], "reason": data.get("reason"),
-                    "class_name": item["class_name"], "mode": item["mode"],
+                    "verdict": data["verdict"],
+                    "reason": data.get("reason"),
+                    "class_name": item["class_name"],
+                    "mode": item["mode"],
                     "at": datetime.now(UTC).isoformat(timespec="seconds"),
-                }  # fmt: skip
+                }
                 tmp = store.with_suffix(".tmp")
                 tmp.write_text(json.dumps(labels, indent=1, ensure_ascii=False))
                 tmp.replace(store)

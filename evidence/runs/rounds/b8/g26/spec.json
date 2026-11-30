@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g26",
+ "charged": true,
+ "started": 1795961634.681956,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is swimming in the water.",
+  "A polar bear is lying on the ice.",
+  "A brown bear is walking in the forest.",
+  "A brown bear is eating a fish.",
+  "A black bear is standing in the woods.",
+  "Two bear cubs are playing in the grass.",
+  "A bear is climbing a tree.",
+  "A bear is sleeping on a log.",
+  "A bear is walking on a path.",
+  "A bear is roaring."
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3125
+}

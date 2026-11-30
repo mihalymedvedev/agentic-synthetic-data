@@ -1,0 +1,265 @@
+{
+ "weights": "runs/yolo/rounds_final_w5_d2/weights/last.pt",
+ "n_images": 782,
+ "epochs": 40,
+ "train_min": 17.324926706155143,
+ "dev": {
+  "bear": 61.68692602815356,
+  "panda": 64.33485081990776,
+  "mean": 63.010888424030654,
+  "ap50": {
+   "bear": 80.04723710018796,
+   "panda": 90.27325306282748
+  },
+  "fa": 9.615384615384615,
+  "fa_n": [
+   10,
+   104
+  ],
+  "fa_by_kind": {
+   "raccoon": [
+    3,
+    14
+   ],
+   "cattle": [
+    2,
+    14
+   ],
+   "red panda": [
+    2,
+    17
+   ],
+   "skunk": [
+    1,
+    14
+   ],
+   "dog": [
+    1,
+    14
+   ],
+   "teddy bear": [
+    1,
+    15
+   ],
+   "other": [
+    0,
+    2
+   ],
+   "cat": [
+    0,
+    14
+   ]
+  },
+  "missed": 13.20754716981132,
+  "missed_n": [
+   14,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    9,
+    53
+   ],
+   "bear, large": [
+    7,
+    50
+   ],
+   "bear, medium": [
+    2,
+    3
+   ],
+   "panda": [
+    5,
+    53
+   ],
+   "panda, medium": [
+    2,
+    15
+   ],
+   "panda, large": [
+    3,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 0
+  }
+ },
+ "val": {
+  "bear": 56.0202278262632,
+  "panda": 58.92541155384927,
+  "mean": 57.47281969005624,
+  "ap50": {
+   "bear": 70.49960409693425,
+   "panda": 86.30023602088521
+  },
+  "fa": 9.0,
+  "fa_n": [
+   18,
+   200
+  ],
+  "fa_by_kind": {
+   "red panda": [
+    5,
+    32
+   ],
+   "raccoon": [
+    5,
+    32
+   ],
+   "cattle": [
+    4,
+    32
+   ],
+   "skunk": [
+    1,
+    10
+   ],
+   "dog": [
+    2,
+    31
+   ],
+   "teddy bear": [
+    1,
+    32
+   ],
+   "cat": [
+    0,
+    31
+   ]
+  },
+  "missed": 23.394495412844037,
+  "missed_n": [
+   51,
+   218
+  ],
+  "missed_by": {
+   "bear": [
+    33,
+    109
+   ],
+   "bear, large": [
+    13,
+    66
+   ],
+   "bear, medium": [
+    12,
+    34
+   ],
+   "bear, small": [
+    8,
+    9
+   ],
+   "panda": [
+    18,
+    109
+   ],
+   "panda, medium": [
+    3,
+    24
+   ],
+   "panda, large": [
+    15,
+    83
+   ],
+   "panda, small": [
+    0,
+    2
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 0
+  }
+ },
+ "test": {
+  "bear": 62.28954721879833,
+  "panda": 55.83079910974307,
+  "mean": 59.0601731642707,
+  "ap50": {
+   "bear": 77.70741229314473,
+   "panda": 81.15272104295734
+  },
+  "fa": 16.224188790560472,
+  "fa_n": [
+   55,
+   339
+  ],
+  "fa_by_kind": {
+   "other": [
+    9,
+    13
+   ],
+   "cattle": [
+    10,
+    43
+   ],
+   "teddy bear": [
+    8,
+    43
+   ],
+   "raccoon": [
+    7,
+    46
+   ],
+   "dog": [
+    6,
+    43
+   ],
+   "red panda": [
+    9,
+    65
+   ],
+   "skunk": [
+    5,
+    44
+   ],
+   "cat": [
+    1,
+    42
+   ]
+  },
+  "missed": 20.274914089347078,
+  "missed_n": [
+   59,
+   291
+  ],
+  "missed_by": {
+   "bear": [
+    33,
+    138
+   ],
+   "bear, large": [
+    23,
+    113
+   ],
+   "bear, medium": [
+    10,
+    25
+   ],
+   "panda": [
+    26,
+    153
+   ],
+   "panda, large": [
+    16,
+    113
+   ],
+   "panda, medium": [
+    8,
+    35
+   ],
+   "panda, small": [
+    2,
+    5
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 2,
+   "bear_as_panda": 2
+  }
+ },
+ "state": "finished",
+ "minutes": 17.689469432830812
+}

@@ -1,0 +1,128 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear walking in a forest",
+    "A large brown bear lying down in snow",
+    "A large brown bear swimming in a lake",
+    "A large brown bear climbing a tree",
+    "A large brown bear eating honey"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A medium brown bear walking in a forest",
+    "A medium brown bear lying down in snow",
+    "A medium brown bear swimming in a lake",
+    "A medium brown bear climbing a tree",
+    "A medium brown bear eating honey"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A large giant panda walking in a forest",
+    "A large giant panda lying down in snow",
+    "A large giant panda swimming in a lake",
+    "A large giant panda climbing a tree",
+    "A large giant panda eating bamboo"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 3,
+   "mode": "layout",
+   "scenes": [
+    "A medium giant panda walking in a forest",
+    "A medium giant panda lying down in snow",
+    "A medium giant panda swimming in a lake",
+    "A medium giant panda climbing a tree",
+    "A medium giant panda eating bamboo"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch in a forest",
+    "A red panda is curled up on a mossy tree branch",
+    "A red panda is standing on a bamboo platform",
+    "A red panda is in the box",
+    "A red panda is walking in the grass"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "stuffed animals",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A bin filled with stuffed animals, including a large white teddy bear",
+    "A yellow teddy bear holding a pen",
+    "A white teddy bear in a basket",
+    "A brown teddy bear on a table",
+    "A black and white teddy bear in a box"
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A wolverine standing on snow",
+    "A wolverine walking in a forest",
+    "A wolverine climbing a tree",
+    "A wolverine eating meat",
+    "A wolverine lying down in snow"
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in the red bounding box",
+    "A raccoon is climbing a tree",
+    "A raccoon is walking on a log",
+    "A raccoon is eating food",
+    "A raccoon is looking at the camera"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A skunk is in the foreground of the image",
+    "A skunk is walking in the grass",
+    "A skunk is climbing a tree",
+    "A skunk is eating food",
+    "A skunk is lying down in snow"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  }
+ ],
+ "reason": ""
+}

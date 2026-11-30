@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g27",
+ "charged": true,
+ "started": 1795961915.087866,
+ "subject": "panda",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A giant panda is eating bamboo.",
+  "A giant panda is sitting on the grass.",
+  "A giant panda is walking on a path.",
+  "A giant panda is climbing a tree.",
+  "A giant panda is swimming in the water.",
+  "A giant panda is lying on a rock.",
+  "A giant panda is looking at the camera.",
+  "A giant panda is playing with a stick.",
+  "A giant panda is sleeping.",
+  "A giant panda is running."
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3126
+}

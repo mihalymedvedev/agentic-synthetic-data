@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1795815856.073917,
+ "subject": "animal",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda sleeping on a tree branch",
+  "A raccoon sitting on the ground near some rocks",
+  "A civet cat perched on a tree branch",
+  "A ring-tailed lemur resting on the grass",
+  "A skunk standing in the grass",
+  "A wolf standing in the snow",
+  "A sloth hanging from a tree",
+  "An otter swimming in water",
+  "A teddy bear sitting on a table",
+  "A coati climbing a tree"
+ ],
+ "animals": [
+  "red panda",
+  "raccoon",
+  "civet cat",
+  "ring-tailed lemur",
+  "skunk",
+  "wolf",
+  "sloth",
+  "otter",
+  "teddy bear",
+  "coati"
+ ],
+ "note": "workflow round 1",
+ "seed": 2300
+}

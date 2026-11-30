@@ -1,0 +1,29 @@
+{
+ "kind": "generate",
+ "arm": "q1",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1794913954.57267,
+ "subject": "bear",
+ "n": 30,
+ "mode": "layout",
+ "scenes": [
+  "a brown bear in a forest clearing",
+  "a black bear resting in shade",
+  "a polar bear on snow",
+  "a grizzly bear standing alert",
+  "a brown bear drinking from stream",
+  "a black bear foraging in leaves",
+  "a polar bear walking on ice",
+  "a brown bear climbing a tree",
+  "a black bear in water",
+  "a polar bear with cub nearby",
+  "a brown bear looking around",
+  "a black bear at water edge",
+  "a brown bear eating berries",
+  "a black bear on rock",
+  "a polar bear in sunlight"
+ ],
+ "note": "Round 2: Generate 30 bear images in layout mode with OWLv2 boxes.",
+ "seed": 1305
+}

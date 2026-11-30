@@ -1,0 +1,36 @@
+{
+ "kind": "train",
+ "arm": "w5",
+ "job_id": "t02",
+ "charged": true,
+ "started": 1795889464.322113,
+ "sets": [
+  "runs/rounds/w5/g01/kept.txt",
+  "runs/rounds/w5/g02/kept.txt",
+  "runs/rounds/w5/g03/kept.txt",
+  "runs/rounds/w5/g04/kept.txt",
+  "runs/rounds/w5/g05/kept.txt",
+  "runs/rounds/w5/g06/kept.txt",
+  "runs/rounds/w5/g07/kept.txt",
+  "runs/rounds/w5/g08/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04",
+  "g05",
+  "g06",
+  "g07",
+  "g08"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "workflow round 2",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 2
+}

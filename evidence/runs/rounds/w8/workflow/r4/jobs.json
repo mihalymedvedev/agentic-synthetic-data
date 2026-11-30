@@ -1,0 +1,41 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 5,
+   "job": "g11",
+   "kept": 5
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "job": "g12",
+   "kept": 5
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "job": "g13",
+   "kept": 5
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "job": "g14",
+   "kept": 5
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "job": "g15",
+   "kept": 5
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "job": "g16",
+   "kept": 5
+  }
+ ],
+ "train": "t04"
+}

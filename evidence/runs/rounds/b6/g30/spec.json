@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g30",
+ "charged": true,
+ "started": 1795873792.236943,
+ "subject": "stuffed animals",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A bin filled with stuffed animals, including a large white teddy bear",
+  "A yellow teddy bear holding a pen",
+  "A white teddy bear in a basket",
+  "A brown teddy bear on a table",
+  "A black and white teddy bear in a box"
+ ],
+ "animals": [
+  "teddy bear"
+ ],
+ "note": "workflow round 5",
+ "seed": 2829
+}

@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w6",
+ "job_id": "g19",
+ "charged": true,
+ "started": 1795948061.889313,
+ "subject": "panda",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "a large panda eating bamboo in a zoo",
+  "a large panda climbing a tree",
+  "a large panda lying down on a rock",
+  "a large panda in a grassy area",
+  "a large panda looking at the camera",
+  "a large panda in a forest",
+  "a large panda with a red panda nearby",
+  "a large panda in a snowy area",
+  "a large panda in a cave",
+  "a large panda in a water enclosure"
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3318
+}

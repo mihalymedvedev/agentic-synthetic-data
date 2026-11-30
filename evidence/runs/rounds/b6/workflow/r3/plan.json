@@ -1,0 +1,69 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is seen walking through the grassy area.",
+    "A red panda is in the center of the image.",
+    "A red panda is standing on top of a wire mesh structure filled with hay.",
+    "A red panda is perched on a tree branch, looking towards the camera.",
+    "A red panda is sitting on a rock.",
+    "A red panda is eating bamboo.",
+    "A red panda is sleeping in a cave.",
+    "A red panda is playing with a toy.",
+    "A red panda is in a zoo enclosure."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass.",
+    "A skunk is in the box.",
+    "A skunk is in the grass.",
+    "A skunk is in the grass.",
+    "A skunk is in the grass."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A bear is walking in the forest.",
+    "A bear is eating honey.",
+    "A bear is swimming in a river.",
+    "A bear is sleeping in a cave.",
+    "A bear is playing with a ball.",
+    "A bear is looking at the camera.",
+    "A bear is climbing a tree.",
+    "A bear is fishing.",
+    "A bear is hunting.",
+    "A bear is in a zoo."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A panda is eating bamboo.",
+    "A panda is playing with a toy.",
+    "A panda is sleeping.",
+    "A panda is looking at the camera.",
+    "A panda is in a zoo enclosure."
+   ]
+  }
+ ],
+ "reason": "The model is heavily confusing red pandas and skunks with bears and pandas, and missing many bears. Generating 10 red panda and 5 skunk images will help distinguish these look-alikes, while 10 bear and 5 panda images will improve recall on the main classes."
+}

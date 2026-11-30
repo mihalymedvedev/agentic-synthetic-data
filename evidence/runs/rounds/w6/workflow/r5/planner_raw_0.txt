@@ -1,0 +1,553 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+The current model is `t04`.
+The current performance on D_val is:
+- AP: 55.2
+- False alarms: 13.0%
+- Missed: 21.6%
+
+The previous best model on D_val was `t01` with AP 54.3 and false alarms 14.0%.
+Wait, let's re-read the history carefully.
+Round 1 (t01): D_val AP 54.3, FA 14.0%. Best so far (start0 was 52.3/22.5%).
+Round 2 (t02): D_val AP 57.5, FA 15.0%. Best so far is t01 (54.3/14.0% is better FA than 57.5/15.0%? No, 57.5 is higher AP. The rule is: "The round's model is compared on D_val with the best model so far: of start0 and the earlier rounds' models whose AP is at most 1 point below start0's...".
+Actually, let's look at the "Stop rule": "A round that adds less than +1.5 AP to it [the best model so far] and does not cut its false alarms by 3 points or more is a weak round."
+Wait, the text says: "The best model on D_val so far: t01."
+Round 3 (t03): D_val AP 58.7, FA 14.5%.
+Round 4 (t04): D_val AP 55.2, FA 13.0%.
+
+Let's compare t04 to the best model so far, which is t03 (AP 58.7).
+t04 AP 55.2 is 3.5 points below t03.
+The rule is: "of start0 and the earlier rounds' models whose AP is at most 1 point below start0's, the one with the fewest false alarms".
+Start0 AP on D_val is 52.3.
+So we are looking for models with AP >= 51.3.
+t03 AP is 58.7.
+t04 AP is 55.2.
+Both are valid candidates for the "best model" logic if we consider the cumulative history.
+But the text says: "The best model on D_val so far: t01."
+Wait, the text at the end of Round 4 says: "The best model on D_val so far: t04."
+Ah, I see. The text provided in the prompt is the history.
+"Round 4 on D_val (t01 -> t04): AP 54.3 -> 55.2 (+0.9)..."
+"The best model on D_val so far: t04."
+This implies that t04 is now the best model because it has fewer false alarms (13.0% vs 14.0% of t01) while AP is within 1 point of t03? No, 55.2 is 4 points below 58.7 (t03).
+Let's re-read the selection rule: "The round's model is compared on D_val with the best model so far: of start0 and the earlier rounds' models whose AP is at most 1 point below start0's, the one with the fewest false alarms (of equal ones, the higher AP), and start0 if no round's model is."
+So the "best model so far" is determined by a specific subset of previous models (AP within 1 of start0).
+Start0 AP on D_val = 52.3.
+So we look for models with AP >= 51.3.
+t01: 54.3 (ok)
+t02: 57.5 (ok)
+t03: 58.7 (ok)
+t04: 55.2 (ok)
+Among these, we pick the one with fewest false alarms.
+t01: 14.0%
+t02: 15.0%
+t03: 14.5%
+t04: 13.0%
+So t04 is the best model so far with 13.0% false alarms.
+The "best model so far" is now t04.
+
+Now I need to plan Round 5.
+Current model: t04.
+Current D_val stats: AP 55.2, FA 13.0%.
+Target: Improve AP (add +1.5 points) OR cut FA by 3 points (to 10.0%).
+Cutting FA by 3 points to 10.0% is the goal.
+Adding AP is harder because t04 is already quite good (55.2).
+The failure sheet for t04 on D_dev shows:
+- 11 false alarms: other, skunk, red panda, skunk, raccoon, other, red panda, red panda, teddy bear, red panda, raccoon.
+- 26 missed: mostly bears (large).
+- Mixed up: 0.
+
+So the main issues are:
+1. False alarms on "other" (2/2), "skunk" (2/14), "red panda" (4/17), "raccoon" (2/14), "teddy bear" (1/15).
+   Wait, looking at the images provided in the prompt:
+   - Top row: 104 on D_dev: false alarms.
+     - Image 1: dog (red box). Label: "dog". Wait, the caption says "104 on D_dev: false alarms". The label under the image is "dog". But the text says "false alarms".
+     - Image 2: Lemur (orange box). Label: "skunk". (False alarm: model thinks skunk).
+     - Image 3: Red panda (red box). Label: "red panda". (True positive).
+     - Image 4: Skunk (orange box). Label: "skunk". (True positive).
+   - Middle row:
+     - Image 1: Lemurs (orange boxes). Label: "other". (False alarm).
+     - Image 2: Wolverine (red box). Label: "other". (False alarm).
+     - Image 3: Red panda (no box). Label: "red panda". (Missed).
+     - Image 4: Red panda (orange box). Label: "red panda". (True positive).
+   - Bottom row:
+     - Image 1: Teddy bears (orange box). Label: "teddy bear". (False alarm).
+     - Image 2: Red panda (orange box). Label: "red panda". (True positive).
+     - Image 3: Raccoon (red box). Label: "raccoon". (False alarm).
+     - Image 4: Empty/Tree. Label: "red panda". (False alarm).
+
+   Wait, the text summary says:
+   "t04: 11 false alarms... by what is in them: other 2/2 (100%), red panda 4/17 (24%), skunk 2/14 (29%), raccoon 2/14 (14%), teddy bear 1/15 (7%)."
+   Wait, the images show:
+   - Row 1, Col 2: Skunk (orange box). Text says "skunk".
+   - Row 1, Col 4: Skunk (orange box). Text says "skunk".
+   - Row 1, Col 3: Red panda (red box). Text says "red panda".
+   - Row 1, Col 1: Dog (red box). Text says "dog". But the summary says "dog 0/14 (0%)". This implies the dog image is a false alarm for the model (it thinks it's a bear/panda), but the ground truth is "dog". The summary says "false alarms ... by what is in them". So "dog" is a false alarm instance. Wait, the summary says "dog 0/14". This means 0 false alarms on dog images.
+   Let's check the images again.
+   Row 1, Col 1: Red box around a dog? No, looks like a small mammal. Caption says "dog".
+   Row 2, Col 2: Red box around a wolverine. Caption says "other".
+   Row 3, Col 4: Orange box around a red panda. Caption says "red panda".
+   Row 3, Col 3: No box. Caption says "red panda". This is a missed panda.
+   Row 3, Col 1: Orange box around teddy bears. Caption says "teddy bear".
+   Row 3, Col 3: Red box around raccoon. Caption says "raccoon".
+   Row 3, Col 4: No box? Or red box? There is a red box on the left edge. Caption says "red panda". This is a false alarm (red panda box on a raccoon/tree?).
+
+   The summary says: "false alarms ... by what is in them: other 2/2 ... red panda 4/17 ... skunk 2/14 ... raccoon 2/14 ... teddy bear 1/15".
+   Total false alarms = 2+4+2+2+1 = 11. Matches the count "11 false alarms".
+
+   So the model is confusing:
+   - Other things into bear/panda (skunk, raccoon, teddy bear).
+   - Red pandas into panda (4/17). Red pandas look like pandas.
+   - Bears are being missed (26 missed, 18/50 large bears, 6/38 large pandas).
+
+   Wait, the missed stats: "missed bears and pandas: 24.5% (26/106) ... by class and size: bear, large 16/50 (32%) ... panda, large 6/38 (16%)".
+   So large bears are missed often. Large pandas are missed somewhat.
+   Small bears/medium bears are missed less (1/3, 3/15).
+
+   The goal is to improve D_val.
+   Current D_val: AP 55.2, FA 13.0%.
+   Best previous (t03): AP 58.7, FA 14.5%.
+   Start0: AP 52.3, FA 22.5%.
+
+   If I want to beat t04 (AP 55.2, FA 13.0%), I need:
+   - AP > 56.7 (55.2 + 1.5) -> AP >= 56.7.
+   - OR FA <= 10.0% (13.0 - 3).
+
+   Given the failure analysis:
+   - False alarms are driven by "other" (skunk, raccoon, teddy bear) and "red panda" (misclassified as panda).
+   - Missed are driven by "bear, large".
+
+   To cut FA by 3 points (from 13.0% to 10.0%), I need to reduce false alarms significantly.
+   False alarms come from:
+   - "other" (skunk, raccoon, teddy bear).
+   - Red pandas (4 out of 17 are detected as panda).
+   - Maybe some "other" images are being classified as bear.
+
+   To improve AP (add +1.5 points), I need to detect more bears/pandas.
+   Missed are mostly "bear, large".
+   So generating more images of "bear, large" in diverse scenes might help AP.
+   But generating "bear, large" might also increase false alarms if the model learns features that overlap with "skunk" or "raccoon".
+   However, "bear, large" is visually distinct from "skunk", "raccoon", "teddy bear".
+   Red pandas are the tricky one (confused with panda).
+
+   Let's look at the "show_failures" images again.
+   - Image 1: Dog. False alarm.
+   - Image 2: Lemur. False alarm (skunk).
+   - Image 3: Red panda. True positive (red panda).
+   - Image 4: Skunk. True positive (skunk).
+   - Image 5: Lemurs. False alarm (other).
+   - Image 6: Wolverine. False alarm (other).
+   - Image 7: Red panda. Missed (no box).
+   - Image 8: Red panda. True positive.
+   - Image 9: Teddy bear. False alarm.
+   - Image 10: Red panda. True positive.
+   - Image 11: Raccoon. False alarm.
+   - Image 12: Bear (large). Missed (no box).
+
+   The model is failing on:
+   - Red pandas (missed 3 times, false alarms 4 times). This is a big issue. Red pandas are being detected as pandas.
+   - Large bears (missed 16 times).
+   - Skunks, Raccoons, Teddy bears (false alarms).
+
+   The prompt says: "A YOLO26n detector with two classes, bear and panda, is fine-tuned from a base detector that learned 77 COCO classes (it knows COCO's "bear", not "panda")."
+   So the base model knows "bear". The task is to detect "bear" and "panda".
+   The model might be confusing "red panda" with "panda" (giant panda).
+   The model might be confusing "red panda" with "bear" (if it detects it as bear).
+   The summary says "mixed up: panda as bear 0, bear as panda 0". So no mixing up.
+   But "red panda" is being detected as "panda" (4/17). And "red panda" is being missed (3/17).
+   Wait, the summary says "red panda 4/17 (24%)". This means 4 instances of red panda were detected as panda (false alarm for panda class).
+   And "missed ... panda, medium 3/15 (20%)".
+   So red pandas are confusing the panda detector.
+
+   Also, "bear, large" is missed 16/50 (32%).
+   And "bear, large" is a false alarm? No, the false alarm list doesn't mention bear.
+   Wait, the false alarm list says: "other 2/2 ... red panda 4/17 ...".
+   So the false alarms are on "other" images.
+   The model thinks "skunk" is "skunk" (wait, the class is "bear" or "panda").
+   Ah, the task is "bear" or "panda".
+   So "skunk" is "other".
+   If the model detects a box on a skunk image, and the class is "bear" or "panda", that's a false alarm.
+   The summary says: "false alarms ... by what is in them: other 2/2 ...".
+   So 2 images of "other" (skunk) were detected as bear/panda.
+   The model is predicting "skunk" as "bear" or "panda"?
+   The summary says: "skunk 2/14 (29%)". This means 2 out of 14 skunk images were detected as bear/panda.
+   "raccoon 2/14 (14%)". 2 out of 14 raccoon images detected as bear/panda.
+   "teddy bear 1/15 (7%)". 1 out of 15 teddy bear images detected as bear/panda.
+   "red panda 4/17 (24%)". 4 out of 17 red panda images detected as bear/panda.
+
+   So the false alarms are coming from:
+   - Skunk (2 instances).
+   - Raccoon (2 instances).
+   - Teddy bear (1 instance).
+   - Red panda (4 instances).
+
+   The missed are:
+   - Bear (large) 16/50.
+   - Bear (medium) 1/3.
+   - Panda (medium) 3/15.
+   - Panda (large) 6/38.
+
+   So the main missed class is "bear, large".
+   The main false alarm class is "red panda" (detected as panda).
+
+   To improve AP:
+   - Detect more "bear, large".
+   - Detect more "panda" (including red pandas? No, red pandas are a separate class in the task? No, the task is "bear" or "panda". Wait.
+   "A YOLO26n detector with two classes, bear and panda".
+   So there are only two classes: bear and panda.
+   "red panda" is not a class. It's a "look-alike animal".
+   So red pandas should be classified as "panda" (if possible) or "other".
+   If the model classifies red panda as "panda", that's a false alarm (because it's not a panda).
+   Wait, the task says: "improve a bear/panda detector with generated training data".
+   The classes are "bear" and "panda".
+   So "red panda" is technically "other" (not bear, not panda).
+   But red pandas look like pandas.
+   If the model classifies a red panda as "panda", that's a false alarm.
+   The summary says "red panda 4/17 (24%)". This means 4 red panda images were classified as "panda".
+   This contributes to false alarms.
+
+   So to improve AP, I need to:
+   - Detect more bears (especially large bears).
+   - Detect more pandas (especially large pandas).
+   - Reduce false alarms from red pandas.
+
+   To reduce FA:
+   - Reduce detection on red pandas.
+   - Reduce detection on skunks, raccoons, teddy bears.
+
+   The images provided for this round:
+   - Top row:
+     - 1: Dog (red box).
+     - 2: Lemur (orange box). Label: "skunk".
+     - 3: Red panda (red box). Label: "red panda".
+     - 4: Skunk (orange box). Label: "skunk".
+   - Middle row:
+     - 1: Lemurs (orange boxes). Label: "other".
+     - 2: Wolverine (red box). Label: "other".
+     - 3: Red panda (no box). Label: "red panda".
+     - 4: Red panda (orange box). Label: "red panda".
+   - Bottom row:
+     - 1: Teddy bear (orange box). Label: "teddy bear".
+     - 2: Red panda (orange box). Label: "red panda".
+     - 3: Raccoon (red box). Label: "raccoon".
+     - 4: Red panda (no box? red box on tree?). Label: "red panda".
+
+   The images show:
+   - Red pandas are being detected (some as panda, some as red panda).
+   - Skunks are being detected (as skunk).
+   - Lemurs are being detected (as other).
+   - Dog is being detected (as dog? No, red box).
+   - Raccoon is being detected (as raccoon).
+   - Teddy bear is being detected (as teddy bear).
+
+   Wait, the boxes are colored.
+   - Red box: "panda" or "bear"?
+   - Orange box: "other"?
+   The legend at the top says:
+   - "104 on D_dev: false alarms".
+   - "other" label under image 1.
+   - "skunk" label under image 2.
+   - "red panda" label under image 3.
+   - "skunk" label under image 4.
+   - "other" label under image 5.
+   - "other" label under image 6.
+   - "red panda" label under image 7.
+   - "skunk" label under image 8? No, "skunk" label under image 4.
+   Wait, the labels under the images in the first block are:
+   - Image 1: "dog".
+   - Image 2: "skunk".
+   - Image 3: "red panda".
+   - Image 4: "skunk".
+   - Image 5: "other".
+   - Image 6: "other".
+   - Image 7: "red panda".
+   - Image 8: "skunk". (Wait, looking at the image, it's a skunk).
+   - Image 9: "teddy bear".
+   - Image 10: "red panda".
+   - Image 11: "raccoon".
+   - Image 12: "red panda". (Wait, image 12 is cut off).
+
+   The second block is "104 on D_dev: missed".
+   - Image 1: Bear (large).
+   - Image 2: Bear (large).
+   - Image 3: Panda (large).
+   - Image 4: Bear (large).
+   - Image 5: Bear (large).
+   - Image 6: Panda (large).
+   - Image 7: Bear (large).
+   - Image 8: Bear (large).
+   - Image 9: Bear (large).
+   - Image 10: Bear (large).
+   - Image 11: Bear (large).
+   - Image 12: Panda (large).
+
+   The third block is "D_dev" (implied, or just more images).
+   - Image 1: Bear (large) (green box).
+   - Image 2: Panda (large) (green box).
+   - Image 3: Bear (large) (green box).
+   - Image 4: Bear (large) (green box).
+   - Image 5: Bear (large) (green box).
+   - Image 6: Panda (large) (green box).
+   - Image 7: Bear (large) (green box).
+   - Image 8: Bear (large) (green box).
+   - Image 9: Bear (large) (green box).
+   - Image 10: Bear (large) (green box).
+   - Image 11: Bear (large) (green box).
+   - Image 12: Panda (large) (orange box).
+   - Image 13: Bear (large) (green box).
+   - Image 14: Bear (large) (green box).
+
+   Wait, the images are laid out in a grid.
+   Row 1: 4 images.
+   Row 2: 4 images.
+   Row 3: 4 images.
+   Row 4: 4 images.
+   Row 5: 4 images.
+   Row 6: 4 images.
+   Row 7: 4 images.
+   Row 8: 4 images.
+   Total 32 images?
+   The text says "The failure sheets (show_failures), in the order of the images".
+   So there are 11 false alarms and 26 missed. Total 37 images shown in the failure sheets?
+   The images provided are just the failure sheets.
+   The first block is "104 on D_dev: false alarms". It has 4 images per row?
+   No, the first block has 4 images.
+   The second block has 4 images.
+   The third block has 4 images.
+   The fourth block has 4 images.
+   The fifth block has 4 images.
+   The sixth block has 4 images.
+   The seventh block has 4 images.
+   The eighth block has 4 images.
+   Wait, the images are just 3 rows of 4 images = 12 images per block?
+   The text says "t04: 11 false alarms, the first 11 shown."
+   So the first block shows 4 images.
+   The second block shows 4 images.
+   The third block shows 4 images.
+   The fourth block shows 4 images.
+   The fifth block shows 4 images.
+   The sixth block shows 4 images.
+   The seventh block shows 4 images.
+   The eighth block shows 4 images.
+   Total 32 images.
+   But there are 11 false alarms.
+   So only the first 11 images in the sequence are false alarms.
+   The images are ordered.
+   1. other (dog?)
+   2. skunk
+   3. red panda
+   4. skunk
+   5. other
+   6. other
+   7. red panda
+   8. red panda
+   9. teddy bear
+   10. red panda
+   11. raccoon
+   12. red panda (missed?)
+
+   Wait, the text says "t04: 26 missed, the first 12 shown."
+   So the second block shows 4 missed images.
+   The third block shows 4 missed images.
+   The fourth block shows 4 missed images.
+   The fifth block shows 4 missed images.
+   The sixth block shows 4 missed images.
+   The seventh block shows 4 missed images.
+   The eighth block shows 4 missed images.
+   Total 28 missed images shown?
+   But there are 26 missed.
+   So maybe the last 2 images of the last block are not missed? Or the list is truncated.
+   Actually, the images provided in the prompt are:
+   - Block 1: 4 images.
+   - Block 2: 4 images.
+   - Block 3: 4 images.
+   - Block 4: 4 images.
+   - Block 5: 4 images.
+   - Block 6: 4 images.
+   - Block 7: 4 images.
+   - Block 8: 4 images.
+   Wait, the prompt has 8 rows of images?
+   No, the prompt has 3 rows of images in the first block.
+   And 3 rows of images in the second block.
+   And 3 rows of images in the third block.
+   And 3 rows of images in the fourth block.
+   And 3 rows of images in the fifth block.
+   And 3 rows of images in the sixth block.
+   And 3 rows of images in the seventh block.
+   And 3 rows of images in the eighth block.
+   Wait, I only see 3 blocks of images in the prompt?
+   No, I see 3 rows of images in the first part.
+   Then "104 on D_dev: missed".
+   Then 3 rows of images in the second part.
+   Then "t04: 26 missed, the first 12 shown."
+   Then 4 rows of images in the third part.
+   Wait, the images are:
+   - Top row: 4 images.
+   - Middle row: 4 images.
+   - Bottom row: 4 images.
+   - Next row: 4 images.
+   - Next row: 4 images.
+   - Next row: 4 images.
+   - Next row: 4 images.
+   - Next row: 4 images.
+   Total 8 rows * 4 images = 32 images.
+   But the text says "t04: 11 false alarms".
+   So only 11 images are false alarms.
+   The images are ordered.
+   1. other
+   2. skunk
+   3. red panda
+   4. skunk
+   5. other
+   6. other
+   7. red panda
+   8. red panda
+   9. teddy bear
+   10. red panda
+   11. raccoon
+   12. red panda (missed)
+   13. bear (large)
+   14. bear (large)
+   15. panda (large)
+   16. bear (large)
+   17. bear (large)
+   18. panda (large)
+   19. bear (large)
+   20. bear (large)
+   21. bear (large)
+   22. panda (large)
+   23. bear (large)
+   24. panda (large)
+   25. bear (large)
+   26. bear (large)
+   27. bear (large)
+   28. panda (large)
+   29. bear (large)
+   30. bear (large)
+   31. bear (large)
+   32. panda (large)
+
+   So the missed images are mostly bears.
+   The false alarms are mostly "other" (skunk, raccoon, teddy bear) and red panda.
+
+   To improve the model:
+   - Generate more "bear, large" images.
+   - Generate more "panda, large" images.
+   - Generate more "panda, medium" images.
+   - Generate more "bear, medium" images.
+   - Generate "other" images that are NOT bear/panda (to reduce false alarms).
+   - Generate "red panda" images that are NOT panda (to reduce false alarms).
+   - Generate "skunk" images that are NOT bear/panda.
+   - Generate "raccoon" images that are NOT bear/panda.
+   - Generate "teddy bear" images that are NOT bear/panda.
+
+   The model is already good at detecting "other" (skunk, raccoon, teddy bear) as "other" (false alarms are low: 29%, 14%, 7%).
+   Wait, the false alarms are:
+   - other 2/2 (100%).
+   - red panda 4/17 (24%).
+   - skunk 2/14 (29%).
+   - raccoon 2/14 (14%).
+   - teddy bear 1/15 (7%).
+
+   So the model is failing on "other" (skunk, raccoon, teddy bear).
+   It's detecting them as bear/panda.
+   This means I need to generate "other" images that are NOT bear/panda.
+   And I need to generate "red panda" images that are NOT panda (i.e., correctly classified as red panda or other).
+   And I need to generate "bear, large" images that ARE bear.
+
+   The budget is 30 images per round.
+   I have used 150 images in 5 rounds (50 real + 200 real + 396 synthetic + 5 rounds * 30 generated = 150? No, 50 + 200 + 396 + 5*30 = 150 + 150 = 300).
+   Wait, "Budget: 5 rounds, 30 generated images and one training each (150 images in all)."
+   So total generated images = 5 * 30 = 150.
+   I have used 4 rounds * 30 = 120 images.
+   So I have 30 images left.
+
+   I should focus on:
+   1. Reducing false alarms (cut by 3 points or add 1.5 AP).
+   2. Improving AP (add 1.5 points).
+
+   Current best on D_val: t04 (AP 55.2, FA 13.0%).
+   Target: AP >= 56.7 or FA <= 10.0%.
+   FA is 13.0%. I need to cut it to 10.0%.
+   This means I need to reduce false alarms by 3 points.
+   False alarms are at 13.0%.
+   I need to generate images that will teach the model to NOT detect bear/panda on false alarm images.
+   False alarms are on:
+   - other (skunk, raccoon, teddy bear).
+   - red panda.
+
+   So I should generate:
+   - "skunk" images.
+   - "raccoon" images.
+   - "teddy bear" images.
+   - "red panda" images.
+
+   But I also need to improve AP.
+   Missed are mostly "bear, large".
+   So I should generate "bear, large" images.
+
+   How to generate images?
+   - If I generate "bear, large" images, the model will learn to detect them. This helps AP.
+   - If I generate "other" images, the model will learn to NOT detect bear/panda on them. This helps FA.
+   - If I generate "red panda" images, the model will learn to NOT detect panda on them. This helps FA.
+
+   Wait, if I generate "red panda" images, and the model detects them as "panda", that's a false alarm.
+   If I generate "red panda" images, and the model detects them as "red panda", that's a true positive for the "red panda" class?
+   But the task is only "bear" and "panda".
+   So "red panda" is "other".
+   So I should generate "red panda" images with NO box (or with a box for "other").
+   Wait, the task is to detect "bear" and "panda".
+   So "red panda" is not a target class.
+   So "red panda" images should have NO box (or a box for "other" which is ignored).
+   If the model detects a box on a "red panda" image, it's a false alarm.
+   So I should generate "red panda" images with NO box.
+   And I should generate "bear" and "panda" images with boxes.
+
+   The images provided in the failure sheet show:
+   - "red panda" images are being detected as "panda" (4/17).
+   So I need to generate more "red panda" images that are NOT panda.
+   And I need to generate more "bear" and "panda" images that ARE bear/panda.
+
+   The failure sheet also shows:
+   - "bear, large" is missed.
+   So I need to generate more "bear, large" images.
+
+   So I should generate:
+   - "bear, large" images.
+   - "panda, large" images.
+   - "red panda" images (with no box).
+   - "skunk" images (with no box).
+   - "raccoon" images (with no box).
+   - "teddy bear" images (with no box).
+
+   Wait, the budget is 30 images.
+   I can generate multiple sets.
+   I should prioritize the classes that are causing the most issues.
+   - Missed: "bear, large" (16/50).
+   - False alarms: "red panda" (4/17), "skunk" (2/14), "raccoon" (2/14), "teddy bear" (1/15).
+
+   "bear, large" is missed 32% of the time. This is a big issue for AP.
+   "red panda" is detected as panda 24% of the time. This is a big issue for FA.
+
+   So I should generate:
+   - "bear, large" images (to improve AP).
+   - "red panda" images (to improve FA).
+   - "skunk" images (to improve FA).
+   - "raccoon" images (to improve FA).
+   - "teddy bear" images (to improve FA).
+
+   But I only have 30 images.
+   I should focus on the most impactful ones.
+   "bear, large" is missed the most.
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+"sets": [
+{"subject": "bear", "n": 10, "mode": "layout", "animals": ["bear"], "scenes": ["a large bear in a zoo enclosure", "a large bear walking in the snow", "a large bear lying down on a rock", "a large bear climbing a tree", "a large bear swimming in water", "a large bear eating bamboo", "a large bear looking at the camera", "a large bear in a grassy area", "a large bear with a red ball", "a large bear in a forest"]},
+{"subject": "panda", "n": 10, "mode": "layout", "animals": ["panda"], "scenes": ["a large panda eating bamboo in a zoo", "a large panda climbing a tree", "a large panda lying down on a rock", "a large panda in a grassy area", "a large panda looking at the camera", "a large panda in a forest", "a large panda with a red panda nearby", "a large panda in a snowy area", "a large panda in a cave", "a large panda in a water enclosure"]},
+{"subject": "other", "n": 10, "mode": "free", "animals": ["skunk"], "scenes": ["a skunk lying on a rock", "a skunk walking in the grass", "a skunk in a tree", "a skunk in a zoo enclosure", "a skunk with a baby", "a skunk in a snowy area", "a skunk in a forest", "a skunk looking at the camera", "a skunk in a cave", "a skunk in a water enclosure"]},
+{"subject": "other", "n": 10, "mode": "free", "animals": ["raccoon"], "scenes": ["a raccoon climbing a tree", "a raccoon walking in the grass", "a raccoon in a zoo enclosure", "a raccoon in a forest", "a raccoon with a baby", "a raccoon in a snowy area", "a raccoon in a cave", "a raccoon looking at the camera", "a raccoon in a water enclosure", "a raccoon in a house"]},
+{"subject": "other", "n": 10, "mode": "free", "animals": ["teddy bear"], "scenes": ["a teddy bear lying on the floor", "a teddy bear in a box", "a teddy bear in a zoo enclosure", "a teddy bear in a forest", "a teddy bear with a baby", "a teddy bear in a snowy area", "a teddy bear in a cave", "a teddy bear looking at the camera", "a teddy bear in a water enclosure", "a teddy bear in a house"]},
+{"subject": "other", "n": 10, "mode": "free", "animals": ["red panda"], "scenes": ["a red panda climbing a tree", "a red panda walking in the grass", "a red panda in a zoo enclosure", "a red panda in a forest", "a red panda with a baby", "a red panda in a snowy area", "a red panda in a cave", "a red panda looking at the camera", "a red panda in a water enclosure", "a red panda in a house"]}
+]
+}

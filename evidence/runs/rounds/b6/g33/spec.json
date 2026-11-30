@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g33",
+ "charged": true,
+ "started": 1795874012.772206,
+ "subject": "skunk",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A skunk is in the foreground of the image",
+  "A skunk is walking in the grass",
+  "A skunk is climbing a tree",
+  "A skunk is eating food",
+  "A skunk is lying down in snow"
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 5",
+ "seed": 2832
+}

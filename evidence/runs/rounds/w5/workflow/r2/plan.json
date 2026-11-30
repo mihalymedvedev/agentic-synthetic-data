@@ -1,0 +1,76 @@
+{
+ "sets": [
+  {
+   "subject": "skunk",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A skunk walking on grass",
+    "A skunk in a zoo enclosure",
+    "A skunk near a tree",
+    "A skunk lying down",
+    "A skunk in the snow",
+    "A skunk near water",
+    "A skunk in the bushes",
+    "A skunk on a rock",
+    "A skunk in a cage",
+    "A skunk walking on pavement"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A medium brown bear in a zoo enclosure",
+    "A medium black bear in the snow",
+    "A medium brown bear in the wild",
+    "A medium brown bear walking",
+    "A medium brown bear lying down"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A medium giant panda in a zoo enclosure",
+    "A medium giant panda eating bamboo",
+    "A medium giant panda in the wild",
+    "A medium giant panda walking",
+    "A medium giant panda lying down"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in a zoo enclosure",
+    "A large black bear in the snow",
+    "A large brown bear in the wild",
+    "A large brown bear walking",
+    "A large brown bear lying down"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon on a log",
+    "A raccoon on the ground",
+    "A raccoon near a dumpster",
+    "A raccoon in the bushes"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  }
+ ],
+ "reason": "The current model t01 has high false alarms from skunks (50%) and raccoons (29%), and misses medium bears (33%), medium pandas (27%), and large bears (30%). I will generate 10 skunk images to reduce false alarms, 5 raccoon images to reduce false alarms, and 15 bear/panda images (5 medium bear, 5 medium panda, 5 large bear) to improve recall for missed bears and pandas, totaling 30 images."
+}

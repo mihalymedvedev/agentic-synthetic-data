@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "q1",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1794907285.06722,
+ "subject": "other",
+ "n": 30,
+ "mode": "free",
+ "scenes": [
+  "a mountain peak with snow",
+  "a desert with cacti and rocks",
+  "an ocean with waves and a boat",
+  "a rainforest with tall trees and vines",
+  "a savannah with acacia trees",
+  "an arctic tundra with ice",
+  "a volcanic landscape with lava",
+  "a coral reef underwater",
+  "a glacier with icebergs",
+  "a canyon with red rocks",
+  "a lake with mountains in background",
+  "a forest clearing with sunlight"
+ ],
+ "note": "Round 2: Generate 30 diverse 'other' images with natural scenes. OWLv2 should recognize these as non-bear/non-panda scenes.",
+ "seed": 1301
+}

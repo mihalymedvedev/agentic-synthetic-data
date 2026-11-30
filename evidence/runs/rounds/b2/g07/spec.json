@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795830697.691027,
+ "subject": "look_alike",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A skunk is in the grass.",
+  "A skunk is walking on the rocks.",
+  "A skunk is sitting on a log.",
+  "A skunk is in the bushes.",
+  "A skunk is on the ground.",
+  "A skunk is near a tree.",
+  "A skunk is in the snow.",
+  "A skunk is in the water.",
+  "A skunk is in the forest.",
+  "A skunk is in the yard."
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 3",
+ "seed": 2406
+}

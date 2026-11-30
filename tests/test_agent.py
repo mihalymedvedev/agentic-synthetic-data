@@ -18,8 +18,11 @@ class FakeSession:
         self.calls = []
 
     async def list_tools(self):
-        return NS(tools=[NS(name=t, description=f"{t} tool", input_schema={"type": "object"})
-                         for t in TOOLS])  # fmt: skip
+        return NS(
+            tools=[
+                NS(name=t, description=f"{t} tool", input_schema={"type": "object"}) for t in TOOLS
+            ]
+        )
 
     async def call_tool(self, name, args, read_timeout_seconds=None):
         self.calls.append((name, args))
@@ -47,26 +50,37 @@ class Scripted:
 
 
 def turn(*calls, text=""):
-    return Turn(text, [Call(f"c{k}", n, a) for k, (n, a) in enumerate(calls)],
-                "tool_use" if calls else "end_turn", 100, 20, usd=0.01)  # fmt: skip
+    return Turn(
+        text,
+        [Call(f"c{k}", n, a) for k, (n, a) in enumerate(calls)],
+        "tool_use" if calls else "end_turn",
+        100,
+        20,
+        usd=0.01,
+    )
 
 
 def run(planner, budget, tmp_path):
     session = FakeSession()
     db_path, out_dir = tmp_path / "t.duckdb", tmp_path / "agent"
-    out = asyncio.run(loop.run_agent(planner, "Improve fire hydrant.", budget, session, db_path,
-                                     out_dir=out_dir))  # fmt: skip
+    out = asyncio.run(
+        loop.run_agent(planner, "Improve fire hydrant.", budget, session, db_path, out_dir=out_dir)
+    )
     return out, session
 
 
 def test_a_round_then_a_report(tmp_path):
-    planner = Scripted([
-        turn(("analyze_failures", {"model_id": "baseline", "class_name": "fire hydrant"})),
-        turn(("generate_images", {"class_name": "fire hydrant", "mode": "free", "n": 50})),
-        turn(("generate_images", {"class_name": "fire hydrant", "mode": "free", "n": 8}),
-             ("pseudo_label", {"run_id": "nope"})),
-        turn(text="Small far hydrants were missed; I generated 8."),
-    ])  # fmt: skip
+    planner = Scripted(
+        [
+            turn(("analyze_failures", {"model_id": "baseline", "class_name": "fire hydrant"})),
+            turn(("generate_images", {"class_name": "fire hydrant", "mode": "free", "n": 50})),
+            turn(
+                ("generate_images", {"class_name": "fire hydrant", "mode": "free", "n": 8}),
+                ("pseudo_label", {"run_id": "nope"}),
+            ),
+            turn(text="Small far hydrants were missed; I generated 8."),
+        ]
+    )
     out, session = run(planner, loop.Budget(minutes=60, images=10, trainings=1), tmp_path)
     assert out["stop"] == "done" and out["steps"] == 4 and out["images"] == 8
     assert out["report"].startswith("Small far") and out["usd"] == pytest.approx(0.04)
@@ -88,11 +102,13 @@ def test_a_round_then_a_report(tmp_path):
 
 
 def test_budget_runs_out_and_the_planner_writes_a_report(tmp_path):
-    planner = Scripted([
-        turn(("generate_images", {"n": 4})),
-        turn(("train_detector", {"gen_run_ids": ["g1"]})),
-        turn(("generate_images", {"n": 1}), text="Final: one training, 4 images."),
-    ])  # fmt: skip
+    planner = Scripted(
+        [
+            turn(("generate_images", {"n": 4})),
+            turn(("train_detector", {"gen_run_ids": ["g1"]})),
+            turn(("generate_images", {"n": 1}), text="Final: one training, 4 images."),
+        ]
+    )
     out, session = run(planner, loop.Budget(120, images=4, trainings=1, steps=3), tmp_path)
     assert out["stop"] == "budget" and out["trainings"] == 1
     assert out["report"] == "Final: one training, 4 images."
@@ -112,20 +128,40 @@ def test_refuse_by_time_and_trainings():
 
 def test_parse_qwen_tool_calls():
     qwen = pytest.importorskip("mlx_lm.tool_parsers.qwen3_coder")
-    tools = [{"type": "function", "function": {"name": "analyze_failures", "parameters": {
-        "type": "object", "properties": {"model_id": {"type": "string"},
-                                         "class_name": {"type": "string"}}}}},
-             {"type": "function", "function": {"name": "generate_images", "parameters": {
-                 "type": "object", "properties": {"n": {"type": "integer"}}}}}]  # fmt: skip
-    out = ("Let me think.</think>\n\nI will look first.\n<tool_call>\n<function=analyze_failures>\n"
-           "<parameter=model_id>\n''\n</parameter>\n<parameter=class_name>\nfire hydrant\n"
-           "</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=generate_images>\n"
-           "<parameter=n>\n12\n</parameter>\n</function>\n</tool_call>")  # fmt: skip
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "analyze_failures",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "model_id": {"type": "string"},
+                        "class_name": {"type": "string"},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "generate_images",
+                "parameters": {"type": "object", "properties": {"n": {"type": "integer"}}},
+            },
+        },
+    ]
+    out = (
+        "Let me think.</think>\n\nI will look first.\n<tool_call>\n<function=analyze_failures>\n"
+        "<parameter=model_id>\n''\n</parameter>\n<parameter=class_name>\nfire hydrant\n"
+        "</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=generate_images>\n"
+        "<parameter=n>\n12\n</parameter>\n</function>\n</tool_call>"
+    )
     text, calls = parse_qwen(out, qwen.parse_tool_call, tools)
     assert text == "I will look first."
     assert [(c.name, c.args) for c in calls] == [
         ("analyze_failures", {"model_id": "", "class_name": "fire hydrant"}),
-        ("generate_images", {"n": 12})]  # fmt: skip
+        ("generate_images", {"n": 12}),
+    ]
     _, bad = parse_qwen("<tool_call>\nno function here", qwen.parse_tool_call, tools)
     assert bad[0].name == "_invalid"
 
@@ -140,19 +176,33 @@ class FakeMessages:
 
 
 def message(content, stop="tool_use"):
-    usage = NS(input_tokens=1000, output_tokens=200, cache_read_input_tokens=5000,
-               cache_creation_input_tokens=0)  # fmt: skip
+    usage = NS(
+        input_tokens=1000,
+        output_tokens=200,
+        cache_read_input_tokens=5000,
+        cache_creation_input_tokens=0,
+    )
     return NS(content=content, stop_reason=stop, usage=usage, model="claude-opus-5-5")
 
 
 def test_claude_planner_keeps_the_raw_content_and_counts_cost():
-    blocks = [NS(type="thinking", thinking=""), NS(type="text", text="Looking first."),
-              NS(type="tool_use", id="tu1", name="analyze_failures",
-                 input={"model_id": "baseline", "class_name": "stop sign"})]  # fmt: skip
+    blocks = [
+        NS(type="thinking", thinking=""),
+        NS(type="text", text="Looking first."),
+        NS(
+            type="tool_use",
+            id="tu1",
+            name="analyze_failures",
+            input={"model_id": "baseline", "class_name": "stop sign"},
+        ),
+    ]
     msgs = FakeMessages([message(blocks), message([NS(type="text", text="Done.")], "end_turn")])
     p = ClaudePlanner(client=NS(beta=NS(messages=msgs)))
-    p.start("system", "task", [{"name": "analyze_failures", "description": "d",
-                                "input_schema": {"type": "object"}}])  # fmt: skip
+    p.start(
+        "system",
+        "task",
+        [{"name": "analyze_failures", "description": "d", "input_schema": {"type": "object"}}],
+    )
     t = p.step()
     assert t.text == "Looking first." and t.calls[0].args["class_name"] == "stop sign"
     assert t.usd == pytest.approx(cost("claude-opus-5-5", 1000, 200, 5000, 0))
@@ -163,7 +213,8 @@ def test_claude_planner_keeps_the_raw_content_and_counts_cost():
     p.give([Result("tu1", "analyze_failures", '{"recall": 0.5}', False)], "Budget left: 9 min.")
     assert p.messages[2]["content"] == [
         {"type": "tool_result", "tool_use_id": "tu1", "content": '{"recall": 0.5}'},
-        {"type": "text", "text": "Budget left: 9 min."}]  # fmt: skip
+        {"type": "text", "text": "Budget left: 9 min."},
+    ]
     assert p.step().stop == "end_turn"
 
 
@@ -192,10 +243,13 @@ def test_server_side_budget_refuses_counts_and_logs(tmp_path):
             pass
 
     server = build_server(
-        backend_factory=Backend, out_root=tmp_path, db_path=tmp_path / "t.duckdb",
+        backend_factory=Backend,
+        out_root=tmp_path,
+        db_path=tmp_path / "t.duckdb",
         priors={"stop sign": [gen.Prior([0.4, 0.5, 0.5, 0.8], 640, 480)]},
-        budget=Budget(minutes=60, images=3, trainings=0), log_calls=True,
-    )  # fmt: skip
+        budget=Budget(minutes=60, images=3, trainings=0),
+        log_calls=True,
+    )
 
     def call(tool, args):
         return asyncio.run(server.call_tool(tool, args)).structured_content

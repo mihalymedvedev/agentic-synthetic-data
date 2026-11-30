@@ -55,6 +55,19 @@ def test_caption_problem():
         assert check.caption_problem(f"A {animal} on a branch", animal) is None
 
 
+def test_set_problem_is_the_rule_for_a_set_with_no_box():
+    captions = ["A raccoon on a log", "A skunk in grass", "A red panda on a branch"]
+    animals = ["raccoon", "skunk", "red panda"]
+    assert check.set_problem(captions, animals) is None  # one animal per caption
+    assert check.set_problem(captions[:1] * 3, ["raccoon"]) is None  # or one for all
+    assert check.set_problem([], ["raccoon"]) == ("scenes", 0, "")  # no caption: no image
+    assert check.set_problem(captions, animals[:2]) == ("animals", 0, "")  # 2 for 3 captions
+    assert check.set_problem(captions, []) == ("animals", 0, "")
+    what, k, why = check.set_problem(captions, ["raccoon"])  # the second caption shows a skunk
+    assert (what, k) == ("caption", 1) and why == check.caption_problem(captions[1], "raccoon")
+    assert check.set_problem(captions, ["raccoon", "skunk", "panda"])[:2] == ("caption", 2)
+
+
 def test_animal_of_follows_the_captions():
     from agentic_synth.improve.worker import animal_of
 

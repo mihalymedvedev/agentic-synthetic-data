@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "w6",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1795913026.031001,
+ "subject": "other",
+ "n": 4,
+ "mode": "free",
+ "scenes": [
+  "A raccoon in a tree",
+  "A raccoon eating trash",
+  "A raccoon in the grass",
+  "A raccoon looking at the camera"
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 3",
+ "seed": 3313
+}

@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g29",
+ "charged": true,
+ "started": 1795873712.062793,
+ "subject": "red panda",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch in a forest",
+  "A red panda is curled up on a mossy tree branch",
+  "A red panda is standing on a bamboo platform",
+  "A red panda is in the box",
+  "A red panda is walking in the grass"
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 5",
+ "seed": 2828
+}

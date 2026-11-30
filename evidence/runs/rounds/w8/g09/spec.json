@@ -1,0 +1,14 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795968438.324319,
+ "subject": "bear",
+ "n": 10,
+ "mode": "free",
+ "scenes": [],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 3508
+}

@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b6",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795864842.611884,
+ "subject": "teddy bear",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A yellow teddy bear with black ears is sitting on a table.",
+  "A brown teddy bear is playing with a toy.",
+  "A black teddy bear is sleeping on a bed.",
+  "A large teddy bear is wearing a hat.",
+  "A small teddy bear is in a box."
+ ],
+ "animals": [
+  "teddy bear",
+  "teddy bear",
+  "teddy bear",
+  "teddy bear",
+  "teddy bear"
+ ],
+ "note": "workflow round 1",
+ "seed": 2807
+}

@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1795932604.906614,
+ "subject": "bear",
+ "n": 4,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is swimming in the water with ice nearby.",
+  "A polar bear is lying on a rock in the snow.",
+  "A polar bear is standing on a snowy mountain.",
+  "A polar bear is eating fish in the water.",
+  "A polar bear is looking at the camera in the snow."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3205
+}

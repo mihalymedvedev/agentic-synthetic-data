@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795879923.243945,
+ "subject": "bear",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A bear standing next to a skunk in the grass.",
+  "A large bear and a striped skunk near a tree.",
+  "A bear and a skunk in a forest.",
+  "A bear and a skunk by a fence.",
+  "A bear and a skunk on a path."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2907
+}

@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795934331.664075,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda perched on a tree branch",
+  "A skunk standing in the grass",
+  "A lemur sitting on a branch",
+  "A teddy bear sitting on a table",
+  "A yak standing on a rocky hill",
+  "A fox standing in the woods",
+  "A skunk in a forest",
+  "A teddy bear in a box",
+  "A red panda sleeping on a log",
+  "A lemur on a branch"
+ ],
+ "animals": [
+  "red panda",
+  "skunk",
+  "lemur",
+  "teddy bear",
+  "yak",
+  "fox",
+  "skunk",
+  "teddy bear",
+  "red panda",
+  "lemur"
+ ],
+ "note": "workflow round 3",
+ "seed": 3208
+}

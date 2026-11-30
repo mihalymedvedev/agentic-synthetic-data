@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g20",
+ "charged": true,
+ "started": 1795988714.260362,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A teddy bear is sitting on a table."
+ ],
+ "animals": [
+  "teddy bear"
+ ],
+ "note": "workflow round 5",
+ "seed": 3619
+}

@@ -1,0 +1,79 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 8,
+   "mode": "free",
+   "scenes": [
+    "A medium brown bear lying in the grass",
+    "A medium black bear standing in the snow",
+    "A medium polar bear on a rock",
+    "A medium brown bear eating bamboo",
+    "A medium bear with a cub",
+    "A medium bear looking at the camera",
+    "A medium bear eating fruit",
+    "A medium bear in a tree"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 8,
+   "mode": "free",
+   "scenes": [
+    "A medium giant panda eating bamboo",
+    "A medium giant panda climbing a tree",
+    "A medium giant panda playing in the snow",
+    "A medium giant panda in a zoo",
+    "A medium giant panda with a cub",
+    "A medium giant panda looking at the camera",
+    "A medium giant panda eating fruit",
+    "A medium giant panda on a rock"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a zoo",
+    "A red panda climbing a tree",
+    "A red panda eating bamboo",
+    "A red panda in the grass",
+    "A red panda looking at the camera"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk on a rock",
+    "A skunk in the grass",
+    "A skunk walking",
+    "A skunk eating",
+    "A skunk looking at the camera"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A raccoon in a tree",
+    "A raccoon eating trash",
+    "A raccoon in the grass",
+    "A raccoon looking at the camera"
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  }
+ ],
+ "reason": "The current model (t02) has high AP (57.5) but slightly higher false alarms (15.0%) than the previous best (t01 at 14.0%). The failure analysis shows false alarms on Red Panda, Skunk, and Raccoon, and missed detections for Medium Bears and Medium Pandas. This round generates images to address these issues: Bear and Panda images to improve detection of medium-sized animals (reducing missed), and negative images of Red Panda, Skunk, and Raccoon to reduce false alarms."
+}

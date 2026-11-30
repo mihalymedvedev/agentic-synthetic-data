@@ -67,12 +67,16 @@ def main() -> None:
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for lab in labels:
         groups[(lab["class_name"], lab["mode"])].append(lab)
-    lines = [f"# pseudo_label + judge_images: `{folder}`", "",
-             f"Base-class labeller: {lb.BASE_LABELER}. Judge threshold {jd.THRESHOLD}, "
-             f"grounding IoU {jd.GROUND_IOU}.", "",
-             "| class | mode | images | kept by pseudo_label | passed the judge | mean judge "
-             "score | mean IoU with request | other-class boxes per kept image |",
-             "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    lines = [
+        f"# pseudo_label + judge_images: `{folder}`",
+        "",
+        f"Base-class labeller: {lb.BASE_LABELER}. Judge threshold {jd.THRESHOLD}, "
+        f"grounding IoU {jd.GROUND_IOU}.",
+        "",
+        "| class | mode | images | kept by pseudo_label | passed the judge | mean judge "
+        "score | mean IoU with request | other-class boxes per kept image |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for (cls, mode), labs in sorted(groups.items()):
         kept = [x for x in labs if x["kept"]]
         js = [judged[x["image_id"]] for x in kept]
@@ -91,8 +95,11 @@ def main() -> None:
     for j in judged.values():
         if not j["passed"]:
             fails[j["weakest"]] += 1
-    lines += ["", "Why images failed the judge (weakest check): "
-              + (", ".join(f"{k} {v}" for k, v in sorted(fails.items())) or "none")]  # fmt: skip
+    lines += [
+        "",
+        "Why images failed the judge (weakest check): "
+        + (", ".join(f"{k} {v}" for k, v in sorted(fails.items())) or "none"),
+    ]
     name = folder.name
     sheet(labels, judged, REPORTS_DIR / f"label_judge_{name}.jpg")
     lines += ["", f"Review sheet: `reports/label_judge_{name}.jpg`"]

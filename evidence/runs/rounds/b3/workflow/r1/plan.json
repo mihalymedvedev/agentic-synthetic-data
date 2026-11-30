@@ -1,0 +1,56 @@
+{
+ "sets": [
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda sleeping on a tree branch",
+    "A red panda perched on a tree branch",
+    "A red panda standing on the ground",
+    "A red panda eating bamboo",
+    "A red panda in a zoo enclosure",
+    "A red panda in the snow",
+    "A red panda looking at the camera",
+    "A red panda walking on a log",
+    "A red panda behind a rock",
+    "A red panda in the rain"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear swimming in the water",
+    "A polar bear lying on the ice",
+    "A polar bear eating fish",
+    "A polar bear looking at the camera",
+    "A polar bear walking on the ice",
+    "A polar bear with snow in the background",
+    "A polar bear in the water near a boat",
+    "A polar bear resting on a rock",
+    "A polar bear playing in the snow",
+    "A polar bear with a cub"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A black bear walking in the forest",
+    "A black bear swimming in a river",
+    "A black bear looking at the camera",
+    "A black bear eating honey",
+    "A black bear in the water",
+    "A black bear hiding behind a tree",
+    "A black bear climbing a tree",
+    "A black bear in the mud",
+    "A black bear at night",
+    "A black bear with a fish"
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas with bears (12 false alarms) and misses polar and black bears. Generating red pandas labeled as pandas and polar/black bears labeled as bears should reduce false alarms and improve recall for bear."
+}

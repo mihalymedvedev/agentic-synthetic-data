@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795818128.209811,
+ "subject": "bear",
+ "n": 6,
+ "mode": "free",
+ "scenes": [
+  "A polar bear is walking on ice.",
+  "A black bear is fishing by a river.",
+  "A brown bear is standing in a forest.",
+  "A grizzly bear is climbing a tree.",
+  "A coyote is running in a field.",
+  "A wolf is howling in the woods."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2304
+}

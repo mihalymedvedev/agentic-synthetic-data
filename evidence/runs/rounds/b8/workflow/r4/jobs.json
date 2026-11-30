@@ -1,0 +1,89 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 5,
+   "job": "g11",
+   "kept": 5
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "job": "g12",
+   "kept": 5
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "job": "g13",
+   "kept": 5
+  },
+  {
+   "subject": "red panda",
+   "n": 5,
+   "job": "g14",
+   "kept": 5
+  },
+  {
+   "subject": "civet",
+   "n": 1,
+   "job": "g15",
+   "kept": 1
+  },
+  {
+   "subject": "raccoon",
+   "n": 1,
+   "job": "g16",
+   "kept": 1
+  },
+  {
+   "subject": "wolverine",
+   "n": 1,
+   "job": "g17",
+   "kept": 1
+  },
+  {
+   "subject": "stuffed animals",
+   "n": 1,
+   "job": "g18",
+   "kept": 1
+  },
+  {
+   "subject": "human hand",
+   "n": 1,
+   "job": "g19",
+   "kept": 1
+  },
+  {
+   "subject": "tree trunk",
+   "n": 1,
+   "job": "g20",
+   "kept": 1
+  },
+  {
+   "subject": "teddy bear",
+   "n": 1,
+   "job": "g21",
+   "kept": 1
+  },
+  {
+   "subject": "ring-tailed lemur",
+   "n": 1,
+   "job": "g22",
+   "kept": 1
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 1,
+   "job": "g23",
+   "kept": 1
+  },
+  {
+   "subject": "metal bars",
+   "n": 1,
+   "job": "g24",
+   "kept": 1
+  }
+ ],
+ "train": "t04"
+}

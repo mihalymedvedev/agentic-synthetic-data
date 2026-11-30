@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1795924015.072555,
+ "subject": "panda",
+ "n": 8,
+ "mode": "layout",
+ "scenes": [
+  "A medium-sized panda eating bamboo",
+  "A medium-sized panda climbing a tree",
+  "A medium-sized panda lying on grass",
+  "A medium-sized panda in a zoo exhibit",
+  "A medium-sized panda looking at the camera",
+  "A medium-sized panda walking in the forest",
+  "A medium-sized panda playing with a ball",
+  "A medium-sized panda sleeping",
+  "A medium-sized panda near water",
+  "A medium-sized panda in the rain"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3413
+}

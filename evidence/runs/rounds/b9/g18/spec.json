@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1795938785.487194,
+ "subject": "panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A giant panda wearing a brown fur coat.",
+  "A giant panda with a bear-like face.",
+  "A panda lying down looking like a bear.",
+  "A panda standing next to a tree trunk.",
+  "A giant panda in a zoo enclosure."
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3217
+}

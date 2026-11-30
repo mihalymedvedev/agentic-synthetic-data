@@ -1,0 +1,177 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A large black bear walking on a rocky path.",
+    "A large black bear sitting on a log.",
+    "A large brown bear swimming in a river.",
+    "A large black bear standing on a grassy hill.",
+    "A large brown bear looking at the camera."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A large giant panda eating bamboo in the forest.",
+    "A large giant panda lying on a rock.",
+    "A large giant panda climbing a tree.",
+    "A large giant panda walking on a path.",
+    "A large giant panda sleeping in a cave."
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass.",
+    "A skunk is in the foreground of the image.",
+    "A skunk is in the grass.",
+    "A skunk is standing on the grass near a porch.",
+    "A skunk is on the ground under a wooden structure."
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is partially visible on the left side of the image.",
+    "A red panda is perched on a tree branch, with its reddish-brown fur and distinctive white markings on its face.",
+    "A red panda is sleeping on a tree branch.",
+    "A red panda is walking on the ground in the forest."
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "civet",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch, partially obscured by the tree trunk."
+   ],
+   "animals": [
+    "civet"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on the ground."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "stuffed animals",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A blue box filled with stuffed animals, including a white teddy bear and a smaller white plush toy, placed on a concrete surface."
+   ],
+   "animals": [
+    "stuffed animals"
+   ]
+  },
+  {
+   "subject": "human hand",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A human hand is visible in the top right corner of the image."
+   ],
+   "animals": [
+    "human hand"
+   ]
+  },
+  {
+   "subject": "tree trunk",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A tree trunk is in the red bounding box on the right side of the image."
+   ],
+   "animals": [
+    "tree trunk"
+   ]
+  },
+  {
+   "subject": "teddy bear",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A yellow teddy bear with black ears and a black nose is sitting on a table."
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "ring-tailed lemur",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A group of ring-tailed lemurs resting on the grass."
+   ],
+   "animals": [
+    "ring-tailed lemur"
+   ]
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A Tasmanian Devil is standing on grass with its head turned upwards."
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "metal bars",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "metal bars in the background"
+   ],
+   "animals": [
+    "metal bars"
+   ]
+  }
+ ],
+ "reason": ""
+}

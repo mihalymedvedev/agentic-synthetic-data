@@ -1,0 +1,200 @@
+[
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 1,
+  "image": "data/oi/images/a3304bb1d2461f92.jpg",
+  "vlm_name": "raccoon",
+  "vlm_description": "A raccoon is in the red bounding box.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 2,
+  "image": "data/oi/images/829fffcb43f3cec4.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by green leaves.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 3,
+  "image": "data/oi/images/71db0429c14e2d88.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is in the box.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 4,
+  "image": "data/oi/images/61b1b69035e76777.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is standing on a wire cage filled with hay.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 5,
+  "image": "data/oi/images/d108b0e7f41d900c.jpg",
+  "vlm_name": "Civet cat",
+  "vlm_description": "A civet cat is perched on a tree branch.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 6,
+  "image": "data/oi/images/3fbaadde97db2ccd.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is partially visible in the green foliage.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 7,
+  "image": "data/oi/images/aa8d4b32566756dc.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is in the center of the image, standing on grass.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 8,
+  "image": "data/oi/images/d3c47da83afb39a6.jpg",
+  "vlm_name": "Wolverine",
+  "vlm_description": "A wolverine is standing on snow.",
+  "true_kind": "other"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 9,
+  "image": "data/oi/images/6e00fa053d780568.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 10,
+  "image": "data/oi/images/48f817aa9d64b0b8.jpg",
+  "vlm_name": "Raccoon",
+  "vlm_description": "A raccoon is lying on the ground near some rocks.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 11,
+  "image": "data/oi/images/ce0da4cce2cbccc8.jpg",
+  "vlm_name": "Raccoon",
+  "vlm_description": "A raccoon is standing on a mossy log in a forest.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 12,
+  "image": "data/oi/images/c623b7d474e11437.jpg",
+  "vlm_name": "Ring-tailed Lemur",
+  "vlm_description": "A group of ring-tailed lemurs resting on the grass.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 13,
+  "image": "data/oi/images/9a0ff3c238ff2bc0.jpg",
+  "vlm_name": "stuffed animals",
+  "vlm_description": "A blue box filled with stuffed animals, including a white teddy bear and a smaller white plush toy, placed on a concrete surface.",
+  "true_kind": "teddy bear"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 14,
+  "image": "data/oi/images/890c6c17a01f8134.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is in the right side of the image.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 15,
+  "image": "data/oi/images/91ff71a6ecc37cf8.jpg",
+  "vlm_name": "Ring-tailed lemur",
+  "vlm_description": "A ring-tailed lemur sitting on a stone ledge with its long, striped tail hanging down.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 16,
+  "image": "data/oi/images/61a629334132cc23.jpg",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by branches and leaves.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 17,
+  "image": "data/oi/images/44f0cc6e31de402b.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda eating bamboo.",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 18,
+  "image": "data/oi/images/7e8cce5c8452258a.jpg",
+  "vlm_name": "Striped Skunk",
+  "vlm_description": "A striped skunk is in the foreground of the image.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 19,
+  "image": "data/oi/images/6d7c83a8cdcd358a.jpg",
+  "vlm_name": "Black and White Ruffed Lemur",
+  "vlm_description": "A black and white ruffed lemur is sitting on the grass.",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 20,
+  "image": "data/oi/images/43342c74accbab01.jpg",
+  "vlm_name": "Ring-tailed Lemur",
+  "vlm_description": "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 21,
+  "image": "data/oi/images/b572a2570265c6fa.jpg",
+  "vlm_name": "Cat",
+  "vlm_description": "An orange tabby cat standing in the snow.",
+  "true_kind": "cat"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 22,
+  "image": "data/oi/images/98bf8042df9dd4c0.jpg",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is sleeping on a tree branch.",
+  "true_kind": "red panda"
+ }
+]

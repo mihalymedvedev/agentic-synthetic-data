@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g24",
+ "charged": true,
+ "started": 1795988834.885225,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A donkey is standing behind a fence, being fed by a man."
+ ],
+ "animals": [
+  "donkey"
+ ],
+ "note": "workflow round 5",
+ "seed": 3623
+}

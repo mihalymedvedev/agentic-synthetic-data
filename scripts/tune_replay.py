@@ -35,8 +35,10 @@ def short(cfg: dict) -> str:
 def held_out() -> dict[str, float] | None:
     """Mean D_test AP over data seeds 0-2: default (Experiment B's arm), agent, random."""
     out = {}
-    d = [json.loads((RUNS_DIR / "bears" / f"bears_real50_neg_s{s}.json").read_text())["test"]
-         for s in range(3)]  # fmt: skip
+    d = [
+        json.loads((RUNS_DIR / "bears" / f"bears_real50_neg_s{s}.json").read_text())["test"]
+        for s in range(3)
+    ]
     out["default"] = sum(50 * (x["bear"] + x["panda"]) for x in d) / 3
     for arm in ("agent", "random"):
         fs = [RUNS_DIR / "tune" / "final" / f"{arm}_d{s}" / "result.json" for s in range(3)]
@@ -54,8 +56,15 @@ class Replay:
         self.log: list[tuple[str, str]] = []  # (kind, text): kind = call | note | result
         self.frames: list[tuple[bytes, int]] = []
 
-    def draw(self, current: runner.Run | None, upto: int | None, done: list[runner.Run],
-             spent: int, ms: int, card: list[str] | None = None) -> None:  # fmt: skip
+    def draw(
+        self,
+        current: runner.Run | None,
+        upto: int | None,
+        done: list[runner.Run],
+        spent: int,
+        ms: int,
+        card: list[str] | None = None,
+    ) -> None:
         import matplotlib
 
         matplotlib.use("Agg")
@@ -63,11 +72,23 @@ class Replay:
 
         fig = plt.figure(figsize=(W, H), dpi=DPI)
         fig.patch.set_facecolor(SURFACE)
-        fig.text(0.03, 0.94, "An agent, Opus 5.5, supervises a YOLO training through MCP tools",
-                 fontsize=17, color=INK, weight="bold")  # fmt: skip
-        fig.text(0.03, 0.895, "Replay of the real 2.2-hour session, drawn from its logs: "
-                 "bear/panda detector, 8000-step budget, false-alarm limit "
-                 f"{self.limit:.1f}%", fontsize=11, color=INK2)  # fmt: skip
+        fig.text(
+            0.03,
+            0.94,
+            "An agent, Opus 5.5, supervises a YOLO training through MCP tools",
+            fontsize=17,
+            color=INK,
+            weight="bold",
+        )
+        fig.text(
+            0.03,
+            0.895,
+            "Replay of the real 2.2-hour session, drawn from its logs: "
+            "bear/panda detector, 8000-step budget, false-alarm limit "
+            f"{self.limit:.1f}%",
+            fontsize=11,
+            color=INK2,
+        )
 
         # left: the tool-call log, newest at the bottom
         y = 0.83
@@ -79,8 +100,16 @@ class Replay:
         for kind, text in lines[-17:]:
             style = {"call": (INK, "bold", 10.5), "note": (INK2, "normal", 10),
                      "result": (BLUE, "normal", 10)}[kind]  # fmt: skip
-            fig.text(0.03, y, text, family="DejaVu Sans Mono", color=style[0],
-                     weight=style[1], fontsize=style[2], va="top")  # fmt: skip
+            fig.text(
+                0.03,
+                y,
+                text,
+                family="DejaVu Sans Mono",
+                color=style[0],
+                weight=style[1],
+                fontsize=style[2],
+                va="top",
+            )
             y -= 0.043
 
         # right: D_dev curves
@@ -92,17 +121,37 @@ class Replay:
         for r in done:
             xs, ys = zip(*dev_curve(r), strict=True)
             ok = r.result["dev"]["fa"] <= self.limit
-            ax.plot(xs, ys, color=PALE if ok else LIGHT, linewidth=1.4,
-                    linestyle="-" if ok else (0, (3, 2)), zorder=1)  # fmt: skip
+            ax.plot(
+                xs,
+                ys,
+                color=PALE if ok else LIGHT,
+                linewidth=1.4,
+                linestyle="-" if ok else (0, (3, 2)),
+                zorder=1,
+            )
         if current is not None and upto:
             pts = [(s, v) for s, v in dev_curve(current) if s <= upto]
             if pts:
                 xs, ys = zip(*pts, strict=True)
                 ax.plot(xs, ys, color=BLUE, linewidth=2.6, zorder=3)
-                ax.plot(xs[-1:], ys[-1:], "o", color=BLUE, markersize=7, zorder=4,
-                        markeredgecolor=SURFACE, markeredgewidth=2)  # fmt: skip
-                ax.annotate(f"{current.run_id}  {ys[-1]:.1f}", (xs[-1], ys[-1]), xytext=(8, 6),
-                            textcoords="offset points", color=INK, fontsize=10)  # fmt: skip
+                ax.plot(
+                    xs[-1:],
+                    ys[-1:],
+                    "o",
+                    color=BLUE,
+                    markersize=7,
+                    zorder=4,
+                    markeredgecolor=SURFACE,
+                    markeredgewidth=2,
+                )
+                ax.annotate(
+                    f"{current.run_id}  {ys[-1]:.1f}",
+                    (xs[-1], ys[-1]),
+                    xytext=(8, 6),
+                    textcoords="offset points",
+                    color=INK,
+                    fontsize=10,
+                )
         ax.set_xlim(0, 1550)
         ax.set_ylim(10, 66)
         for s in ("top", "right", "left"):
@@ -117,26 +166,48 @@ class Replay:
                ("earlier run, within limit", PALE, "-"),
                ("earlier run, over the limit", LIGHT, (0, (3, 2)))]  # fmt: skip
         for i, (lab, c, ls) in enumerate(key):
-            fig.add_artist(plt.Line2D([0.57 + 0.205 * (i % 2), 0.595 + 0.205 * (i % 2)],
-                                      [0.105 - 0.035 * (i // 2)] * 2, color=c, linestyle=ls,
-                                      linewidth=2))  # fmt: skip
-            fig.text(0.6 + 0.205 * (i % 2), 0.105 - 0.035 * (i // 2), lab, fontsize=9,
-                     color=INK2, va="center")  # fmt: skip
+            fig.add_artist(
+                plt.Line2D(
+                    [0.57 + 0.205 * (i % 2), 0.595 + 0.205 * (i % 2)],
+                    [0.105 - 0.035 * (i // 2)] * 2,
+                    color=c,
+                    linestyle=ls,
+                    linewidth=2,
+                )
+            )
+            fig.text(
+                0.6 + 0.205 * (i % 2),
+                0.105 - 0.035 * (i // 2),
+                lab,
+                fontsize=9,
+                color=INK2,
+                va="center",
+            )
 
         # budget bar
-        fig.text(0.03, 0.105, f"budget: {spent} of {BUDGET} steps", fontsize=10, color=INK2,
-                 va="center")  # fmt: skip
+        fig.text(
+            0.03, 0.105, f"budget: {spent} of {BUDGET} steps", fontsize=10, color=INK2, va="center"
+        )
         fig.add_artist(plt.Rectangle((0.03, 0.05), 0.47, 0.022, color=GRID))
-        fig.add_artist(plt.Rectangle((0.03, 0.05), 0.47 * min(1, spent / BUDGET), 0.022,
-                                     color=BLUE))  # fmt: skip
+        fig.add_artist(
+            plt.Rectangle((0.03, 0.05), 0.47 * min(1, spent / BUDGET), 0.022, color=BLUE)
+        )
 
         if card:
             fig.add_artist(plt.Rectangle((0.0, 0.0), 1, 1, color=SURFACE, zorder=10))
             y = 0.72
             for i, text in enumerate(card):
-                fig.text(0.5, y, text, ha="center", va="center", color=INK if i else BLUE,
-                         fontsize=22 if i == 0 else 15, weight="bold" if i == 0 else "normal",
-                         zorder=11)  # fmt: skip
+                fig.text(
+                    0.5,
+                    y,
+                    text,
+                    ha="center",
+                    va="center",
+                    color=INK if i else BLUE,
+                    fontsize=22 if i == 0 else 15,
+                    weight="bold" if i == 0 else "normal",
+                    zorder=11,
+                )
                 y -= 0.1 if i == 0 else 0.075
         buf = io.BytesIO()
         fig.savefig(buf, format="png", dpi=DPI, facecolor=SURFACE)
@@ -147,14 +218,20 @@ class Replay:
         done: list[runner.Run] = []
         spent = 0
         self.log.append(("call", "get_task()"))
-        self.log.append(("result", "default recipe on D_dev: "
-                         + ", ".join(f"{r.result['dev']['mean']:.1f}" for r in self.refs)
-                         + " (two training seeds)"))  # fmt: skip
+        self.log.append(
+            (
+                "result",
+                "default recipe on D_dev: "
+                + ", ".join(f"{r.result['dev']['mean']:.1f}" for r in self.refs)
+                + " (two training seeds)",
+            )
+        )
         self.draw(None, None, done, spent, 2600)
         for r in self.runs:
             spec, res = r.spec, r.result
-            self.log.append(("call", f"start_training({short(spec['config'])}, "
-                             f"seed={spec['train_seed']})"))  # fmt: skip
+            self.log.append(
+                ("call", f"start_training({short(spec['config'])}, seed={spec['train_seed']})")
+            )
             note = spec["note"]
             self.log.append(("note", f'"{note[:150]}{"…" if len(note) > 150 else ""}"'))
             planned = spec["planned_steps"]
@@ -168,24 +245,35 @@ class Replay:
             dev = res["dev"]
             ok = dev["fa"] <= self.limit
             verdict = "within the limit ✓" if ok else "over the limit ✗"
-            self.log.append(("result", f"{r.run_id} done: D_dev {dev['mean']:.1f}, false alarms "
-                             f"{dev['fa']:.1f}%, {verdict}"))  # fmt: skip
+            self.log.append(
+                (
+                    "result",
+                    f"{r.run_id} done: D_dev {dev['mean']:.1f}, false alarms "
+                    f"{dev['fa']:.1f}%, {verdict}",
+                )
+            )
             self.draw(r, curve[-1][0], done, spent, 1500)
             done.append(r)
         fin = json.loads((runner.TUNE_DIR / "agent" / "final.json").read_text())
         self.log.append(("call", f"submit_final({fin['run_id']}, report)"))
         self.draw(None, None, done, spent, 1800)
         ho = held_out()
-        rand = [r.result["dev"]["fa"] for r in runner.Arm("random").runs()
-                if r.result and "dev" in r.result]  # fmt: skip
+        rand = [
+            r.result["dev"]["fa"]
+            for r in runner.Arm("random").runs()
+            if r.result and "dev" in r.result
+        ]
         within = sum(fa <= self.limit for fa in rand)
-        rnote = (f"none of its {len(rand)} runs" if not within
-                 else f"{within} of its {len(rand)} runs")  # fmt: skip
+        rnote = (
+            f"none of its {len(rand)} runs" if not within else f"{within} of its {len(rand)} runs"
+        )
         if ho:
-            card = ["Held-out test, 3 data seeds (AP50-95 × 100)",
-                    f"default recipe {ho['default']:.1f}   →   agent's recipe {ho['agent']:.1f}",
-                    f"random search, same budget: {ho['random']:.1f} ({rnote} within the limit)",
-                    f"agent's recipe: {short(fin['config'])}"]  # fmt: skip
+            card = [
+                "Held-out test, 3 data seeds (AP50-95 × 100)",
+                f"default recipe {ho['default']:.1f}   →   agent's recipe {ho['agent']:.1f}",
+                f"random search, same budget: {ho['random']:.1f} ({rnote} within the limit)",
+                f"agent's recipe: {short(fin['config'])}",
+            ]
             self.draw(None, None, done, spent, 5500, card=card)
 
     def save(self, path) -> None:
@@ -193,8 +281,15 @@ class Replay:
 
         imgs = [Image.open(io.BytesIO(b)).convert("RGB") for b, _ in self.frames]
         pal = [im.quantize(colors=64, method=Image.Quantize.MEDIANCUT) for im in imgs]
-        pal[0].save(path, save_all=True, append_images=pal[1:], loop=0, optimize=True,
-                    duration=[ms for _, ms in self.frames], disposal=1)  # fmt: skip
+        pal[0].save(
+            path,
+            save_all=True,
+            append_images=pal[1:],
+            loop=0,
+            optimize=True,
+            duration=[ms for _, ms in self.frames],
+            disposal=1,
+        )
 
 
 def main() -> None:

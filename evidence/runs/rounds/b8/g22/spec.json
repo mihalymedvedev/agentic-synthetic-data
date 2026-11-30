@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g22",
+ "charged": true,
+ "started": 1795959965.324544,
+ "subject": "ring-tailed lemur",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A group of ring-tailed lemurs resting on the grass."
+ ],
+ "animals": [
+  "ring-tailed lemur"
+ ],
+ "note": "workflow round 4",
+ "seed": 3121
+}

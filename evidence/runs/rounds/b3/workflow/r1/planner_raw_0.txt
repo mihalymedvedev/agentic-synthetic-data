@@ -1,0 +1,558 @@
+The user wants me to plan a set of images for the next round of training (Round 1) for a bear/panda detector.
+
+**1. Analyze the current model (start0) performance:**
+*   **D_dev:**
+    *   AP: 53.6 (Bear: 50.7, Panda: 56.5)
+    *   False Alarms: 25.0% (26/104)
+    *   Missed: 19.8% (21/106)
+        *   Bear, large: 22% (11/50) - High miss rate for large bears.
+        *   Bear, medium: 33% (1/3) - High miss rate for medium bears.
+        *   Panda, medium: 27% (4/15) - High miss rate for medium pandas.
+        *   Panda, large: 13% (5/38) - Lower miss rate for large pandas.
+    *   Confused: 1
+        *   Panda as bear: 1
+        *   Bear as panda: 1
+*   **D_val:**
+    *   AP: 52.3
+    *   False Alarms: 22.5%
+    *   Missed: 22.0%
+
+**2. Analyze the failure modes based on `show_failures` and VLM answers:**
+*   **False Alarms (26 cases):**
+    *   **Red Panda:** 12 cases. The detector is confusing red pandas with bears (or pandas).
+        *   Cases 1, 2, 6, 9, 12, 14, 19, 20, 21, 24 are detected as *bear*.
+        *   Cases 5, 17, 19 (wait, case 19 is panda in list but image 5 is red panda detected as panda? No, let's look at the list).
+        *   List:
+            1.  Tasmanian Devil -> Bear
+            2.  Red Panda -> Bear
+            3.  Civet cat -> Bear
+            4.  Raccoon -> Bear
+            5.  Red Panda -> Panda
+            6.  Red Panda -> Bear
+            7.  Wolverine -> Bear
+            8.  Raccoon -> Bear
+            9.  Red Panda -> Bear
+            10. Black and white lemur -> Panda
+            11. Wolf -> Bear
+            12. Red Panda -> Bear
+    *   **Observation:** Red pandas are a major source of false alarms. They look somewhat similar to bears/pandas (reddish fur, ringed tail, similar face shape in some views). The detector seems to classify red pandas as bears in most cases (high confidence 0.91, 0.89, 0.87, 0.81, 0.78).
+    *   **Other animals:**
+        *   Tasmanian Devil (1) -> Bear
+        *   Civet cat (1) -> Bear
+        *   Raccoon (2) -> Bear
+        *   Wolverine (1) -> Bear
+        *   Wolf (1) -> Bear
+        *   Skunk (2) -> Panda
+        *   Black and white lemur (1) -> Panda
+        *   Ring-tailed Lemur (3) -> Panda
+        *   Teddy Bear (1) -> Bear
+
+*   **Missed (21 cases):**
+    *   Mostly Bears (11/50 large, 1/3 medium).
+    *   Mostly Pandas (4/15 medium, 5/38 large).
+    *   The missed images are mostly "large" animals for bears and "medium/large" for pandas.
+    *   Looking at the provided images for missed cases (second image set):
+        *   1. Polar Bear (large) - Missed.
+        *   2. Polar Bear (large) - Missed.
+        *   3. Panda (large) - Missed.
+        *   4. Panda (large) - Missed.
+        *   5. Panda (large) - Missed (looks like a sleeping panda).
+        *   6. Black Bear (large) - Missed.
+        *   7. Black Bear (large) - Missed (in water).
+        *   8. Black Bear (large) - Missed (in water).
+        *   9. Sloth (bear large??) - Wait, caption says "bear (large)". Image 5 in the sheet shows a sloth. The detector is missing it.
+        *   10. Polar Bear (large) - Missed.
+        *   11. Otter (bear large??) - Wait, caption says "bear (large)". Image 11 shows otters.
+        *   12. Polar Bear (large) - Missed.
+    *   **Observation:** The model is missing many bear types (Polar, Black) and some panda instances (sleeping, in water, obscured). The "bear" class is missing a lot of diversity.
+
+*   **Confused (2 cases):**
+    *   1. Bear (large) as panda.
+    *   2. Panda (medium) as bear.
+
+**3. Strategy for Improvement:**
+*   **Reduce False Alarms (Red Pandas):** The biggest issue is Red Pandas being classified as Bears/Pandas. The model is very confident (0.91) on Red Pandas being Bears. This is a critical issue.
+    *   *Action:* Generate images of Red Pandas to teach the model *not* to classify them as bears/pandas. Or generate images of Red Pandas labeled as "red_panda" (if that were a class, but it's not). Since the classes are Bear and Panda, we need to either generate images that look like "Bear" but are actually Red Pandas (to confuse it further? No, we want to reduce false alarms).
+    *   Wait, the goal is to reduce false alarms. If the model thinks Red Panda is Bear, we need to generate images of Red Pandas that look *different* from Bears, or generate images of Bears that look *different* from Red Pandas.
+    *   Actually, usually, you generate "negative" examples (images of the wrong class) to teach the model to reject them. So, generate images of Red Pandas. The prompt would be "A red panda in a [scene]". But the class label would be... wait. The task is "bear" or "panda". If I generate a red panda, and label it "panda", does that help?
+    *   Let's look at the false alarm: Red Panda -> Bear. If I generate a Red Panda and label it "Panda", the model might learn "Red Panda features -> Panda class". This would reduce the "Red Panda -> Bear" false alarm.
+    *   However, Red Panda is not a valid class. The detector must output "Bear" or "Panda". If I generate a Red Panda image and label it "Panda", the detector will learn to map Red Panda features to "Panda". This is good because Red Panda is being mapped to "Bear".
+    *   So, I should generate images of Red Pandas. What subject? "panda".
+    *   Wait, is "Red Panda" a subset of "Panda"? No, it's a different species. But visually, they are similar. If the model learns "Red Panda features -> Panda", then when it sees a Red Panda, it might output "Panda" instead of "Bear". This reduces the false alarm count for "Bear".
+    *   What about "Panda" false alarms?
+        *   Case 5: Red Panda -> Panda.
+        *   Case 10: Black and white lemur -> Panda.
+        *   Case 13: Skunk -> Panda.
+        *   Case 16: Striped Skunk -> Panda.
+        *   Case 22: Ring-tailed Lemur -> Panda.
+    *   So, Red Pandas are causing false alarms for *both* Bear and Panda.
+    *   Lemurs, Skunks, etc. are causing false alarms for Panda.
+    *   This suggests the model is confusing "cuddly, furry, round-eared animals" with Pandas.
+
+*   **Reduce Missed Bears:**
+    *   Polar Bears are being missed (Cases 1, 2, 10, 12).
+    *   Black Bears are being missed (Cases 6, 7, 8).
+    *   Otters are being labeled as Bear (Case 11, 7, 8 - wait, Case 7 and 8 are bears detected. Case 11 shows otters. Case 7 shows otters labeled as bear).
+    *   Sloths are being missed (Case 5).
+    *   We need more images of Polar Bears, Black Bears, and maybe Otters/Sloths to distinguish them from Bears. Or just more bears in general to improve recall.
+    *   The "Bear" class in COCO is usually Brown Bear / Grizzly. Polar Bear and Black Bear are different. The base model (COCO) knows "bear", but maybe the fine-tuning on Open Images (which has specific species) is causing this.
+    *   Actually, the start model is fine-tuned from COCO. COCO has "bear". Open Images has specific labels. The model might be biased towards Brown Bears.
+    *   We need to generate images of Polar Bears and Black Bears to teach the "Bear" class to encompass them.
+    *   We also need to generate images of animals that look like bears but are not (e.g., Wolverine, Wolf) to reduce false alarms.
+
+*   **Reduce Confusion:**
+    *   Bear as Panda: Case 1 (Bear large as panda).
+    *   Panda as Bear: Case 2 (Panda medium as bear).
+    *   This suggests the features for Bear and Panda are overlapping.
+    *   We need to generate images that highlight the differences. E.g., Panda has black patches, Bear does not. Panda is rounder, Bear is more elongated.
+
+**4. Planning the Sets:**
+
+*   **Set 1: Red Pandas.**
+    *   Subject: "panda". (Because Red Panda is being classified as Bear, if we label it Panda, we move the false alarm from Bear to Panda, or just teach it "Panda-like" features).
+    *   Wait, if I label Red Panda as "Panda", the model learns "Red Panda = Panda". Then on a Red Panda image, it predicts Panda. This reduces "Red Panda = Bear" false alarms.
+    *   Does it increase "Red Panda = Panda" false alarms? It might already have some.
+    *   Let's check the false alarms again.
+    *   Case 5: Red Panda -> Panda (0.87).
+    *   If I generate more Red Pandas labeled as Panda, it reinforces the "Red Panda is Panda" association.
+    *   Current state: Red Panda is causing false alarms for Bear (Cases 1, 2, 6, 9, 12) and Panda (Case 5).
+    *   If I train on Red Pandas labeled as Panda, the model should learn "Red Panda -> Panda". This should reduce the "Red Panda -> Bear" false alarms.
+    *   So, Subject: "panda". Animal: "red panda".
+    *   Scenes: Diverse scenes for Red Pandas.
+        *   "A red panda sleeping on a tree branch" (Case 2).
+        *   "A red panda perched on a tree branch" (Case 5, 6, 19).
+        *   "A red panda standing on the ground" (Case 12, 20).
+        *   "A red panda eating bamboo" (Case 14, 21).
+        *   "A red panda in a zoo enclosure" (to show it's not a wild bear).
+        *   "A red panda in the snow" (to distinguish from Polar Bear).
+    *   This seems like a good set to fix the Red Panda issue.
+
+*   **Set 2: Polar Bears.**
+    *   Subject: "bear".
+    *   Animal: "polar bear".
+    *   Scenes:
+        *   "A polar bear swimming in the water" (Case 7, 8, 10, 11, 12).
+        *   "A polar bear lying on the ice" (Case 8, 12).
+        *   "A polar bear eating fish" (to show white fur with food).
+    *   This addresses the missed Polar Bears.
+
+*   **Set 3: Black Bears.**
+    *   Subject: "bear".
+    *   Animal: "black bear".
+    *   Scenes:
+        *   "A black bear walking in the forest" (Case 6).
+        *   "A black bear swimming in a river" (Case 7, 8).
+        *   "A black bear looking at the camera" (Case 6).
+
+*   **Set 4: Other Look-alikes (Negative Examples for Bear/Panda).**
+    *   Subject: "animal" (Wait, "animal" is refused). I need a specific animal name.
+    *   Subject: "raccoon".
+    *   Scenes:
+        *   "A raccoon sitting on the ground" (Case 4, 8).
+        *   "A raccoon climbing a tree".
+    *   Subject: "skunk".
+    *   Scenes:
+        *   "A skunk standing in the grass" (Case 13, 16).
+    *   Subject: "lemur".
+    *   Scenes:
+        *   "A black and white lemur sitting on grass" (Case 10).
+        *   "A ring-tailed lemur on a tree branch" (Case 15, 22, 25).
+    *   Subject: "wolf".
+    *   Scenes:
+        *   "A wolf standing in the woods" (Case 11).
+    *   Subject: "wolverine".
+    *   Scenes:
+        *   "A wolverine standing on snow" (Case 7).
+    *   Subject: "sloth".
+    *   Scenes:
+        *   "A sloth hanging from a tree" (Case 5).
+    *   Subject: "otter".
+    *   Scenes:
+        *   "An otter swimming in water" (Case 11).
+
+    Wait, I can only generate at most 30 images per round. I need to prioritize.
+    The biggest issue is Red Pandas being classified as Bear.
+    The second biggest issue is Missed Bears (Polar, Black).
+    The third is Missed Pandas (Lemurs, Skunks).
+
+    Let's draft the sets.
+
+    **Set 1: Red Pandas (to fix Red Panda -> Bear false alarm)**
+    *   Subject: "panda"
+    *   Animals: ["red panda"]
+    *   Scenes:
+        1.  "A red panda sleeping on a tree branch"
+        2.  "A red panda perched on a tree branch"
+        3.  "A red panda standing on the ground"
+        4.  "A red panda eating bamboo"
+        5.  "A red panda in a zoo enclosure"
+        6.  "A red panda in the snow"
+        7.  "A red panda looking at the camera"
+        8.  "A red panda walking on a log"
+        9.  "A red panda behind a rock"
+        10. "A red panda in the rain"
+
+    **Set 2: Polar Bears (to fix Missed Polar Bears)**
+    *   Subject: "bear"
+    *   Animals: ["polar bear"]
+    *   Scenes:
+        1.  "A polar bear swimming in the water"
+        2.  "A polar bear lying on the ice"
+        3.  "A polar bear eating fish"
+        4.  "A polar bear looking at the camera"
+        5.  "A polar bear walking on the ice"
+        6.  "A polar bear with snow in the background"
+        7.  "A polar bear in the water near a boat"
+        8.  "A polar bear resting on a rock"
+        9.  "A polar bear playing in the snow"
+        10. "A polar bear with a cub"
+
+    **Set 3: Black Bears (to fix Missed Black Bears)**
+    *   Subject: "bear"
+    *   Animals: ["black bear"]
+    *   Scenes:
+        1.  "A black bear walking in the forest"
+        2.  "A black bear swimming in a river"
+        3.  "A black bear looking at the camera"
+        4.  "A black bear eating honey"
+        5.  "A black bear in the water"
+        6.  "A black bear hiding behind a tree"
+        7.  "A black bear climbing a tree"
+        8.  "A black bear in the mud"
+        9.  "A black bear at night"
+        10. "A black bear with a fish"
+
+    **Set 4: Lemurs (to fix Lemur -> Panda false alarm)**
+    *   Subject: "animal" (Refused).
+    *   I need a specific animal name. "lemur" is a generic name, but the prompt says "a name is plain words... 'grey heron' for 'A grey heron'". "lemur" is a valid name for the animal.
+    *   Wait, the instruction says: "The animals' names are yours to write here... and in its captions... and `animals` has one name for the whole set or exactly one per caption."
+    *   So if I have multiple images, I can have one animal name for the set.
+    *   Subject: "animal" is refused. So I must use a specific animal name. "lemur" is fine.
+    *   Scenes:
+        1.  "A black and white lemur sitting on grass"
+        2.  "A ring-tailed lemur on a tree branch"
+        3.  "A ring-tailed lemur resting on a rock"
+        4.  "A lemur looking at the camera"
+        5.  "A lemur in a zoo enclosure"
+        6.  "A lemur eating leaves"
+        7.  "A lemur in the forest"
+        8.  "A lemur climbing a tree"
+        9.  "A lemur sleeping"
+        10. "A lemur with a baby"
+
+    **Set 5: Skunks (to fix Skunk -> Panda false alarm)**
+    *   Subject: "animal" -> "skunk".
+    *   Scenes:
+        1.  "A skunk standing in the grass"
+        2.  "A skunk in the forest"
+        3.  "A skunk near a rock"
+        4.  "A skunk walking"
+        5.  "A skunk in the water"
+        6.  "A skunk looking at the camera"
+        7.  "A skunk with its tail up"
+        8.  "A skunk in the snow"
+        9.  "A skunk in the mud"
+        10. "A skunk hiding behind a log"
+
+    **Set 6: Raccoons (to fix Raccoon -> Bear false alarm)**
+    *   Subject: "animal" -> "raccoon".
+    *   Scenes:
+        1.  "A raccoon sitting on the ground"
+        2.  "A raccoon climbing a tree"
+        3.  "A raccoon in the water"
+        4.  "A raccoon near a trash can"
+        5.  "A raccoon looking at the camera"
+        6.  "A raccoon in the forest"
+        7.  "A raccoon sleeping"
+        8.  "A raccoon in the snow"
+        9.  "A raccoon in the city"
+        10. "A raccoon eating"
+
+    **Set 7: Wolves (to fix Wolf -> Bear false alarm)**
+    *   Subject: "animal" -> "wolf".
+    *   Scenes:
+        1.  "A wolf standing in the woods"
+        2.  "A wolf howling at the moon"
+        3.  "A wolf looking at the camera"
+        4.  "A wolf in the snow"
+        5.  "A wolf in the forest"
+        6.  "A wolf with its pack"
+        7.  "A wolf eating"
+        8.  "A wolf running"
+        9.  "A wolf sleeping"
+        10. "A wolf in the water"
+
+    **Set 8: Wolverines (to fix Wolverine -> Bear false alarm)**
+    *   Subject: "animal" -> "wolverine".
+    *   Scenes:
+        1.  "A wolverine standing on snow"
+        2.  "A wolverine in the forest"
+        3.  "A wolverine looking at the camera"
+        4.  "A wolverine eating"
+        5.  "A wolverine in the water"
+        6.  "A wolverine in the mud"
+        7.  "A wolverine in the grass"
+        8.  "A wolverine climbing"
+        9.  "A wolverine sleeping"
+        10. "A wolverine in the snow"
+
+    **Set 9: Sloths (to fix Sloth -> Missed Bear)**
+    *   Subject: "animal" -> "sloth".
+    *   Scenes:
+        1.  "A sloth hanging from a tree"
+        2.  "A sloth sleeping in a tree"
+        3.  "A sloth looking at the camera"
+        4.  "A sloth in the rainforest"
+        5.  "A sloth eating"
+        6.  "A sloth in the zoo"
+        7.  "A sloth in the water"
+        8.  "A sloth with a baby"
+        9.  "A sloth climbing"
+        10. "A sloth on a rock"
+
+    **Set 10: Otters (to fix Otter -> Bear false alarm / Missed Bear)**
+    *   Subject: "animal" -> "otter".
+    *   Scenes:
+        1.  "An otter swimming in water"
+        2.  "An otter playing with a log"
+        3.  "An otter looking at the camera"
+        4.  "An otter in the water"
+        5.  "An otter in the forest"
+        6.  "An otter eating"
+        7.  "An otter in the zoo"
+        8.  "An otter in the snow"
+        9.  "An otter in the mud"
+        10. "An otter with a baby"
+
+    Wait, I have 10 sets here, that's 100 images. The limit is 30 images per round.
+    I need to be selective.
+
+    **Prioritization:**
+    1.  **Red Pandas:** Huge impact. 12 false alarms are Red Pandas. If I generate 10 Red Pandas labeled as Panda, it should help significantly.
+    2.  **Missed Bears:** Polar Bears and Black Bears are missed. I need to generate images of them.
+    3.  **False Alarms:** Skunks, Lemurs, Raccoons, Wolves, Wolverines.
+    4.  **Confusion:** Bear/Panda confusion.
+
+    Let's combine them.
+    *   Set 1: Red Pandas (Subject: "panda", Animal: "red panda"). 10 images.
+    *   Set 2: Polar Bears (Subject: "bear", Animal: "polar bear"). 10 images.
+    *   Set 3: Black Bears (Subject: "bear", Animal: "black bear"). 10 images.
+    *   Set 4: Lemurs (Subject: "animal", Animal: "lemur"). 10 images.
+    *   Set 5: Skunks (Subject: "animal", Animal: "skunk"). 10 images.
+    *   Set 6: Raccoons (Subject: "animal", Animal: "raccoon"). 10 images.
+    *   Set 7: Wolves (Subject: "animal", Animal: "wolf"). 10 images.
+    *   Set 8: Wolverines (Subject: "animal", Animal: "wolverine"). 10 images.
+    *   Set 9: Sloths (Subject: "animal", Animal: "sloth"). 10 images.
+    *   Set 10: Otters (Subject: "animal", Animal: "otter"). 10 images.
+
+    Total 100 images. Too many. Limit is 30.
+    I must pick the most impactful ones.
+
+    **Impact Analysis:**
+    *   **Red Pandas:** 12 false alarms (Bear). 1 false alarm (Panda). Total 13. High priority.
+    *   **Missed Bears:** Polar Bears (4 missed), Black Bears (3 missed). Total 7 missed. High priority.
+    *   **False Alarms (Others):**
+        *   Skunk (2) -> Panda.
+        *   Lemur (3) -> Panda.
+        *   Raccoon (2) -> Bear.
+        *   Wolf (1) -> Bear.
+        *   Wolverine (1) -> Bear.
+        *   Sloth (1) -> Missed.
+        *   Otter (1) -> Bear (Case 7, 8, 11 show otters). Wait, Case 7 and 8 are bears detected. Case 11 is otters.
+        *   Wait, let's look at the missed list again.
+            *   Case 5: Panda (large). Image 5 in missed list is a sloth.
+            *   Case 11: Bear (large). Image 11 is otters.
+            *   Case 7: Bear (large). Image 7 is otters.
+            *   Case 8: Bear (large). Image 8 is otters.
+            *   Case 12: Bear (large). Image 12 is polar bear.
+    *   **Confusion:**
+        *   Panda as Bear: 1.
+        *   Bear as Panda: 1.
+
+    **Top Priorities:**
+    1.  **Red Pandas:** Fix the 12 false alarms for Bear.
+    2.  **Polar Bears:** Fix the missed Polar Bears (4 cases).
+    3.  **Black Bears:** Fix the missed Black Bears (3 cases).
+    4.  **Lemurs:** Fix the 3 false alarms for Panda.
+    5.  **Raccoons:** Fix the 2 false alarms for Bear.
+    6.  **Skunks:** Fix the 2 false alarms for Panda.
+    7.  **Wolves:** Fix the 1 false alarm for Bear.
+    8.  **Wolverines:** Fix the 1 false alarm for Bear.
+    9.  **Sloths:** Fix the 1 missed instance.
+    10. **Otters:** Fix the missed instance and potential false alarms.
+
+    I need to generate at most 30 images.
+    I will prioritize:
+    1.  Red Pandas (Subject: "panda", Animal: "red panda"). ~10 images.
+    2.  Polar Bears (Subject: "bear", Animal: "polar bear"). ~10 images.
+    3.  Black Bears (Subject: "bear", Animal: "black bear"). ~10 images.
+    Total 30 images.
+
+    Wait, I should also consider the "Confused" cases.
+    *   Bear as Panda: Case 1 (Bear large as panda). This is a bear being classified as a panda.
+    *   Panda as Bear: Case 2 (Panda medium as bear). This is a panda being classified as a bear.
+    *   Red Pandas are causing Panda as Bear (Case 2 is a Panda, but looks like Red Panda? No, Case 2 is a Red Panda detected as Bear. Case 5 is a Red Panda detected as Panda).
+    *   Wait, the "confused" sheet says:
+        *   1. bear (large) as panda.
+        *   2. panda (medium) as bear.
+    *   This means there is a Bear that looks like a Panda, and a Panda that looks like a Bear.
+    *   The Red Panda issue (12 false alarms) is the biggest.
+    *   The Missed Bears (21 missed) is the second biggest.
+    *   The Missed Pandas (15 missed) is smaller.
+
+    So, focusing on Red Pandas and Bears (Polar/Black) seems like the best strategy.
+    If I generate Red Pandas labeled as Panda, I reduce the "Red Panda -> Bear" false alarms.
+    If I generate Polar/Black Bears labeled as Bear, I improve the "Bear" recall.
+
+    **Refining the Sets:**
+
+    **Set 1: Red Pandas**
+    *   Subject: "panda"
+    *   n: 10
+    *   mode: "free" (Z-Image-Turbo) or "layout" (FLUX 3 Klein).
+    *   Since I need to generate specific animals, "layout" mode allows me to specify the box. But "free" mode puts the box based on the prompt.
+    *   The instruction says: "Without `scenes` the prompts come from templates... with `scenes`, each caption is one image's prompt."
+    *   If I use "layout" mode, I can control the box. But for "animal" subject (negative examples), the box is not used for training, but the image is kept if OWLv2 finds the animal.
+    *   Actually, for "bear" and "panda" subjects, the box becomes the label.
+    *   For "animal" subject, no box.
+    *   If I generate "panda" images with "red panda" animal, the model learns "red panda features -> panda class".
+    *   If I generate "bear" images with "polar bear" animal, the model learns "polar bear features -> bear class".
+
+    Let's check the instruction for "animals":
+    *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    *   So for Set 1 (Subject: "panda"), I should include "animals": ["red panda"].
+    *   For Set 2 (Subject: "bear"), I should include "animals": ["polar bear"].
+    *   For Set 3 (Subject: "bear"), I should include "animals": ["black bear"].
+
+    **Wait, is "Red Panda" a valid animal name?**
+    The instruction says: "The animals' names are yours to write here... 'grey heron' for 'A grey heron'".
+    So "red panda" is a valid name.
+
+    **Proposed Sets:**
+
+    **Set 1: Red Pandas**
+    *   subject: "panda"
+    *   n: 10
+    *   mode: "free" (Z-Image-Turbo) - faster, but "layout" (FLUX 3 Klein) gives more control. Given I need to generate 10 images, "free" is safer for variety. But "layout" might be better for specific poses. Let's use "free" for variety.
+    *   animals: ["red panda"]
+    *   scenes:
+        1.  "A red panda sleeping on a tree branch"
+        2.  "A red panda perched on a tree branch"
+        3.  "A red panda standing on the ground"
+        4.  "A red panda eating bamboo"
+        5.  "A red panda in a zoo enclosure"
+        6.  "A red panda in the snow"
+        7.  "A red panda looking at the camera"
+        8.  "A red panda walking on a log"
+        9.  "A red panda behind a rock"
+        10. "A red panda in the rain"
+
+    **Set 2: Polar Bears**
+    *   subject: "bear"
+    *   n: 10
+    *   mode: "layout" (FLUX 3 Klein) - I want to ensure the box covers the bear.
+    *   animals: ["polar bear"]
+    *   scenes:
+        1.  "A polar bear swimming in the water"
+        2.  "A polar bear lying on the ice"
+        3.  "A polar bear eating fish"
+        4.  "A polar bear looking at the camera"
+        5.  "A polar bear walking on the ice"
+        6.  "A polar bear with snow in the background"
+        7.  "A polar bear in the water near a boat"
+        8.  "A polar bear resting on a rock"
+        9.  "A polar bear playing in the snow"
+        10. "A polar bear with a cub"
+
+    **Set 3: Black Bears**
+    *   subject: "bear"
+    *   n: 10
+    *   mode: "layout" (FLUX 3 Klein)
+    *   animals: ["black bear"]
+    *   scenes:
+        1.  "A black bear walking in the forest"
+        2.  "A black bear swimming in a river"
+        3.  "A black bear looking at the camera"
+        4.  "A black bear eating honey"
+        5.  "A black bear in the water"
+        6.  "A black bear hiding behind a tree"
+        7.  "A black bear climbing a tree"
+        8.  "A black bear in the mud"
+        9.  "A black bear at night"
+        10. "A black bear with a fish"
+
+    Wait, 3 sets of 10 images is 30 images. This fits the limit.
+
+    **Wait, what about the other false alarms?**
+    *   Skunks, Lemurs, Raccoons, Wolves, Wolverines.
+    *   If I don't generate images for them, the model might still get false alarms on them.
+    *   However, I have a budget of 30 images per round.
+    *   Red Pandas are the biggest issue (12 false alarms).
+    *   Missed Bears (Polar, Black) are the second biggest issue (7 missed).
+    *   If I fix Red Pandas and Bears, I might fix the other issues too, or at least improve the model enough to pass the threshold.
+    *   The threshold is: "if a round adds less than +1.5 AP on D_val and does not cut D_val's false alarms by 3 points or more, it is the last round".
+    *   Current D_val AP: 52.3. False Alarms: 22.5%.
+    *   Target: AP >= 53.8 (52.3 + 1.5) OR False Alarms
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda"],
+      "scenes": [
+        "A red panda sleeping on a tree branch",
+        "A red panda perched on a tree branch",
+        "A red panda standing on the ground",
+        "A red panda eating bamboo",
+        "A red panda in a zoo enclosure",
+        "A red panda in the snow",
+        "A red panda looking at the camera",
+        "A red panda walking on a log",
+        "A red panda behind a rock",
+        "A red panda in the rain"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": ["polar bear"],
+      "scenes": [
+        "A polar bear swimming in the water",
+        "A polar bear lying on the ice",
+        "A polar bear eating fish",
+        "A polar bear looking at the camera",
+        "A polar bear walking on the ice",
+        "A polar bear with snow in the background",
+        "A polar bear in the water near a boat",
+        "A polar bear resting on a rock",
+        "A polar bear playing in the snow",
+        "A polar bear with a cub"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": ["black bear"],
+      "scenes": [
+        "A black bear walking in the forest",
+        "A black bear swimming in a river",
+        "A black bear looking at the camera",
+        "A black bear eating honey",
+        "A black bear in the water",
+        "A black bear hiding behind a tree",
+        "A black bear climbing a tree",
+        "A black bear in the mud",
+        "A black bear at night",
+        "A black bear with a fish"
+      ]
+    }
+  ],
+  "reason": "The model confuses red pandas with bears (12 false alarms) and misses polar and black bears. Generating red pandas labeled as pandas and polar/black bears labeled as bears should reduce false alarms and improve recall for bear."
+}

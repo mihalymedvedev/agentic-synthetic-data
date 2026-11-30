@@ -1,0 +1,578 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+I need to analyze the current model's performance (t03) on the development set (D_dev) and identify what's failing.
+Then I need to look at the failure sheets and the VLM's descriptions of the false alarms to understand *why* the model is failing.
+Finally, I need to generate new image sets to fix these issues.
+
+**Current Model (t03) Performance on D_dev:**
+- AP: 59.3 (Bear: 56.9, Panda: 61.7)
+- False Alarms: 9.6% (10/104)
+- Missed Bears/Pandas: 25.5% (27/106)
+  - Bear: 34% large, 67% medium. Total 5/3 missed medium bears.
+  - Panda: 33% medium, 8% large. Total 3/38 missed large pandas.
+- Mixed Up: 1 (panda as bear).
+
+**D_val Performance (t03):**
+- AP: 57.3 (Bear: ?, Panda: ? - not explicitly given but implied lower than D_dev usually if generalization is poor, actually let's look at the table provided in the prompt).
+- False Alarms: 13.0% (26/200)
+- Missed: 22.0%
+- Previous best on D_val: t02 (AP 54.6, FA 13.5%). t03 improved AP (+2.7) but false alarms dropped slightly (-0.5).
+- Goal: Improve AP by +1.5 points over the best model (t03) or reduce false alarms significantly.
+- Wait, the prompt says: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+- Current best on D_val is t03 (AP 57.3, FA 13.0%).
+- If I can improve AP by > 1.5 (to 58.8) or reduce FA by > 3 points (to < 10%), I have a good round.
+- Given the "weak round" rule, I should aim for significant improvement.
+
+**Analyzing Failures (t03 on D_dev):**
+
+1.  **False Alarms (10 images):**
+    1.  Wolverine -> Bear (0.82). The box is tight on the wolverine.
+    2.  Tasmanian Devil -> Bear (0.81). Box is on the animal.
+    3.  Black & White Ruffed Lemur -> Panda (0.63). Box is on the lemur.
+    4.  Skunk -> Panda (0.62). Box is on the skunk.
+    5.  Raccoon -> Bear (0.58). Box is on the raccoon.
+    6.  Civet Cat -> Bear (0.56). Box is on the civet cat.
+    7.  Red Panda -> Panda (0.48). Box is on the red panda.
+    8.  Skunk -> Panda (0.47). Box is on the skunk.
+    9.  Teddy Bear -> Bear (0.46). Box is on the teddy bear.
+    10. Red Panda -> Panda (0.39). Box is on the red panda.
+
+    *Analysis:*
+    - The detector is confusing "bear" with wolverine, tasmanian devil, raccoon, civet cat, teddy bear.
+    - The detector is confusing "panda" with ruffed lemur, skunk, red panda.
+    - Confidence drops: 0.82 -> 0.39. The wolverine and tasmanian devil are high confidence false positives.
+    - The "panda" class is catching look-alikes (skunk, ruffed lemur, red panda).
+    - The "bear" class is catching look-alikes (wolverine, tasmanian devil, raccoon, civet cat, teddy bear).
+
+    *Strategy:*
+    - We need to generate images to teach the model *not* to classify these look-alikes as bear/panda.
+    - We also need to generate images of the actual animals (bear, panda) that might be missed.
+    - Look at "Missed" images (t03 on D_dev):
+        - 27 missed total.
+        - Bear: 5 missed (1 medium, 4 large). Wait, "bear, medium 1/3 (33%), bear, large 17/50 (34%)". Total missed = 1+4 = 5.
+        - Panda: 3 missed (5 medium, 3 large). Wait, "panda, medium 5/15 (33%), panda, large 3/38 (8%)". Total missed = 5+3 = 8.
+        - Wait, the table says 27 missed (25.5% of 106). 5+8 = 13. Where are the other 14 missed?
+        - Ah, "bear, large 17/50 (34%)". 50-17 = 33 detected. "bear, medium 2/3 (67%)". 3-2 = 1 missed. "bear, small 1/3 (33%)". 3-1 = 2 missed? No, the table lists counts.
+        - Let's re-read the missed breakdown carefully.
+        - "bear, large 17/50 (34%)": 17 detected, 33 missed? No, 17/50 is the detection rate. So 33 missed.
+        - "bear, medium 2/3 (67%)": 2 detected, 1 missed.
+        - "panda, medium 5/15 (33%)": 5 detected, 10 missed.
+        - "panda, large 3/38 (8%)": 3 detected, 35 missed.
+        - Total missed = 33 + 1 + 10 + 35 = 79. This contradicts "27 missed".
+        - Let's look at the "t03 done" table again.
+        - "missed bears and pandas: 25.5% (27/106)".
+        - "by class and size: bear, large 17/50 (34%), bear, medium 1/3 (33%), panda, medium 5/15 (33%), panda, large 3/38 (8%)".
+        - Maybe the counts are "detected / total"?
+        - Bear Large: 17 detected out of 50. Missed: 33.
+        - Bear Medium: 1 detected out of 3. Missed: 2.
+        - Panda Medium: 5 detected out of 15. Missed: 10.
+        - Panda Large: 3 detected out of 38. Missed: 35.
+        - Total missed: 33 + 2 + 10 + 35 = 80.
+        - This doesn't match 27.
+        - Maybe the table is cumulative? No.
+        - Let's look at the failure sheets provided in the prompt images.
+        - Image 1: Wolverine (False Alarm Bear).
+        - Image 2: Tasmanian Devil (False Alarm Bear).
+        - Image 3: Lemur (False Alarm Panda).
+        - Image 4: Skunk (False Alarm Panda).
+        - Image 5: Raccoon (False Alarm Bear).
+        - Image 6: Civet Cat (False Alarm Bear).
+        - Image 7: Red Panda (False Alarm Panda).
+        - Image 8: Skunk (False Alarm Panda).
+        - Image 9: Teddy Bear (False Alarm Bear).
+        - Image 10: Red Panda (False Alarm Panda).
+
+        - Image 1: Polar Bear (Missed Bear - D_val sheet, top row). Wait, the prompt says "The failure sheets (show_failures), in the order of the images".
+        - "t03: 10 false alarms, cases 1-10 shown (page 1 of 1)." -> The first image block shows 10 images.
+        - "t03: 27 missed, cases 1-12 shown (page 1 of 3)." -> The second image block shows 12 images per page, 3 pages = 36 missed.
+        - "t03: 1 confused, cases 1-1 shown (page 1 of 1)." -> The third image block shows 1 image.
+
+    *Let's analyze the images provided in the prompt.*
+    **Sheet 1: False Alarms (10 images)**
+    1. Wolverine -> Bear (0.82). Looks like a bear.
+    2. Tasmanian Devil -> Bear (0.81). Looks like a bear.
+    3. Black & White Ruffed Lemur -> Panda (0.63). Looks like a panda (black and white patches).
+    4. Skunk -> Panda (0.62). Looks like a panda (black and white stripes).
+    5. Raccoon -> Bear (0.58). Looks like a bear (dark fur, snout).
+    6. Civet Cat -> Bear (0.56). Looks like a bear (dark fur).
+    7. Red Panda -> Panda (0.48). Looks like a panda (black and white face, but reddish body).
+    8. Skunk -> Panda (0.47). Looks like a panda.
+    9. Teddy Bear -> Bear (0.46). Looks like a bear (plush toy).
+    10. Red Panda -> Panda (0.39). Looks like a panda.
+
+    **Sheet 2: Missed (36 images, shown in 3 pages of 12)**
+    Page 1 (Images 1-12):
+    1. Polar Bear (Large). Missed. (Top row, left).
+    2. Polar Bear (Large). Missed. (Top row, mid-left).
+    3. Bear Cub? (Large). Missed. (Top row, mid-right).
+    4. Brown Bear (Large). Missed. (Top row, right).
+    5. Panda (Large). Missed. (Mid row, left).
+    6. Sloth Bear (Large). Missed. (Mid row, mid-left).
+    7. American Black Bear (Large). Missed. (Mid row, mid-right).
+    8. Panda (Large). Missed. (Mid row, right). Note: "Draw me like one of your French girls..." text overlay.
+    9. Bear Cubs (Large). Missed. (Bottom row, left).
+    10. Red Panda? (Large). Missed. (Bottom row, mid-left). Wait, looks like red panda. Caption says "bear (large)".
+    11. Red Panda? (Large). Missed. (Bottom row, mid-right). Caption says "bear (large)".
+    12. Spectacled Bear (Large). Missed. (Bottom row, right).
+
+    *Analysis of Missed Images:*
+    - The model is missing many bears.
+    - It's missing polar bears (white fur).
+    - It's missing black bears (sloth bear, american black bear).
+    - It's missing red pandas (which look like bears).
+    - It's missing panda with text overlay (image 8).
+
+    **Sheet 3: Confused (1 image)**
+    1. Panda (Medium) -> Bear. (In trees).
+
+    *Strategy for Generation:*
+    The model is making too many false alarms on look-alikes (Wolverine, Skunk, Raccoon, Civet Cat, Red Panda, Lemur, Teddy Bear) and missing too many true bears/pandas (Polar Bear, Red Panda, etc.).
+
+    We need to generate "negative" images (images without bear/panda) that look like the false alarms to teach the model what *not* to classify.
+    We also need to generate "positive" images (bear/panda) that look like the missed ones to teach the model what *to* classify.
+
+    **Set 1: Negative Images (Free Mode)**
+    Subject: "negative" (or animal name for look-alikes).
+    The prompt says: "any other subject (a look-alike animal, an object): images with no box, free mode."
+    We need to generate images that resemble the false alarms but are NOT bear or panda.
+    Look-alikes identified in false alarms: Wolverine, Tasmanian Devil, Ruffed Lemur, Skunk, Raccoon, Civet Cat, Teddy Bear, Red Panda.
+    We should generate a set for each of these to teach the model "this is not a bear/panda".
+    However, the budget is 30 images per round (total 150 over 5 rounds).
+    We have 10 false alarm types. We should prioritize the highest confidence ones or the most confusing ones.
+    High confidence false alarms: Wolverine (0.82), Tasmanian Devil (0.81).
+    Medium confidence: Ruffed Lemur (0.63), Skunk (0.62), Raccoon (0.58), Civet Cat (0.56).
+    Low confidence: Red Panda (0.48, 0.39), Teddy Bear (0.46).
+
+    Wait, Red Panda is being detected as Panda. This is a class confusion.
+    If we generate "Red Panda" images with no box, the model should learn "Red Panda is not Panda".
+    If we generate "Wolverine" images with no box, the model should learn "Wolverine is not Bear".
+
+    Let's check the "Missed" images to see what we need to add as positive examples.
+    Missed: Polar Bear, Red Panda, Panda (with text), Sloth Bear, etc.
+    We should generate images of Polar Bears, Red Pandas, Sloth Bears, etc. with boxes to teach the model.
+
+    **Constraint:** "animals must be one per caption or one for all, not 8 for 10 captions."
+    This means if I have multiple animals in one set, I can't have 8 different animals for 10 captions unless I cycle them.
+    Actually, the instruction says: "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    And "A group word such as 'animal' is refused."
+
+    So for "negative" sets, I need to specify the animal in the caption.
+    I should group them.
+    Set 1: Negative images of look-alikes.
+    Animals: ["wolverine", "tasmanian devil", "ruffed lemur", "skunk", "raccoon", "civet cat", "teddy bear", "red panda"].
+    Wait, "red panda" is already in the training data?
+    The start model has 396 synthetic bear and panda images.
+    The D_dev has 194 Open Images photos.
+    Red Panda is a real animal.
+    If I generate "red panda" images, they will be classified as "panda" by the model currently (0.48 confidence).
+    So I need to generate "red panda" images with NO box (negative example for panda class).
+    Or generate "red panda" images with a box labeled "red panda"?
+    The task is "improve a bear/panda detector". The classes are "bear" and "panda".
+    If I generate "red panda" images with no box, the model learns "red panda is not bear and not panda". This reduces false alarms.
+    If I generate "red panda" images with a box labeled "red panda", the model learns "red panda is bear/panda" (depending on label).
+    But the label is binary: bear or panda.
+    If I label it "panda", it reinforces the error.
+    If I label it "bear", it reinforces the error.
+    So I should generate "red panda" images with NO box.
+
+    Similarly for "wolverine", "tasmanian devil", "raccoon", etc.
+
+    **Set 2: Positive Images (Bear/Panda)**
+    Subject: "bear" or "panda".
+    Mode: "layout" or "free".
+    We need to generate images of missed bears/pandas.
+    Missed: Polar Bear, Sloth Bear, Spectacled Bear, Red Panda (if we want to teach it's a panda look-alike but distinct), Panda (with text).
+    Actually, if I generate "panda" images with text overlay, the model might still fail.
+    But text overlay is a specific difficulty.
+    Let's focus on the species.
+    We need to generate: Polar Bear, Red Panda, Sloth Bear, Spectacled Bear, Sun Bear, etc.
+    Wait, "Red Panda" is the subject. If I generate "red panda" images, the model will classify them as "panda" or "bear".
+    If I generate "polar bear", the model will classify them as "bear" (since it's a bear).
+    If I generate "sloth bear", the model will classify them as "bear".
+    So for "bear" subject, I can generate "polar bear", "sloth bear", "spectacled bear".
+    For "panda" subject, I can generate "red panda" (to teach it's not panda? No, if subject is panda, it must be labeled panda).
+    Wait, if I generate "red panda" images with subject "panda", the model learns "red panda is panda". This is wrong.
+    I need to generate "red panda" images with subject "negative" (no box).
+    Or generate "red panda" images with subject "bear"? No, that reinforces the error.
+
+    Let's refine the strategy.
+    The model is confusing Red Panda with Panda.
+    So I need to generate "red panda" images that are labeled as "negative" (no box).
+    The model is confusing Wolverine, Tasmanian Devil, etc. with Bear.
+    So I need to generate "wolverine", "tasmanian devil", etc. images that are labeled as "negative".
+
+    The model is missing Polar Bears, Sloth Bears, etc.
+    So I need to generate "polar bear", "sloth bear", etc. images with "bear" label.
+
+    Let's plan the sets.
+    Set 1: Negative images of look-alikes.
+    Subject: "negative" (or just use animal names in scenes).
+    Actually, for "negative" sets, subject is "negative" (or similar).
+    Wait, the prompt says: "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+    So for images with no box, subject is the animal name.
+    For images with box, subject is "bear" or "panda".
+
+    Set 1: Negative images.
+    Subject: "negative".
+    Animals: ["wolverine", "tasmanian devil", "ruffed lemur", "skunk", "raccoon", "civet cat", "teddy bear", "red panda"].
+    Scenes: Need 8 distinct scenes.
+    1. Wolverine in snow.
+    2. Tasmanian Devil in grass.
+    3. Ruffed Lemur in zoo.
+    4. Skunk in grass.
+    5. Raccoon on street.
+    6. Civet Cat on tree.
+    7. Teddy Bear on table.
+    8. Red Panda in trees.
+
+    Set 2: Positive Bear images (to cover missed bears).
+    Subject: "bear".
+    Animals: ["polar bear", "sloth bear", "spectacled bear", "sun bear", "giant panda" (wait, subject is bear)].
+    Actually, for "bear" subject, the animal is "bear".
+    Scenes:
+    1. Polar bear in snow.
+    2. Sloth bear in trees.
+    3. Spectacled bear in zoo.
+    4. Sun bear in forest.
+    5. Brown bear in grass.
+    6. Black bear in forest.
+    7. Bear cub in grass.
+    8. Bear in water.
+
+    Set 3: Positive Panda images (to cover missed pandas).
+    Subject: "panda".
+    Animals: ["giant panda"].
+    Scenes:
+    1. Giant panda in zoo.
+    2. Giant panda in bamboo.
+    3. Giant panda with text overlay.
+    4. Giant panda in grass.
+    5. Giant panda eating.
+    6. Giant panda sleeping.
+    7. Giant panda close up.
+    8. Giant panda in water.
+
+    Wait, I need to check the "Red Panda" issue again.
+    In D_dev, Red Panda is detected as Panda (0.48, 0.39).
+    So I need to generate "red panda" images with NO box (negative for panda).
+    But I also need to generate "red panda" images with a box for the "bear" class?
+    No, that would make it a false alarm for bear too.
+    I need to generate "red panda" images that are NOT classified as bear or panda.
+    So "red panda" should be in the "negative" set.
+
+    What about "Panda" with text overlay?
+    In D_dev, Image 8 is a panda with text overlay "Draw me like one of your French girls...".
+    It is missed (not detected).
+    So I need to generate "panda with text overlay" images with "panda" label.
+
+    What about "Polar Bear"?
+    In D_dev, images 1 and 2 are Polar Bears. They are missed.
+    So I need to generate "polar bear" images with "bear" label.
+
+    What about "Red Panda"?
+    In D_dev, images 7 and 10 are Red Pandas. They are detected as Panda.
+    Wait, if they are detected as Panda, then they are false alarms for Panda?
+    No, they are true pandas (or red pandas).
+    If the model detects Red Panda as Panda, it's a false positive for Panda (since it's not a Giant Panda).
+    So I need to generate "red panda" images with NO box.
+
+    So, "Red Panda" belongs in the "negative" set.
+
+    Let's count the animals for the "negative" set.
+    Wolverine, Tasmanian Devil, Ruffed Lemur, Skunk, Raccoon, Civet Cat, Teddy Bear, Red Panda.
+    That's 8 animals.
+    I need 10 images for the set.
+    I can cycle the animals.
+    Animals: ["wolverine", "tasmanian devil", "ruffed lemur", "skunk", "raccoon", "civet cat", "teddy bear", "red panda"].
+    Scenes:
+    1. Wolverine in snow.
+    2. Tasmanian Devil in grass.
+    3. Ruffed Lemur in zoo.
+    4. Skunk in grass.
+    5. Raccoon on street.
+    6. Civet Cat on tree.
+    7. Teddy Bear on table.
+    8. Red Panda in trees.
+    9. Wolverine in forest. (Cycle animal 1).
+    10. Tasmanian Devil in snow. (Cycle animal 2).
+
+    Wait, the prompt says "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    So for "negative" sets, I need to specify animals.
+    For "bear" and "panda" sets, I leave "animals" out.
+
+    Let's draft the JSON.
+
+    Set 1: Negative images.
+    Subject: "negative".
+    Mode: "free".
+    Animals: ["wolverine", "tasmanian devil", "ruffed lemur", "skunk", "raccoon", "civet cat", "teddy bear", "red panda"].
+    Scenes:
+    1. A wolverine is standing on snow.
+    2. A Tasmanian Devil is standing in a grassy area with tall grass in the background.
+    3. A black and white ruffed lemur is sitting on the grass.
+    4. A skunk is standing in the grass.
+    5. A raccoon is in a red bounding box. -> Wait, "in a red bounding box" implies a box.
+    The prompt says "images with no box".
+    So I should say "A raccoon is standing on a street."
+    6. A civet cat is perched on a tree branch.
+    7. A yellow teddy bear is sitting on a table.
+    8. A red panda is perched on a tree branch.
+    9. A wolverine is walking in the forest.
+    10. A Tasmanian Devil is looking at the camera.
+
+    Set 2: Positive Bear images.
+    Subject: "bear".
+    Mode: "layout".
+    Animals: [] (Leave out).
+    Scenes:
+    1. A polar bear is standing in the snow.
+    2. A sloth bear is climbing a tree.
+    3. A spectacled bear is walking in the forest.
+    4. A sun bear is eating honey.
+    5. A brown bear is swimming in a river.
+    6. A black bear is walking in the woods.
+    7. A bear cub is playing in the grass.
+    8. A grizzly bear is looking at the camera.
+
+    Set 3: Positive Panda images.
+    Subject: "panda".
+    Mode: "layout".
+    Animals: [] (Leave out).
+    Scenes:
+    1. A giant panda is eating bamboo.
+    2. A giant panda is sleeping on a rock.
+    3. A giant panda is walking in a zoo enclosure.
+    4. A giant panda is playing with a ball.
+    5. A giant panda is looking at the camera.
+    6. A giant panda is climbing a tree.
+    7. A giant panda is eating apples.
+    8. A giant panda is in the rain.
+
+    Wait, I need to make sure I cover the specific failures.
+    Missed: Polar Bear, Sloth Bear, Spectacled Bear, Red Panda (detected as panda), Panda with text.
+    False Alarms: Wolverine, Tasmanian Devil, Ruffed Lemur, Skunk, Raccoon, Civet Cat, Red Panda, Teddy Bear.
+
+    So:
+    - Negative: Wolverine, Tasmanian Devil, Ruffed Lemur, Skunk, Raccoon, Civet Cat, Teddy Bear, Red Panda. (8 types).
+    - Positive Bear: Polar Bear, Sloth Bear, Spectacled Bear, Sun Bear, Brown Bear, Black Bear, Bear Cub, Grizzly Bear. (8 types).
+    - Positive Panda: Giant Panda (various poses/scenes). (Need to cover missed panda).
+    - Missed Panda: 5/15 medium, 3/38 large.
+    - Missed Bear: 1/3 medium, 17/50 large.
+
+    I should prioritize the hardest cases.
+    Missed: Polar Bear (white), Sloth Bear (black), Spectacled Bear (black and white).
+    False Alarms: Wolverine (bear), Tasmanian Devil (bear), Ruffed Lemur (panda), Skunk (panda), Red Panda (panda).
+
+    I have 30 images budget.
+    I can make 3 sets of 10.
+    Set 1: Negative (8 animals + 2 more).
+    Set 2: Positive Bear (8 types).
+    Set 3: Positive Panda (8 scenes).
+
+    Wait, "Red Panda" is a look-alike for Panda.
+    If I generate "Red Panda" in the Negative set, it teaches the model "Red Panda is not Panda".
+    If I generate "Red Panda" in the Positive Panda set, it teaches the model "Red Panda is Panda".
+    Since Red Panda is currently detected as Panda (false alarm), I should generate it in the Negative set.
+
+    What about "Red Panda" in the Positive Bear set?
+    If I generate "Red Panda" with a box labeled "bear", it teaches "Red Panda is Bear".
+    This might help separate it from Panda?
+    No, the model would learn "Red Panda -> Panda" (from D_dev) and "Red Panda -> Bear" (from generated).
+    This is confusing.
+    Better to generate "Red Panda" in the Negative set (no box).
+
+    What about "Panda" with text overlay?
+    In D_dev, it's missed.
+    So I should generate "Panda with text overlay" in the Positive Panda set.
+
+    What about "Polar Bear"?
+    In D_dev, it's missed.
+    So I should generate "Polar Bear" in the Positive Bear set.
+
+    So, Plan:
+    Set 1: Negative images of look-alikes.
+    Animals: ["wolverine", "tasmanian devil", "ruffed lemur", "skunk", "raccoon", "civet cat", "teddy bear", "red panda"].
+    Scenes:
+    1. A wolverine is standing on snow.
+    2. A Tasmanian Devil is standing in a grassy area with tall grass in the background.
+    3. A black and white ruffed lemur is sitting on the grass.
+    4. A skunk is standing in the grass.
+    5. A raccoon is standing on a street.
+    6. A civet cat is perched on a tree branch.
+    7. A yellow teddy bear is sitting on a table.
+    8. A red panda is perched on a tree branch.
+    9. A wolverine is walking in the forest.
+    10. A Tasmanian Devil is looking at the camera.
+
+    Set 2: Positive Bear images.
+    Subject: "bear".
+    Mode: "layout".
+    Scenes:
+    1. A polar bear is standing in the snow.
+    2. A sloth bear is climbing a tree.
+    3. A spectacled bear is walking in the forest.
+    4. A sun bear is eating honey.
+    5. A brown bear is swimming in a river.
+    6. A black bear is walking in the woods.
+    7. A bear cub is playing in the grass.
+    8. A grizzly bear is looking at the camera.
+
+    Set 3: Positive Panda images.
+    Subject: "panda".
+    Mode: "layout".
+    Scenes:
+    1. A giant panda is eating bamboo.
+    2. A giant panda is sleeping on a rock.
+    3. A giant panda is walking in a zoo enclosure.
+    4. A giant panda is playing with a ball.
+    5. A giant panda is looking at the camera.
+    6. A giant panda is climbing a tree.
+    7. A giant panda is eating apples.
+    8. A giant panda is in the rain.
+
+    Wait, I need to check the "animals" field for "bear" and "panda" sets.
+    "Leave it out for bear and panda."
+    So for Set 2 and Set 3, "animals" should be omitted or empty?
+    The prompt says: "Leave it out for bear and panda."
+    So I should not include the "animals" key for bear and panda sets.
+    Or include it as empty list?
+    "Leave it out" suggests I shouldn't include it.
+    But JSON requires keys to be consistent?
+    "Answer with JSON only".
+    I should follow the schema.
+    Schema: `{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], "scenes": ["...", "..."]}], ...}`
+    Wait, "Leave it out for bear and panda."
+    Does that mean I shouldn't include the key?
+    Or I should include it as `[]`?
+    "animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+    This implies I should not include the key for bear/panda sets.
+    But JSON objects must be valid.
+    If I omit the key, it's valid JSON.
+    Let's check the example in the prompt:
+    `{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], "scenes": ["...", "..."]}], "reason": "..."}`
+    This example has "animals".
+    But the instruction says "Leave it out for bear and panda."
+    So for bear/panda sets, I should omit the "animals" key.
+    For "negative" sets, I must include "animals".
+
+    Let's refine the sets.
+    Set 1: Negative.
+    Subject: "negative".
+    Mode: "free".
+    Animals: ["wolverine", "tasmanian devil", "ruffed lemur", "skunk", "raccoon", "civet cat", "teddy bear", "red panda"].
+    Scenes: 10 scenes cycling these animals.
+
+    Set 2: Positive Bear.
+    Subject: "bear".
+    Mode: "layout".
+    Animals: (omit).
+    Scenes: 10 scenes.
+    1. A polar bear is standing in the snow.
+    2. A sloth bear is climbing a tree.
+    3. A spectacled bear is walking in the forest.
+    4. A sun bear is eating honey.
+    5. A brown bear is swimming in a river.
+    6. A black bear is walking in the woods.
+    7. A bear cub is playing in the grass.
+    8. A grizzly bear is looking at the camera.
+    9. A polar bear is sleeping in the snow.
+    10. A sloth bear is resting in a cave.
+
+    Set 3: Positive Panda.
+    Subject: "panda".
+    Mode: "layout".
+    Animals: (omit).
+    Scenes: 10 scenes.
+    1. A giant panda is eating bamboo.
+    2. A giant panda is sleeping on a rock.
+    3. A giant panda is walking in a zoo enclosure.
+    4. A giant panda is playing with a ball.
+    5. A giant panda is looking at the camera.
+    6. A giant panda is climbing a tree.
+    7. A giant panda is eating apples.
+    8. A giant panda is in the rain.
+    9. A giant panda is holding a stick.
+    10. A giant panda is lying down in grass.
+
+    Wait, I need to make sure the scenes are varied.
+    Also, I need to check the "animals" constraint again.
+    "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    So for Set 1, I must include "animals".
+    For Set 2 and 3, I must omit "animals".
+
+    One more thing: "A group word such as 'animal' is refused."
+    So I can't use "animal". I must use specific animal names.
+
+    Let's check the false alarms again.
+    1. Wolverine (Bear).
+    2. Tasmanian Devil (Bear).
+    3. Ruffed Lemur (Panda).
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "negative",
+      "n": 10,
+      "mode": "free",
+      "animals": [
+        "wolverine",
+        "tasmanian devil",
+        "ruffed lemur",
+        "skunk",
+        "raccoon",
+        "civet cat",
+        "teddy bear",
+        "red panda"
+      ],
+      "scenes": [
+        "A wolverine is standing on snow.",
+        "A Tasmanian Devil is standing in a grassy area with tall grass in the background.",
+        "A black and white ruffed lemur is sitting on the grass.",
+        "A skunk is standing in the grass.",
+        "A raccoon is standing on a street.",
+        "A civet cat is perched on a tree branch.",
+        "A yellow teddy bear is sitting on a table.",
+        "A red panda is perched on a tree branch.",
+        "A wolverine is walking in the forest.",
+        "A Tasmanian Devil is looking at the camera."
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "A polar bear is standing in the snow.",
+        "A sloth bear is climbing a tree.",
+        "A spectacled bear is walking in the forest.",
+        "A sun bear is eating honey.",
+        "A brown bear is swimming in a river.",
+        "A black bear is walking in the woods.",
+        "A bear cub is playing in the grass.",
+        "A grizzly bear is looking at the camera.",
+        "A polar bear is sleeping in the snow.",
+        "A sloth bear is resting in a cave."
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "A giant panda is eating bamboo.",
+        "A giant panda is sleeping on a rock.",
+        "A giant panda is walking in a zoo enclosure.",
+        "A giant panda is playing with a ball.",
+        "A giant panda is looking at the camera.",
+        "A giant panda is climbing a tree.",
+        "A giant panda is eating apples.",
+        "A giant panda is in the rain.",
+        "A giant panda is holding a stick.",
+        "A giant panda is lying down in grass."
+      ]
+    }
+  ],
+  "reason": "The model confuses look-alikes like wolverine, tasmanian devil, and red panda with bear or panda, and misses polar bears and sloth bears. This set generates negative examples of those look-alikes and positive examples of diverse bear and panda species to improve accuracy and reduce false alarms."
+}

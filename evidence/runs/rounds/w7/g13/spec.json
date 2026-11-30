@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g13",
+ "charged": true,
+ "started": 1795923794.758144,
+ "subject": "bear",
+ "n": 8,
+ "mode": "layout",
+ "scenes": [
+  "A large brown bear walking in the forest",
+  "A large brown bear sleeping on a log",
+  "A large brown bear in a zoo enclosure",
+  "A large brown bear looking at the camera",
+  "A large brown bear eating fish",
+  "A large brown bear swimming in water",
+  "A large brown bear climbing a tree",
+  "A large brown bear in snow",
+  "A large brown bear walking on rocks",
+  "A large brown bear lying on grass"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3412
+}

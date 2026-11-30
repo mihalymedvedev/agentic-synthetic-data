@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795816086.391149,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear in the snow",
+  "A black bear in the forest",
+  "A brown bear in a zoo enclosure",
+  "A polar bear looking at the camera",
+  "A black bear eating honey",
+  "A brown bear swimming",
+  "A polar bear sleeping on ice",
+  "A black bear climbing a tree",
+  "A brown bear in a cave",
+  "A polar bear cub"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2301
+}

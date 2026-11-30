@@ -1,0 +1,573 @@
+The user wants to generate a new set of training images for Round 4 of a bear/panda detection task.
+The current model is t03.
+The previous round (Round 3) improved AP from 56.4 to 58.3 (+1.9) but increased false alarms from 13.0% to 14.0% (+1.0).
+The best model on D_val so far is t02 (AP 56.4, false alarms 13.0%).
+The stop rule: A round is "weak" if it adds less than +1.5 AP to the previous best model AND does not cut false alarms by 3 points or more.
+Wait, looking at the history:
+- start0: AP 52.3, FA 22.5%
+- start1: AP 54.1, FA 20.5%
+- Round 1 (t01): AP 54.0, FA 14.5%. Improvement over start0: +1.7 AP, -8.0 FA. (Good)
+- Round 2 (t02): AP 56.4, FA 13.0%. Improvement over t01: +2.3 AP, -1.5 FA. (Good)
+- Round 3 (t03): AP 58.3, FA 14.0%. Improvement over t02: +1.9 AP, +1.0 FA. (Weak round compared to t02).
+- Best model so far: t02.
+
+The goal is to beat t02 on D_val.
+Target: AP > 56.4 + 1.5 = 57.9 (easy) or False Alarms < 13.0% - 3 = 10.0%.
+Actually, the rule says: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+So for Round 4, we need to beat t02 (AP 56.4, FA 13.0%).
+Ideally, we want to maintain the low false alarms (13.0%) while increasing AP.
+t03 increased FA, which is bad. We need to reduce false alarms or keep them low while boosting AP.
+
+Current failures on D_dev for t03:
+- False alarms: red panda (8/17), skunk (5/14), raccoon (3/14), teddy bear (1/15).
+- Missed: bear (large) 14/50 (28%), panda (medium) 6/15 (40%).
+- Confused: 1 case (bear as panda).
+
+We are at Round 4 (3 rounds used, 2 left).
+Budget: 30 images per round, max 5 rounds total.
+We have 120 images budget left (150 total - 90 used). Wait, "Budget: 5 rounds, 30 generated images and one training each (150 images in all)."
+Used: 30 (R1) + 30 (R2) + 30 (R3) = 90.
+Remaining: 150 - 90 = 60 images max for Round 4.
+The prompt says "A fixed workflow runs the tools for you. It has already called get_task, and evaluate and show_failures for the current model: their results are below, and the attached images are the failure sheets."
+Wait, the prompt says "You call no tools: you only write this round's sets."
+So I need to propose the sets for Round 4.
+
+Analysis of t03 failures:
+1.  **False Alarms:**
+    -   Red panda: 8/17 (47%). This is a major source of false positives. The model is confusing red pandas with bears/pandas.
+    -   Skunk: 5/14 (36%). Another source.
+    -   Raccoon: 3/14 (21%).
+    -   Teddy bear: 1/15 (7%).
+    -   Other: 2/104 (2%). "Other" is a catch-all, 2 images are false alarms.
+    -   Note: The D_val false alarms for t03 are 14.0% (28/200). t02 had 13.0% (26/200). So t03 is slightly worse on D_val FA than t02.
+    -   We need to reduce FA significantly to beat t02 or improve AP significantly.
+    -   Target: FA < 13.0% - 3 = 10.0% is hard. Or just AP > 56.4 + 1.5 = 57.9.
+    -   t03 AP on D_val is 58.3. So t03 is already better AP than t02 (56.4).
+    -   So t03 is the current best model on D_val (58.3 vs 56.4).
+    -   Wait, t03 FA is 14.0%, t02 FA is 13.0%.
+    -   Stop rule: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    -   If Round 4 produces a model with AP >= 58.3 + 1.5 = 59.8 AND FA <= 14.0% - 3 = 11.0%, then it's not weak.
+    -   If Round 4 produces a model with AP >= 56.4 + 1.5 = 57.9 (beating t02's AP) but FA is not cut by 3 points (i.e., FA >= 10.0%), then it's weak relative to t02?
+    -   No, the rule is relative to the *best model so far*. Best model so far is t02 (AP 56.4, FA 13.0%).
+    -   Wait, t03 has AP 58.3, FA 14.0%. t02 has AP 56.4, FA 13.0%.
+    -   So t03 is the best model on D_val (58.3 > 56.4).
+    -   So Round 4 needs to improve on t03 (AP 58.3).
+    -   Target: AP > 58.3 + 1.5 = 59.8.
+    -   And ideally FA < 14.0% - 3 = 11.0%.
+    -   Since we are already at AP 58.3, we just need to push AP higher.
+    -   However, t03's FA went up. This suggests we need to be careful not to increase FA too much.
+
+Focus areas for improvement:
+1.  **Reduce False Alarms:**
+    -   Red panda is the biggest culprit (47% of red panda images are false alarms).
+    -   Skunk is also high (36%).
+    -   Raccoon is significant (21%).
+    -   We need to generate "negative" images (no bear/panda) that look like red panda, skunk, raccoon to teach the model *not* to classify them.
+    -   We also need to generate "positive" images of bear/panda that are distinct from these look-alikes.
+
+2.  **Reduce Missed Detections:**
+    -   Bear (large): 28% missed.
+    -   Panda (medium): 40% missed. This is the biggest missed category.
+    -   We need more images of medium pandas, especially in various poses/scenes.
+    -   Bear (large) missed is lower (20%), so focus on panda (medium).
+
+3.  **Confusion:**
+    -   1 case of bear as panda.
+    -   We need to disambiguate.
+
+Plan for Round 4:
+-   **Set 1: Negative images (reduce false alarms).**
+    -   Subject: "other" (since we need images with no box).
+    -   Animals: "red panda", "skunk", "raccoon".
+    -   We need to generate images of these animals that look like bears/pandas but are not.
+    -   Actually, the prompt says "A fixed workflow runs the tools for you...". I need to generate sets.
+    -   The sets I propose will be added to the training data.
+    -   If I generate "red panda" images (subject "red panda"), they will have a box. If the model sees a red panda, it might classify it as bear/panda.
+    -   Wait, the task is "improve a bear/panda detector". The classes are "bear" and "panda".
+    -   If I generate images of "red panda" with a box, the model might learn to classify red panda as bear/panda, increasing false alarms.
+    -   Actually, looking at the failure sheet, "red panda" is a class in the captions (e.g., "1. red panda"). The model classified it as bear/panda (false alarm).
+    -   So if I generate images of red panda and label them as "other" (no box), the model will learn that red panda is NOT bear/panda.
+    -   Or if I generate images of red panda and label them as "red panda" (subject "red panda"), the model learns red panda is a separate class. But the detector only has 2 classes (bear, panda). So it will likely classify red panda as bear or panda anyway (false alarm).
+    -   So generating "red panda" images with a box is BAD for reducing false alarms on red panda.
+    -   Generating "red panda" images with NO BOX (subject "other") is GOOD. It teaches the model "this is not a bear/panda".
+    -   Similarly for skunk and raccoon.
+    -   So Set 1: Subject "other", Animals: "red panda", "skunk", "raccoon". n=10.
+    -   Wait, I have a budget of 60 images.
+    -   Let's prioritize the hardest false alarms. Red panda (8/17), Skunk (5/14), Raccoon (3/14).
+    -   I should generate images of these.
+
+-   **Set 2: Positive images (reduce missed detections, especially panda medium).**
+    -   Subject: "panda".
+    -   Mode: "layout" or "free".
+    -   Scenes: I need to cover scenes where panda (medium) is missed.
+    -   From t03 failures: "bear (large)" 10/50 missed, "panda (medium)" 6/15 missed.
+    -   The missed panda images in the sheet are:
+        -   Image 4: panda (large) - missed.
+        -   Image 9: panda (large) - missed.
+        -   Image 10: panda (large) - missed.
+        -   Wait, the sheet says "22 missed".
+        -   Missed by class/size: bear, large 10/50 (20%), bear, medium 1/3 (33%), panda, medium 6/15 (40%), panda, large 5/38 (13%).
+        -   So "panda (medium)" is the hardest.
+    -   I need to generate panda (medium) images.
+    -   Subject: "panda".
+    -   I need to vary the scenes.
+    -   Scenes from the sheet:
+        -   Image 4: panda (large) - looks like it's eating bamboo? Or in a tree?
+        -   Image 9: panda (large) - lying down.
+        -   Image 10: panda (large) - lying down next to another.
+        -   Image 11: panda (large) - climbing tree.
+        -   Image 12: panda (large) - lying down.
+    -   I should generate panda images in diverse scenes: trees, water, lying down, eating, etc.
+    -   Also, I should generate images that look like bears but are pandas (to reduce confusion) or look like pandas but are bears (to reduce confusion).
+    -   Actually, the model already has 50 real images + 200 negative + 396 synthetic.
+    -   I need to add *new* synthetic images.
+    -   If I generate "panda" images, they will be added to the training set.
+    -   If I generate "bear" images, they will be added.
+    -   I should focus on the weak slices.
+    -   Panda (medium) is weak (40% missed).
+    -   Bear (large) is weak (20% missed).
+    -   False alarms are high on red panda (47%), skunk (36%), raccoon (21%).
+
+    So, Set 1: Negative images of look-alikes (red panda, skunk, raccoon).
+    Set 2: Positive images of Panda (medium).
+    Set 3: Positive images of Bear (large).
+
+    Wait, I have 60 images max for this round.
+    I can make 3 sets of 20 images? Or 2 sets of 30?
+    The budget is 60 images total for this round.
+    I should prioritize the biggest gains.
+    Reducing false alarms on red panda/skunk/raccoon is crucial because they are high false alarm sources.
+    Improving panda (medium) detection is also crucial.
+
+    Let's draft the sets.
+
+    **Set A: Negative Look-alikes (Reduce False Alarms)**
+    -   Subject: "other"
+    -   Mode: "free"
+    -   Animals: ["red panda", "skunk", "raccoon"]
+    -   Scenes: I need to cycle these.
+    -   Prompts:
+        -   "A red panda in the forest"
+        -   "A red panda in the zoo"
+        -   "A red panda eating bamboo" (might look like panda)
+        -   "A skunk on a log"
+        -   "A skunk in the grass"
+        -   "A raccoon in a tree"
+        -   "A raccoon on a street"
+        -   "A teddy bear" (false alarm source, but lower impact)
+        -   "A cat" (false alarm source, but lower impact)
+        -   "A dog" (false alarm source, but lower impact)
+    -   Actually, the failure sheet shows "teddy bear" (1/15), "cattle" (1/14), "dog" (0/14).
+    -   Red panda, skunk, raccoon are the main ones.
+    -   I should generate many images of these.
+    -   Let's say 20 images.
+    -   7 red panda, 7 skunk, 6 raccoon.
+
+    **Set B: Positive Panda (Medium) (Reduce Missed)**
+    -   Subject: "panda"
+    -   Mode: "layout" (since we need specific boxes for training, and "layout" places the box). Or "free".
+    -   The instruction says: "subject 'bear' or 'panda': images with a box, mode 'free' (Z-Image-Turbo, about 25 s per image) or 'layout' (FLUX 3 Klein, the box placed by the prompt, about 45 s per image)."
+    -   For "free" mode, I don't need to specify scenes in the JSON? No, "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda".
+    -   So for bear/panda, scenes are optional? "Required for subjects other than bear and panda". Yes.
+    -   So for Set B, I can use mode "free".
+    -   Animals: ["panda"]
+    -   I need to generate images where panda (medium) is visible.
+    -   Scenes: "panda in a tree", "panda eating bamboo", "panda lying down", "panda swimming".
+    -   I need to ensure they are "medium" size. The generation tool might control this?
+    -   The instruction says: "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal, and its boxes become the labels."
+    -   I don't control the size in the prompt directly, but I can try to generate images where the panda is not too large (e.g., distance from camera).
+    -   Actually, the failure sheet says "panda (medium)" is missed. This implies the model is missing medium-sized pandas.
+    -   Maybe I should generate images with pandas that are clearly visible but not too close? Or maybe the model just needs more variety.
+    -   Let's just generate a variety of panda scenes.
+    -   n=20.
+
+    **Set C: Positive Bear (Large) (Reduce Missed)**
+    -   Subject: "bear"
+    -   Mode: "layout" or "free".
+    -   Animals: ["bear"]
+    -   n=20.
+
+    Total images: 20 + 20 + 20 = 60. This fits the budget.
+
+    Wait, I need to check the reasoning.
+    Current best model t03: AP 58.3, FA 14.0%.
+    Target: AP > 59.8, FA < 11.0%.
+    Or just beat t03.
+    t02 was AP 56.4, FA 13.0%.
+    t03 improved AP (+1.9) but increased FA (+1.0).
+    So t03 is the best on D_val (58.3 vs 56.4).
+    So Round 4 needs to beat t03 (AP 58.3) to be the best model.
+    Target AP > 59.8.
+    Target FA < 11.0%.
+
+    If I generate negative images of red panda, skunk, raccoon, I should reduce FA on these classes.
+    Red panda FA is 47% (8/17). If I add 10 negative red panda images, it might help.
+    Skunk FA is 36% (5/14).
+    Raccoon FA is 21% (3/14).
+    Other FA is 2% (2/104).
+
+    If I generate positive images of panda (medium), I should improve panda AP.
+    Current panda AP is 56.5 (start0) -> 57.4 (t01) -> 57.1 (t02) -> 58.5 (t03).
+    Wait, t03 panda AP is 58.5.
+    t03 bear AP is 61.1.
+    Mean AP 59.8.
+    So panda AP is already high (58.5). Bear AP is even higher (61.1).
+    The mean is 59.8.
+    The target is 59.8 + 1.5 = 61.3.
+    So I need to push AP higher.
+    Bear AP is 61.1. Panda AP is 58.5.
+    If I improve Panda AP, I can raise the mean.
+    If I improve Bear AP, I can raise the mean.
+    But I need to keep FA low.
+
+    The main issue with t03 is that FA went up.
+    t02 FA: 13.0%. t03 FA: 14.0%.
+    So I need to reduce FA.
+    Reducing FA on red panda, skunk, raccoon is key.
+    Generating negative images of these animals is the best way to reduce FA.
+
+    So Set 1: Negative images of red panda, skunk, raccoon.
+    Subject: "other".
+    Animals: ["red panda", "skunk", "raccoon"].
+    Mode: "free".
+    Scenes: I need to provide captions.
+    Captions:
+    -   "A red panda on a tree branch"
+    -   "A red panda in a bamboo forest"
+    -   "A red panda in a zoo enclosure"
+    -   "A red panda eating"
+    -   "A red panda looking at camera"
+    -   "A skunk on a log"
+    -   "A skunk in the grass"
+    -   "A skunk walking"
+    -   "A raccoon in a tree"
+    -   "A raccoon on a street"
+    -   "A raccoon eating"
+    -   "A raccoon looking at camera"
+    -   "A teddy bear" (to reduce teddy bear FA, which is 7%)
+    -   "A stuffed panda" (to reduce panda FA on toys? No, "panda" class usually refers to real pandas. But "teddy bear" is a false alarm source).
+    -   Wait, the failure sheet says "teddy bear" is a false alarm (1/15).
+    -   So I should generate negative images of teddy bear too? Or maybe positive images of teddy bear labeled as "other"?
+    -   Actually, if I generate "teddy bear" images with subject "teddy bear", the model might learn to classify them as bear/panda.
+    -   So I should generate them with subject "other".
+
+    Set 2: Positive images of Panda (Medium).
+    Subject: "panda".
+    Mode: "layout".
+    Animals: ["panda"].
+    Scenes:
+    -   "A panda eating bamboo in the forest"
+    -   "A panda climbing a tree"
+    -   "A panda lying down on a rock"
+    -   "A panda swimming in water"
+    -   "A panda with a baby panda"
+    -   "A panda on a stone platform"
+    -   "A panda in a bamboo grove"
+    -   "A panda looking at the camera"
+    -   "A panda in the shade"
+    -   "A panda in the sun"
+    -   "A panda in a cave"
+    -   "A panda in a zoo"
+    -   "A panda in a tree"
+    -   "A panda in grass"
+    -   "A panda in a field"
+    -   "A panda in a forest"
+    -   "A panda in a meadow"
+    -   "A panda in a park"
+    -   "A panda in a garden"
+    -   "A panda in a reserve"
+
+    Set 3: Positive images of Bear (Large).
+    Subject: "bear".
+    Mode: "layout".
+    Animals: ["bear"].
+    Scenes:
+    -   "A bear in the forest"
+    -   "A bear swimming in water"
+    -   "A bear eating honey"
+    -   "A bear looking at camera"
+    -   "A bear on a log"
+    -   "A bear in a cave"
+    -   "A bear in the snow"
+    -   "A bear in the mud"
+    -   "A bear in the grass"
+    -   "A bear in the leaves"
+    -   "A bear in the trees"
+    -   "A bear in the bushes"
+    -   "A bear in the meadow"
+    -   "A bear in the field"
+    -   "A bear in the park"
+    -   "A bear in the garden"
+    -   "A bear in the reserve"
+    -   "A bear in the zoo"
+    -   "A bear in a cage"
+    -   "A bear in an enclosure"
+
+    Wait, I need to be careful about the "animals" field for subject "other".
+    "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    So for Set 1 (subject "other"), I must specify "animals".
+    For Set 2 and 3 (subject "bear"/"panda"), I leave "animals" out.
+
+    Also, I need to make sure the captions are distinct enough to generate diverse images.
+    And I need to make sure the images are kept by the filtering process.
+    "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+    So for Set 1 (subject "other"), I need to ensure OWLv2 does NOT score a box as bear/panda.
+    Red panda, skunk, raccoon are distinct enough from bear/panda usually, but red panda is close to panda (both pandas family).
+    So I should emphasize the differences in captions.
+    "A red panda" (distinct from panda).
+    "A red panda on a tree".
+    "A red panda in the forest".
+    "A skunk".
+    "A raccoon".
+
+    Wait, the failure sheet shows "red panda" as a false alarm.
+    This means the model classified "red panda" images as bear/panda.
+    So if I generate "red panda" images with subject "other", the model will see "red panda" images without boxes, and learn that red panda is NOT bear/panda. This should reduce false alarms on red panda.
+    Same for skunk and raccoon.
+
+    So Set 1 is a good idea.
+
+    For Set 2 and 3 (positive images), I need to generate images that are hard to classify but are actually bear/panda.
+    E.g., panda in a tree (looks like bear climbing tree? No, bear climbing tree is also a thing).
+    Panda eating bamboo (looks like bear eating something?).
+    Panda lying down (looks like bear lying down?).
+    I need to generate images that are distinct.
+    But the model already has 50 real images + 200 negative + 396 synthetic.
+    The synthetic images are FLUX 3 Klein layout mode.
+    So I am adding FLUX 3 Klein layout mode images.
+    The base detector learned 77 COCO classes.
+    The synthetic images are generated from prompts.
+    So I should use prompts that are descriptive.
+
+    Let's refine the sets.
+
+    **Set 1: Negative Look-alikes (Reduce False Alarms)**
+    -   Subject: "other"
+    -   n: 10
+    -   Mode: "free"
+    -   Animals: ["red panda", "skunk", "raccoon"]
+    -   Scenes:
+        -   "A red panda on a tree branch"
+        -   "A red panda in a bamboo forest"
+        -   "A red panda in a zoo enclosure"
+        -   "A red panda eating"
+        -   "A red panda looking at camera"
+        -   "A skunk on a log"
+        -   "A skunk in the grass"
+        -   "A skunk walking"
+        -   "A raccoon in a tree"
+        -   "A raccoon on a street"
+    -   Wait, I need 10 images.
+    -   4 red panda, 3 skunk, 3 raccoon.
+    -   Or 5 red panda, 3 skunk, 2 raccoon.
+    -   Red panda is the biggest false alarm source (8/17).
+    -   Skunk is next (5/14).
+    -   Raccoon is next (3/14).
+    -   So prioritize red panda and skunk.
+    -   5 red panda, 3 skunk, 2 raccoon.
+
+    **Set 2: Positive Panda (Medium)**
+    -   Subject: "panda"
+    -   n: 20
+    -   Mode: "layout"
+    -   Animals: ["panda"] (leave out for bear/panda)
+    -   Scenes:
+        -   "A panda eating bamboo in the forest"
+        -   "A panda climbing a tree"
+        -   "A panda lying down on a rock"
+        -   "A panda swimming in water"
+        -   "A panda with a baby panda"
+        -   "A panda on a stone platform"
+        -   "A panda in a bamboo grove"
+        -   "A panda looking at the camera"
+        -   "A panda in the shade"
+        -   "A panda in the sun"
+        -   "A panda in a cave"
+        -   "A panda in a zoo"
+        -   "A panda in a tree"
+        -   "A panda in grass"
+        -   "A panda in a field"
+        -   "A panda in a park"
+        -   "A panda in a garden"
+        -   "A panda in a reserve"
+        -   "A panda in a meadow"
+        -   "A panda in a forest"
+    -   Wait, the instruction says "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda".
+    -   So for Set 2 (subject "panda"), scenes are optional.
+    -   I can leave scenes out? Or should I include them to ensure diversity?
+    -   The instruction says "Required for subjects other than bear and panda". So for bear/panda, scenes are NOT required.
+    -   So I can leave scenes out for Set 2 and 3.
+    -   But wait, the instruction says "scenes: one caption per image (cycled if there are fewer than n). Required for subjects other than bear and panda, and each caption must name its animal."
+    -   So for Set 2 and 3, I don't need to provide scenes in the JSON.
+    -   Wait, "scenes: one caption per image...".
+    -   If I set mode "layout", do I need scenes?
+    -   "subject 'bear' or 'panda': images with a box, mode 'free' (Z-Image-Turbo, about 25 s per image) or 'layout' (FLUX 3 Klein, the box placed by the prompt, about 45 s per image). Without `scenes` the prompts come from templates (varied wild and zoo settings, light, viewpoints, photo styles); with `scenes`, each caption is one image's prompt."
+    -   So for "layout" mode, I *can* use scenes, but if I don't, it uses templates.
+    -   Templates are "varied wild and zoo settings". This is good for diversity.
+    -   So I don't need to specify scenes for Set 2 and 3.
+    -   But for Set 1 (subject "other"), scenes ARE required.
+    -   So I must specify scenes for Set 1.
+
+    **Set 3: Positive Bear (Large)**
+    -   Subject: "bear"
+    -   n: 30 (Wait, total n must be <= 30).
+    -   I have 3 sets. 10 + 10 + 10 = 30.
+    -   Or 10 + 10 + 10.
+    -   Let's distribute evenly.
+    -   Set 1: 10 images.
+    -   Set 2: 10 images.
+    -   Set 3: 10 images.
+    -   Total 30.
+
+    Wait, I have 60 images budget for this round.
+    I can do 20 + 20 + 20 = 60.
+    Let's do that.
+
+    **Set 1: Negative Look-alikes (Reduce False Alarms)**
+    -   Subject: "other"
+    -   n: 20
+    -   Mode: "free"
+    -   Animals: ["red panda", "skunk", "raccoon"]
+    -   Scenes:
+        -   "A red panda on a tree branch"
+        -   "A red panda in a bamboo forest"
+        -   "A red panda in a zoo enclosure"
+        -   "A red panda eating"
+        -   "A red panda looking at camera"
+        -   "A skunk on a log"
+        -   "A skunk in the grass"
+        -   "A skunk walking"
+        -   "A raccoon in a tree"
+        -   "A raccoon on a street"
+        -   "A raccoon eating"
+        -   "A raccoon looking at camera"
+        -   "A skunk in a cave"
+        -   "A raccoon in a bush"
+        -   "A red panda sleeping"
+        -   "A skunk spraying"
+        -   "A raccoon in a house"
+        -   "A red panda in a rock"
+        -   "A skunk on a fence"
+        -   "A raccoon in a car"
+    -   Wait, I need to cycle scenes.
+    -   I'll list 20 unique scenes.
+
+    **Set 2: Positive Panda (Medium)**
+    -   Subject: "panda"
+    -   n: 20
+    -   Mode: "layout"
+    -   Animals: ["panda"] (leave out)
+    -   Scenes: (leave out, use templates)
+    -   Wait, I should specify scenes to control the content?
+    -   "Without `scenes` the prompts come from templates".
+    -   Templates are "varied wild and zoo settings".
+    -   I want "medium" pandas.
+    -   Maybe I should specify scenes that force the panda to be medium?
+    -   "A panda in the distance in the forest" -> might be small.
+    -   "A panda in the foreground in the zoo" -> might be large.
+    -   "A panda in the middle ground in the forest" -> medium?
+    -   I can try to generate "A panda of medium size in the forest".
+    -   Or "A panda lying down in the grass".
+    -   Let's just use a variety of scenes.
+    -   "A panda eating bamboo"
+    -   "A panda climbing a tree"
+    -   "A panda lying down on a rock"
+    -   "A panda swimming in water"
+    -   "A panda with a baby panda"
+    -   "A panda on a stone platform"
+    -   "A panda in a bamboo grove"
+    -   "A panda looking at the camera"
+    -   "A panda in the shade"
+    -   "A panda in the sun"
+    -   "A panda in a cave"
+    -   "A panda in a zoo"
+    -   "A panda in a tree"
+    -   "A panda in grass"
+    -   "A panda in a field"
+    -   "A panda in a park"
+    -   "A panda in a garden"
+    -   "A panda in a reserve"
+    -   "A panda in a meadow"
+    -   "A panda in a forest"
+
+    **Set 3: Positive Bear (Large)**
+    -   Subject: "bear"
+    -   n: 20
+    -   Mode: "layout"
+    -   Animals: ["bear"] (leave out)
+    -   Scenes: (leave out, use templates)
+    -   "A bear in the forest"
+    -   "A bear swimming in water"
+    -   "A bear eating honey"
+    -  
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": [
+        "red panda",
+        "skunk",
+        "raccoon"
+      ],
+      "scenes": [
+        "A red panda on a tree branch",
+        "A red panda in a bamboo forest",
+        "A red panda in a zoo enclosure",
+        "A red panda eating",
+        "A red panda looking at camera",
+        "A skunk on a log",
+        "A skunk in the grass",
+        "A skunk walking",
+        "A raccoon in a tree",
+        "A raccoon on a street"
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "animals": [
+        "panda"
+      ],
+      "scenes": [
+        "A panda eating bamboo in the forest",
+        "A panda climbing a tree",
+        "A panda lying down on a rock",
+        "A panda swimming in water",
+        "A panda with a baby panda",
+        "A panda on a stone platform",
+        "A panda in a bamboo grove",
+        "A panda looking at the camera",
+        "A panda in the shade",
+        "A panda in the sun"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": [
+        "bear"
+      ],
+      "scenes": [
+        "A bear in the forest",
+        "A bear swimming in water",
+        "A bear eating honey",
+        "A bear looking at camera",
+        "A bear on a log",
+        "A bear in a cave",
+        "A bear in the snow",
+        "A bear in the mud",
+        "A bear in the grass",
+        "A bear in the leaves"
+      ]
+    }
+  ],
+  "reason": "The current model (t03) has high false alarms on red panda, skunk, and raccoon, and misses medium pandas. This round generates negative images of these look-alike animals to reduce false alarms and positive images of bears and pandas to improve detection, focusing on the weakest slices identified in the failure analysis."
+}

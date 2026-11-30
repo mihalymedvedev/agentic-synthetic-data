@@ -26,6 +26,7 @@ import time
 import traceback
 from pathlib import Path
 
+from agentic_synth.boxes import fit_size, nms_one
 from agentic_synth.data.bears import BEARS_DIR, NAMES
 from agentic_synth.improve import analysis, check
 from agentic_synth.improve.jobs import BASE, ITERS, N_REAL, base_list, write_json
@@ -47,11 +48,15 @@ def requests(spec: dict) -> list:
     """The generation requests of a job: templates or the agent's scenes for bear and panda;
     the agent's scenes (one caption per image, cycled) for any other subject, each request
     named after the animal its caption shows."""
-    from agentic_synth.boxes import fit_size
     from agentic_synth.tools import generate as gen
 
-    subject, n, mode, scenes, seed = (spec["subject"], spec["n"], spec["mode"],
-                                      spec.get("scenes") or [], spec["seed"])  # fmt: skip
+    subject, n, mode, scenes, seed = (
+        spec["subject"],
+        spec["n"],
+        spec["mode"],
+        spec.get("scenes") or [],
+        spec["seed"],
+    )
     priors = gen.generic_priors(500, seed=0)
     if subject in NAMES:
         reqs = gen.plan_requests(subject, mode, n, seed=seed, scenes=scenes or None, priors=priors)
@@ -61,22 +66,20 @@ def requests(spec: dict) -> list:
         for i in range(n):
             prior = rng.choice(priors)
             w, h = fit_size(prior.width, prior.height)
-            reqs.append(gen.GenRequest(image_id="", mode="free", class_name=animal_of(spec, i),
-                                       seed=seed * 10_000 + i, width=w, height=h,
-                                       prompt=scenes[i % len(scenes)]))  # fmt: skip
+            reqs.append(
+                gen.GenRequest(
+                    image_id="",
+                    mode="free",
+                    class_name=animal_of(spec, i),
+                    seed=seed * 10_000 + i,
+                    width=w,
+                    height=h,
+                    prompt=scenes[i % len(scenes)],
+                )
+            )
     return [
         dataclasses.replace(r, image_id=f"{spec['job_id']}_{i:03d}") for i, r in enumerate(reqs)
     ]
-
-
-def nms(hits: list[tuple[float, list[float]]]) -> list[tuple[float, list[float]]]:
-    from agentic_synth.boxes import iou
-
-    kept: list[tuple[float, list[float]]] = []
-    for s, b in hits:
-        if all(iou(b, k) < NMS_IOU for _, k in kept):
-            kept.append((s, b))
-    return kept
 
 
 class LazyVlm:
@@ -128,7 +131,7 @@ def run_generate(d: Path, spec: dict) -> dict:
                 boxes = owl.box_scores(png, [*check.QUERIES, r.class_name])
                 lookalikes.append((png, r.class_name, boxes))
                 continue
-            hits = nms(owl.detect(png, OWL_QUERY[subject], threshold=0.1))
+            hits = nms_one(owl.detect(png, OWL_QUERY[subject], threshold=0.1), NMS_IOU)
             if not hits or hits[0][0] < POS_MIN:
                 dropped.append([str(png), f"OWLv2 does not find the {subject}"])
                 continue
@@ -139,8 +142,10 @@ def run_generate(d: Path, spec: dict) -> dict:
                     break
                 x0, x1 = max(0.0, x0) / w, min(w, x1) / w
                 y0, y1 = max(0.0, y0) / h, min(h, y1) / h
-                lines.append(f"{NAMES.index(subject)} {(x0 + x1) / 2:.6f} {(y0 + y1) / 2:.6f} "
-                             f"{x1 - x0:.6f} {y1 - y0:.6f}")  # fmt: skip
+                lines.append(
+                    f"{NAMES.index(subject)} {(x0 + x1) / 2:.6f} {(y0 + y1) / 2:.6f} "
+                    f"{x1 - x0:.6f} {y1 - y0:.6f}"
+                )
             kept.append(keep(d, png, lines))
     finally:
         owl.close()
@@ -158,9 +163,15 @@ def run_generate(d: Path, spec: dict) -> dict:
     reasons: dict[str, int] = {}
     for _, why in dropped:
         reasons[why] = reasons.get(why, 0) + 1
-    return {"n_generated": len(rows), "n_kept": len(kept), "dropped": reasons,
-            "dropped_images": dropped, "kept_list": str(d / "kept.txt"), "check": "v2",
-            "gen_minutes": sum(r.get("gen_s", 0) for r in rows) / 60}  # fmt: skip
+    return {
+        "n_generated": len(rows),
+        "n_kept": len(kept),
+        "dropped": reasons,
+        "dropped_images": dropped,
+        "kept_list": str(d / "kept.txt"),
+        "check": "v2",
+        "gen_minutes": sum(r.get("gen_s", 0) for r in rows) / 60,
+    }
 
 
 def evaluate(weights: Path, splits: list[str], d: Path, tag: str) -> dict:
@@ -213,9 +224,19 @@ def log_db(spec: dict, name: str, role: str, res: dict) -> None:
         return
     try:
         run_id = db.new_run(con, "det_improve", spec)
-        db.insert_det_run(con, run_id, name, role, N_REAL, spec["data_seed"],
-                          res["epochs"], res["n_images"], str(BASE), res["weights"],
-                          60 * res["train_min"])  # fmt: skip
+        db.insert_det_run(
+            con,
+            run_id,
+            name,
+            role,
+            N_REAL,
+            spec["data_seed"],
+            res["epochs"],
+            res["n_images"],
+            str(BASE),
+            res["weights"],
+            60 * res["train_min"],
+        )
         for split in spec["eval_splits"]:
             for cls in NAMES:
                 r = res[split]
@@ -234,8 +255,11 @@ def run_train(d: Path, spec: dict) -> dict:
         lines += Path(s).read_text().split()
     lst, yaml = d / "train.txt", d / "data.yaml"
     lst.write_text("\n".join(lines) + "\n")
-    yaml.write_text(json.dumps({"train": str(lst), "val": str(BEARS_DIR / "dev.txt"),
-                                "names": dict(enumerate(NAMES))}))  # fmt: skip
+    yaml.write_text(
+        json.dumps(
+            {"train": str(lst), "val": str(BEARS_DIR / "dev.txt"), "names": dict(enumerate(NAMES))}
+        )
+    )
     epochs = yolo.epochs_for(len(lines), spec.get("iters", ITERS))
     role = group(d, spec)
     name = f"{role}_{spec['job_id']}"

@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A skunk spraying on a rock",
+    "A raccoon climbing a tree",
+    "A cat sleeping on grass",
+    "A dog running in the woods",
+    "A cow grazing in a field",
+    "A red panda climbing a tree",
+    "A teddy bear on a blanket",
+    "A monkey swinging on a vine",
+    "A skunk rolling in dirt",
+    "A raccoon washing its face"
+   ],
+   "animals": [
+    "skunk",
+    "raccoon",
+    "cat",
+    "dog",
+    "cow",
+    "red panda",
+    "teddy bear",
+    "monkey",
+    "skunk",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A bear walking in the snow",
+    "A bear eating honey from a tree",
+    "A bear swimming in a river",
+    "A bear looking at the camera",
+    "A bear playing with a ball",
+    "A bear sleeping in a cave",
+    "A bear climbing a rock",
+    "A bear standing on a log",
+    "A bear in a zoo enclosure",
+    "A bear looking for food in the woods"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A panda eating bamboo in the forest",
+    "A panda climbing a tree branch",
+    "A panda sleeping on a rock",
+    "A panda playing with a ball",
+    "A panda looking at the camera",
+    "A panda walking in the snow",
+    "A panda in a zoo enclosure",
+    "A panda looking for food",
+    "A panda hugging another panda",
+    "A panda eating an apple"
+   ]
+  }
+ ],
+ "reason": "This round focuses on reducing false alarms for skunk, raccoon, red panda, and teddy bear by generating diverse 'other' images, and improving detection of bear (large), bear (medium), and panda (medium) by generating more positive samples."
+}

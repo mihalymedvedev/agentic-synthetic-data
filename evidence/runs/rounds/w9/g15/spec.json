@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w9",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1796001857.360839,
+ "subject": "red panda",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda in a tree",
+  "A red panda eating bamboo",
+  "A red panda sleeping",
+  "A red panda looking at camera",
+  "A red panda in the snow",
+  "A red panda with a cub",
+  "A red panda in a zoo",
+  "A red panda holding a stick",
+  "A red panda in the water",
+  "A red panda on a rock"
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda"
+ ],
+ "note": "workflow round 5",
+ "seed": 3714
+}

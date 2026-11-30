@@ -1,0 +1,173 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is sleeping on a mossy tree branch.",
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is curled up and sleeping on a mossy tree branch.",
+    "A red panda is perched on a tree branch, looking towards the camera.",
+    "A red panda is standing on a hay-filled wire cage.",
+    "A red panda is standing on the ground in front of a large rock.",
+    "A red panda is in the forest.",
+    "A red panda is in the zoo.",
+    "A red panda is in the grass.",
+    "A red panda is in the snow."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in the red bounding box.",
+    "A raccoon is perched on a ledge, looking directly at the camera.",
+    "A raccoon is in the trash."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A ring-tailed lemur is sitting on a stone ledge with its long, striped tail hanging down.",
+    "A ring-tailed lemur is sitting on the grass, looking to the left.",
+    "A ring-tailed lemur is climbing a tree."
+   ],
+   "animals": [
+    "ring-tailed lemur"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch, partially obscured by the tree trunk.",
+    "A civet cat is in the forest."
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A tasmanian devil is standing in the grass."
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is in the center of the image."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A teddy bear is sitting on a table."
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "Two dogs are lying on the grass."
+   ],
+   "animals": [
+    "two dogs"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A sheep is standing behind a wire fence, partially obscured by the mesh."
+   ],
+   "animals": [
+    "sheep"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A cat is lying on the floor."
+   ],
+   "animals": [
+    "cat"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A donkey is standing behind a fence, being fed by a man."
+   ],
+   "animals": [
+    "donkey"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A water buffalo with large horns and a rope around its head, being held by a person."
+   ],
+   "animals": [
+    "water buffalo"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "A black and white ruffed lemur is sitting on the grass."
+   ],
+   "animals": [
+    "black and white ruffed lemur"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 1,
+   "mode": "free",
+   "scenes": [
+    "Three stuffed animals are in a blue trash bin."
+   ],
+   "animals": [
+    "stuffed animals"
+   ]
+  }
+ ],
+ "reason": "The current model (t04) has high false alarms (21.2% on D_dev) due to confusion with red pandas, raccoons, and other animals. I am generating negative examples for these look-alike animals to teach the detector what is not a bear or panda, which should reduce false alarms. I prioritize red panda as it is the most frequent false alarm source."
+}

@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g16",
+ "charged": true,
+ "started": 1795988533.522248,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A ring-tailed lemur is sitting on a stone ledge with its long, striped tail hanging down.",
+  "A ring-tailed lemur is sitting on the grass, looking to the left.",
+  "A ring-tailed lemur is climbing a tree."
+ ],
+ "animals": [
+  "ring-tailed lemur"
+ ],
+ "note": "workflow round 5",
+ "seed": 3615
+}

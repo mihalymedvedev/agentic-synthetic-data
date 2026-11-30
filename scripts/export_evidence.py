@@ -13,12 +13,17 @@ them (evidence/README.md):
                       each generation and training job, as the worker saw it
   workflow/           a workflow-mode run's own record (improve/workflow.py): its rounds, and
                       for each round the prompt's text, the planner's answers and the plan
+  blind/naming_r<k>.json
+                      a blind run's look step, round k: what Qwen3.5-9B called each false-alarm
+                      photo, next to the kind Open Images gives the photo
   final/, reference/, roundtest/, random/
                       the trainings outside the agent and their scores (spec.json, result.json)
   bears/*.json        the hand-made arms of experiment B (controls)
   reinfer/curves.json false alarms and misses at every threshold, per model (reinfer_test.py)
   val_metrics/summary.json  P, R, mAP50, mAP50-95 and the confusion matrix (val_metrics.py)
   agent/              experiment A's local planner logs and both planners' reports
+  rounds_invalid/     a run that was discarded and is in no report (DISCARDED): its tool calls
+                      and its jobs
   manifest.json       per agent run: who ran it, how, for how long, and its token totals
 
 Not copied: images, labels, predictions, worker logs, weights, the DuckDB file, the image sheets
@@ -27,8 +32,9 @@ Claude Code run, manifest.json carries the session's totals instead (tokens, dur
 names), read from the transcript's metadata, never from its text.
 
 Every copied file has this repo's absolute path replaced by a relative one. The script fails if
-an output still holds a home-directory path, the user name or an e-mail address, or if
-evidence/ grows past 3 MB. It is meant to run on the machine that ran the experiments.
+an output still holds a home-directory path, a path through this repo's folder, the user name
+or an e-mail address, or if evidence/ grows past 9 MB. It is meant to run on the machine that
+ran the experiments.
 
 Usage: uv run python scripts/export_evidence.py [--sessions DIR]
 """
@@ -45,29 +51,41 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
+from agentic_synth.config import AgentRun, run_registry
+
 REPO = Path(__file__).resolve().parents[1]
 RUNS = REPO / "runs"
 OUT = REPO / "evidence" / "runs"
-MAX_BYTES = 3_000_000
+MAX_BYTES = 9_000_000  # 3 MB until the 15 later workflow runs, which are 5 MB
 
-AGENT_RUNS = {
-    "improve/a1": ("B data agent, free", "claude"),
-    "improve/a2": ("B data agent, free", "claude"),
-    "improve/q1": ("B data agent, free", "qwen"),
-    "improve/q2": ("B data agent, free", "qwen"),
-    "rounds/c1": ("B data agent, in rounds", "claude"),
-    "rounds/c2": ("B data agent, in rounds", "claude"),
-    "rounds/q1": ("B data agent, in rounds", "qwen"),
-    "rounds/q2": ("B data agent, in rounds", "qwen"),
-    "rounds/q3": ("B data agent, in rounds, image check v2", "qwen"),
-    "rounds/q4": ("B data agent, in rounds, image check v2", "qwen"),
-    "rounds/q5": ("B data agent, in rounds, image check v2", "qwen"),
-    "rounds/w1": ("B workflow mode, in rounds, image check v2", "workflow"),
-    "rounds/w2": ("B workflow mode, in rounds, image check v2", "workflow"),
-    "rounds/w3": ("B workflow mode, in rounds, image check v2", "workflow"),
-    "rounds/w4": ("B workflow mode, in rounds, image check v2", "workflow"),
-    "tune/agent": ("B training supervisor", "claude"),
+
+MODE_TEXT = {
+    "free": "data agent, free",
+    "rounds": "data agent, in rounds",
+    "workflow": "workflow mode, in rounds",
 }
+
+
+def experiment(r: AgentRun) -> str:
+    """A data-agent run's line in its manifest: "B data agent, in rounds, image check v2"; for
+    the later workflow runs with ", blind discovery" and ", stop rule v2" where they apply."""
+    text = f"B {MODE_TEXT[r.mode]}" + (f", image check v{r.check}" if r.check > 1 else "")
+    return (
+        text + (", blind discovery" if r.blind else "") + (", stop rule v2" if r.stop == 2 else "")
+    )
+
+
+# run -> (what it is, who ran it): the data agent's runs (configs/runs.toml), the free ones
+# first, then the later workflow runs (reports/blind.md: listed = false, then the blind ones),
+# and the training supervisor
+REGISTRY = run_registry()
+DATA_AGENT_RUNS = [
+    *sorted(REGISTRY.runs, key=lambda r: r.folder),
+    *REGISTRY.unlisted,
+    *REGISTRY.blind,
+]
+AGENT_RUNS = {r.path: (experiment(r), r.agent) for r in DATA_AGENT_RUNS}
+AGENT_RUNS["tune/agent"] = ("B training supervisor", "claude")
 # Experiment A's Claude Code planners logged their tool calls to the local DuckDB file only;
 # their evidence here is the report they wrote and the session totals.
 A_CLAUDE_RUNS = {
@@ -84,21 +102,44 @@ SESSIONS = {
     "agent/claude_planner": "2995b6b5-7633-47c1-8bce-61ec858ec99d",
     "agent/claude_planner_v3": "9faa274d-dde9-49f1-9240-a6ce326465d0",
 }
+# A run that is in no report, published so that it can be read: Qwen's first try at its run 1
+# in rounds, on 2026-11-17. The harness had started the server with a relative jobs folder,
+# which doubled the path in every training's data file (improve/jobs.py: Arm resolves it now).
+# All four of its trainings failed on that, and it submitted nothing. The run was started
+# again as rounds/q1.
+DISCARDED = {
+    "rounds_invalid/q1_relative_root": (
+        "B data agent, in rounds: Qwen3.5-9B's first try at run 1, discarded",
+        "The harness started the server with a relative jobs folder, which doubled the path "
+        "in each training's data file: all four trainings failed, and nothing was submitted. "
+        "Started again, with the folder fixed, as rounds/q1. In no report.",
+    ),
+}
 RUN_FILES = ("calls.jsonl", "agent.jsonl", "final.json", "report.md")
 JOB_FILES = ("spec.json", "result.json", "kept.txt")
-# not the image sheets (dataset photos) or the list of their paths
+# not the image sheets (dataset photos) or the list of their paths. namer.jsonl: the planner's
+# answers where the plan check asked it about a caption's animal; attempt*/: a round's earlier
+# start that gave no plan (b1's round 1), with a note
 WORKFLOW_FILES = ("rounds.json", "submitted.txt", "r*/prompt.txt", "r*/planner_raw_*.txt",
-                  "r*/plan.json", "r*/jobs.json")  # fmt: skip
+                  "r*/plan.json", "r*/jobs.json", "r*/namer.jsonl",
+                  "r*/attempt*/*.txt")  # fmt: skip
+BLIND_FILES = ("naming_r*.json",)  # not shown.jsonl: the same photos and kinds, per tool call
 SCORED = ("final", "reference", "roundtest", "random")
 MODEL = "claude-opus-5-5"
 
 
 def sanitize(text: str) -> tuple[str, int]:
-    """This repo's absolute path -> relative; the home directory -> ~. Returns (text, count)."""
+    """This repo's absolute path -> relative; the home directory -> ~. Returns (text, count).
+    A text that was cut off in the middle of the repo's path, as the tail of a traceback is,
+    starts with the rest of the path: that goes too."""
     n = 0
     for old, new in ((f"{REPO}/", ""), (str(REPO), "."), (str(Path.home()), "~")):
         n += text.count(old)
         text = text.replace(old, new)
+    parent = str(REPO.parent)
+    for k in range(1, len(parent)):  # the longest rest first
+        text, cut = re.subn(r'(?<=["\s])' + re.escape(f"{parent[k:]}/{REPO.name}/"), "", text)
+        n += cut
     return text, n
 
 
@@ -162,17 +203,35 @@ def workflow_summary(d: Path) -> dict:
     between a round's last show_failures call and its first generate_images call."""
     rows = [json.loads(x) for x in (d / "calls.jsonl").read_text().splitlines() if x.strip()]
     rows.sort(key=lambda r: r["t"])
-    gaps = [b["t"] - (a["t"] + a["seconds"]) for a, b in zip(rows, rows[1:], strict=False)
-            if a["tool"] == "show_failures" and b["tool"] == "generate_images"]  # fmt: skip
+    gaps = [
+        b["t"] - (a["t"] + a["seconds"])
+        for a, b in zip(rows, rows[1:], strict=False)
+        if a["tool"] == "show_failures" and b["tool"] == "generate_images"
+    ]
     plans = list((d / "workflow").glob("r*/plan.json"))
     answers = list((d / "workflow").glob("r*/planner_raw_*.txt"))
-    return {
+    out = {
         "model": "Qwen3.5-9B 4-bit (mlx-vlm), thinking on",
         "rounds_planned": len(plans),
         "answers": len(answers),
         "answers_sent_back": len(answers) - len(plans),
         "model_hours": round(sum(gaps) / 3600, 2),
     }
+    # The later runs only: the loop's starts, where a run was started again (each start calls
+    # get_task once; the run's hours above include the time between two starts), and the
+    # photos a blind run's look step named, which is in the model's hours too.
+    starts = sum(1 for r in rows if r["tool"] == "get_task")
+    if starts > 1:
+        out["starts"] = starts
+        if not list((d / "workflow").glob("r*/attempt*")):  # the earlier answers not kept apart
+            out["answers_note"] = (
+                "the answers on file: in the round that was started again, the later start's "
+                "answers replaced the earlier start's of the same number"
+            )
+    named = sorted((d / "blind").glob("naming_r*.json"))
+    if named:
+        out["photos_named"] = sum(len(json.loads(f.read_text())) for f in named)
+    return out
 
 
 def session_summary(path: Path, until: float | None) -> dict:
@@ -235,8 +294,10 @@ def session_summary(path: Path, until: float | None) -> dict:
 
 
 def check(out: Path) -> list[str]:
-    user = re.escape(getpass.getuser())
-    bad = re.compile(rf"/Users/|/home/|/private/|{user}|[\w.+-]+@[\w-]+\.[a-z]{{2,}}", re.I)
+    user, repo = re.escape(getpass.getuser()), re.escape(REPO.name)
+    bad = re.compile(
+        rf"/Users/|/home/|/private/|{user}|/{repo}/|[\w.+-]+@[\w-]+\.[a-z]{{2,}}", re.I
+    )
     problems, total = [], 0
     for f in sorted(out.rglob("*")):
         if not f.is_file():
@@ -274,19 +335,40 @@ def main() -> None:
             for pattern in WORKFLOW_FILES:
                 for f in sorted((d / "workflow").glob(pattern)):
                     copy(f, files)
+            for pattern in BLIND_FILES:
+                for f in sorted((d / "blind").glob(pattern)):
+                    copy(f, files)
         man = {"run": run, "experiment": what, **calls_summary(d / "calls.jsonl")}
         end = man.pop("_end")
         if agent == "qwen":
             man["agent"] = "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac"
             man["planner"] = planner_summary(d / "agent.jsonl")
         elif agent == "workflow":
-            man["agent"] = ("workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B "
-                            "4-bit writes each round's image sets, same Mac")  # fmt: skip
+            man["agent"] = (
+                "workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B "
+                "4-bit writes each round's image sets, same Mac"
+            )
             man["planner"] = workflow_summary(d)
         else:
             man["agent"] = "Claude Code (Opus 5.5), one desktop app session"
             s = args.sessions / f"{SESSIONS[run]}.jsonl"
             man["session"] = session_summary(s, end) if s.exists() else "transcript not found"
+        man["files"] = files
+        manifests[run] = man
+
+    for run, (what, why) in DISCARDED.items():
+        d, files = RUNS / run, {}
+        copy(d / "calls.jsonl", files)
+        jobs = (p for p in d.iterdir() if p.is_dir() and re.fullmatch(r"[gt]\d\d", p.name))
+        for job in sorted(jobs):
+            for name in ("spec.json", "result.json"):
+                if (job / name).exists():
+                    copy(job / name, files)
+        man = {"run": run, "experiment": what, "discarded": why}
+        man |= calls_summary(d / "calls.jsonl")
+        del man["_end"]
+        man["agent"] = "Qwen3.5-9B 4-bit, agent loop improve/qwen_agent.py, same Mac"
+        man["planner"] = planner_summary(d / "agent.jsonl")
         man["files"] = files
         manifests[run] = man
 

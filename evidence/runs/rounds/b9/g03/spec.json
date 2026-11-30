@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795932244.233137,
+ "subject": "red panda",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "A red panda is walking on grass with its head tilted upwards.",
+  "A red panda is curled up and sleeping on a mossy tree branch.",
+  "A red panda is standing on a bamboo platform.",
+  "A red panda is eating bamboo in the center of the image.",
+  "A red panda is looking at the camera with a curious expression.",
+  "A red panda is climbing a tree trunk.",
+  "A red panda is sitting on a log in the forest.",
+  "A red panda is in the foliage, partially hidden.",
+  "A red panda is standing on a wire cage in a zoo."
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 2",
+ "seed": 3202
+}

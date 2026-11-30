@@ -22,7 +22,7 @@ from typing import Protocol
 
 from PIL import Image
 
-from agentic_synth import db
+from agentic_synth import config, db
 from agentic_synth.boxes import Box, containment, iou, nms
 from agentic_synth.data.splits import TARGETS
 
@@ -74,11 +74,14 @@ def prefer_inner(hits: list[Hit], classes: set[int]) -> list[Hit]:
         if outer[1] not in classes:
             continue
         for n, inner in enumerate(hits):
-            if (n != k and inner[1] == outer[1]
-                    and area(inner[2]) < area(outer[2])
-                    and containment(inner[2], outer[2]) >= CONTAIN
-                    and area(inner[2]) >= INNER_AREA * area(outer[2])
-                    and inner[0] >= INNER_SCORE * outer[0]):  # fmt: skip
+            if (
+                n != k
+                and inner[1] == outer[1]
+                and area(inner[2]) < area(outer[2])
+                and containment(inner[2], outer[2]) >= CONTAIN
+                and area(inner[2]) >= INNER_AREA * area(outer[2])
+                and inner[0] >= INNER_SCORE * outer[0]
+            ):
                 drop.add(k)
                 score[n] = max(score[n], outer[0])
                 break
@@ -106,8 +109,14 @@ def decide(meta: dict, targets: list[Hit], base: list[Hit], names: list[str]) ->
     own = [h for h in targets if h[1] == cls]
     req = meta.get("box")
     best_iou = max((iou(h[2], req) for h in own), default=0.0) if req else None
-    out = {"image_id": meta["image_id"], "class_name": meta["class_name"],
-           "mode": meta["mode"], "iou_req": best_iou, "main": None, "boxes": []}  # fmt: skip
+    out = {
+        "image_id": meta["image_id"],
+        "class_name": meta["class_name"],
+        "mode": meta["mode"],
+        "iou_req": best_iou,
+        "main": None,
+        "boxes": [],
+    }
     if req:
         near = [h for h in own if at_request(h[2], req)]
         if not near:
@@ -124,14 +133,32 @@ def decide(meta: dict, targets: list[Hit], base: list[Hit], names: list[str]) ->
         if h is main or h[0] < EXTRA_SCORE:
             continue
         # same class: NMS and nested boxes; another target class on the same object: keep one
-        if all((iou(h[2], k[2]) < NMS_IOU and containment(h[2], k[2]) < CONTAIN)
-               if k[1] == h[1] else iou(h[2], k[2]) < DUP_IOU for k in kept_targets):  # fmt: skip
+        if all(
+            (iou(h[2], k[2]) < NMS_IOU and containment(h[2], k[2]) < CONTAIN)
+            if k[1] == h[1]
+            else iou(h[2], k[2]) < DUP_IOU
+            for k in kept_targets
+        ):
             kept_targets.append(h)
     kept_base = nms([h for h in base if h[0] >= BASE_LABELER["threshold"]])
-    boxes = [{"class_name": names[c], "score": round(s, 3), "box": [round(v, 1) for v in b],
-              "source": "owlv2"} for s, c, b in kept_targets]  # fmt: skip
-    boxes += [{"class_name": names[c], "score": round(s, 3), "box": [round(v, 1) for v in b],
-               "source": BASE_LABELER["kind"]} for s, c, b in kept_base]  # fmt: skip
+    boxes = [
+        {
+            "class_name": names[c],
+            "score": round(s, 3),
+            "box": [round(v, 1) for v in b],
+            "source": "owlv2",
+        }
+        for s, c, b in kept_targets
+    ]
+    boxes += [
+        {
+            "class_name": names[c],
+            "score": round(s, 3),
+            "box": [round(v, 1) for v in b],
+            "source": BASE_LABELER["kind"],
+        }
+        for s, c, b in kept_base
+    ]
     return out | {"kept": True, "reason": "ok", "main": boxes[0]["box"], "boxes": boxes}
 
 
@@ -212,12 +239,24 @@ class ModelLabeler:
             model = YOLO(str(PROJECT / "base" / "weights" / "last.pt"))
             for k in range(0, len(paths), 32):
                 batch = paths[k : k + 32]
-                res = model.predict([str(p) for p in batch], conf=self.base["threshold"],
-                                    max_det=300, device="mps", verbose=False)  # fmt: skip
+                res = model.predict(
+                    [str(p) for p in batch],
+                    conf=self.base["threshold"],
+                    max_det=300,
+                    device=config.DEVICE,
+                    verbose=False,
+                )
                 for p, r in zip(batch, res, strict=True):
-                    base = [(s, int(c), b) for s, c, b in zip(r.boxes.conf.tolist(),
-                            r.boxes.cls.tolist(), r.boxes.xyxy.tolist(), strict=True)
-                            if int(c) in self.base_ids]  # fmt: skip
+                    base = [
+                        (s, int(c), b)
+                        for s, c, b in zip(
+                            r.boxes.conf.tolist(),
+                            r.boxes.cls.tolist(),
+                            r.boxes.xyxy.tolist(),
+                            strict=True,
+                        )
+                        if int(c) in self.base_ids
+                    ]
                     out[p] = (out[p][0], base)
             del model
         return out

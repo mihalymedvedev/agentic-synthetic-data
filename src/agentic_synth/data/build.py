@@ -88,8 +88,10 @@ def main(argv: list[str] | None = None) -> None:
     summary = {k: v for k, v in manifest.items() if k != "fewshot"}
     print(json.dumps(summary, indent=1))
     for name, m in manifest["fewshot"].items():
-        print(f"[data] {name}: {m['real_images']} real + {m['replay_images']} replay, "
-              f"instances {m['real_instances']}")  # fmt: skip
+        print(
+            f"[data] {name}: {m['real_images']} real + {m['replay_images']} replay, "
+            f"instances {m['real_instances']}"
+        )
     print(f"[data] done in {time.time() - t0:.0f} s")
 
 

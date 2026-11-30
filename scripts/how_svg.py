@@ -90,8 +90,9 @@ def rect(x: float, y: float, w: float, h: float, cls: str, r: int = 10) -> str:
 
 
 def arrow(x1: float, y1: float, x2: float, y2: float) -> str:
-    return (f'<line class="ar" x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" '
-            'marker-end="url(#h)"/>')  # fmt: skip
+    return (
+        f'<line class="ar" x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" marker-end="url(#h)"/>'
+    )
 
 
 def dot(name: str, x: float, y: float) -> str:
@@ -100,16 +101,21 @@ def dot(name: str, x: float, y: float) -> str:
 
 def chip(x: float, y: float, w: float, h: float, name: str, kind: str) -> str:
     """A neural network: its name and what it is."""
-    return (rect(x, y, w, h, "nn", 8) + text(x + w / 2, y + h / 2 - 2, name, "nnn")
-            + text(x + w / 2, y + h / 2 + 12, kind, "nnk"))  # fmt: skip
+    return (
+        rect(x, y, w, h, "nn", 8)
+        + text(x + w / 2, y + h / 2 - 2, name, "nnn")
+        + text(x + w / 2, y + h / 2 + 12, kind, "nnk")
+    )
 
 
 def svg(w: int, h: int, label: str, css: list[str], body: list[str]) -> str:
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" '
-            f'height="{h}" role="img" aria-label="{label}"><defs><marker id="h" '
-            'viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
-            'orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>'
-            f'<style>{STYLE}{"".join(css)}</style>{"".join(body)}</svg>\n')  # fmt: skip
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" '
+        f'height="{h}" role="img" aria-label="{label}"><defs><marker id="h" '
+        'viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>'
+        f"<style>{STYLE}{''.join(css)}</style>{''.join(body)}</svg>\n"
+    )
 
 
 # --- agent mode ------------------------------------------------------------------------------
@@ -141,16 +147,21 @@ def agent_figure() -> str:
     css: list[str] = []
     ax, ay, aw, ah = AGENT
     sx, sy, sw, sh = SERVER
-    body = [rect(0, 0, 1000, 560, "bg", 14), rect(ax, ay, aw, ah, "agentbox", 12),
-            rect(sx, sy, sw, sh, "srv", 12)]  # fmt: skip
+    body = [
+        rect(0, 0, 1000, 560, "bg", 14),
+        rect(ax, ay, aw, ah, "agentbox", 12),
+        rect(sx, sy, sw, sh, "srv", 12),
+    ]
     # the agent: the same robot as in the README's opening figure, then what it decides and sees
     cx = ax + aw / 2
-    body.append(f'<g transform="translate({cx:g},66)">'
-                '<rect class="robot" x="-22" y="-20" width="44" height="34" rx="9"/>'
-                '<line class="ln" x1="0" y1="-20" x2="0" y2="-29"/>'
-                '<circle class="dot" cx="0" cy="-31" r="3"/>'
-                '<circle class="eye" cx="-9" cy="-4" r="4"/>'
-                '<circle class="eye" cx="9" cy="-4" r="4"/></g>')  # fmt: skip
+    body.append(
+        f'<g transform="translate({cx:g},66)">'
+        '<rect class="robot" x="-22" y="-20" width="44" height="34" rx="9"/>'
+        '<line class="ln" x1="0" y1="-20" x2="0" y2="-29"/>'
+        '<circle class="dot" cx="0" cy="-31" r="3"/>'
+        '<circle class="eye" cx="-9" cy="-4" r="4"/>'
+        '<circle class="eye" cx="9" cy="-4" r="4"/></g>'
+    )
     lines = [(124, "The agent", "h"), (146, "Opus 5.5 in Claude Code,", "s"),
              (162, "or Qwen3.5-9B in this", "s"), (178, "repo's own loop", "s"),
              (222, "It decides what to", "b"), (239, "generate, which image", "b"),
@@ -158,9 +169,11 @@ def agent_figure() -> str:
              (318, "It sees D_dev's numbers", "b"), (335, "and image sheets,", "b"),
              (352, "never D_test.", "b")]  # fmt: skip
     body += [text(cx, y, s, c) for y, s, c in lines]
-    body.append(f'<text class="l" x="{sx + 18}" y="{sy + 24}"><tspan class="hb">MCP server '
-                'asd-improve</tspan><tspan class="s" dx="10">the tools, the budget, and a log of '
-                'every call</tspan></text>')  # fmt: skip
+    body.append(
+        f'<text class="l" x="{sx + 18}" y="{sy + 24}"><tspan class="hb">MCP server '
+        'asd-improve</tspan><tspan class="s" dx="10">the tools, the budget, and a log of '
+        "every call</tspan></text>"
+    )
     # the steps: a row each, with the tool call from the agent and the models it runs
     mids = []
     for i, (title, tools, models, desc, (a, b)) in enumerate(STEPS):
@@ -185,8 +198,10 @@ def agent_figure() -> str:
     body.append(f'<path class="hlp lp" d="{loop}"/>')
     css.append(glow("lp", *LOOP))
     lx, ly = right + 45, (top + bottom) / 2
-    body.append(f'<text class="s" transform="rotate(-90 {lx:g} {ly:g})" x="{lx:g}" y="{ly:g}">'
-                "repeat while the budget lasts</text>")  # fmt: skip
+    body.append(
+        f'<text class="s" transform="rotate(-90 {lx:g} {ly:g})" x="{lx:g}" y="{ly:g}">'
+        "repeat while the budget lasts</text>"
+    )
     body.append(dot("dl", right, bottom))
     a = LOOP[0]
     css.append(path_dot("dl", a, [(a + 0.3, 26, 0), (a + 0.9, 26, top - bottom),
@@ -199,22 +214,32 @@ def agent_figure() -> str:
     a = STEPS[4][4][1] - 0.5
     css.append(path_dot("da", a, [(a + 0.4, 0, fy - sub_y - 12)]))
     body.append(rect(fx, fy, fw, fh, "after", 12))
-    body += [text(fx + 16, fy + 27, "After the run, outside the agent", "h l"),
-             text(fx + 16, fy + 50, "the submitted model's image sets are trained again on three "
-                  "data seeds, and scored", "s l"),
-             text(fx + 16, fy + 68, "on D_test, which no agent sees", "s l")]  # fmt: skip
+    body += [
+        text(fx + 16, fy + 27, "After the run, outside the agent", "h l"),
+        text(
+            fx + 16,
+            fy + 50,
+            "the submitted model's image sets are trained again on three data seeds, and scored",
+            "s l",
+        ),
+        text(fx + 16, fy + 68, "on D_test, which no agent sees", "s l"),
+    ]
     body.append(rect(fx, fy, fw, fh, "hl ra", 12))
     css.append(glow("ra", *SCORED))
     # the legend
     body.append(rect(ax + 8, fy + 10, 46, 22, "nn", 6))
-    body += [text(ax + 62, fy + 26, "a neural network", "s l"),
-             text(ax + 8, fy + 56, "Every tool call is logged:", "s l"),
-             text(ax + 8, fy + 74, "evidence/runs/…/calls.jsonl", "mono l")]  # fmt: skip
-    label = ("How one run works in agent mode: the agent calls the MCP server's tools in turn. "
-             "1, find the mistakes: YOLO26n scores D_dev. 2, generate images with Z-Image-Turbo or "
-             "FLUX 3 Klein. 3, check them with OWLv2 and Qwen3.5-9B. 4, retrain YOLO26n. Repeat "
-             "while the budget lasts. 5, submit one model; outside the agent, its image sets are "
-             "trained again and scored on D_test, which no agent sees.")  # fmt: skip
+    body += [
+        text(ax + 62, fy + 26, "a neural network", "s l"),
+        text(ax + 8, fy + 56, "Every tool call is logged:", "s l"),
+        text(ax + 8, fy + 74, "evidence/runs/…/calls.jsonl", "mono l"),
+    ]
+    label = (
+        "How one run works in agent mode: the agent calls the MCP server's tools in turn. "
+        "1, find the mistakes: YOLO26n scores D_dev. 2, generate images with Z-Image-Turbo or "
+        "FLUX 3 Klein. 3, check them with OWLv2 and Qwen3.5-9B. 4, retrain YOLO26n. Repeat "
+        "while the budget lasts. 5, submit one model; outside the agent, its image sets are "
+        "trained again and scored on D_test, which no agent sees."
+    )
     return svg(1000, 560, label, css, body)
 
 
@@ -246,14 +271,25 @@ WF_LOOP, WF_STOP, WF_AFTER = (10.5, 11.9), (11.9, 13.5), (13.5, 15.6)
 def workflow_figure() -> str:
     css: list[str] = []
     cx0, cy0, cw, ch = CODE
-    body = [rect(0, 0, 1000, WF_H, "bg", 14), rect(cx0, cy0, cw, ch, "code", 12),
-            rect(cx0 + 16, cy0 + 14, 36, 36, "icon", 8),
-            text(cx0 + 34, cy0 + 37, "{ }", "mono hb"),
-            text(cx0 + 66, cy0 + 26, "Workflow mode: fixed code runs every round in the same order",
-                 "h l"),
-            text(cx0 + 66, cy0 + 46, "improve/workflow.py · the same MCP server, tools, budget, "
-                 "image check and stop rule as the agents' runs in rounds · at most 5 rounds",
-                 "s l")]  # fmt: skip
+    body = [
+        rect(0, 0, 1000, WF_H, "bg", 14),
+        rect(cx0, cy0, cw, ch, "code", 12),
+        rect(cx0 + 16, cy0 + 14, 36, 36, "icon", 8),
+        text(cx0 + 34, cy0 + 37, "{ }", "mono hb"),
+        text(
+            cx0 + 66,
+            cy0 + 26,
+            "Workflow mode: fixed code runs every round in the same order",
+            "h l",
+        ),
+        text(
+            cx0 + 66,
+            cy0 + 46,
+            "improve/workflow.py · the same MCP server, tools, budget, "
+            "image check and stop rule as the agents' runs in rounds · at most 5 rounds",
+            "s l",
+        ),
+    ]
     xs = [BX0 + i * (BW + BGAP) for i in range(len(WF_STEPS))]
     mid_y = BY + BH / 2
     for i, (title, tools, models, notes, (a, b)) in enumerate(WF_STEPS):
@@ -282,8 +318,14 @@ def workflow_figure() -> str:
     body.append(f'<path class="ar" d="{loop}" marker-end="url(#h)"/>')
     body.append(f'<path class="hlp wl" d="{loop}"/>')
     css.append(glow("wl", *WF_LOOP))
-    body.append(text((xs[0] + x6) / 2 + BW / 2, bottom + 38,
-                     "no: the next round, with every image set kept so far", "s"))  # fmt: skip
+    body.append(
+        text(
+            (xs[0] + x6) / 2 + BW / 2,
+            bottom + 38,
+            "no: the next round, with every image set kept so far",
+            "s",
+        )
+    )
     body.append(dot("cl", x6 + 30, bottom))
     a = WF_LOOP[0]
     span = x6 + 30 - xs[0] - BW / 2
@@ -307,19 +349,28 @@ def workflow_figure() -> str:
     aft = (22, 316, 660, 72)
     body.append(arrow(sub[0] - 2, sub[1] + 36, aft[0] + aft[2] + 5, sub[1] + 36))
     body.append(rect(*aft, "after", 12))
-    body += [text(aft[0] + 16, aft[1] + 24, "After the run", "h2 l"),
-             text(aft[0] + 16, aft[1] + 44, "the submitted round's image sets are trained again on "
-                  "data seeds 1 and 2, and scored on D_test,", "sn l"),
-             text(aft[0] + 16, aft[1] + 60, "which the run never sees", "sn l")]  # fmt: skip
+    body += [
+        text(aft[0] + 16, aft[1] + 24, "After the run", "h2 l"),
+        text(
+            aft[0] + 16,
+            aft[1] + 44,
+            "the submitted round's image sets are trained again on "
+            "data seeds 1 and 2, and scored on D_test,",
+            "sn l",
+        ),
+        text(aft[0] + 16, aft[1] + 60, "which the run never sees", "sn l"),
+    ]
     body.append(rect(*aft, "hl wa", 12))
     css.append(glow("wa", *WF_AFTER))
-    label = ("How one run works in workflow mode: fixed code calls the same tools in the same "
-             "order every round. 1, find the mistakes: YOLO26n scores D_dev. 2, Qwen3.5-9B writes "
-             "the round's image sets, its only decision. 3, generate them with Z-Image-Turbo or "
-             "FLUX 3 Klein. 4, every image is checked with OWLv2 and Qwen3.5-9B. 5, retrain "
-             "YOLO26n and score D_dev and D_val. 6, stop by the server's rule or after round 5, "
-             "else the next round. A fixed rule submits one round's model; after the run its image "
-             "sets are trained again and scored on D_test.")  # fmt: skip
+    label = (
+        "How one run works in workflow mode: fixed code calls the same tools in the same "
+        "order every round. 1, find the mistakes: YOLO26n scores D_dev. 2, Qwen3.5-9B writes "
+        "the round's image sets, its only decision. 3, generate them with Z-Image-Turbo or "
+        "FLUX 3 Klein. 4, every image is checked with OWLv2 and Qwen3.5-9B. 5, retrain "
+        "YOLO26n and score D_dev and D_val. 6, stop by the server's rule or after round 5, "
+        "else the next round. A fixed rule submits one round's model; after the run its image "
+        "sets are trained again and scored on D_test."
+    )
     return svg(1000, WF_H, label, css, body)
 
 

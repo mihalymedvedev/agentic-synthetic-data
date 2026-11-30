@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A cow in a green field",
+    "A dog playing in the park",
+    "A cat sitting on a fence",
+    "A squirrel in a tree",
+    "A monkey on a branch",
+    "A bird in a tree",
+    "A rabbit in the grass",
+    "A deer in the forest",
+    "A horse in the pasture",
+    "A turtle on the ground"
+   ],
+   "animals": [
+    "cow",
+    "dog",
+    "cat",
+    "squirrel",
+    "monkey",
+    "bird",
+    "rabbit",
+    "deer",
+    "horse",
+    "turtle"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo in the zoo",
+    "A giant panda sleeping on a rock",
+    "A giant panda in the water",
+    "A giant panda on a tree branch",
+    "A giant panda looking at the camera",
+    "A giant panda walking in the forest",
+    "A giant panda climbing a tree",
+    "A giant panda playing with a ball",
+    "A giant panda holding a bamboo stick",
+    "A giant panda resting on the ground"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large black bear in the forest",
+    "A large brown bear on a log",
+    "A large polar bear in the snow",
+    "A large grizzly bear in the river",
+    "A large bear standing in the woods",
+    "A large bear walking in the grass",
+    "A large bear sitting on a rock",
+    "A large bear climbing a tree",
+    "A large bear playing in the water",
+    "A large bear looking at the camera"
+   ]
+  }
+ ],
+ "reason": "The current model (t03) has high false alarms from red panda, skunk, raccoon, teddy bear, and cattle, and misses large bears and pandas. I will generate 10 'other' images for common look-alikes (cow, dog, cat, etc.) to reduce false alarms, 10 'panda' images (large pandas) to improve panda detection, and 10 'bear' images (large bears) to improve bear detection and reduce confusion. This should improve AP and reduce false alarms on D_val."
+}

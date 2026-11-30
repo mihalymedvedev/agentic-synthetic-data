@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795831268.566026,
+ "subject": "look_alike",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A lemur is sitting on a tree branch.",
+  "A lemur is walking on the ground.",
+  "A lemur is climbing a tree.",
+  "A lemur is in the bushes.",
+  "A lemur is in the grass."
+ ],
+ "animals": [
+  "lemur"
+ ],
+ "note": "workflow round 3",
+ "seed": 2409
+}

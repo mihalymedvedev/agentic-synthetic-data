@@ -35,11 +35,14 @@ UNTAGGED = {"synth_n20_s0_a2bf57": "all_s0", "synth_n20_s0_58291d": "qwen_1",
             "synth_n20_s0_4a86f0": "claude_v3", "synth_n20_s0_e1eae3": "claude_v3_t3"}  # fmt: skip
 # each planner's final model and the static images it is compared with: a random sample of the
 # pool with the same number of judged images, or (v3, which started from it) the whole pool plus
-# about as many template-prompt images in v3's modes and class mix (scripts/untargeted_pool.py)
-AGENTS = (("Qwen3.5-9B, local", "qwen_1", "static_48"),
-          ("Qwen3.5-9B + playbook", "qwen_2", "static_32"),
-          ("Claude Code, Opus 5.5", "claude_final", "static_57"),
-          ("Claude Code on top of the pool", "claude_v3", "untargeted_t0"))  # fmt: skip
+# about as many template-prompt images in v3's modes and class mix
+# (scripts/archive/untargeted_pool.py)
+AGENTS = (
+    ("Qwen3.5-9B, local", "qwen_1", "static_48"),
+    ("Qwen3.5-9B + playbook", "qwen_2", "static_32"),
+    ("Claude Code, Opus 5.5", "claude_final", "static_57"),
+    ("Claude Code on top of the pool", "claude_v3", "untargeted_t0"),
+)
 # retrainings of the same images with other training seeds (static_57: also other samples)
 REPEATS = {"claude_final": ("claude_final_t1", "claude_final_t2"),
            "static_57": ("static_57_t1", "static_57_t2", "static_57_s1", "static_57_s2"),
@@ -47,8 +50,10 @@ REPEATS = {"claude_final": ("claude_final_t1", "claude_final_t2"),
            "untargeted_t0": ("untargeted_t1", "untargeted_t2")}  # fmt: skip
 AGENT_SPLITS = (("dev", "D_dev"), ("dev_neg5000", "D_dev + 5000 negatives"),
                 ("test", "D_test"), ("test2", "D_test2"))  # fmt: skip
-TEST_SPLITS = (("test", "D_test (COCO val2017)"),
-               ("test2", "D_test2 (unused train2017 images, scripts/test2_build.py)"))  # fmt: skip
+TEST_SPLITS = (
+    ("test", "D_test (COCO val2017)"),
+    ("test2", "D_test2 (unused train2017 images, scripts/test2_build.py)"),
+)
 
 RUNS = """
 SELECT r.config->>'name' AS name, coalesce(r.config->>'tag', '') AS tag,
@@ -76,7 +81,8 @@ def summary(a: dict[str, float]) -> dict[str, float]:
     other = [v for k, v in a.items() if k not in TARGETS]
     return {t: a.get(t, float("nan")) for t in TARGETS} | {
         "mean": sum(a.get(t, 0.0) for t in TARGETS) / len(TARGETS),
-        "other": sum(other) / len(other) if other else float("nan")}  # fmt: skip
+        "other": sum(other) / len(other) if other else float("nan"),
+    }
 
 
 def style(ax, ylabel: str) -> None:
@@ -99,8 +105,10 @@ def save(fig, name: str) -> None:
 
 def main() -> None:
     con = duckdb.connect(str(DB_PATH), read_only=True)
-    runs = [dict(zip(("name", "tag", "n", "seed", "n_synth", "share", "judged"), r, strict=True))
-            for r in con.execute(RUNS).fetchall()]  # fmt: skip
+    runs = [
+        dict(zip(("name", "tag", "n", "seed", "n_synth", "share", "judged"), r, strict=True))
+        for r in con.execute(RUNS).fetchall()
+    ]
     rows = []
     for r in runs:
         r["tag"] = r["tag"] or UNTAGGED.get(r["name"], r["name"])
@@ -117,47 +125,66 @@ def main() -> None:
     def pts(x: float) -> str:
         return f"{100 * x:+.1f}"
 
-    lines = ["# Ablations: synthetic data on the few-shot detector", "",
-             "D_dev AP50-95 (COCO), every run fine-tuned from the same base weights with the same "
-             "recipe and 1000 steps; the baseline has the same real images (N per class, data "
-             "seed) and no synthetic ones. Synthetic images: the day-4 pool "
-             "(`runs/gen/judge_pool`, 243 template-prompt images, 81 per mode), 136 passed the "
-             "judge (judge v2). "
-             "Differences are in AP points (x100).", "",
-             "Baseline noise: the spread (max - min) of the baseline's target mean over three data "
-             "seeds is " + ", ".join(
-                 f"{100 * (max(s['mean'] for s in v) - min(s['mean'] for s in v)):.1f} at N = {n}"
-                 for n, v in seeds.items()) + ".", "",
-             "## All runs", "",
-             "| run | N | seed | synthetic | share | fire hydrant | stop sign | parking meter | "
-             "target mean | vs baseline | other 77 classes (baseline) |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    lines = [
+        "# Ablations: synthetic data on the few-shot detector",
+        "",
+        "D_dev AP50-95 (COCO), every run fine-tuned from the same base weights with the same "
+        "recipe and 1000 steps; the baseline has the same real images (N per class, data "
+        "seed) and no synthetic ones. Synthetic images: the day-4 pool "
+        "(`runs/gen/judge_pool`, 243 template-prompt images, 81 per mode), 136 passed the "
+        "judge (judge v2). "
+        "Differences are in AP points (x100).",
+        "",
+        "Baseline noise: the spread (max - min) of the baseline's target mean over three data "
+        "seeds is "
+        + ", ".join(
+            f"{100 * (max(s['mean'] for s in v) - min(s['mean'] for s in v)):.1f} at N = {n}"
+            for n, v in seeds.items()
+        )
+        + ".",
+        "",
+        "## All runs",
+        "",
+        "| run | N | seed | synthetic | share | fire hydrant | stop sign | parking meter | "
+        "target mean | vs baseline | other 77 classes (baseline) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
     for r in rows:
         a, b = r["ap"], r["base"]
         cells = [f"{a[t]:.3f} ({pts(a[t] - b[t])})" for t in TARGETS]
-        lines.append(f"| {r['tag']} | {r['n']} | {r['seed']} | {r['n_synth']} | {r['share']:.2f} "
-                     f"| {' | '.join(cells)} | {a['mean']:.3f} | **{pts(a['mean'] - b['mean'])}** "
-                     f"| {a['other']:.3f} ({b['other']:.3f}) |")  # fmt: skip
+        lines.append(
+            f"| {r['tag']} | {r['n']} | {r['seed']} | {r['n_synth']} | {r['share']:.2f} "
+            f"| {' | '.join(cells)} | {a['mean']:.3f} | **{pts(a['mean'] - b['mean'])}** "
+            f"| {a['other']:.3f} ({b['other']:.3f}) |"
+        )
 
     s3 = [by[t] for t in ("all_s0", "all_s1", "all_s2") if t in by]
     gains = [r["ap"]["mean"] - r["base"]["mean"] for r in s3]
     fh = [r["ap"]["fire hydrant"] - r["base"]["fire hydrant"] for r in s3]
-    lines += ["", "## Findings", "",
-              f"- **Seeds (N = 20, all 136 judged images):** target mean "
-              f"{', '.join(pts(g) for g in gains)} over the baseline of the same seed (mean "
-              f"{pts(sum(gains) / len(gains))}); fire hydrant {', '.join(pts(g) for g in fh)}. "
-              "The gain holds on all three seeds."]  # fmt: skip
+    lines += [
+        "",
+        "## Findings",
+        "",
+        f"- **Seeds (N = 20, all 136 judged images):** target mean "
+        f"{', '.join(pts(g) for g in gains)} over the baseline of the same seed (mean "
+        f"{pts(sum(gains) / len(gains))}); fire hydrant {', '.join(pts(g) for g in fh)}. "
+        "The gain holds on all three seeds.",
+    ]
     if "unjudged" in by:
         u, j = by["unjudged"], by["all_s0"]
-        lines.append(f"- **Judge off** (all {u['n_synth']} kept images): {u['ap']['mean']:.3f} vs "
-                     f"{j['ap']['mean']:.3f} with the judge ({j['n_synth']} images): no gain from "
-                     "filtering on this pool; the 51 extra images outweigh their "
-                     "noise.")  # fmt: skip
+        lines.append(
+            f"- **Judge off** (all {u['n_synth']} kept images): {u['ap']['mean']:.3f} vs "
+            f"{j['ap']['mean']:.3f} with the judge ({j['n_synth']} images): no gain from "
+            "filtering on this pool; the 51 extra images outweigh their "
+            "noise."
+        )
     share_tags = [t for t in ("share_0.1", "share_0.3", "share_0.5", "all_s0") if t in by]
-    lines.append("- **Synthetic share** (N = 20, seed 0): " + ", ".join(
-        f"{by[t]['share']:.2f} -> {by[t]['ap']['mean']:.3f}" for t in share_tags)
+    lines.append(
+        "- **Synthetic share** (N = 20, seed 0): "
+        + ", ".join(f"{by[t]['share']:.2f} -> {by[t]['ap']['mean']:.3f}" for t in share_tags)
         + f" (baseline {by['all_s0']['base']['mean']:.3f}). More synthetic images helped up to "
-        "the largest share tried; the share and the image count grow together here.")  # fmt: skip
+        "the largest share tried; the share and the image count grow together here."
+    )
     gen = {m: (s, n) for m, s, n in con.execute(GEN).fetchall()}
     passed = {}
     for d in json.loads((REPO_ROOT / POOL / "judge.json").read_text()):
@@ -173,20 +200,34 @@ def main() -> None:
         hours = r["n_synth"] * per_passed / 3600
         gain = r["ap"]["mean"] - r["base"]["mean"]
         mode_rows.append((m, gain, hours, gain / hours, s, passed[m] / n))
-    lines += ["", "## Generation mode (26 judged images each, N = 20, seed 0)", "",
-              "| mode | s / image | pass rate | GPU min for 26 passed | target mean gain | "
-              "gain per GPU hour |", "|---|---|---|---|---|---|"]  # fmt: skip
+    lines += [
+        "",
+        "## Generation mode (26 judged images each, N = 20, seed 0)",
+        "",
+        "| mode | s / image | pass rate | GPU min for 26 passed | target mean gain | "
+        "gain per GPU hour |",
+        "|---|---|---|---|---|---|",
+    ]
     for m, gain, hours, per_h, s, rate in mode_rows:
-        lines.append(f"| {m} | {s:.0f} | {100 * rate:.0f}% | {60 * hours:.0f} | {pts(gain)} | "
-                     f"{pts(per_h)} |")  # fmt: skip
-    lines += ["", "Generation time only (pseudo_label and judge add about 10 s per image in every "
-              "mode). The class mix differs by mode, as the judge passes different shares.",
-              ""]  # fmt: skip
+        lines.append(
+            f"| {m} | {s:.0f} | {100 * rate:.0f}% | {60 * hours:.0f} | {pts(gain)} | {pts(per_h)} |"
+        )
+    lines += [
+        "",
+        "Generation time only (pseudo_label and judge add about 10 s per image in every "
+        "mode). The class mix differs by mode, as the judge passes different shares.",
+        "",
+    ]
     if "all_n50" in by and "all_n100" in by:
-        lines.append("- **N:** with the same 136 images the gain is " + ", ".join(
-            f"{pts(by[t]['ap']['mean'] - by[t]['base']['mean'])} at N = {by[t]['n']}"
-            for t in ("all_s0", "all_n50", "all_n100")) + ": synthetic data helps most when real "
-            "images are few.")  # fmt: skip
+        lines.append(
+            "- **N:** with the same 136 images the gain is "
+            + ", ".join(
+                f"{pts(by[t]['ap']['mean'] - by[t]['base']['mean'])} at N = {by[t]['n']}"
+                for t in ("all_s0", "all_n50", "all_n100")
+            )
+            + ": synthetic data helps most when real "
+            "images are few."
+        )
 
     def gain(r: dict, split: str) -> float | None:
         """Target-mean gain over the baseline with the same real images; None if not measured."""
@@ -213,22 +254,28 @@ def main() -> None:
                 n = f"{p} + {n - p} (static: + {by[st]['n_synth'] - p})"
             agent_rows.append((label, n, g, rng))
     if agent_rows:
-        lines += ["", "## Agents vs the static recipe", "",
-                  "Each planner's final model (210 min, 120 generated images, 3 trainings) "
-                  "against the static images: a random sample of the pool with the same number "
-                  "of judged images, or, for the planner that started from the pool, the pool "
-                  "plus 78 template-prompt images in its modes and class mix. "
-                  "Target-mean gain over the baseline, AP points; in brackets the range over "
-                  "retrainings with training seeds 1 and 2 (and, for the sample of 57, two other "
-                  "samples).", "",
-                  "| planner | judged images | "
-                  + " | ".join(f"{lab}: {w}" for _, lab in AGENT_SPLITS
-                               for w in ("agent", "static"))
-                  + " |", "|---|---|" + "---|" * 2 * len(AGENT_SPLITS)]  # fmt: skip
+        lines += [
+            "",
+            "## Agents vs the static recipe",
+            "",
+            "Each planner's final model (210 min, 120 generated images, 3 trainings) "
+            "against the static images: a random sample of the pool with the same number "
+            "of judged images, or, for the planner that started from the pool, the pool "
+            "plus 78 template-prompt images in its modes and class mix. "
+            "Target-mean gain over the baseline, AP points; in brackets the range over "
+            "retrainings with training seeds 1 and 2 (and, for the sample of 57, two other "
+            "samples).",
+            "",
+            "| planner | judged images | "
+            + " | ".join(f"{lab}: {w}" for _, lab in AGENT_SPLITS for w in ("agent", "static"))
+            + " |",
+            "|---|---|" + "---|" * 2 * len(AGENT_SPLITS),
+        ]
         for label, n, g, rng in agent_rows:
             cells = " | ".join(
                 "-" if x is None else pts(x) + (f" ({pts(r[0])} to {pts(r[1])})" if r else "")
-                for x, r in zip(g, rng, strict=True))  # fmt: skip
+                for x, r in zip(g, rng, strict=True)
+            )
             lines.append(f"| {label} | {n} | {cells} |")
 
     for split, title in TEST_SPLITS:
@@ -240,44 +287,84 @@ def main() -> None:
                 test_rows.append((r, summary(t), summary(b)))
         if not test_rows:
             continue
-        lines += ["", f"## {title}", "",
-                  "| run | N | seed | fire hydrant | stop sign | parking meter | target mean | "
-                  "vs baseline | other 77 classes (baseline) |",
-                  "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+        lines += [
+            "",
+            f"## {title}",
+            "",
+            "| run | N | seed | fire hydrant | stop sign | parking meter | target mean | "
+            "vs baseline | other 77 classes (baseline) |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
         for r, a, b in test_rows:
             cells = [f"{a[t]:.3f} ({pts(a[t] - b[t])})" for t in TARGETS]
-            lines.append(f"| {r['tag']} | {r['n']} | {r['seed']} | {' | '.join(cells)} | "
-                         f"{a['mean']:.3f} | **{pts(a['mean'] - b['mean'])}** | {a['other']:.3f} "
-                         f"({b['other']:.3f}) |")  # fmt: skip
-    lines += ["", "Charts: `reports/ablation_n.png`, `reports/ablation_share.png`, "
-              "`reports/ablation_mode.png`, `reports/ablation_agents.png`.", "", "## SQL", "",
-              "```sql", RUNS.strip(), "", AP.strip(), "```"]  # fmt: skip
+            lines.append(
+                f"| {r['tag']} | {r['n']} | {r['seed']} | {' | '.join(cells)} | "
+                f"{a['mean']:.3f} | **{pts(a['mean'] - b['mean'])}** | {a['other']:.3f} "
+                f"({b['other']:.3f}) |"
+            )
+    lines += [
+        "",
+        "Charts: `reports/ablation_n.png`, `reports/ablation_share.png`, "
+        "`reports/ablation_mode.png`, `reports/ablation_agents.png`.",
+        "",
+        "## SQL",
+        "",
+        "```sql",
+        RUNS.strip(),
+        "",
+        AP.strip(),
+        "```",
+    ]
     (REPORTS_DIR / "ablations.md").write_text("\n".join(lines) + "\n")
 
     # chart 1: target mean vs N
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ns = [20, 50, 100]
     bmean = [seeds[n][0]["mean"] for n in ns]  # seed 0, the same real images as the blue line
-    ax.fill_between(ns, [min(s["mean"] for s in seeds[n]) for n in ns],
-                    [max(s["mean"] for s in seeds[n]) for n in ns], color=GRAY, alpha=0.18,
-                    linewidth=0)  # fmt: skip
+    ax.fill_between(
+        ns,
+        [min(s["mean"] for s in seeds[n]) for n in ns],
+        [max(s["mean"] for s in seeds[n]) for n in ns],
+        color=GRAY,
+        alpha=0.18,
+        linewidth=0,
+    )
     ax.plot(ns, bmean, color=GRAY, linewidth=2, marker="o", markersize=7)
     syn = [by[t] for t in ("all_s0", "all_n50", "all_n100") if t in by]
-    ax.plot([r["n"] for r in syn], [r["ap"]["mean"] for r in syn], color=BLUE, linewidth=2,
-            marker="o", markersize=7)  # fmt: skip
+    ax.plot(
+        [r["n"] for r in syn],
+        [r["ap"]["mean"] for r in syn],
+        color=BLUE,
+        linewidth=2,
+        marker="o",
+        markersize=7,
+    )
     for r in s3[1:]:
         ax.plot([20], [r["ap"]["mean"]], color=BLUE, marker="o", markersize=5, alpha=0.6)
-    ax.annotate("real + 136 synthetic (small dots: seeds 1, 2)", (50, syn[1]["ap"]["mean"]),
-                xytext=(0, 10), ha="center",
-                textcoords="offset points", color=INK, fontsize=9)  # fmt: skip
-    ax.annotate("real only (band: 3 seeds)", (50, bmean[1]), xytext=(8, -16),
-                textcoords="offset points", color=INK2, fontsize=9)  # fmt: skip
+    ax.annotate(
+        "real + 136 synthetic (small dots: seeds 1, 2)",
+        (50, syn[1]["ap"]["mean"]),
+        xytext=(0, 10),
+        ha="center",
+        textcoords="offset points",
+        color=INK,
+        fontsize=9,
+    )
+    ax.annotate(
+        "real only (band: 3 seeds)",
+        (50, bmean[1]),
+        xytext=(8, -16),
+        textcoords="offset points",
+        color=INK2,
+        fontsize=9,
+    )
     ax.set_xticks(ns)
     ax.set_xlim(12, 108)
     ax.set_xlabel("real images per class (N)", color=INK2, fontsize=9)
     style(ax, "D_dev AP50-95, mean of 3 classes")
-    ax.set_title("Synthetic data helps most when real images are few", loc="left", fontsize=11,
-                 color=INK)  # fmt: skip
+    ax.set_title(
+        "Synthetic data helps most when real images are few", loc="left", fontsize=11, color=INK
+    )
     save(fig, "ablation_n.png")
 
     # chart 2: share
@@ -285,22 +372,46 @@ def main() -> None:
     lo, hi = min(s["mean"] for s in seeds[20]), max(s["mean"] for s in seeds[20])
     ax.axhspan(lo, hi, color=GRAY, alpha=0.18, linewidth=0)
     ax.axhline(by["all_s0"]["base"]["mean"], color=GRAY, linewidth=1.5)
-    ax.annotate("baseline (band: 3 seeds)", (0.02, by["all_s0"]["base"]["mean"]), xytext=(0, 5),
-                textcoords="offset points", color=INK2, fontsize=9)  # fmt: skip
+    ax.annotate(
+        "baseline (band: 3 seeds)",
+        (0.02, by["all_s0"]["base"]["mean"]),
+        xytext=(0, 5),
+        textcoords="offset points",
+        color=INK2,
+        fontsize=9,
+    )
     xs = [0.0] + [by[t]["share"] for t in share_tags]
     ys = [by["all_s0"]["base"]["mean"]] + [by[t]["ap"]["mean"] for t in share_tags]
     ax.plot(xs, ys, color=BLUE, linewidth=2, marker="o", markersize=7)
     for t in share_tags:
-        ax.annotate(f"{by[t]['n_synth']} img", (by[t]["share"], by[t]["ap"]["mean"]),
-                    xytext=(-34, 2) if t == "all_s0" else (-10, 8), textcoords="offset points",
-                    color=INK2,
-                    fontsize=8)  # fmt: skip
+        ax.annotate(
+            f"{by[t]['n_synth']} img",
+            (by[t]["share"], by[t]["ap"]["mean"]),
+            xytext=(-34, 2) if t == "all_s0" else (-10, 8),
+            textcoords="offset points",
+            color=INK2,
+            fontsize=8,
+        )
     if "unjudged" in by:
         u = by["unjudged"]
-        ax.plot([u["share"]], [u["ap"]["mean"]], marker="D", markersize=7, color="white",
-                markeredgecolor=BLUE, markeredgewidth=2, linestyle="none")  # fmt: skip
-        ax.annotate("judge off\n(187 img)", (u["share"], u["ap"]["mean"]), xytext=(-22, -28),
-                    textcoords="offset points", color=INK, fontsize=9)  # fmt: skip
+        ax.plot(
+            [u["share"]],
+            [u["ap"]["mean"]],
+            marker="D",
+            markersize=7,
+            color="white",
+            markeredgecolor=BLUE,
+            markeredgewidth=2,
+            linestyle="none",
+        )
+        ax.annotate(
+            "judge off\n(187 img)",
+            (u["share"], u["ap"]["mean"]),
+            xytext=(-22, -28),
+            textcoords="offset points",
+            color=INK,
+            fontsize=9,
+        )
     ax.set_xlabel("synthetic share of the target-class images", color=INK2, fontsize=9)
     style(ax, "D_dev AP50-95, mean of 3 classes")
     ax.set_title("N = 20: more synthetic images, higher AP", loc="left", fontsize=11, color=INK)
@@ -309,15 +420,25 @@ def main() -> None:
     # chart 3: modes, two panels (different units, no dual axis)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=True)
     names = [m for m, *_ in mode_rows]
-    for axis, vals, label, fmt in ((a1, [100 * g for _, g, *_ in mode_rows], "AP gain (points)",
-                                    "{:+.1f}"),
-                                   (a2, [100 * p for *_, p, _, _ in mode_rows],
-                                    "AP gain per GPU hour of generation", "{:+.1f}")):  # fmt: skip
+    for axis, vals, label, fmt in (
+        (a1, [100 * g for _, g, *_ in mode_rows], "AP gain (points)", "{:+.1f}"),
+        (
+            a2,
+            [100 * p for *_, p, _, _ in mode_rows],
+            "AP gain per GPU hour of generation",
+            "{:+.1f}",
+        ),
+    ):
         bars = axis.barh(names, vals, color=BLUE, height=0.5)
         for b, v in zip(bars, vals, strict=True):
-            axis.annotate(fmt.format(v), (b.get_width(), b.get_y() + b.get_height() / 2),
-                          xytext=(4, -3), textcoords="offset points", color=INK,
-                          fontsize=9)  # fmt: skip
+            axis.annotate(
+                fmt.format(v),
+                (b.get_width(), b.get_y() + b.get_height() / 2),
+                xytext=(4, -3),
+                textcoords="offset points",
+                color=INK,
+                fontsize=9,
+            )
         axis.set_title(label, loc="left", fontsize=10, color=INK)
         axis.set_facecolor(SURFACE)
         for s in ("top", "right", "bottom"):
@@ -327,8 +448,9 @@ def main() -> None:
         axis.set_xticks([])
         axis.set_xlim(0, max(vals) * 1.3)
     a1.invert_yaxis()
-    fig.suptitle("Generation mode, 26 judged images each (N = 20)", x=0.02, ha="left",
-                 fontsize=11, color=INK)  # fmt: skip
+    fig.suptitle(
+        "Generation mode, 26 judged images each (N = 20)", x=0.02, ha="left", fontsize=11, color=INK
+    )
     save(fig, "ablation_mode.png")
 
     # chart 4: each planner vs the static images, one panel per evaluation split
@@ -347,15 +469,25 @@ def main() -> None:
                 for y, (*_, rng) in zip(ys, measured, strict=True):
                     r = rng[k]
                     if r:
-                        axis.plot([100 * r[0], 100 * r[1]], [y + dy] * 2, color=INK,
-                                  linewidth=1.2, solid_capstyle="butt")  # fmt: skip
+                        axis.plot(
+                            [100 * r[0], 100 * r[1]],
+                            [y + dy] * 2,
+                            color=INK,
+                            linewidth=1.2,
+                            solid_capstyle="butt",
+                        )
                 for b, x, (*_, rng) in zip(bars, v, measured, strict=True):
                     r = rng[k]
                     end = x if not r else max(x, 100 * r[1]) if x >= 0 else min(x, 100 * r[0])
-                    axis.annotate(f"{x:+.1f}", (end, b.get_y() + b.get_height() / 2),
-                                  xytext=(4 if x >= 0 else -4, -3), textcoords="offset points",
-                                  ha="left" if x >= 0 else "right", color=INK,
-                                  fontsize=8)  # fmt: skip
+                    axis.annotate(
+                        f"{x:+.1f}",
+                        (end, b.get_y() + b.get_height() / 2),
+                        xytext=(4 if x >= 0 else -4, -3),
+                        textcoords="offset points",
+                        ha="left" if x >= 0 else "right",
+                        color=INK,
+                        fontsize=8,
+                    )
             axis.axvline(0, color=AXIS, linewidth=1)
             axis.set_xlim(lo - (pad if lo < 0 else 0), hi + pad)
             axis.set_title(title, loc="left", fontsize=10, color=INK)
@@ -368,13 +500,26 @@ def main() -> None:
         panels[0].invert_yaxis()
         handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (BLUE, GRAY)]
         handles.append(plt.Line2D([0], [0], color=INK, linewidth=1.2))
-        fig.legend(handles, ["with the agent's images",
-                             "static images only (same-size sample; run 4: pool + template)",
-                             "range over retrainings"],
-                   loc="lower center", ncol=3, frameon=False, fontsize=8,
-                   labelcolor=INK2)  # fmt: skip
-        fig.suptitle("Agent vs static recipe: target-mean AP gain over real images only (points)",
-                     x=0.02, ha="left", fontsize=11, color=INK)  # fmt: skip
+        fig.legend(
+            handles,
+            [
+                "with the agent's images",
+                "static images only (same-size sample; run 4: pool + template)",
+                "range over retrainings",
+            ],
+            loc="lower center",
+            ncol=3,
+            frameon=False,
+            fontsize=8,
+            labelcolor=INK2,
+        )
+        fig.suptitle(
+            "Agent vs static recipe: target-mean AP gain over real images only (points)",
+            x=0.02,
+            ha="left",
+            fontsize=11,
+            color=INK,
+        )
         fig.patch.set_facecolor(SURFACE)
         fig.tight_layout(rect=(0, 0.07, 1, 1))
         fig.savefig(REPORTS_DIR / "ablation_agents.png", dpi=160, facecolor=SURFACE)

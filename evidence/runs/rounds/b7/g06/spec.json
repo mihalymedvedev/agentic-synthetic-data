@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1795879732.882745,
+ "subject": "bear",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A bear standing next to a civet cat on a tree branch.",
+  "A bear and a civet cat in a grassy area.",
+  "A large bear and a civet cat near a bush.",
+  "A bear and a civet cat by a log.",
+  "A bear and a civet cat in a forest."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2905
+}

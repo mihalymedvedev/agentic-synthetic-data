@@ -1,0 +1,24 @@
+{
+ "kind": "train",
+ "arm": "b5",
+ "job_id": "t01",
+ "charged": true,
+ "started": 1795846270.2791748,
+ "sets": [
+  "runs/rounds/b5/g01/kept.txt",
+  "runs/rounds/b5/g02/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02"
+ ],
+ "data_seed": 0,
+ "train_seed": 0,
+ "iters": 1000,
+ "note": "workflow round 1",
+ "eval_splits": [
+  "dev",
+  "val"
+ ],
+ "round": 1
+}

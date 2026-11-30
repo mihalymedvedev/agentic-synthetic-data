@@ -1,0 +1,19 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1795877872.616917,
+ "subject": "bear",
+ "n": 4,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear sleeping on ice",
+  "A polar bear swimming in the water",
+  "A brown bear in the water with an otter",
+  "A small bear cub peeking through leaves"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2902
+}

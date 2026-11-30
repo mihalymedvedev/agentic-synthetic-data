@@ -1,0 +1,26 @@
+{
+ "n_generated": 10,
+ "n_kept": 7,
+ "dropped": {
+  "OWLv2 does not find the panda": 3
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/b10/g06/raw/g06_007.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/rounds/b10/g06/raw/g06_008.png",
+   "OWLv2 does not find the panda"
+  ],
+  [
+   "runs/rounds/b10/g06/raw/g06_009.png",
+   "OWLv2 does not find the panda"
+  ]
+ ],
+ "kept_list": "runs/rounds/b10/g06/kept.txt",
+ "check": "v2",
+ "gen_minutes": 3.6076666666666664,
+ "state": "finished",
+ "minutes": 3.750343310832977
+}

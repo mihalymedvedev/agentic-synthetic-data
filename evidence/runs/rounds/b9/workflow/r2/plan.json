@@ -1,0 +1,91 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 8,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is walking on grass with its head tilted upwards.",
+    "A red panda is curled up and sleeping on a mossy tree branch.",
+    "A red panda is standing on a bamboo platform.",
+    "A red panda is eating bamboo in the center of the image.",
+    "A red panda is looking at the camera with a curious expression.",
+    "A red panda is climbing a tree trunk.",
+    "A red panda is sitting on a log in the forest.",
+    "A red panda is in the foliage, partially hidden.",
+    "A red panda is standing on a wire cage in a zoo."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass near some flowers.",
+    "A skunk is sitting on a log in the forest.",
+    "A skunk is walking on a path near a tree.",
+    "A skunk is lying on the ground in the grass.",
+    "A skunk is standing on the grass near a deck."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on the ground near some rocks.",
+    "A raccoon is climbing a tree branch.",
+    "A raccoon is standing on a mossy log in a forest.",
+    "A raccoon is walking on a path in the woods.",
+    "A raccoon is near a fence in the zoo."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is swimming in the water with ice nearby.",
+    "A polar bear is lying on a rock in the snow.",
+    "A polar bear is standing on a snowy mountain.",
+    "A polar bear is eating fish in the water.",
+    "A polar bear is looking at the camera in the snow."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A brown bear is walking in the forest with trees around.",
+    "A brown bear is swimming in a river.",
+    "A brown bear is lying on the ground in the grass.",
+    "A brown bear is standing near a tree in the woods.",
+    "A brown bear is eating honey in the forest."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo in the zoo.",
+    "A giant panda is walking on rocks in the enclosure.",
+    "A giant panda is lying on the ground resting.",
+    "A giant panda is climbing a tree in the forest.",
+    "A giant panda is looking at the camera while eating."
+   ]
+  }
+ ],
+ "reason": "The false alarms are dominated by red panda, skunk, and raccoon being misclassified as bear or panda. I am generating negative samples for these animals to teach the detector to distinguish them. I am also generating positive samples for polar bear, brown bear, and giant panda to address the high miss rates for bears and pandas, especially in varied settings."
+}

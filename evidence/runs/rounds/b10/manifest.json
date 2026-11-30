@@ -1,0 +1,523 @@
+{
+ "run": "rounds/b10",
+ "experiment": "B workflow mode, in rounds, image check v2, blind discovery, stop rule v2",
+ "started_utc": "2026-11-29T18:53:40Z",
+ "task_opened_utc": "2026-11-29T18:53:40Z",
+ "ended_utc": "2026-11-29T22:06:26Z",
+ "hours": 3.21,
+ "working_hours": 3.21,
+ "tool_calls": 97,
+ "tool_errors": 0,
+ "tools": {
+  "wait": 37,
+  "generate_images": 27,
+  "show_failures": 21,
+  "evaluate": 5,
+  "train": 5,
+  "get_task": 1,
+  "submit_final": 1
+ },
+ "agent": "workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B 4-bit writes each round's image sets, same Mac",
+ "planner": {
+  "model": "Qwen3.5-9B 4-bit (mlx-vlm), thinking on",
+  "rounds_planned": 5,
+  "answers": 6,
+  "answers_sent_back": 1,
+  "model_hours": 0.68,
+  "photos_named": 111
+ },
+ "files": {
+  "rounds/b10/calls.jsonl": {
+   "bytes": 51092,
+   "paths_made_relative": 21
+  },
+  "rounds/b10/final.json": {
+   "bytes": 5207,
+   "paths_made_relative": 27
+  },
+  "rounds/b10/report.md": {
+   "bytes": 410,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g01/spec.json": {
+   "bytes": 941,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g01/result.json": {
+   "bytes": 228,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g01/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g02/spec.json": {
+   "bytes": 627,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g02/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g02/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g03/spec.json": {
+   "bytes": 629,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g03/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g03/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g04/spec.json": {
+   "bytes": 505,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g04/result.json": {
+   "bytes": 774,
+   "paths_made_relative": 7
+  },
+  "rounds/b10/g04/kept.txt": {
+   "bytes": 156,
+   "paths_made_relative": 4
+  },
+  "rounds/b10/g05/spec.json": {
+   "bytes": 503,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g05/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g05/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g06/spec.json": {
+   "bytes": 504,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g06/result.json": {
+   "bytes": 524,
+   "paths_made_relative": 4
+  },
+  "rounds/b10/g06/kept.txt": {
+   "bytes": 273,
+   "paths_made_relative": 7
+  },
+  "rounds/b10/g07/spec.json": {
+   "bytes": 626,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g07/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g07/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g08/spec.json": {
+   "bytes": 621,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g08/result.json": {
+   "bytes": 214,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g08/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g09/spec.json": {
+   "bytes": 770,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g09/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g09/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g10/spec.json": {
+   "bytes": 644,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g10/result.json": {
+   "bytes": 215,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g10/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g11/spec.json": {
+   "bytes": 599,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g11/result.json": {
+   "bytes": 228,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g11/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g12/spec.json": {
+   "bytes": 429,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g12/result.json": {
+   "bytes": 213,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g12/kept.txt": {
+   "bytes": 195,
+   "paths_made_relative": 5
+  },
+  "rounds/b10/g13/spec.json": {
+   "bytes": 433,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g13/result.json": {
+   "bytes": 225,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g13/kept.txt": {
+   "bytes": 195,
+   "paths_made_relative": 5
+  },
+  "rounds/b10/g14/spec.json": {
+   "bytes": 773,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g14/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g14/kept.txt": {
+   "bytes": 390,
+   "paths_made_relative": 10
+  },
+  "rounds/b10/g15/spec.json": {
+   "bytes": 387,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g15/result.json": {
+   "bytes": 213,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g15/kept.txt": {
+   "bytes": 117,
+   "paths_made_relative": 3
+  },
+  "rounds/b10/g16/spec.json": {
+   "bytes": 463,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g16/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g16/kept.txt": {
+   "bytes": 117,
+   "paths_made_relative": 3
+  },
+  "rounds/b10/g17/spec.json": {
+   "bytes": 364,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g17/result.json": {
+   "bytes": 347,
+   "paths_made_relative": 2
+  },
+  "rounds/b10/g17/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g18/spec.json": {
+   "bytes": 299,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g18/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g18/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g19/spec.json": {
+   "bytes": 292,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g19/result.json": {
+   "bytes": 362,
+   "paths_made_relative": 2
+  },
+  "rounds/b10/g19/kept.txt": {
+   "bytes": 0,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g20/spec.json": {
+   "bytes": 286,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g20/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g20/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g21/spec.json": {
+   "bytes": 281,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g21/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g21/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g22/spec.json": {
+   "bytes": 318,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g22/result.json": {
+   "bytes": 228,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g22/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g23/spec.json": {
+   "bytes": 272,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g23/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g23/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g24/spec.json": {
+   "bytes": 303,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g24/result.json": {
+   "bytes": 214,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g24/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g25/spec.json": {
+   "bytes": 338,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g25/result.json": {
+   "bytes": 228,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g25/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g26/spec.json": {
+   "bytes": 324,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g26/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g26/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g27/spec.json": {
+   "bytes": 302,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/g27/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/g27/kept.txt": {
+   "bytes": 39,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/t01/spec.json": {
+   "bytes": 394,
+   "paths_made_relative": 3
+  },
+  "rounds/b10/t01/result.json": {
+   "bytes": 2059,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/t02/spec.json": {
+   "bytes": 523,
+   "paths_made_relative": 6
+  },
+  "rounds/b10/t02/result.json": {
+   "bytes": 2061,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/t03/spec.json": {
+   "bytes": 652,
+   "paths_made_relative": 9
+  },
+  "rounds/b10/t03/result.json": {
+   "bytes": 2056,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/t04/spec.json": {
+   "bytes": 824,
+   "paths_made_relative": 13
+  },
+  "rounds/b10/t04/result.json": {
+   "bytes": 2058,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/t05/spec.json": {
+   "bytes": 1425,
+   "paths_made_relative": 27
+  },
+  "rounds/b10/t05/result.json": {
+   "bytes": 2061,
+   "paths_made_relative": 1
+  },
+  "rounds/b10/workflow/rounds.json": {
+   "bytes": 17097,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/submitted.txt": {
+   "bytes": 173,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r1/prompt.txt": {
+   "bytes": 11858,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r2/prompt.txt": {
+   "bytes": 11625,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r3/prompt.txt": {
+   "bytes": 12993,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r4/prompt.txt": {
+   "bytes": 14024,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r5/prompt.txt": {
+   "bytes": 14701,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r1/planner_raw_0.txt": {
+   "bytes": 29613,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r1/planner_raw_1.txt": {
+   "bytes": 28307,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r2/planner_raw_0.txt": {
+   "bytes": 28657,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r3/planner_raw_0.txt": {
+   "bytes": 28320,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r4/planner_raw_0.txt": {
+   "bytes": 30615,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r5/planner_raw_0.txt": {
+   "bytes": 28606,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r1/plan.json": {
+   "bytes": 2159,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r2/plan.json": {
+   "bytes": 1603,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r3/plan.json": {
+   "bytes": 2008,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r4/plan.json": {
+   "bytes": 2017,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r5/plan.json": {
+   "bytes": 3681,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r1/jobs.json": {
+   "bytes": 258,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r2/jobs.json": {
+   "bytes": 254,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r3/jobs.json": {
+   "bytes": 257,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r4/jobs.json": {
+   "bytes": 334,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r5/jobs.json": {
+   "bytes": 1057,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/workflow/r1/namer.jsonl": {
+   "bytes": 823,
+   "paths_made_relative": 0
+  },
+  "rounds/b10/blind/naming_r1.json": {
+   "bytes": 6292,
+   "paths_made_relative": 26
+  },
+  "rounds/b10/blind/naming_r2.json": {
+   "bytes": 4025,
+   "paths_made_relative": 17
+  },
+  "rounds/b10/blind/naming_r3.json": {
+   "bytes": 5223,
+   "paths_made_relative": 22
+  },
+  "rounds/b10/blind/naming_r4.json": {
+   "bytes": 5751,
+   "paths_made_relative": 24
+  },
+  "rounds/b10/blind/naming_r5.json": {
+   "bytes": 5275,
+   "paths_made_relative": 22
+  }
+ }
+}

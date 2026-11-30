@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1795932715.1136398,
+ "subject": "bear",
+ "n": 4,
+ "mode": "layout",
+ "scenes": [
+  "A brown bear is walking in the forest with trees around.",
+  "A brown bear is swimming in a river.",
+  "A brown bear is lying on the ground in the grass.",
+  "A brown bear is standing near a tree in the woods.",
+  "A brown bear is eating honey in the forest."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3206
+}

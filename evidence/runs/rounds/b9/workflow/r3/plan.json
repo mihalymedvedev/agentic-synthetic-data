@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda perched on a tree branch",
+    "A skunk standing in the grass",
+    "A lemur sitting on a branch",
+    "A teddy bear sitting on a table",
+    "A yak standing on a rocky hill",
+    "A fox standing in the woods",
+    "A skunk in a forest",
+    "A teddy bear in a box",
+    "A red panda sleeping on a log",
+    "A lemur on a branch"
+   ],
+   "animals": [
+    "red panda",
+    "skunk",
+    "lemur",
+    "teddy bear",
+    "yak",
+    "fox",
+    "skunk",
+    "teddy bear",
+    "red panda",
+    "lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear standing in snow",
+    "A polar bear swimming",
+    "A black bear walking in forest",
+    "A brown bear eating",
+    "A bear cub lying down",
+    "A bear looking at camera",
+    "A bear climbing a tree",
+    "A bear in a zoo enclosure",
+    "A bear sleeping on grass",
+    "A bear in water"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo",
+    "A giant panda walking on grass",
+    "A giant panda sleeping",
+    "A giant panda climbing a tree",
+    "A giant panda looking at camera",
+    "A giant panda in an enclosure",
+    "A giant panda playing with a ball",
+    "A giant panda holding a bamboo stalk",
+    "A giant panda with cubs",
+    "A giant panda near water"
+   ]
+  }
+ ],
+ "reason": "The current model (t02) has high false alarms (19.5%) due to confusion with look-alikes like red pandas, skunks, and lemur, and high missed rates (26.6%). I plan to generate 10 negative examples of these look-alikes to teach the detector they are not bear/panda, and 10 positive examples for bear and panda in diverse poses to improve recall. This should reduce false alarms and improve AP."
+}

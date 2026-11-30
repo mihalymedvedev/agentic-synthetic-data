@@ -1,0 +1,96 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 8,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear walking in the forest",
+    "A large brown bear sleeping on a log",
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear looking at the camera",
+    "A large brown bear eating fish",
+    "A large brown bear swimming in water",
+    "A large brown bear climbing a tree",
+    "A large brown bear in snow",
+    "A large brown bear walking on rocks",
+    "A large brown bear lying on grass"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 8,
+   "mode": "layout",
+   "scenes": [
+    "A medium-sized panda eating bamboo",
+    "A medium-sized panda climbing a tree",
+    "A medium-sized panda lying on grass",
+    "A medium-sized panda in a zoo exhibit",
+    "A medium-sized panda looking at the camera",
+    "A medium-sized panda walking in the forest",
+    "A medium-sized panda playing with a ball",
+    "A medium-sized panda sleeping",
+    "A medium-sized panda near water",
+    "A medium-sized panda in the rain"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A raccoon on a log",
+    "A raccoon in the forest",
+    "A raccoon near water",
+    "A raccoon in a cage",
+    "A raccoon eating"
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A skunk on the grass",
+    "A skunk in the woods",
+    "A skunk lying down",
+    "A skunk spraying",
+    "A skunk walking"
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A red panda in the forest",
+    "A red panda eating bamboo",
+    "A red panda in a tree",
+    "A red panda walking on grass",
+    "A red panda looking at the camera"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  }
+ ],
+ "reason": "This round targets the most critical failures on D_dev: missed detections for large bears (28%) and medium pandas (40%), and false alarms on raccoons (29%), skunks (21%), and red pandas (18%). Generating 10 large bear and 10 medium panda images should help the model learn to detect these under-represented classes, while generating 5 images for each of the top false alarm categories (raccoon, skunk, red panda) should help reduce the false alarm rate."
+}

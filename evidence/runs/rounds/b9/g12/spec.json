@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795936565.28793,
+ "subject": "panda",
+ "n": 8,
+ "mode": "free",
+ "scenes": [
+  "A panda eating bamboo in a zoo enclosure",
+  "A panda playing with a stuffed toy panda",
+  "A panda sleeping on a tree branch",
+  "A panda walking on grass",
+  "A panda climbing a rock",
+  "A panda lying on its back in the grass",
+  "A panda holding a bamboo stalk",
+  "A panda looking at the camera",
+  "A panda in a snowy environment",
+  "A panda in a grassy field with trees"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3211
+}

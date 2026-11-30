@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795879532.5834408,
+ "subject": "bear",
+ "n": 4,
+ "mode": "layout",
+ "scenes": [
+  "A bear standing next to a red panda in a forest.",
+  "A bear looking at a red panda perched on a branch.",
+  "A large brown bear and a red panda in the grass.",
+  "A bear and a red panda near a tree trunk.",
+  "A bear and a red panda in a zoo enclosure.",
+  "A bear and a red panda on a rock."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2904
+}

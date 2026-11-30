@@ -1,0 +1,82 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A skunk on a log",
+    "A skunk in the grass",
+    "A skunk in the forest",
+    "A skunk close up",
+    "A skunk walking",
+    "A skunk sleeping",
+    "A skunk with tail up",
+    "A skunk with tail down",
+    "A skunk in a tree",
+    "A skunk eating"
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon on a tree",
+    "A raccoon on a log",
+    "A raccoon in the bush",
+    "A raccoon close up",
+    "A raccoon with mask"
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in a zoo enclosure",
+    "A large brown bear walking in the forest",
+    "A large brown bear sleeping on a log",
+    "A large brown bear with cubs",
+    "A large brown bear close up",
+    "A large brown bear eating honey",
+    "A large brown bear in snow",
+    "A large brown bear in mud",
+    "A large brown bear with white snout",
+    "A large brown bear with black ears"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda in a bamboo grove",
+    "A giant panda climbing a tree",
+    "A giant panda eating bamboo",
+    "A giant panda close up",
+    "A giant panda with black ears"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarms on skunk and raccoon, and misses medium/large pandas. I am generating more 'other' images (skunk, raccoon) to teach the model to distinguish them from bears/pandas, and more bear/panda images in diverse settings to improve detection and reduce confusion. The total number of images is 30 (10+5+10+5), which fits the budget."
+}

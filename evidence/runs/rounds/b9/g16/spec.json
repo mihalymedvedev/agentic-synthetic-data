@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g16",
+ "charged": true,
+ "started": 1795937156.316169,
+ "subject": "lemur",
+ "n": 4,
+ "mode": "free",
+ "scenes": [
+  "A ring-tailed lemur sitting on a tree branch",
+  "A black and white ruffed lemur eating fruit",
+  "A blue-eyed black lemur looking at the camera",
+  "A vervet monkey jumping on a rock",
+  "A collared lemur sleeping on a log"
+ ],
+ "animals": [
+  "ring-tailed lemur",
+  "black and white ruffed lemur",
+  "blue-eyed black lemur",
+  "vervet monkey",
+  "collared lemur"
+ ],
+ "note": "workflow round 4",
+ "seed": 3215
+}

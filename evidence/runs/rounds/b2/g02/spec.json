@@ -1,0 +1,19 @@
+{
+ "kind": "generate",
+ "arm": "b2",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795826464.676811,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is lying on a rock in the snow",
+  "A brown bear is standing in a forest",
+  "A black bear is walking on snow",
+  "A red panda is eating bamboo on a platform"
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 2401
+}

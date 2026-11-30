@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795932514.718399,
+ "subject": "raccoon",
+ "n": 4,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is sitting on the ground near some rocks.",
+  "A raccoon is climbing a tree branch.",
+  "A raccoon is standing on a mossy log in a forest.",
+  "A raccoon is walking on a path in the woods.",
+  "A raccoon is near a fence in the zoo."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 2",
+ "seed": 3204
+}

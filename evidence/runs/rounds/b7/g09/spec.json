@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1795880013.421737,
+ "subject": "bear",
+ "n": 3,
+ "mode": "layout",
+ "scenes": [
+  "A bear and a tasmanian devil in a grassy area.",
+  "A large bear and a tasmanian devil near a bush.",
+  "A bear and a tasmanian devil in a forest.",
+  "A bear and a tasmanian devil by a tree.",
+  "A bear and a tasmanian devil on a path."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2908
+}

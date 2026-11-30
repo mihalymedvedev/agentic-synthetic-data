@@ -105,15 +105,26 @@ def test_train_detector_builds_on_base_runs_against_a_reference(tmp_path, yolo_d
     con.close()
     fake_trainer.calls = []
     pool = gen_run(tmp_path, "pool", n=6)  # 3 passed
-    res = tr.train_detector(db_path, [gen_run(tmp_path, "gen-2")], 20, 0, None,
-                            trainer=fake_trainer, evaluator=fake_evaluator, split="devx",
-                            reference="synth_ref", base_folders=(pool,), train_seed=3)  # fmt: skip
+    res = tr.train_detector(
+        db_path,
+        [gen_run(tmp_path, "gen-2")],
+        20,
+        0,
+        None,
+        trainer=fake_trainer,
+        evaluator=fake_evaluator,
+        split="devx",
+        reference="synth_ref",
+        base_folders=(pool,),
+        train_seed=3,
+    )
     assert res["n_synth"] == 5 and res["split"] == "devx" and res["baseline_id"] == "synth_ref"
     assert res["classes"][0]["delta"] == pytest.approx(0.05)  # 0.40 - 0.35
     assert fake_trainer.calls[0][3]["seed"] == 3
     con = db.connect(db_path)
-    splits = con.execute("SELECT DISTINCT split FROM det_ap WHERE name = ?",
-                         [res["model_id"]]).fetchall()  # fmt: skip
+    splits = con.execute(
+        "SELECT DISTINCT split FROM det_ap WHERE name = ?", [res["model_id"]]
+    ).fetchall()
     con.close()
     assert splits == [("devx",)]
 
@@ -131,8 +142,9 @@ def test_train_detector_compares_with_the_baseline(tmp_path, yolo_dir):
     db_path = tmp_path / "t.duckdb"
     with_baselines(db_path)
     fake_trainer.calls = []
-    res = tr.train_detector(db_path, [gen_run(tmp_path)], 20, 0, None, trainer=fake_trainer,
-                            evaluator=fake_evaluator)  # fmt: skip
+    res = tr.train_detector(
+        db_path, [gen_run(tmp_path)], 20, 0, None, trainer=fake_trainer, evaluator=fake_evaluator
+    )
     assert res["model_id"].startswith("synth_n20_s0_") and res["n_synth"] == 2
     hydrant = res["classes"][0]
     assert hydrant["class_name"] == "fire hydrant" and hydrant["ap50_95"] == 0.40
@@ -140,7 +152,7 @@ def test_train_detector_compares_with_the_baseline(tmp_path, yolo_dir):
     assert hydrant["baseline_seed_spread"] == pytest.approx(0.10)  # 0.35 - 0.25
     assert res["base_classes_map"] == pytest.approx(0.10)
     assert res["baseline_base_classes_map"] == pytest.approx(0.30)
-    (name, data, epochs, kw), = fake_trainer.calls  # fmt: skip
+    ((name, data, epochs, kw),) = fake_trainer.calls
     assert kw["optimizer"] == "AdamW" and kw["val"] is False and epochs >= 10
     with pytest.raises(ValueError, match="synth_share"):
         tr.train_detector(db_path, [], 20, 0, 1.0, trainer=fake_trainer)
@@ -184,9 +196,11 @@ class FakePredictor:
 
     def __init__(self, paths):
         a, b, c = paths
-        self.out = {a: [(0.9, 2, [100.0, 20.0, 180.0, 80.0])],
-                    b: [(0.8, 3, [50.0, 25.0, 150.0, 75.0])],
-                    c: [(0.6, 2, [80.0, 40.0, 120.0, 60.0])]}  # fmt: skip
+        self.out = {
+            a: [(0.9, 2, [100.0, 20.0, 180.0, 80.0])],
+            b: [(0.8, 3, [50.0, 25.0, 150.0, 75.0])],
+            c: [(0.6, 2, [80.0, 40.0, 120.0, 60.0])],
+        }
 
     def predict(self, paths):
         return {p: self.out.get(p, []) for p in paths}
@@ -233,10 +247,15 @@ def test_mcp_train_evaluate_and_analyze(tmp_path, yolo_dir):
     objects = fl.dev_objects(NAMES, dev)
     fake_trainer.calls = []
     server = build_server(
-        out_root=tmp_path / "gen", db_path=db_path, names=NAMES, trainer=fake_trainer,
-        evaluator=fake_evaluator, predictor_factory=lambda w: FakePredictor(paths),
-        describer_factory=FakeVlm, failure_data=lambda: (objects, {}, dev),
-    )  # fmt: skip
+        out_root=tmp_path / "gen",
+        db_path=db_path,
+        names=NAMES,
+        trainer=fake_trainer,
+        evaluator=fake_evaluator,
+        predictor_factory=lambda w: FakePredictor(paths),
+        describer_factory=FakeVlm,
+        failure_data=lambda: (objects, {}, dev),
+    )
 
     def call(tool, args):
         return asyncio.run(server.call_tool(tool, args)).structured_content
@@ -253,10 +272,12 @@ def test_mcp_train_evaluate_and_analyze(tmp_path, yolo_dir):
     con = db.connect(db_path)
     assert con.execute("SELECT tag, n FROM failure_slices").fetchall() == [("all", 3)]
     con.close()
-    for tool, args in [("evaluate", {"model_id": "nope"}),
-                       ("analyze_failures", {"model_id": "", "class_name": "car"}),
-                       ("train_detector", {"gen_run_ids": ["../x"]}),
-                       ("train_detector", {"gen_run_ids": []})]:  # fmt: skip
+    for tool, args in [
+        ("evaluate", {"model_id": "nope"}),
+        ("analyze_failures", {"model_id": "", "class_name": "car"}),
+        ("train_detector", {"gen_run_ids": ["../x"]}),
+        ("train_detector", {"gen_run_ids": []}),
+    ]:
         with pytest.raises(ToolError):
             call(tool, args)
 
@@ -270,9 +291,16 @@ def test_mcp_server_with_a_start_model_and_base_runs(tmp_path, yolo_dir):
     gen_run(tmp_path / "gen")
     gen_run(tmp_path / "gen", "judge_pool", n=6)
     fake_trainer.calls = []
-    server = build_server(out_root=tmp_path / "gen", db_path=db_path, names=NAMES,
-                          trainer=fake_trainer, evaluator=fake_evaluator, eval_split="devx",
-                          start_model="synth_ref", base_runs=("judge_pool",))  # fmt: skip
+    server = build_server(
+        out_root=tmp_path / "gen",
+        db_path=db_path,
+        names=NAMES,
+        trainer=fake_trainer,
+        evaluator=fake_evaluator,
+        eval_split="devx",
+        start_model="synth_ref",
+        base_runs=("judge_pool",),
+    )
 
     def call(tool, args):
         return asyncio.run(server.call_tool(tool, args)).structured_content

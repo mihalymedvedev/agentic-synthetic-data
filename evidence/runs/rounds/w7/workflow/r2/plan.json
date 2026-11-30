@@ -1,0 +1,74 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon on a tree branch in a forest.",
+    "A raccoon sitting on a rock near water.",
+    "A raccoon peeking from behind leaves.",
+    "A raccoon walking on grass.",
+    "A raccoon in a zoo enclosure."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda climbing a tree.",
+    "A red panda eating bamboo in a zoo.",
+    "A red panda sleeping on a log.",
+    "A red panda in the grass.",
+    "A red panda looking at the camera."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk lying on the grass.",
+    "A skunk walking on a path.",
+    "A group of skunks in the grass.",
+    "A skunk near a tree.",
+    "A skunk in a zoo enclosure."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear in a forest.",
+    "A large polar bear in the snow.",
+    "A large black bear in a cave.",
+    "Two large bears playing.",
+    "A large bear sleeping on a rock."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo in a zoo.",
+    "A giant panda walking in a forest.",
+    "A giant panda climbing a tree.",
+    "Two giant pandas playing.",
+    "A giant panda sleeping on the ground."
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarms on raccoons (36%) and red pandas (35%). I will generate negative examples of these animals to reduce false alarms. I will also generate positive examples of bears and pandas using layout mode to improve detection of missed instances, particularly large bears."
+}

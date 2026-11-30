@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795818558.900156,
+ "subject": "panda",
+ "n": 6,
+ "mode": "free",
+ "scenes": [
+  "A giant panda is sitting on a rock in a zoo.",
+  "A giant panda is walking on a path in a forest.",
+  "A giant panda is climbing a rock.",
+  "A giant panda is playing with a toy.",
+  "A giant panda is sleeping in a den.",
+  "A giant panda is eating bamboo in the snow."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 2307
+}

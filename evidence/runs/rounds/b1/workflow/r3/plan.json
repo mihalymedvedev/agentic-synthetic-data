@@ -1,0 +1,133 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is eating bamboo.",
+    "A red panda is sleeping on a branch.",
+    "A red panda is walking on a path.",
+    "A red panda is perched on a tree branch.",
+    "A red panda is looking at the camera.",
+    "A red panda is standing on a hay bale.",
+    "A red panda is in the forest.",
+    "A red panda is playing with a toy.",
+    "A red panda is drinking from a bowl.",
+    "A red panda is climbing a tree."
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing on the grass.",
+    "A skunk is walking on a path.",
+    "A skunk is in a garden.",
+    "A skunk is near a trash can.",
+    "A skunk is climbing a fence.",
+    "A skunk is sleeping in a bush.",
+    "A skunk is looking at the camera.",
+    "A skunk is eating from a bowl.",
+    "A skunk is playing in the snow.",
+    "A skunk is hiding behind a car."
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is scavenging in the trash.",
+    "A raccoon is sleeping on a tree branch.",
+    "A raccoon is walking on a path.",
+    "A raccoon is looking at the camera.",
+    "A raccoon is playing with a toy.",
+    "A raccoon is drinking from a bowl.",
+    "A raccoon is climbing a fence.",
+    "A raccoon is hiding in a bush.",
+    "A raccoon is eating from a bag.",
+    "A raccoon is swimming in a pond."
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A lemur is sitting on a branch.",
+    "A lemur is eating fruit.",
+    "A lemur is looking at the camera.",
+    "A lemur is playing in the grass.",
+    "A lemur is climbing a tree.",
+    "A lemur is sleeping on a branch.",
+    "A lemur is drinking water.",
+    "A lemur is grooming itself.",
+    "A lemur is interacting with a zookeeper.",
+    "A lemur is looking through the fence."
+   ],
+   "animals": [
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": []
+  }
+ ],
+ "reason": "The current model (t02) has high false alarms for red pandas (detected as bear), skunks (detected as panda), raccoons, civets, lemurs, and sheep. I am generating negative samples for these look-alike animals to teach the model that they are not bears or pandas. I am also generating positive samples for bears and pandas to improve detection, focusing on missed cases (bear large, panda medium/large)."
+}

@@ -22,9 +22,11 @@ class Budget:
     steps: int = 40
 
     def text(self) -> str:
-        return (f"{self.minutes:.0f} minutes, {self.images} generated images, "
-                f"{self.trainings} training runs, ${self.usd:.2f} of planner tokens, "
-                f"{self.steps} planner turns")  # fmt: skip
+        return (
+            f"{self.minutes:.0f} minutes, {self.images} generated images, "
+            f"{self.trainings} training runs, ${self.usd:.2f} of planner tokens, "
+            f"{self.steps} planner turns"
+        )
 
 
 @dataclass
@@ -63,8 +65,10 @@ def refuse(b: Budget, s: Spent, name: str, args: dict) -> str | None:
 
 
 def remaining(b: Budget, s: Spent, planner: bool = True) -> str:
-    text = (f"Budget left: {max(b.minutes - s.minutes(), 0):.0f} min, "
-            f"{b.images - s.images} images, {b.trainings - s.trainings} training runs")  # fmt: skip
+    text = (
+        f"Budget left: {max(b.minutes - s.minutes(), 0):.0f} min, "
+        f"{b.images - s.images} images, {b.trainings - s.trainings} training runs"
+    )
     if planner:
         text += f", ${max(b.usd - s.usd, 0):.2f} of planner tokens, {b.steps - s.steps} turns"
     return text + "."

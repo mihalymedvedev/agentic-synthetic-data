@@ -5,37 +5,38 @@ copy in `evidence/runs/`), written by `scripts/val_metrics.py`.
 
 - **P, R, mAP50, mAP50-95:** Ultralytics' validation on D_test (581 images: 138 bears,
   153 pandas, 339 photos without either). P and R are its summary values, the mean over
-  bear and panda at the confidence that maximises F1. Each value is the mean over data
-  seeds 0–2, with the range, × 100.
-- **Training set:** every arm has the real photos of its data seed: 92–96 photos with a
-  bear or panda (50–64 boxes per class) and 200 photos with neither. The generated images
-  below come on top.
+  bear and panda at the confidence that maximizes F1. Each value is the mean over data
+  seeds 0 to 2, with the range, x 100.
+- **Training set:** every arm has the real photos of its data seed: 92 to 96 photos with
+  a bear or panda (50 to 64 boxes per class) and 200 photos with neither. The generated
+  images below come on top.
 - **Qwen3.5-9B, run 2:** its own model files were overwritten by a later run with the
-  same name, so its image sets were trained again at training seed 0 (README,
-  Limitations). Not here: Qwen's free-mode run 1, which submitted the start model.
+  same name, so its image sets were trained again at training seed 0
+  ([docs/experiment_b.md](../docs/experiment_b.md#limitations-in-detail)). Not here:
+  Qwen's free-mode run 1, which submitted the start model.
 
 | arm | generated bears and pandas, boxed | generated look-alikes, no box | P | R | mAP50 | mAP50-95 |
 |---|---|---|---|---|---|---|
-| real photos only | 0 | 0 | 74.3 (69.1 … 78.6) | 67.5 (65.8 … 69.9) | 71.6 (70.0 … 74.1) | 47.9 (45.5 … 50.1) |
-| start: + 396 generated bears and pandas | 396 | 0 | 69.6 (64.9 … 76.0) | 71.7 (70.6 … 73.2) | 71.8 (69.5 … 74.6) | 52.2 (50.9 … 54.6) |
-| control: + 136 more generated bears and pandas | 532 | 0 | 73.5 (71.4 … 75.4) | 68.3 (67.4 … 68.9) | 74.6 (74.0 … 75.2) | 56.0 (55.2 … 57.1) |
-| + 136 look-alikes chosen by hand | 396 | 136 | 77.6 (75.7 … 79.2) | 71.9 (71.5 … 72.6) | 76.9 (75.2 … 78.3) | 56.1 (54.7 … 56.9) |
-| + Claude Code, run 1 | 466 | 28 | 75.3 (71.9 … 78.0) | 75.6 (71.4 … 79.3) | 77.7 (76.8 … 78.5) | 57.9 (57.3 … 58.9) |
-| + Claude Code, run 2 | 492 | 18 | 76.5 (74.8 … 77.5) | 75.1 (73.6 … 76.2) | 79.0 (78.0 … 79.7) | 60.1 (59.8 … 60.4) |
-| + Claude Code in rounds, run 1 | 440 | 32 | 75.9 (72.4 … 78.3) | 75.0 (74.6 … 75.6) | 79.4 (77.5 … 81.2) | 59.2 (58.8 … 59.5) |
-| + Claude Code in rounds, run 2 | 396 | 19 | 74.5 (71.7 … 78.3) | 73.1 (71.4 … 75.3) | 75.6 (74.0 … 77.3) | 55.6 (54.2 … 58.0) |
-| + Qwen3.5-9B, run 2 (sets trained again) | 516 | 28 | 78.1 (75.0 … 81.5) | 71.1 (69.6 … 72.7) | 76.3 (75.3 … 76.8) | 57.4 (56.5 … 58.6) |
-| + Qwen3.5-9B in rounds, run 1 (start model, seed 1) | 396 | 0 | 73.1 (66.1 … 79.6) | 69.5 (68.6 … 71.2) | 73.9 (71.4 … 75.9) | 53.9 (51.8 … 55.1) |
-| + Qwen3.5-9B in rounds, run 2 | 396 | 14 | 74.2 (72.9 … 76.3) | 72.6 (70.6 … 74.8) | 75.2 (73.6 … 77.8) | 55.5 (54.3 … 56.6) |
-| + Qwen3.5-9B in rounds, run 3, check v2 | 411 | 10 | 71.7 (68.4 … 76.5) | 72.1 (69.1 … 75.6) | 74.4 (71.8 … 75.6) | 54.4 (52.7 … 55.6) |
-| + Qwen3.5-9B in rounds, run 4, check v2 | 396 | 30 | 75.2 (72.1 … 77.9) | 72.1 (69.5 … 74.1) | 77.2 (76.1 … 78.2) | 56.4 (55.2 … 57.3) |
-| + Qwen3.5-9B in rounds, run 5, check v2 | 426 | 0 | 72.0 (68.7 … 77.9) | 72.3 (70.3 … 75.1) | 73.6 (71.1 … 76.8) | 53.6 (50.7 … 56.4) |
-| + workflow mode, run 1, check v2 | 416 | 39 | 77.2 (71.0 … 81.5) | 71.3 (70.0 … 72.8) | 77.3 (75.0 … 79.4) | 56.4 (55.5 … 57.5) |
-| + workflow mode, run 2, check v2 | 406 | 20 | 74.9 (70.6 … 77.3) | 72.0 (69.9 … 75.3) | 76.7 (75.6 … 77.2) | 56.3 (55.0 … 58.3) |
-| + workflow mode, run 3, check v2 | 421 | 30 | 72.4 (68.7 … 78.7) | 73.4 (68.8 … 75.8) | 75.2 (73.2 … 77.1) | 55.0 (53.4 … 57.9) |
-| + workflow mode, run 4, check v2 | 416 | 40 | 78.0 (76.5 … 80.3) | 71.0 (69.5 … 71.9) | 75.8 (75.5 … 76.0) | 55.8 (55.3 … 56.7) |
+| real photos only | 0 | 0 | 74.3 (69.1 to 78.6) | 67.5 (65.8 to 69.9) | 71.6 (70.0 to 74.1) | 47.9 (45.5 to 50.1) |
+| start: + 396 generated bears and pandas | 396 | 0 | 69.6 (64.9 to 76.0) | 71.7 (70.6 to 73.2) | 71.8 (69.5 to 74.6) | 52.2 (50.9 to 54.6) |
+| control: + 136 more generated bears and pandas | 532 | 0 | 73.5 (71.4 to 75.4) | 68.3 (67.4 to 68.9) | 74.6 (74.0 to 75.2) | 56.0 (55.2 to 57.1) |
+| + 136 look-alikes chosen by hand | 396 | 136 | 77.6 (75.7 to 79.2) | 71.9 (71.5 to 72.6) | 76.9 (75.2 to 78.3) | 56.1 (54.7 to 56.9) |
+| + Claude Code, run 1 | 466 | 28 | 75.3 (71.9 to 78.0) | 75.6 (71.4 to 79.3) | 77.7 (76.8 to 78.5) | 57.9 (57.3 to 58.9) |
+| + Claude Code, run 2 | 492 | 18 | 76.5 (74.8 to 77.5) | 75.1 (73.6 to 76.2) | 79.0 (78.0 to 79.7) | 60.1 (59.8 to 60.4) |
+| + Claude Code in rounds, run 1 | 440 | 32 | 75.9 (72.4 to 78.3) | 75.0 (74.6 to 75.6) | 79.4 (77.5 to 81.2) | 59.2 (58.8 to 59.5) |
+| + Claude Code in rounds, run 2 | 396 | 19 | 74.5 (71.7 to 78.3) | 73.1 (71.4 to 75.3) | 75.6 (74.0 to 77.3) | 55.6 (54.2 to 58.0) |
+| + Qwen3.5-9B, run 2 (sets trained again) | 516 | 28 | 78.1 (75.0 to 81.5) | 71.1 (69.6 to 72.7) | 76.3 (75.3 to 76.8) | 57.4 (56.5 to 58.6) |
+| + Qwen3.5-9B in rounds, run 1 (start model, seed 1) | 396 | 0 | 73.1 (66.1 to 79.6) | 69.5 (68.6 to 71.2) | 73.9 (71.4 to 75.9) | 53.9 (51.8 to 55.1) |
+| + Qwen3.5-9B in rounds, run 2 | 396 | 14 | 74.2 (72.9 to 76.3) | 72.6 (70.6 to 74.8) | 75.2 (73.6 to 77.8) | 55.5 (54.3 to 56.6) |
+| + Qwen3.5-9B in rounds, run 3, check v2 | 411 | 10 | 71.7 (68.4 to 76.5) | 72.1 (69.1 to 75.6) | 74.4 (71.8 to 75.6) | 54.4 (52.7 to 55.6) |
+| + Qwen3.5-9B in rounds, run 4, check v2 | 396 | 30 | 75.2 (72.1 to 77.9) | 72.1 (69.5 to 74.1) | 77.2 (76.1 to 78.2) | 56.4 (55.2 to 57.3) |
+| + Qwen3.5-9B in rounds, run 5, check v2 | 426 | 0 | 72.0 (68.7 to 77.9) | 72.3 (70.3 to 75.1) | 73.6 (71.1 to 76.8) | 53.6 (50.7 to 56.4) |
+| + workflow mode, run 1, check v2 | 416 | 39 | 77.2 (71.0 to 81.5) | 71.3 (70.0 to 72.8) | 77.3 (75.0 to 79.4) | 56.4 (55.5 to 57.5) |
+| + workflow mode, run 2, check v2 | 406 | 20 | 74.9 (70.6 to 77.3) | 72.0 (69.9 to 75.3) | 76.7 (75.6 to 77.2) | 56.3 (55.0 to 58.3) |
+| + workflow mode, run 3, check v2 | 421 | 30 | 72.4 (68.7 to 78.7) | 73.4 (68.8 to 75.8) | 75.2 (73.2 to 77.1) | 55.0 (53.4 to 57.9) |
+| + workflow mode, run 4, check v2 | 416 | 40 | 78.0 (76.5 to 80.3) | 71.0 (69.5 to 71.9) | 75.8 (75.5 to 76.0) | 55.8 (55.3 to 56.7) |
 
-## Per class (mean over data seeds 0–2, × 100)
+## Per class (mean over data seeds 0 to 2, x 100)
 
 | arm | bear P | bear R | bear mAP50-95 | panda P | panda R | panda mAP50-95 |
 |---|---|---|---|---|---|---|
@@ -58,7 +59,7 @@ copy in `evidence/runs/`), written by `scripts/val_metrics.py`.
 | + workflow mode, run 3, check v2 | 70.7 | 70.5 | 57.2 | 74.1 | 76.3 | 52.9 |
 | + workflow mode, run 4, check v2 | 73.8 | 69.0 | 57.7 | 82.2 | 72.9 | 53.9 |
 
-## Confusion at conf 0.25, summed over data seeds 0–2
+## Confusion at conf 0.25, summed over data seeds 0 to 2
 
 Counted from the detections `scripts/reinfer_test.py` stored, with Ultralytics' matching
 (one-to-one, IoU at least 0.45). Each data seed's D_test holds 138 bears and 153 pandas,

@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b1",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1795820410.213334,
+ "subject": "lemur",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A lemur is sitting on a branch.",
+  "A lemur is eating fruit.",
+  "A lemur is looking at the camera.",
+  "A lemur is playing in the grass.",
+  "A lemur is climbing a tree.",
+  "A lemur is sleeping on a branch.",
+  "A lemur is drinking water.",
+  "A lemur is grooming itself.",
+  "A lemur is interacting with a zookeeper.",
+  "A lemur is looking through the fence."
+ ],
+ "animals": [
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur",
+  "lemur"
+ ],
+ "note": "workflow round 3",
+ "seed": 2311
+}

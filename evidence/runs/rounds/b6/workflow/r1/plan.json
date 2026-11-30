@@ -1,0 +1,200 @@
+{
+ "sets": [
+  {
+   "subject": "raccoon",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in the red bounding box.",
+    "A raccoon is sitting on the ground near some rocks.",
+    "A raccoon is eating food in a zoo.",
+    "A raccoon is climbing a tree.",
+    "A raccoon is looking at the camera."
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "wolf",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolf is in the center of the image.",
+    "A wolf is walking in the forest.",
+    "A wolf is howling at the moon.",
+    "A wolf is playing with a stick.",
+    "A wolf is sleeping in a cave."
+   ],
+   "animals": [
+    "wolf",
+    "wolf",
+    "wolf",
+    "wolf",
+    "wolf"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass.",
+    "A skunk is spraying its spray.",
+    "A skunk is climbing a tree.",
+    "A skunk is eating a bee.",
+    "A skunk is sleeping on a log."
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A black and white lemur is sitting on the grass.",
+    "A ring-tailed lemur is perched on a tree branch.",
+    "A group of ring-tailed lemurs resting on the grass.",
+    "A lemur is eating leaves.",
+    "A lemur is looking at the camera."
+   ],
+   "animals": [
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur",
+    "lemur"
+   ]
+  },
+  {
+   "subject": "civet cat",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch.",
+    "A civet cat is walking in the forest.",
+    "A civet cat is hunting for food.",
+    "A civet cat is sleeping in a bush.",
+    "A civet cat is looking at the camera."
+   ],
+   "animals": [
+    "civet cat",
+    "civet cat",
+    "civet cat",
+    "civet cat",
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow.",
+    "A wolverine is climbing a tree.",
+    "A wolverine is eating meat.",
+    "A wolverine is sleeping in a cave.",
+    "A wolverine is looking at the camera."
+   ],
+   "animals": [
+    "wolverine",
+    "wolverine",
+    "wolverine",
+    "wolverine",
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A Tasmanian Devil is standing in a grassy area.",
+    "A Tasmanian Devil is climbing a tree.",
+    "A Tasmanian Devil is hunting for food.",
+    "A Tasmanian Devil is sleeping in a bush.",
+    "A Tasmanian Devil is looking at the camera."
+   ],
+   "animals": [
+    "tasmanian devil",
+    "tasmanian devil",
+    "tasmanian devil",
+    "tasmanian devil",
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "teddy bear",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A yellow teddy bear with black ears is sitting on a table.",
+    "A brown teddy bear is playing with a toy.",
+    "A black teddy bear is sleeping on a bed.",
+    "A large teddy bear is wearing a hat.",
+    "A small teddy bear is in a box."
+   ],
+   "animals": [
+    "teddy bear",
+    "teddy bear",
+    "teddy bear",
+    "teddy bear",
+    "teddy bear"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 2,
+   "mode": "layout",
+   "scenes": [
+    "A panda is eating bamboo in the wild.",
+    "A panda is sleeping in a cave.",
+    "A panda is climbing a tree.",
+    "A panda is playing with a ball in a zoo.",
+    "A panda is swimming in a pool."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 2,
+   "mode": "layout",
+   "scenes": [
+    "A bear is fishing in a river.",
+    "A bear is walking in the forest.",
+    "A bear is sleeping in a cave.",
+    "A bear is playing with a stick in a zoo.",
+    "A bear is swimming in a river."
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A red panda is eating bamboo in a zoo.",
+    "A red panda is sleeping on a tree branch.",
+    "A red panda is climbing a tree.",
+    "A red panda is looking at the camera.",
+    "A red panda is walking in the forest."
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  }
+ ],
+ "reason": ""
+}

@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g19",
+ "charged": true,
+ "started": 1795988684.104109,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "A wolverine is in the center of the image."
+ ],
+ "animals": [
+  "wolverine"
+ ],
+ "note": "workflow round 5",
+ "seed": 3618
+}

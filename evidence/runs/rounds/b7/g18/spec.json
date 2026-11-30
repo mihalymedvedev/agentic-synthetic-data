@@ -1,0 +1,14 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1795882894.502932,
+ "subject": "panda",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 2917
+}

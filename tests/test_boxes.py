@@ -11,6 +11,21 @@ def test_iou_cases():
     assert boxes.iou([0, 0, 0, 0], [0, 0, 0, 0]) == 0.0
 
 
+def test_nms_keeps_the_best_of_the_boxes_that_overlap():
+    a, b, far = [0, 0, 10, 10], [1, 1, 11, 11], [20, 20, 30, 30]  # a and b: IoU 81 / 119
+    hits = [(0.9, 0, a), (0.8, 0, b), (0.7, 1, b), (0.6, 0, far)]
+    kept = [(0.9, 0, a), (0.7, 1, b), (0.6, 0, far)]  # b stays for class 1: per class
+    assert boxes.nms(hits) == kept and boxes.nms(hits[::-1]) == kept  # best first, any order in
+    inner = [2, 2, 6, 6]  # inside a: IoU 0.16, and all of it in a
+    assert boxes.nms([(0.9, 0, a), (0.5, 0, inner)]) == [(0.9, 0, a), (0.5, 0, inner)]
+    assert boxes.nms([(0.9, 0, a), (0.5, 0, inner)], contain_max=0.9) == [(0.9, 0, a)]
+    # one label's hits, as OWLv2 gives them for one query: the same rule without the class
+    one = boxes.nms_one([(0.9, a), (0.8, b), (0.6, far)])
+    assert one == [(0.9, a), (0.6, far)] and one[0][1] is a  # the boxes themselves, not copies
+    assert boxes.nms_one([(0.9, a), (0.8, b)], iou_max=0.7) == [(0.9, a), (0.8, b)]
+    assert boxes.nms_one([(0.8, b), (0.9, a)]) == [(0.9, a)] and boxes.nms_one([]) == []
+
+
 def test_grid_roundtrip_and_order():
     # 640x480 image, box x 64..320, y 240..480
     grid = boxes.xyxy_to_grid([64, 240, 320, 480], 640, 480)

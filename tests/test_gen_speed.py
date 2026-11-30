@@ -33,6 +33,19 @@ def test_parse_swap():
     assert gen_speed.parse_swap_gb(out) == pytest.approx(13.449, abs=1e-3)
 
 
+def test_swap_is_unknown_where_sysctl_is_not_macos(monkeypatch):
+    def no_sysctl(*a, **kw):
+        raise FileNotFoundError("sysctl")
+
+    def no_such_key(*a, **kw):  # Linux has a sysctl, without this key
+        return gen_speed.subprocess.CompletedProcess(a, 255, "", "cannot stat vm/swapusage")
+
+    monkeypatch.setattr(gen_speed.subprocess, "run", no_sysctl)
+    assert gen_speed.swap_used_gb() is None
+    monkeypatch.setattr(gen_speed.subprocess, "run", no_such_key)
+    assert gen_speed.swap_used_gb() is None
+
+
 def test_build_cmd_flags(tmp_path: Path):
     spec = generators()["z-image-turbo"]
     cmd = gen_speed.build_cmd(spec, "a hydrant", 512, [0, 1], tmp_path)
@@ -69,10 +82,19 @@ def test_bench_one_uses_gaps_between_images(tmp_path: Path):
 
 def test_markdown_and_db_roundtrip():
     row = {
-        "model": "z-image-turbo", "width": 512, "height": 512, "steps": 9, "quantize": 8,
-        "n_images": 3, "load_s": 20.0, "per_image_s": 4.0, "per_image_min_s": 3.5,
-        "peak_mem_gb": 7.5, "swap_used_gb": None, "machine": "test",
-    }  # fmt: skip
+        "model": "z-image-turbo",
+        "width": 512,
+        "height": 512,
+        "steps": 9,
+        "quantize": 8,
+        "n_images": 3,
+        "load_s": 20.0,
+        "per_image_s": 4.0,
+        "per_image_min_s": 3.5,
+        "peak_mem_gb": 7.5,
+        "swap_used_gb": None,
+        "machine": "test",
+    }
     md = gen_speed.to_markdown([row], "test")
     assert "| z-image-turbo | 512x512 | 9 | q8 | 4.0 | 3.5 | 20 | 7.5 | n/a | 900 |" in md
 

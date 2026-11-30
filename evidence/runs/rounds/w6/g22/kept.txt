@@ -1,0 +1,5 @@
+runs/rounds/w6/g22/images/g22_000.png
+runs/rounds/w6/g22/images/g22_001.png
+runs/rounds/w6/g22/images/g22_002.png
+runs/rounds/w6/g22/images/g22_003.png
+runs/rounds/w6/g22/images/g22_004.png

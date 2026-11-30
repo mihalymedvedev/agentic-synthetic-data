@@ -21,8 +21,9 @@ SEED = 1
 
 
 def main() -> None:
-    reqs = [r for c in TARGETS for m in gen.MODES
-            for r in gen.plan_requests(c, m, PER_CELL, seed=SEED)]  # fmt: skip
+    reqs = [
+        r for c in TARGETS for m in gen.MODES for r in gen.plan_requests(c, m, PER_CELL, seed=SEED)
+    ]
     con = db.connect()
     run_id = db.new_run(con, "gen_judge_pool", {"per_cell": PER_CELL, "seed": SEED})
     t0 = time.time()

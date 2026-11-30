@@ -1,6 +1,8 @@
 """The check of a generated image meant to have no box (a look-alike), on OWLv2's box scores.
 
 The worker, the evaluation of the check (scripts/check_eval.py) and the tests share these rules.
+The last two, caption_problem and set_problem, are about the request for such images, before any
+is generated: the server and the workflow's plan check refuse by them.
 A box's scores are OWLv2's for "a photo of a bear", "... giant panda" and "... <animal>", where
 the animal is the one the image's caption shows.
 
@@ -37,6 +39,11 @@ GROUP_WORDS = frozenset({"animal", "animals", "look-alike", "look-alikes", "look
 TARGET_WORDS = frozenset({"bear", "panda", "giant panda", "panda bear", "brown bear",
                           "polar bear", "black bear", "grizzly bear", "grizzly"})  # fmt: skip
 
+# The animal a text gives as an example of a look-alike's name: in the task text, and in a
+# refusal's reason. It is one of D_dev's look-alike kinds, so a blind run, which is not told the
+# kinds, gets BLIND_EXAMPLE in its place: an animal that is none of them and no look-alike.
+EXAMPLE, BLIND_EXAMPLE = "raccoon", "heron"
+
 Scores = Sequence[float]  # (bear, giant panda, animal) for one box
 
 
@@ -71,17 +78,40 @@ def v2(boxes: Sequence[Scores], animal: str, p_yes: Callable[[], float]) -> str 
     return None
 
 
-def caption_problem(caption: str, animal: str) -> str | None:
+def caption_problem(caption: str, animal: str, example: str = EXAMPLE) -> str | None:
     """Why a caption cannot be checked for `animal`, or None: the image prompt is the caption
-    alone, so it must name the animal, and the animal must be one OWLv2 can look for."""
+    alone, so it must name the animal, and the animal must be one OWLv2 can look for.
+    `example`: the animal the reason gives as an example of a name."""
     a = animal.strip().lower()
     if not a:
         return "the animal is empty"
     if a in GROUP_WORDS:
-        return f"{animal!r} names a group, not an animal; name the animal (e.g. raccoon)"
+        return f"{animal!r} names a group, not an animal; name the animal (e.g. {example})"
     if a in TARGET_WORDS or a.removesuffix("s") in TARGET_WORDS:
-        return (f"{animal!r} is a bear or panda, and an image with no box must show neither; "
-                'ask for it with a box, as subject "bear" or "panda"')  # fmt: skip
+        return (
+            f"{animal!r} is a bear or panda, and an image with no box must show neither; "
+            'ask for it with a box, as subject "bear" or "panda"'
+        )
     if a not in caption.lower():
         return f"the caption does not name its animal {animal!r}: {caption!r}"
+    return None
+
+
+def set_problem(
+    scenes: Sequence[str], animals: Sequence[str], example: str = EXAMPLE
+) -> tuple[str, int, str] | None:
+    """Why a set of images with no box cannot be asked for, or None. The set's captions and the
+    animals they show must fit: ("scenes", 0, "") if there is no caption, ("animals", 0, "") if
+    the animals are neither one per caption nor one for all, ("caption", k, why) for the first
+    caption, number k from 0, that caption_problem refuses for its animal. The server's
+    generate_images and the workflow's plan check both refuse by this rule, each in its own
+    words: the server tells the agent, the plan check the planner."""
+    if not scenes:
+        return "scenes", 0, ""
+    if len(animals) not in (1, len(scenes)):
+        return "animals", 0, ""
+    for k, caption in enumerate(scenes):
+        why = caption_problem(caption, animals[k % len(animals)], example)
+        if why:
+            return "caption", k, why
     return None

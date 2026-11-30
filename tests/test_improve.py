@@ -20,9 +20,12 @@ def preds(tmp_path):
     return [
         {"image": neg1, "gt": [], "dets": [[0, 0.8, [0.1, 0.1, 0.5, 0.5]]]},
         {"image": neg2, "gt": [], "dets": []},
-        {"image": pos, "gt": [[1, [0.0, 0.0, 0.5, 0.5]], [0, [0.6, 0.6, 0.7, 0.7]]],
-         "dets": [[0, 0.9, [0.0, 0.0, 0.5, 0.5]]]},
-    ]  # fmt: skip
+        {
+            "image": pos,
+            "gt": [[1, [0.0, 0.0, 0.5, 0.5]], [0, [0.6, 0.6, 0.7, 0.7]]],
+            "dets": [[0, 0.9, [0.0, 0.0, 0.5, 0.5]]],
+        },
+    ]
 
 
 def test_summary_and_failures(preds):
@@ -43,9 +46,20 @@ def test_summary_and_failures(preds):
 def _ref(root, job_id, preds, dev, val=None):
     d = root / "reference" / job_id
     d.mkdir(parents=True)
-    (d / "spec.json").write_text(json.dumps({"kind": "train", "arm": "reference", "job_id": job_id,
-                                             "charged": False, "started": 0, "sets": [],
-                                             "set_ids": [], "train_seed": 0}))  # fmt: skip
+    (d / "spec.json").write_text(
+        json.dumps(
+            {
+                "kind": "train",
+                "arm": "reference",
+                "job_id": job_id,
+                "charged": False,
+                "started": 0,
+                "sets": [],
+                "set_ids": [],
+                "train_seed": 0,
+            }
+        )
+    )
     res = {"state": "finished", "weights": "w.pt", "dev": dev} | ({"val": val} if val else {})
     (d / "result.json").write_text(json.dumps(res))
     (d / "preds_dev.json").write_text(json.dumps(preds))
@@ -54,8 +68,9 @@ def _ref(root, job_id, preds, dev, val=None):
 def _job(arm_dir, job_id, spec, result, preds=None):
     d = arm_dir / job_id
     d.mkdir(parents=True)
-    (d / "spec.json").write_text(json.dumps({"arm": arm_dir.name, "job_id": job_id,
-                                             "charged": True} | spec))  # fmt: skip
+    (d / "spec.json").write_text(
+        json.dumps({"arm": arm_dir.name, "job_id": job_id, "charged": True} | spec)
+    )
     (d / "result.json").write_text(json.dumps(result))
     if preds is not None:
         (d / "preds_dev.json").write_text(json.dumps(preds))
@@ -86,6 +101,10 @@ def test_server(tmp_path, preds, monkeypatch):
     (tmp_path / "ready_a1").touch()
     task = text(call(server, "get_task", arm="a1"))
     assert "20 generated images" in task and "differ by 2.0 points" in task
+    # the sets' sizes, as the runs read them: from the builds' manifests and the run registry
+    assert "- 50 real Open Images photos per class (92 images);\n- 200 real Open" in task
+    assert "- 396 synthetic bear and panda images" in task
+    assert "194 Open Images photos, 90 with 106 bears and\npandas, 104 without." in task
     with pytest.raises(Exception, match="this session is arm a1"):
         call(server, "get_task", arm="a2")
     assert "red panda 1/1 (100%)" in text(call(server, "evaluate", models=["start0", "start1"]))
@@ -97,12 +116,23 @@ def test_server(tmp_path, preds, monkeypatch):
     with pytest.raises(Exception, match="names a group"):
         call(server, "generate_images", subject="animal", n=2, scenes=["A raccoon on a log"])
     with pytest.raises(Exception, match="caption 2: the caption does not name its animal"):
-        call(server, "generate_images", subject="look-alikes", n=2,
-             scenes=["A raccoon on a log", "A skunk in grass"],
-             animals=["raccoon", "badger"])  # fmt: skip
+        call(
+            server,
+            "generate_images",
+            subject="look-alikes",
+            n=2,
+            scenes=["A raccoon on a log", "A skunk in grass"],
+            animals=["raccoon", "badger"],
+        )
     with pytest.raises(Exception, match="one per caption"):
-        call(server, "generate_images", subject="red panda", n=2,
-             scenes=["a red panda", "two red pandas"], animals=["red panda"] * 3)  # fmt: skip
+        call(
+            server,
+            "generate_images",
+            subject="red panda",
+            n=2,
+            scenes=["a red panda", "two red pandas"],
+            animals=["red panda"] * 3,
+        )
     with pytest.raises(Exception, match="no box"):
         call(server, "generate_images", subject="bear", n=2, animals=["bear"])
     with pytest.raises(Exception, match="do not fit"):
@@ -124,6 +154,38 @@ def test_server(tmp_path, preds, monkeypatch):
     assert any(x["sheet"] for x in log) and any(x["error"] for x in log)
 
 
+def test_a_tool_is_its_method_and_its_description_the_docstring_as_it_stands(
+    tmp_path, pinned_surface
+):
+    """The tool surface is part of the experiment. Python 3.12 keeps a docstring's indentation,
+    so a tool's description is its docstring to the byte: the eight spaces before each further
+    line are what the runs' agents read, and a tool moved to another depth would change them.
+    The descriptions and the arguments are pinned, written out, in tests/tool_surface.json."""
+    from agentic_synth.improve import server
+
+    tools = asyncio.run(build_server(root=tmp_path).list_tools())
+    assert tuple(t.name for t in tools) == server.TOOLS
+    pinned = pinned_surface(build_server(root=tmp_path))  # free mode
+    rounds = build_server(root=tmp_path, arms=("c1",), rounds=5)
+    assert pinned_surface(rounds) == pinned  # one surface for both modes
+    for t in tools:
+        assert t.description == getattr(server.Session, t.name).__doc__
+        assert all(x.startswith(" " * 8) for x in t.description.split("\n")[1:])
+    wait = next(t for t in tools if t.name == "wait")
+    assert wait.description == (
+        "Wait for a job (default: the running one) to finish, up to max_minutes (at most 15),\n"
+        "        then report it: a set's kept and dropped counts, or a model's D_dev results."
+    )
+    assert list(wait.input_schema["properties"]) == ["job_id", "max_minutes"]
+
+
+def test_the_server_does_not_start_for_an_arm_without_a_seed_base(tmp_path):
+    # once such an arm ran on a default, 900: that is how q3 and w1 came to share their seeds
+    with pytest.raises(ValueError, match="no seed base for x9, zz: a run needs its entry"):
+        build_server(root=tmp_path, arms=("a1", "x9", "zz"))
+    assert not list(tmp_path.iterdir())
+
+
 def test_relative_root_is_resolved(tmp_path, monkeypatch):
     # A relative --root once doubled the path in every training's data.yaml.
     monkeypatch.chdir(tmp_path)
@@ -135,13 +197,29 @@ def test_qwen_answer_parsing():
     pytest.importorskip("mlx_lm")
     from agentic_synth.improve.qwen_agent import parse_answer
 
-    tools = [{"type": "function", "function": {"name": "wait", "description": "", "parameters": {
-        "type": "object", "properties": {"job_id": {"type": "string"},
-                                         "max_minutes": {"type": "integer"}}}}}]  # fmt: skip
-    call = "<tool_call>\n<function=wait>\n<parameter=job_id>\nt01\n</parameter>\n" \
-           "<parameter=max_minutes>\n15\n</parameter>\n</function>\n</tool_call>"  # fmt: skip
-    thinking, text, calls, closed = parse_answer("I wait for t01.\n</think>\n\nWaiting.\n" + call,
-                                                 tools)  # fmt: skip
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "wait",
+                "description": "",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "job_id": {"type": "string"},
+                        "max_minutes": {"type": "integer"},
+                    },
+                },
+            },
+        }
+    ]
+    call = (
+        "<tool_call>\n<function=wait>\n<parameter=job_id>\nt01\n</parameter>\n"
+        "<parameter=max_minutes>\n15\n</parameter>\n</function>\n</tool_call>"
+    )
+    thinking, text, calls, closed = parse_answer(
+        "I wait for t01.\n</think>\n\nWaiting.\n" + call, tools
+    )
     assert closed and thinking == "I wait for t01." and text == "Waiting."
     assert calls[0].name == "wait" and calls[0].args == {"job_id": "t01", "max_minutes": 15}
     thinking, text, calls, closed = parse_answer("Now wait.\n\n" + call, tools)  # no </think>
@@ -156,11 +234,13 @@ def test_rounds(tmp_path, preds, monkeypatch):
     val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
     _ref(tmp_path, "start0", preds, dev, val)
     _ref(tmp_path, "start1", preds, dev | {"mean": 57.0}, val | {"mean": 51.0})
-    server = build_server(root=tmp_path, python="true", arms=("c1",), gate_wait_s=0, rounds=2,
-                          round_images=5)  # fmt: skip
+    server = build_server(
+        root=tmp_path, python="true", arms=("c1",), gate_wait_s=0, rounds=2, round_images=5
+    )
     (tmp_path / "ready_c1").touch()
     task = text(call(server, "get_task", arm="c1"))
     assert "up to 2 of them" in task and "On D_val" in task and "+1.5 AP" in task
+    assert "380 Open Images photos, 180 with 218 bears\nand pandas, 200 without." in task
     with pytest.raises(Exception, match="do not fit into this round: 5 of 5"):
         call(server, "generate_images", subject="bear", n=6)
     with pytest.raises(Exception, match="fixed at 0"):
@@ -169,23 +249,59 @@ def test_rounds(tmp_path, preds, monkeypatch):
     kept = tmp_path / "kept.txt"
     kept.write_text(preds[2]["image"] + "\n")
     gen = {"kind": "generate", "subject": "bear", "n": 5, "mode": "free", "scenes": []}
-    done = {"state": "finished", "n_generated": 5, "n_kept": 1, "kept_list": str(kept),
-            "dropped": {}, "dropped_images": []}  # fmt: skip
+    done = {
+        "state": "finished",
+        "n_generated": 5,
+        "n_kept": 1,
+        "kept_list": str(kept),
+        "dropped": {},
+        "dropped_images": [],
+    }
     _job(c1, "g01", gen | {"started": 1}, done)
-    _job(c1, "t01", {"kind": "train", "started": 2, "set_ids": ["g01"], "sets": [str(kept)],
-                     "train_seed": 0, "round": 1},
-         {"state": "finished", "weights": "w.pt", "dev": dev,
-          "val": val | {"mean": 53.0, "fa": 25.0}}, preds)  # fmt: skip
+    _job(
+        c1,
+        "t01",
+        {
+            "kind": "train",
+            "started": 2,
+            "set_ids": ["g01"],
+            "sets": [str(kept)],
+            "train_seed": 0,
+            "round": 1,
+        },
+        {
+            "state": "finished",
+            "weights": "w.pt",
+            "dev": dev,
+            "val": val | {"mean": 53.0, "fa": 25.0},
+        },
+        preds,
+    )
     out = text(call(server, "wait", job_id="t01"))
     assert "Round 1 on D_val" in out and "(+3.0)" in out and "not met; 1 rounds are left" in out
     assert "Round 2 of 2: 0 of 5" in text(call(server, "status"))
     _job(c1, "g02", gen | {"started": 3}, done)
     with pytest.raises(Exception, match="1 images do not fit into this round: 0 of 5"):
         call(server, "generate_images", subject="bear", n=1)
-    _job(c1, "t02", {"kind": "train", "started": 4, "set_ids": ["g01", "g02"],
-                     "sets": [str(kept)] * 2, "train_seed": 0, "round": 2},
-         {"state": "finished", "weights": "w.pt", "dev": dev,
-          "val": val | {"mean": 53.5, "fa": 24.0}}, preds)  # fmt: skip
+    _job(
+        c1,
+        "t02",
+        {
+            "kind": "train",
+            "started": 4,
+            "set_ids": ["g01", "g02"],
+            "sets": [str(kept)] * 2,
+            "train_seed": 0,
+            "round": 2,
+        },
+        {
+            "state": "finished",
+            "weights": "w.pt",
+            "dev": dev,
+            "val": val | {"mean": 53.5, "fa": 24.0},
+        },
+        preds,
+    )
     out = text(call(server, "wait", job_id="t02"))
     assert "(t01 → t02)" in out and "The stop rule is met" in out
     with pytest.raises(Exception, match="all 2 rounds are used"):
@@ -210,8 +326,14 @@ def test_jobs_in_two_folders_train_into_two_model_folders(tmp_path, monkeypatch)
     monkeypatch.setattr(worker, "base_list", lambda seed: ["a.jpg", "b.jpg"])
     monkeypatch.setattr(worker, "evaluate", lambda *a: {})
     monkeypatch.setattr(worker, "log_db", lambda *a: None)
-    spec = {"arm": "q2", "job_id": "t02", "sets": [], "data_seed": 0, "train_seed": 0,
-            "eval_splits": []}  # fmt: skip
+    spec = {
+        "arm": "q2",
+        "job_id": "t02",
+        "sets": [],
+        "data_seed": 0,
+        "train_seed": 0,
+        "eval_splits": [],
+    }
     for root in (tmp_path / "improve", tmp_path / "rounds", tmp_path / "other" / "improve"):
         d = root / "q2" / "t02"
         d.mkdir(parents=True)
@@ -256,6 +378,70 @@ def test_success_rule(d_fa, d_ap, ok):
     assert analysis.success(d_fa, d_ap) is ok
 
 
+def test_curve_counts_false_alarms_and_misses_at_every_threshold():
+    box, other = [0.1, 0.1, 0.5, 0.5], [0.6, 0.6, 0.9, 0.9]
+    gts = [[], [], [[0, box]], [[1, box], [0, other]]]
+    dets = [
+        [[0, 0.30, box], [1, 0.12, other]],  # a photo without a bear or panda, boxed up to 0.30
+        [],  # one that never is
+        [[1, 0.60, box]],  # a bear found up to 0.60: as a panda, which is still found
+        [[1, 0.90, box], [0, 0.20, [0.0, 0.0, 0.2, 0.2]]],  # of two, one found up to 0.90
+    ]
+    c = analysis.curve(gts, dets)
+    assert [p["t"] for p in c] == analysis.GRID and (c[0]["t"], c[-1]["t"]) == (0.01, 0.95)
+
+    def at(t):
+        p = analysis.at_threshold(c, t)
+        return p["fa"], round(p["missed"], 1)
+
+    assert at(0.01) == (50.0, 33.3) and at(0.25) == (50.0, 33.3)
+    assert at(0.30) == (50.0, 33.3) and at(0.305) == (0.0, 33.3)  # a box counts from its score
+    assert at(0.60) == (0.0, 33.3) and at(0.605) == (0.0, 66.7)
+    assert at(0.90) == (0.0, 66.7) and at(0.95) == (0.0, 100.0)
+    with pytest.raises(StopIteration):  # 0.251 is no threshold of the curve
+        analysis.at_threshold(c, 0.251)
+
+
+def test_equal_recall_is_the_highest_threshold_that_still_finds_as_many():
+    points = ((0.1, 40.0, 10.0), (0.2, 30.0, 20.0), (0.3, 20.0, 20.0), (0.4, 10.0, 35.0))
+    c = [{"t": t, "fa": fa, "missed": missed} for t, fa, missed in points]
+    assert analysis.at_recall(c, 80.0) == c[2]  # 0.2 and 0.3 find 80%: the higher threshold
+    assert analysis.at_recall(c, 80.5) == c[0]  # more than 80%: only 0.1 does
+    assert analysis.at_recall(c, 65.0) == c[3] and analysis.at_recall(c, 0.0) == c[3]
+    assert analysis.at_recall(c, 90.5) is None  # no threshold finds that many
+
+
+CURVES = Path(__file__).parents[1] / "evidence" / "runs" / "reinfer" / "curves.json"
+
+
+@pytest.mark.skipif(not CURVES.exists(), reason="no evidence/ folder")
+def test_the_readme_s_false_alarms_at_equal_recall_come_out_of_the_stored_curves():
+    """The headline numbers, from the curves in evidence/: each model's threshold is moved to
+    the highest one at which it finds as many bears and pandas as the control does at 0.25, on
+    each data seed. JSON only; no model is read."""
+    from agentic_synth.detector.bears_eval import CONF
+
+    stored = json.loads(CURVES.read_text())
+
+    def curve(name):
+        rec = stored[name]
+        rows = zip(rec["t"], rec["fa"], rec["missed"], strict=True)
+        return [{"t": t, "fa": fa, "missed": missed} for t, fa, missed in rows]
+
+    def false_alarms(models):
+        fa = []
+        for k in range(3):
+            control = analysis.at_threshold(curve(f"bears/real50_pos_s{k}"), CONF)
+            fa.append(analysis.at_recall(curve(models.format(k=k)), 100 - control["missed"])["fa"])
+        return round(sum(fa) / 3)
+
+    assert false_alarms("bears/real50_synth_s{k}") == 32  # the start model
+    assert false_alarms("bears/real50_pos_s{k}") == 30  # the control
+    assert false_alarms("bears/real50_neg_s{k}") == 20  # the look-alikes chosen by hand
+    assert false_alarms("rounds/final/c1_d{k}") == 17  # Opus 5.5 in rounds, run 1: the fewest
+    assert false_alarms("rounds/final/q5_d{k}") == 29  # Qwen in rounds, run 5: the most
+
+
 def test_failure_kinds_as_evaluate_lists_them(preds):
     kinds = {preds[0]["image"]: "red panda", preds[1]["image"]: "dog"}
     for kind in ("bear, small", "Bear", "small", "bear (small)", " SMALL  bear "):
@@ -290,6 +476,30 @@ def _open_server(tmp_path, preds, monkeypatch, arm="a1", **kw):
 
 def _calls(tmp_path, arm="a1"):
     return [json.loads(x) for x in (tmp_path / arm / "calls.jsonl").read_text().splitlines()]
+
+
+def test_the_task_counts_the_photo_sets_from_their_manifests(tmp_path, preds, monkeypatch):
+    """Once the task text had the sets' sizes typed in. A set that is built again with a photo
+    less (data/bears.py) would have been described as it no longer is."""
+    from agentic_synth.data import bears
+
+    def counts(*n):
+        keys = ("images", "negative_images", "bear_boxes", "panda_boxes")
+        return dict(zip(keys, n, strict=True))
+
+    d = tmp_path / "yolo_bears"
+    d.mkdir()
+    sets = {"dev": counts(12, 5, 4, 6), "real_n50_s0": counts(9, 0, 5, 5)}
+    sets["neg_s0"] = counts(20, 20, 0, 0)
+    (d / "manifest.json").write_text(json.dumps({"sets": sets}))
+    (d / "val_manifest.json").write_text(json.dumps({"counts": counts(30, 16, 8, 9)}))
+    monkeypatch.setattr(bears, "BEARS_DIR", d)
+    assert bears.set_counts("val")["images"] == 30 and bears.set_counts("neg_s0")["images"] == 20
+    server, _, _ = _open_server(tmp_path / "jobs", preds, monkeypatch, arm="c1", rounds=2)
+    task = text(call(server, "get_task", arm="c1"))
+    assert "- 50 real Open Images photos per class (9 images);\n- 20 real Open Images" in task
+    assert "split you see: 12 Open Images photos, 7 with 10 bears and\npandas, 5 without." in task
+    assert "for deciding: 30 Open Images photos, 14 with 17 bears\nand pandas, 16 without." in task
 
 
 def test_the_gate_holds_every_tool_until_it_opens(tmp_path, preds, monkeypatch):
@@ -342,12 +552,72 @@ def test_an_unexpected_exception_is_logged_as_an_error(tmp_path, preds, monkeypa
     assert _calls(tmp_path)[-1]["error"] is True and "unexpected" not in _calls(tmp_path)[-1]
 
 
+def test_an_id_that_is_no_job_is_refused_by_name(tmp_path, preds, monkeypatch):
+    """Once the agent got the bare id back in quotes, "'gen_bear_01'": the text of a KeyError.
+    Two stored runs have that answer (free q2's call 12, rounds q1's call 6)."""
+    server, _, _ = _open_server(tmp_path, preds, monkeypatch)
+    said = "no job {}; status lists your image sets and models"
+    for tool, args, job_id in (
+        ("show_images", {"image_set": "gen_bear_01", "n": 60, "dropped": True}, "gen_bear_01"),
+        ("wait", {"job_id": "q1/g01", "max_minutes": 15.0}, "q1/g01"),
+        ("train", {"image_sets": ["g07"]}, "g07"),
+    ):
+        with pytest.raises(Exception) as e:
+            call(server, tool, **args)
+        row = _calls(tmp_path)[-1]
+        assert said.format(job_id) in str(e.value) and row["result"] == said.format(job_id)
+        assert row["error"] is True and "unexpected" not in row  # the tool's own refusal
+    with pytest.raises(Exception, match="unknown model 't07'; status lists them"):
+        call(server, "evaluate", models=["t07"])
+    assert "unexpected" not in _calls(tmp_path)[-1]
+
+    def no_key(*a, **kw):
+        return {}["fa_by_kind"]
+
+    monkeypatch.setattr(analysis, "failures", no_key)  # a KeyError that is a bug, not an id
+    with pytest.raises(Exception, match="Error executing tool show_failures"):
+        call(server, "show_failures", model="start0")
+    row = _calls(tmp_path)[-1]
+    assert row["unexpected"] is True and row["result"] == "KeyError: 'fa_by_kind'"
+
+
+def test_each_image_set_gets_the_next_generation_seed(tmp_path, preds, monkeypatch):
+    """An arm's image sets get its seed base + 0, 1, 2, ..., in rounds + 1000 (configs/runs.toml):
+    every generation job counts, whatever became of it."""
+    import time
+
+    from agentic_synth.improve.server import ROUND_SEED_OFFSET, SEED_BASE
+
+    def seeds(root, arm, n, **kw):
+        server, _, _ = _open_server(root, preds, monkeypatch, arm=arm, **kw)
+        for k in range(n):
+            subject = ("bear", "panda", "raccoon")[k % 3]
+            scenes = ["A raccoon on a log"] if subject == "raccoon" else None
+            out = text(call(server, "generate_images", subject=subject, n=2, scenes=scenes))
+            assert f"Started g{k + 1:02d}" in out
+            while jobs.Arm(arm, root).job(f"g{k + 1:02d}").alive():  # "true": ended at once
+                time.sleep(0.01)
+        return [r.spec["seed"] for r in jobs.Arm(arm, root).jobs()]
+
+    assert (SEED_BASE["a1"], SEED_BASE["c1"], ROUND_SEED_OFFSET) == (100, 500, 1000)
+    assert seeds(tmp_path / "free", "a1", 4) == [100, 101, 102, 103]
+    assert seeds(tmp_path / "rounds", "c1", 3, rounds=2, round_images=30) == [1500, 1501, 1502]
+    # q3 and w1 were given the same base: the same seed numbers, set by set
+    assert seeds(tmp_path / "q", "q3", 2, rounds=2) == seeds(tmp_path / "w", "w1", 2, rounds=2)
+
+
 def test_subject_is_normalized_and_a_bear_gets_no_boxless_set(tmp_path, preds, monkeypatch):
     server, _, _ = _open_server(tmp_path, preds, monkeypatch)
     for animals in (["Bear"], ["giant pandas"], ["polar bear"]):
         with pytest.raises(Exception, match="is a bear or panda"):
-            call(server, "generate_images", subject="look-alikes", n=2,
-                 scenes=[f"A {animals[0]} in a forest"], animals=animals)  # fmt: skip
+            call(
+                server,
+                "generate_images",
+                subject="look-alikes",
+                n=2,
+                scenes=[f"A {animals[0]} in a forest"],
+                animals=animals,
+            )
     with pytest.raises(Exception, match="subject is empty"):
         call(server, "generate_images", subject="  ", n=2, scenes=["A skunk"], animals=["skunk"])
     # "Bear" once was "another subject": free mode, no box, kept by the check as a look-alike
@@ -359,8 +629,7 @@ def test_subject_is_normalized_and_a_bear_gets_no_boxless_set(tmp_path, preds, m
 
 
 def test_budget_counts_what_a_failed_job_made(tmp_path, preds, monkeypatch):
-    server, _, _ = _open_server(tmp_path, preds, monkeypatch, budget_images=20,
-                                budget_trainings=2)  # fmt: skip
+    server, _, _ = _open_server(tmp_path, preds, monkeypatch, budget_images=20, budget_trainings=2)
     a1 = tmp_path / "a1"
     gen = {"kind": "generate", "subject": "bear", "n": 10, "mode": "free", "scenes": []}
     _job(a1, "g01", gen | {"started": 1}, {"state": "failed", "error": "the check crashed"})
@@ -380,24 +649,38 @@ def test_budget_counts_what_a_failed_job_made(tmp_path, preds, monkeypatch):
         call(server, "wait", job_id="g02")  # once: "still running", for ever
     )
     assert json.loads((a1 / "g02" / "result.json").read_text())["state"] == "failed"
-    _job(a1, "g03", gen | {"started": 3}, {"state": "finished", "n_generated": 10, "n_kept": 9,
-                                           "kept_list": "", "dropped": {},
-                                           "dropped_images": []})  # fmt: skip
+    _job(
+        a1,
+        "g03",
+        gen | {"started": 3},
+        {
+            "state": "finished",
+            "n_generated": 10,
+            "n_kept": 9,
+            "kept_list": "",
+            "dropped": {},
+            "dropped_images": [],
+        },
+    )
     assert arm.images_used() == 15
     with pytest.raises(Exception, match="6 images do not fit: 5 are left"):
         call(server, "generate_images", subject="bear", n=6)
-    _job(a1, "t01", {"kind": "train", "started": 4, "set_ids": [], "sets": [], "train_seed": 0},
-         {"state": "failed", "error": "out of memory"})  # fmt: skip
+    _job(
+        a1,
+        "t01",
+        {"kind": "train", "started": 4, "set_ids": [], "sets": [], "train_seed": 0},
+        {"state": "failed", "error": "out of memory"},
+    )
     assert arm.trainings_used() == 0  # a failed training gave no model: not counted
     assert "Budget: 15 of 20 images and 0 of 2 trainings used." in text(call(server, "status"))
 
 
-def test_wait_without_an_id_reports_a_job_that_ended_since_the_last_call(tmp_path, preds,
-                                                                          monkeypatch):  # fmt: skip
+def test_wait_without_an_id_reports_a_job_that_ended_since_the_last_call(
+    tmp_path, preds, monkeypatch
+):
     import time
 
-    server, _, _ = _open_server(tmp_path, preds, monkeypatch, budget_images=20,
-                                budget_trainings=2)  # fmt: skip
+    server, _, _ = _open_server(tmp_path, preds, monkeypatch, budget_images=20, budget_trainings=2)
     arm = jobs.Arm("a1", tmp_path)
     nothing = "No job is running. Budget: 0 of 20 images and 0 of 2 trainings used."
     assert text(call(server, "wait")) == nothing
@@ -414,8 +697,14 @@ def test_wait_without_an_id_reports_a_job_that_ended_since_the_last_call(tmp_pat
     assert text(call(server, "wait")) == nothing  # told once
 
     started("g02")  # this one finished while the agent did something else
-    done = {"state": "finished", "n_generated": 4, "n_kept": 3, "kept_list": "",
-            "dropped": {"OWLv2 does not find the bear": 1}, "dropped_images": []}  # fmt: skip
+    done = {
+        "state": "finished",
+        "n_generated": 4,
+        "n_kept": 3,
+        "kept_list": "",
+        "dropped": {"OWLv2 does not find the bear": 1},
+        "dropped_images": [],
+    }
     (arm.dir / "g02" / "result.json").write_text(json.dumps(done))
     report = (
         "g02 done: 3 of 4 bear images kept (dropped: OWLv2 does not find the bear: 1). "
@@ -442,14 +731,21 @@ def test_wait_without_an_id_reports_a_job_that_ended_since_the_last_call(tmp_pat
 
 
 def test_a_failed_training_does_not_open_a_new_round(tmp_path, preds, monkeypatch):
-    server, dev, val = _open_server(tmp_path, preds, monkeypatch, arm="c1", rounds=2,
-                                    round_images=5)  # fmt: skip
+    server, dev, val = _open_server(
+        tmp_path, preds, monkeypatch, arm="c1", rounds=2, round_images=5
+    )
     c1 = tmp_path / "c1"
     kept = tmp_path / "kept.txt"
     kept.write_text(preds[2]["image"] + "\n")
     gen = {"kind": "generate", "subject": "bear", "n": 5, "mode": "free", "scenes": []}
-    done = {"state": "finished", "n_generated": 5, "n_kept": 1, "kept_list": str(kept),
-            "dropped": {}, "dropped_images": []}  # fmt: skip
+    done = {
+        "state": "finished",
+        "n_generated": 5,
+        "n_kept": 1,
+        "kept_list": str(kept),
+        "dropped": {},
+        "dropped_images": [],
+    }
     train = {"kind": "train", "set_ids": ["g01"], "sets": [str(kept)], "train_seed": 0}
     _job(c1, "g01", gen | {"started": 1}, done)
     _job(c1, "t01", train | {"started": 2, "round": 1}, {"state": "failed", "error": "killed"})
@@ -461,16 +757,26 @@ def test_a_failed_training_does_not_open_a_new_round(tmp_path, preds, monkeypatc
     assert "t01 failed: killed\nBudget: 5 of 10 images and 0 of 2 trainings" in text(
         call(server, "wait", job_id="t01")
     )
-    _job(c1, "t02", train | {"started": 3, "round": 1},
-         {"state": "finished", "weights": "w.pt", "dev": dev,
-          "val": val | {"mean": 53.0, "fa": 25.0}}, preds)  # fmt: skip
+    _job(
+        c1,
+        "t02",
+        train | {"started": 3, "round": 1},
+        {
+            "state": "finished",
+            "weights": "w.pt",
+            "dev": dev,
+            "val": val | {"mean": 53.0, "fa": 25.0},
+        },
+        preds,
+    )
     out = text(call(server, "wait", job_id="t02"))
     assert "Round 1 on D_val** (start0 → t02)" in out and "not met; 1 rounds are left" in out
     assert "Round 2 of 2: 0 of 5 images used in it." in text(call(server, "status"))
 
 
 def test_round_verdict_is_the_stop_rule(tmp_path, preds):
-    from agentic_synth.improve.server import STOP_AP, STOP_FA, round_verdict
+    from agentic_synth.improve.rules import STOP_AP, STOP_FA, stop_rule
+    from agentic_synth.improve.server import round_verdict
 
     val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
     _ref(tmp_path, "start0", preds, {}, val)
@@ -482,17 +788,189 @@ def test_round_verdict_is_the_stop_rule(tmp_path, preds):
     ]  # fmt: skip
     for k, (gain, cut, stop) in enumerate(cases, 1):
         v = val | {"mean": val["mean"] + gain, "fa": val["fa"] - cut}
-        _job(a.dir, f"t{k:02d}", train | {"started": k, "round": 1}, {"state": "finished",
-                                                                      "val": v})  # fmt: skip
+        _job(
+            a.dir, f"t{k:02d}", train | {"started": k, "round": 1}, {"state": "finished", "val": v}
+        )
         rv = round_verdict(a, a.job(f"t{k:02d}"))
         assert rv["stop"] is stop and rv["prev"] == ("start0" if k == 1 else f"t{k - 1:02d}")
         assert rv["gain"] == pytest.approx(gain) and rv["cut"] == pytest.approx(cut)
+        assert stop_rule(val, v) is stop  # the rule itself, as the rounds' report applies it
         val = v
     # a failed training is no round: the next one is compared with the last finished model
     _job(a.dir, "t06", train | {"started": 6, "round": 2}, {"state": "failed", "error": "x"})
     _job(a.dir, "t07", train | {"started": 7, "round": 2}, {"state": "finished", "val": val})
     rv = round_verdict(a, a.job("t07"))
     assert (rv["prev"], rv["round"], rv["stop"]) == ("t05", 2, True)
+    assert "weak_run" not in rv  # the first rule's verdict: no key of stop rule v2's
+
+
+V2_CASES = [  # start0: AP 50.0, false alarms 30.0%
+    # each round: (D_val AP, false alarms), then (compared with, weak, weak rounds in a row,
+    # stop, best model now, the model to submit if the run ends here)
+    [  # one weak round does not end the run; two in a row do
+        ((50.5, 29.0), ("start0", True, 1, False, "t01", "t01")),
+        ((53.0, 20.0), ("t01", False, 0, False, "t02", "t02")),
+        ((53.4, 18.0), ("t02", True, 1, False, "t03", "t03")),  # weak, and still the new best
+        ((53.9, 16.0), ("t03", True, 2, True, "t04", "t04")),
+    ],
+    [  # a round that made it worse does not lower the bar: t03 is compared with t01, not t02
+        ((53.0, 20.0), ("start0", False, 0, False, "t01", "t01")),
+        ((52.0, 26.0), ("t01", True, 1, False, "t01", "t01")),
+        ((53.0, 22.0), ("t01", True, 2, True, "t01", "t01")),  # against t02: 4 points fewer
+    ],
+    [  # more than 1 AP below start0: not the best, whatever its false alarms. start0 stays
+        ((48.9, 10.0), ("start0", False, 0, False, "start0", "start0")),
+        ((49.0, 29.0), ("start0", True, 1, False, "t02", "t02")),  # 1 point below: within
+        ((50.0, 29.0), ("t02", True, 2, True, "t03", "t03")),  # as few false alarms: the AP
+    ],
+    [  # no round beats start0: the bar is start0's, and the rounds' best is what is submitted
+        ((50.0, 31.0), ("start0", True, 1, False, "start0", "t01")),
+        ((53.0, 30.5), ("start0", False, 0, False, "start0", "t02")),  # +3 AP: not weak
+        ((50.0, 30.5), ("start0", True, 1, False, "start0", "t02")),  # equal: the higher AP
+        ((53.0, 30.5), ("start0", False, 0, False, "start0", "t02")),  # all equal: the older
+        ((51.0, 30.0), ("start0", True, 1, False, "t05", "t05")),  # as few as start0, more AP
+    ],
+]
+
+
+@pytest.mark.parametrize("case", V2_CASES)
+def test_stop_rule_v2_takes_two_weak_rounds_in_a_row_against_the_best_model(
+    tmp_path, preds, monkeypatch, case
+):
+    from agentic_synth.improve import rules, server, workflow
+    from agentic_synth.improve.server import round_verdict
+
+    monkeypatch.setattr(server, "STOP2_ARMS", {"c8"})
+    start = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    _ref(tmp_path, "start0", preds, {}, start)
+    a = jobs.Arm("c8", tmp_path)
+    train = {"kind": "train", "set_ids": [], "sets": [], "train_seed": 0}
+    hist = []
+    for k, ((ap, fa), want) in enumerate(case, 1):
+        v = start | {"mean": ap, "fa": fa}
+        if k == 2:  # a failed training is no round: not compared with, and no weak round
+            failed = {"state": "failed", "error": "x"}
+            _job(a.dir, "f01", train | {"started": 1.5, "round": 2}, failed)
+        _job(
+            a.dir, f"t{k:02d}", train | {"started": k, "round": k}, {"state": "finished", "val": v}
+        )
+        rv = round_verdict(a, a.job(f"t{k:02d}"))
+        got = tuple(rv[key] for key in ("prev", "weak", "weak_run", "stop", "best", "submit"))
+        assert got == want, k
+        assert rv["round"] == k and rv["val"] == v
+        bar = start if rv["prev"] == "start0" else a.job(rv["prev"]).result["val"]
+        assert rv["prev_val"] == bar
+        assert rv["gain"] == pytest.approx(ap - bar["mean"])
+        assert rv["cut"] == pytest.approx(bar["fa"] - fa)
+        assert rv["weak"] is rules.stop_rule(bar, v)  # the per-round rule is the first rule's
+        # the model the verdict names is the one the workflow's submit rule picks
+        hist.append({"round": k, "model": f"t{k:02d}", "val": v})
+        pick = workflow.pick_round(hist, start)
+        assert rv["submit"] == (pick["model"] if pick else "start0")
+    # the same records under the first rule: each round against the one before it
+    monkeypatch.setattr(server, "STOP2_ARMS", set())
+    rv = round_verdict(a, a.job("t03"))
+    assert rv["prev"] == "t02" and "weak" not in rv
+
+
+def test_the_task_and_the_round_reports_of_an_arm_with_stop_rule_v2(tmp_path, preds, monkeypatch):
+    from agentic_synth.improve import server
+
+    monkeypatch.setitem(server.SEED_BASE, "c8", 900)
+    srv, dev, val = _open_server(tmp_path, preds, monkeypatch, arm="c1", rounds=3, round_images=5)
+    first = text(call(srv, "get_task", arm="c1"))
+    rule = (
+        "**Stop rule:** if a round adds less than +1.5 AP on D_val and does not cut D_val's "
+        "false\nalarms by 3 points or more, it is the last round: submit. Otherwise go on, up "
+        "to\n3 rounds.\n\n**Budget:**"
+    )
+    assert rule in first and "next to the\nprevious round's model.\n\n**D_val**" in first
+    assert "weak round" not in first and "What to submit" not in first
+    monkeypatch.setattr(server, "STOP2_ARMS", {"c8"})
+    srv = build_server(root=tmp_path, python="true", arms=("c8",), gate_wait_s=0, rounds=3,
+                       round_images=5)  # fmt: skip
+    (tmp_path / "ready_c8").touch()
+    task = text(call(srv, "get_task", arm="c8"))
+    # the first rule's text with the two passages on the stop rule changed, and nothing else
+    assert task == server.stop2_text(first, 3) and task != first
+    assert "next to the\nbest model so far on D_val (start0 before round 1).\n\n**D_val**" in task
+    assert (
+        "**Stop rule:** each round's model is compared on D_val with the best model so far: of\n"
+        "start0 and the earlier rounds' models whose AP is at most 1 point below start0's, the "
+        "one\nwith the fewest false alarms (of equal ones, the higher AP). A round that adds "
+        "less than +1.5 AP\nto it and does not cut its false alarms by 3 points or more is a "
+        "weak round. One weak round\ndoes not end the run: after 2 weak rounds in a row, stop "
+        "and submit. Otherwise go on, up\nto 3 rounds.\n\n**What to submit:** not the last model "
+        "as such: the round's model with the fewest D_val false\nalarms among the rounds' "
+        "models whose D_val AP is at most 1 point below start0's (of equal\nones, the higher "
+        "AP, then the earlier round), and start0 if no round's model is. The round\nreport "
+        "names it when the run ends.\n\n**Budget:** 3 rounds, 5 generated images"
+    ) in task
+    assert "it is the last round" not in task and "previous round" not in task
+    with pytest.raises(RuntimeError, match="the task text has no place for stop rule v2"):
+        server.stop2_text(first.replace("**Stop rule:**", "**Stop:**"), 3)
+    with pytest.raises(RuntimeError, match="the task text has no place for stop rule v2"):
+        server.stop2_text(task, 3)  # the first rule's passages are gone from it
+
+    c8 = tmp_path / "c8"
+    train = {"kind": "train", "set_ids": [], "sets": [], "train_seed": 0}
+
+    def report(k, ap, fa):
+        res = {"state": "finished", "weights": "w.pt", "dev": dev}
+        res["val"] = val | {"mean": ap, "fa": fa}
+        _job(c8, f"t{k:02d}", train | {"started": k, "round": k}, res, preds)
+        return text(call(srv, "wait", job_id=f"t{k:02d}"))
+
+    out = report(1, 53.0, 25.0)
+    assert "**Round 1 on D_val** (start0 → t01): AP 50.0 → 53.0 (+3.0); false alarms" in out
+    assert (
+        "(-5.0 points).\nThe stop rule is not met; 2 rounds are left. The best model on D_val so "
+        "far: t01.\nBudget:"
+    ) in out
+    out = report(2, 49.5, 27.0)  # worse than t01: weak, and t01 stays the model to beat
+    assert "**Round 2 on D_val** (t01 → t02): AP 53.0 → 49.5 (-3.5); false alarms 25.0%" in out
+    assert (
+        "(+2.0 points).\nA weak round: it added less than +1.5 AP to the best model so far (t01) "
+        "and cut its false alarms by less than 3 points. The stop rule is not met: it takes 2 "
+        "weak rounds in a row; 1 rounds are left. The best model on D_val so far: t01.\nBudget:"
+    ) in out
+    assert "The stop rule is met" not in out
+    out = report(3, 53.5, 24.0)  # against t02 it cut 3 points; against t01, the best, only 1
+    assert "**Round 3 on D_val** (t01 → t03): AP 53.0 → 53.5 (+0.5); false alarms 25.0%" in out
+    assert (
+        "(-1.0 points).\nThe stop rule is met: weak round 2 in a row (it added less than +1.5 AP "
+        "to the best model so far (t01) and cut its false alarms by less than 3 points). Submit "
+        "t03: the fewest D_val false alarms among the rounds' models within 1 AP of start0."
+        "\nBudget:"
+    ) in out
+    call(srv, "submit_final", model="t03", report="# r")
+    assert json.loads((c8 / "final.json").read_text())["val"]["fa"] == 24.0
+
+
+def test_the_last_round_of_an_arm_with_stop_rule_v2_names_the_model_to_submit(
+    tmp_path, preds, monkeypatch
+):
+    from agentic_synth.improve import server
+
+    monkeypatch.setitem(server.SEED_BASE, "c8", 900)
+    monkeypatch.setattr(server, "STOP2_ARMS", {"c8"})
+    srv, dev, val = _open_server(tmp_path, preds, monkeypatch, arm="c8", rounds=2, round_images=5)
+    train = {"kind": "train", "set_ids": [], "sets": [], "train_seed": 0}
+    for k, (ap, fa) in enumerate([(48.0, 12.0), (48.5, 31.0)], 1):  # both over 1 AP below start0
+        res = {"state": "finished", "weights": "w.pt", "dev": dev}
+        res["val"] = val | {"mean": ap, "fa": fa}
+        _job(tmp_path / "c8", f"t{k:02d}", train | {"started": k, "round": k}, res, preds)
+    out = text(call(srv, "wait", job_id="t01"))
+    assert (
+        "The stop rule is not met; 1 rounds are left. The best model on D_val so far: start0."
+        in out
+    )
+    out = text(call(srv, "wait", job_id="t02"))  # a weak round, the first: the last round ends it
+    assert "(start0 → t02)" in out and "The stop rule is met" not in out
+    assert (
+        "That was the last round. Submit start0: no round's model is within 1 AP of start0 on "
+        "D_val.\nBudget:"
+    ) in out
 
 
 @pytest.fixture
@@ -506,25 +984,6 @@ def improve_run():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-@pytest.fixture
-def sleeper(tmp_path):
-    """A worker that does nothing for a minute, in place of the Python that runs a job."""
-    import contextlib
-    import os
-    import signal
-
-    exe = tmp_path / "worker.sh"
-    exe.write_text("#!/bin/sh\nexec sleep 60\n")
-    exe.chmod(0o755)
-    yield str(exe)
-    for f in tmp_path.glob("jobs/*/*/pid"):  # no worker outlives its test
-        pid = int(f.read_text())
-        with contextlib.suppress(ChildProcessError):  # ended and collected: not ours any more
-            if os.waitpid(pid, os.WNOHANG) == (0, 0):  # our child, and it still runs
-                os.kill(pid, signal.SIGKILL)
-                os.waitpid(pid, 0)
 
 
 def test_two_starters_start_one_job(tmp_path, sleeper, monkeypatch):
@@ -565,8 +1024,10 @@ def test_two_starters_start_one_job(tmp_path, sleeper, monkeypatch):
     assert jobs.Arm(run.spec["arm"], root).images_used() == 1  # while it runs: what it asked for
     os.kill(pid, signal.SIGKILL)  # no result.json: once the job then ran for ever
     assert jobs.Arm(run.spec["arm"], root).wait(run, timeout_s=10, poll_s=0.02) == "failed"
-    assert json.loads((run.dir / "result.json").read_text()) == {"state": "failed",
-                                                                  "error": jobs.DEAD}  # fmt: skip
+    assert json.loads((run.dir / "result.json").read_text()) == {
+        "state": "failed",
+        "error": jobs.DEAD,
+    }
     assert jobs.any_active(root) is None
     second = jobs.Arm("a0", root).start("generate", {"n": 1}, python=sleeper)  # the next may start
     assert second.dir != run.dir
@@ -596,14 +1057,24 @@ def test_a_job_being_started_has_a_live_process_behind_it(tmp_path, sleeper, mon
 
     def spawn(cmd, **kw):  # the moment the worker is started: its pid is not on disk yet
         run = arm.job("g01")  # the job is on disk already
-        seen.update(pid=int((run.dir / "pid").read_text()), alive=run.alive(), state=run.state(),
-                    result=jobs.result_of(run), active=jobs.any_active(root).run_id)  # fmt: skip
+        seen.update(
+            pid=int((run.dir / "pid").read_text()),
+            alive=run.alive(),
+            state=run.state(),
+            result=jobs.result_of(run),
+            active=jobs.any_active(root).run_id,
+        )
         return popen(cmd, **kw)
 
-    monkeypatch.setattr(jobs.subprocess, "Popen", spawn)
+    monkeypatch.setattr(subprocess, "Popen", spawn)
     run = arm.start("generate", {"n": 1}, python=sleeper)
-    assert seen == {"pid": os.getpid(), "alive": True, "state": "running", "result": None,
-                    "active": "g01"}  # fmt: skip
+    assert seen == {
+        "pid": os.getpid(),
+        "alive": True,
+        "state": "running",
+        "result": None,
+        "active": "g01",
+    }
     assert not (run.dir / "result.json").exists()  # it was not taken for dead
     pid = int((run.dir / "pid").read_text())  # now the worker's own
     assert pid != os.getpid() and run.alive() and not (run.dir / "pid.tmp").exists()
@@ -622,8 +1093,9 @@ def test_a_folder_left_without_its_spec_is_not_used_again(tmp_path):
     assert arm.next_id("g") == "g05"  # 2 jobs: g03 and g04 are taken, each for its own reason
 
 
-def test_a_job_that_still_runs_is_not_removed_or_started_twice(tmp_path, sleeper, improve_run,
-                                                              monkeypatch):  # fmt: skip
+def test_a_job_that_still_runs_is_not_removed_or_started_twice(
+    tmp_path, sleeper, improve_run, monkeypatch
+):
     """ensure (the scoring steps of improve_run.py and rounds_run.py), called again while its
     job trains. Once it removed the job's folder first; with the folder gone the job no longer
     counted as running, and a second worker was started next to the first."""
@@ -683,7 +1155,7 @@ def test_result_file_is_whole_or_absent(tmp_path, monkeypatch):
         seen.append((json.loads(Path(src).read_text()), Path(src).parent == d, Run(d).result))
         replace(src, dst)
 
-    monkeypatch.setattr(jobs.os, "replace", watched)
+    monkeypatch.setattr(os, "replace", watched)
     first = {"state": "failed", "error": "x" * 300_000}  # more than one buffer of a file write
     second = {"state": "finished", "dev": {"mean": 55.0}}
     jobs.write_json(path, first)
@@ -726,7 +1198,7 @@ def test_two_writers_of_one_result_do_not_share_a_temporary_file(tmp_path, monke
         both_written.wait(timeout=10)
         replace(src, dst)
 
-    monkeypatch.setattr(jobs.os, "replace", together)
+    monkeypatch.setattr(os, "replace", together)
     results = [{"state": "failed", "error": f"writer {k}: " + "x" * 50_000} for k in range(2)]
     errors = []
 
@@ -800,8 +1272,9 @@ def test_a_model_trained_over_is_not_scored_again(tmp_path, improve_run, monkeyp
         refusal.value
     )
     with pytest.raises(SystemExit, match=r"again instead \(improve_run.py seed0 q2\), as was"):
-        improve_run.ensure(final, "q2_d0", "analyze", payload, model_of=src,
-                           again="improve_run.py seed0 q2")  # fmt: skip
+        improve_run.ensure(
+            final, "q2_d0", "analyze", payload, model_of=src, again="improve_run.py seed0 q2"
+        )
     assert started == [] and not (final.dir / "q2_d0").exists()
     _job(final.dir, "q2_d0", {"kind": "analyze"}, {"state": "finished", "test": {"mean": 58.4}})
     improve_run.ensure(final, "q2_d0", "analyze", payload, model_of=src)  # stored: kept, no check

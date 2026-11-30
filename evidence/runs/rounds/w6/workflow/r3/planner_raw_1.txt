@@ -1,0 +1,539 @@
+The user wants me to generate a plan for the next round of training for a bear/panda detector.
+The current model is `t02`.
+I need to analyze the failures of `t02` on D_dev to decide what to generate.
+
+**Analysis of t02 failures on D_dev:**
+1.  **False Alarms (16 total):**
+    *   `raccoon`: 4 images (index 1, 6, 12, and one more not shown in the top 12 but implied by the count).
+    *   `other`: 2 images (index 2, 5).
+    *   `red panda`: 6 images (index 3, 8, 10, 11). This is a significant issue. Red pandas look like small bears or pandas.
+    *   `skunk`: 4 images (index 4, 7, 9).
+    *   `bear`: 0 false alarms.
+    *   `cattle`: 0 false alarms.
+    *   `dog`: 0 false alarms.
+    *   `cat`: 0 false alarms.
+    *   `teddy bear`: 0 false alarms.
+
+    The main false alarm problems are `red panda` (high false positive rate for panda/bear classes), `raccoon` (looks like raccoon, maybe confused with bear?), and `skunk` (black and white stripes).
+
+2.  **Missed Bears and Pandas (18 total):**
+    *   `bear (large)`: 11 images (indices 1, 2, 5, 6, 7, 8, 9, 11, 12). This is a major issue. Large bears are being missed.
+    *   `bear (medium)`: 1 image.
+    *   `panda (large)`: 1 image (index 4). Wait, index 4 is `panda (large)` and is missed.
+    *   `panda (medium)`: 0 images.
+    *   `panda (large)`: 1 image (index 10). Wait, index 10 is `panda (large)`.
+    *   `bear (large)`: 1 image (index 12).
+    *   `bear (large)`: 1 image (index 3? No, index 3 is panda).
+    *   Let's look at the failure sheet images provided in the prompt.
+    *   Row 1:
+        *   Image 1: raccoon (false alarm)
+        *   Image 2: other (false alarm - bear looking?) -> actually looks like a bear with a box around it but labeled "other" in the sheet? No, the sheet says "other" for the caption. The image shows a dark bear-like animal. The box is red. The label is "other". This means the model predicted "other" but there was a bear. Wait, the sheet says "t02: 16 false alarms". So the model predicted a bear/panda where there wasn't one. The caption says "raccoon". The image shows a raccoon. The box is red. This is a false alarm for raccoon.
+        *   Image 3: red panda (false alarm)
+        *   Image 4: skunk (false alarm)
+    *   Row 2:
+        *   Image 5: raccoon (false alarm)
+        *   Image 6: other (false alarm) -> Shows a raccoon/coati looking animal.
+        *   Image 7: skunk (false alarm)
+        *   Image 8: red panda (false alarm)
+    *   Row 3:
+        *   Image 9: skunk (false alarm)
+        *   Image 10: red panda (false alarm)
+        *   Image 11: red panda (false alarm)
+        *   Image 12: raccoon (false alarm)
+
+    Wait, the "missed" section in the text says:
+    *   `bear (large)`: 18/50 (36%) missed.
+    *   `bear (medium)`: 1/3 (33%) missed.
+    *   `panda (medium)`: 6/15 (40%) missed.
+    *   `panda (large)`: 4/38 (11%) missed.
+
+    Let's look at the failure images again.
+    *   Row 2, Col 1: "bear (large)" - missed. Shows a brown bear lying down.
+    *   Row 2, Col 2: "bear (large)" - missed. Shows two brown bears.
+    *   Row 2, Col 3: "panda (large)" - missed. Shows a panda in water? No, looks like a polar bear in water, labeled panda (large). Wait, the caption says "panda (large)". The image shows a white bear swimming. This suggests the model is confused between polar bear and panda? Or maybe the panda is hidden.
+    *   Row 2, Col 4: "panda (large)" - missed. Shows a panda. Wait, the caption says "panda (large)" but the image shows a panda climbing a rock. Why is it missed? Maybe occlusion or low quality.
+    *   Row 3, Col 1: "bear (large)" - missed. Polar bear lying down.
+    *   Row 3, Col 2: "panda (large)" - missed. Panda lying down.
+    *   Row 3, Col 3: "bear (large)" - missed. Adult polar bear and cub.
+    *   Row 3, Col 4: "bear (large)" - missed. Adult polar bear and cub.
+
+    Actually, looking at the provided images in the prompt:
+    *   Top row:
+        *   Image 1: Ring-tailed lemurs. Label "raccoon". False alarm. (Model thinks raccoons are bears/pandas).
+        *   Image 2: Wombat? Label "bear". False alarm. (Model thinks wombat is bear).
+        *   Image 3: Opossum? Label "red panda". False alarm.
+        *   Image 4: Skunk. Label "skunk". False alarm. (Model thinks skunk is bear/panda).
+    *   Row 2:
+        *   Image 5: Raccoon. Label "raccoon". False alarm.
+        *   Image 6: Coati/Raccoon? Label "other". False alarm.
+        *   Image 7: Skunk. Label "skunk". False alarm.
+        *   Image 8: Red Panda. Label "skunk". False alarm. (Model thinks red panda is skunk? Or red panda is a panda but labeled skunk? No, label says skunk).
+    *   Row 3:
+        *   Image 9: Skunk. Label "skunk". False alarm.
+        *   Image 10: Red Panda. Label "red panda". False alarm. Wait, the label says "red panda" and it's in the orange box. Why is it a false alarm? Ah, the text says "false alarms". But the label says "red panda". Red panda is a subclass of panda usually? In this dataset, is red panda a separate class?
+        *   The task description says: "A YOLO26n detector with two classes, bear and panda".
+        *   So "red panda" is likely considered "panda" or "other". If the model detects it as "red panda" but the ground truth is "red panda", and the task is bear/panda, then if the model predicts "panda" it's a true positive. If it predicts "red panda" specifically, it might be a false alarm if the class is just "panda".
+        *   Wait, the text says "panda 0.81" on the box in Image 7 (Row 2, Col 3). The label is "skunk". So the model predicted "skunk" (or "panda"?) but the caption says "skunk".
+        *   Let's re-read the failure sheet text.
+        *   "t02: 16 false alarms... by what is in them: other 2/2, red panda 6/17, skunk 4/14..."
+        *   This implies that images labeled "red panda" are being counted as false alarms for the bear/panda detector. This means the model is predicting "bear" or "panda" (large/medium) for images that are actually "red panda". This is a confusion. Red pandas look like pandas. The model is over-detecting pandas (or bears) on red pandas.
+        *   "skunk 4/14". Skunks look like pandas (black and white stripes). The model is confusing skunks with pandas.
+        *   "raccoon 3/14". Raccoons look like pandas (mask). The model is confusing raccoons with pandas.
+
+    *   Row 4 (Missed images):
+        *   Image 13: "bear (large)". Missed. Polar bear.
+        *   Image 14: "panda (large)". Missed. Panda in water? No, looks like a panda lying down.
+        *   Image 15: "bear (large)". Missed. Polar bear and cub.
+        *   Image 16: "bear (large)". Missed. Polar bear and cub.
+
+    **Summary of Problems:**
+    1.  **False Positives (FP):**
+        *   **Red Panda:** The model is predicting bear/panda for red pandas. This suggests the model is too aggressive in detecting pandas, or red pandas are visually similar enough to pandas that the model confuses them. Since the task is bear/panda, red panda images should be "other" (negative). The model is treating them as positives.
+        *   **Skunk:** The model is predicting bear/panda for skunks. Skunks have black and white stripes, similar to pandas.
+        *   **Raccoon:** The model is predicting bear/panda for raccoons. Raccoons have masks, similar to pandas.
+        *   **Other animals:** Wombat, Coati.
+    2.  **False Negatives (FN) / Missed:**
+        *   **Large Bears:** 36% missed. This is the biggest issue. Brown bears, Polar bears are being missed.
+        *   **Medium Bears:** 33% missed.
+        *   **Large Pandas:** 11% missed.
+        *   **Medium Pandas:** 40% missed.
+
+    **Strategy:**
+    *   **Address False Positives:** Need to generate "negative" images (images with no bear or panda) that look like the current false alarms.
+        *   Generate images of **Red Panda** (subject: "other", animals: ["red panda"]). This will teach the model that red pandas are *not* bears or pandas.
+        *   Generate images of **Skunk** (subject: "other", animals: ["skunk"]). This will teach the model that skunks are *not* bears or pandas.
+        *   Generate images of **Raccoon** (subject: "other", animals: ["raccoon"]). This will teach the model that raccoons are *not* bears or pandas.
+        *   Generate images of **Wombat**, **Coati**, etc. (subject: "other").
+    *   **Address False Negatives (Missed Bears):**
+        *   The model is missing large bears (polar and brown).
+        *   Need to generate more **Bear** images, specifically **Large Bears** in various scenes (zoo, wild, water, lying down, standing).
+        *   The current data has 50 real Open Images photos per class. Maybe the model just hasn't seen enough variation of large bears.
+        *   Generate **Bear** images (subject: "bear").
+            *   Scenes: "polar bear in snow", "brown bear in water", "brown bear lying down", "polar bear cub", etc.
+            *   Mode: "free" or "layout". "layout" might be better for specific poses/occlusions if needed, but "free" gives more variety. Given the budget (30 images total for the round), I should prioritize the most critical failures.
+            *   Critical failures: Large bears (polar and brown).
+            *   Also, Red Panda is a major source of false alarms.
+    *   **Address False Negatives (Missed Pandas):**
+        *   Medium pandas are 40% missed. Large pandas are 11% missed.
+        *   Need more **Panda** images.
+        *   Scenes: "panda eating bamboo", "panda climbing tree", "panda lying down", "panda cub".
+
+    **Budget:** 30 images total for this round.
+    I need to balance generating negative examples (to reduce false alarms) and positive examples (to reduce missed detections).
+
+    **Prioritization:**
+    1.  **Reduce False Alarms:** This is a big issue (15.4% -> 15.0% on D_val, but on D_dev it's 15.4%). The false alarms for red panda, skunk, raccoon are very specific.
+        *   Generating "other" images for these animals is crucial.
+        *   Red Panda: Generate ~5-8 images.
+        *   Skunk: Generate ~5-8 images.
+        *   Raccoon: Generate ~5-8 images.
+        *   Maybe Wombat/Coati if they are frequent false alarms (only 1/14 for cattle, 2/2 for other in t02). The "other" false alarms are just generic "other" images, not specific animals. Wait, the text says "other 2/2 (100%)". This means 2 images labeled "other" were false alarms. These are likely just random "other" images that look like bears.
+    2.  **Reduce Missed Bears:** Large bears are 36% missed. This is significant.
+        *   Generate ~10-15 Bear images. Focus on large bears, different poses, different environments.
+    3.  **Reduce Missed Pandas:** Medium pandas 40% missed.
+        *   Generate ~5-10 Panda images. Focus on medium/large pandas, different poses.
+
+    **Wait, looking at the failure sheet images provided in the prompt:**
+    *   The first image set (Row 1) shows false alarms.
+        *   Image 1: Lemurs. Label "raccoon". (Model thinks lemurs are raccoons?). No, the label is "raccoon" but the image is lemurs. The model predicted a box, but the ground truth is "raccoon" (which is not bear/panda). So this is a false alarm for the class "raccoon" (if it existed) or the model predicted "bear/panda" on a raccoon image.
+        *   Wait, the caption says "raccoon". The box is red. The text says "false alarms". So the model detected a bear/panda where there is a raccoon.
+    *   The second row of images (Row 2, Col 1-4) are "missed".
+        *   Image 5: "bear (large)". Missed. (Brown bear).
+        *   Image 6: "bear (large)". Missed. (Brown bear).
+        *   Image 7: "panda (large)". Missed. (Panda in water).
+        *   Image 8: "panda (large)". Missed. (Panda).
+
+    **Specific Failures to Target:**
+    *   **False Alarms:**
+        *   Red Panda (6 false alarms). High priority.
+        *   Skunk (4 false alarms). High priority.
+        *   Raccoon (3 false alarms). Medium priority.
+        *   Other (2 false alarms). Medium priority.
+    *   **Missed:**
+        *   Bear, large (11 missed). High priority.
+        *   Bear, medium (1 missed).
+        *   Panda, large (1 missed).
+        *   Panda, medium (0 missed in top 12, but 6/15 total).
+
+    **Plan:**
+    I will generate a set of "other" images to reduce false alarms, and a set of "bear" and "panda" images to reduce missed detections.
+    Since I have 30 images total, I need to split them.
+    Maybe 15 "other" images (Red Panda, Skunk, Raccoon, Wombat, etc.) and 15 "bear"/"panda" images.
+
+    Let's refine the "other" generation.
+    The false alarms are specific animals: Red Panda, Skunk, Raccoon.
+    I should generate images for these specific animals as "other".
+    Set 1: `other` with animals `["red panda", "skunk", "raccoon"]`.
+    I need to make sure the captions name the animal.
+    "A red panda in the forest"
+    "A skunk in the woods"
+    "A raccoon on a tree"
+    I can cycle these captions.
+
+    Set 2: `bear` with mode `layout` or `free`.
+    I need to target the missed large bears.
+    Scenes: "polar bear in snow", "brown bear in water", "brown bear lying down", "polar bear with cub".
+    I should generate a variety.
+
+    Set 3: `panda` with mode `layout` or `free`.
+    Target missed medium/large pandas.
+    Scenes: "panda eating bamboo", "panda climbing tree", "panda lying down".
+
+    Wait, I can only make one set per call to `generate_images`? No, "You call no tools: you only write this round's sets."
+    The prompt says: "generate_images once for each set you write".
+    So I can write multiple sets in the JSON.
+    "You call no tools: you only write this round's sets."
+    This implies I submit the JSON, and then the system calls `generate_images` for each set defined in the JSON.
+    Wait, "generate_images once for each set you write".
+    "You call no tools: you only write this round's sets."
+    This means I write the JSON with the sets, and the system will execute the generation for each set in that JSON.
+    The constraint is "at most 30 images for it, in one or more sets".
+    So I can have multiple sets, as long as total n <= 30.
+
+    Let's construct the sets.
+    Set 1: `other` images for the false alarm animals.
+    Set 2: `bear` images for the missed bear cases.
+    Set 3: `panda` images for the missed panda cases.
+
+    Or I can combine them into one set?
+    "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+    If I put them in one set, the subject must be consistent?
+    "subject: 'bear' or 'panda' ... any other subject ...".
+    It seems I can define multiple sets with different subjects.
+    "You call no tools: you only write this round's sets."
+    The structure is `{"sets": [{"subject": ...}, {"subject": ...}]}`.
+    So yes, I can have multiple sets.
+
+    **Set 1: Other (False Alarms)**
+    Subject: "other"
+    n: 10 (or more to cover the specific animals).
+    Mode: "free"
+    Animals: ["red panda", "skunk", "raccoon", "wombat", "coati"]
+    Scenes: I need to cycle these.
+    "A red panda in the grass"
+    "A skunk on a log"
+    "A raccoon in the tree"
+    "A wombat in the bush"
+    "A coati on a branch"
+    "A red panda eating"
+    "A skunk walking"
+    "A raccoon sleeping"
+    "A wombat digging"
+    "A coati climbing"
+    Total 10 images. This covers the top false alarms (Red Panda 6, Skunk 4, Raccoon 3).
+
+    **Set 2: Bear (Missed Large Bears)**
+    Subject: "bear"
+    n: 10
+    Mode: "layout" (to ensure the box is placed correctly by the prompt, ensuring the generator knows where the bear is).
+    Animals: (Leave out for bear/panda).
+    Scenes:
+    "A large polar bear lying in the snow"
+    "A large brown bear swimming in water"
+    "A large brown bear standing in the forest"
+    "A large polar bear walking on ice"
+    "A large brown bear eating honey"
+    "A large polar bear with a cub"
+    "A large brown bear lying down"
+    "A large polar bear in a cave"
+    "A large brown bear in a zoo enclosure"
+    "A large polar bear looking at camera"
+    This targets the "bear, large" class which has 36% missed rate.
+
+    **Set 3: Panda (Missed Pandas)**
+    Subject: "panda"
+    n: 10
+    Mode: "layout"
+    Animals: (Leave out).
+    Scenes:
+    "A large panda eating bamboo"
+    "A medium panda climbing a tree"
+    "A large panda lying down"
+    "A medium panda walking in the grass"
+    "A large panda in a zoo"
+    "A medium panda playing with a ball"
+    "A large panda in the water"
+    "A medium panda in a cave"
+    "A large panda looking at camera"
+    "A medium panda eating"
+    This targets the "panda, large" (11% missed) and "panda, medium" (40% missed).
+
+    Wait, I have 30 images total budget.
+    If I do Set 1 (10), Set 2 (10), Set 3 (10), that's 30.
+    Or I can do Set 1 (15), Set 2 (15).
+    Let's look at the counts again.
+    False alarms: Red Panda (6), Skunk (4), Raccoon (3), Other (2). Total 15.
+    Missed: Bear Large (11), Bear Medium (1), Panda Large (1), Panda Medium (6). Total 18.
+    The missed count is higher (18 vs 16).
+    But the false alarm rate is high (15.4%). The missed rate is 17%.
+    The goal is to improve AP and reduce false alarms.
+    Reducing false alarms is very important (15.4% -> 15.0% on D_val, but on D_dev it's 15.4%).
+    Actually, on D_val, false alarms went from 22.5% to 15.0% (-7.5 points).
+    On D_dev, false alarms went from 25.0% to 15.4% (-9.6 points).
+    Wait, the provided text says:
+    "t02 ... false alarms: 15.4% ... by what is in them: other 2/2 (100%), red panda 6/17 (35%), skunk 4/14 (29%), raccoon 3/14 (21%)..."
+    "D_val (numbers only; decide on these): AP 57.5, false alarms 15.0% (30/200 (15%))..."
+    So on D_val, false alarms are 15.0%.
+    The start model (start0) had 22.5% false alarms on D_val.
+    So Round 1 improved false alarms by 7.5 points.
+    Round 2 (t02) improved false alarms by 2.0 points (15.0% vs 14.0%? No, t01 was 14.0%. t02 is 15.0%. So it got worse on D_val).
+    Wait, "Round 2 on D_val (t01 -> t02): AP 54.3 -> 57.5 (+3.2); false alarms 14.0% -> 15.0% (+1.0 points)."
+    So Round 2 was a weak round on D_val (AP up 3.2, FA up 1.0).
+    The stop rule: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    Round 2 added +3.2 AP (good) but +1.0 FA (bad).
+    Wait, "cut its false alarms by 3 points or more". Here it increased. So it's a weak round?
+    "One weak round does not end the run: after 2 weak rounds in a row, stop and submit."
+    Round 1: AP +2.0, FA -8.5. (Strong round).
+    Round 2: AP +3.2, FA +1.0. (Weak round? AP gain is > 1.5. FA didn't cut by 3. So weak).
+    So I am at Round 3. I have had 1 strong round, 1 weak round.
+    I need to make sure Round 3 is strong (AP >= 1.5 gain, FA cut >= 3 points) OR if I can't, I stop.
+    Actually, the prompt says "This run works in rounds, up to 5 of them."
+    And "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    So Round 2 was weak.
+    If Round 3 is also weak, I stop.
+    I want to make Round 3 strong.
+    So I need to improve AP and reduce FA.
+    Currently t02 is the current model.
+    t02 on D_val: AP 57.5, FA 15.0%.
+    Start0 on D_val: AP 52.3, FA 22.5%.
+    Best model so far on D_val: t01 (AP 54.3, FA 14.0%).
+    Wait, "The best model on D_val so far: t01."
+    So I need to beat t01 on D_val.
+    t01: AP 54.3, FA 14.0%.
+    t02: AP 57.5, FA 15.0%.
+    So t02 is better on AP, but worse on FA.
+    I need to generate a set that improves FA significantly (cut by 3 points -> FA < 12%) and maintains AP gain (+1.5 -> AP > 59%).
+    Or just improves FA enough to beat t01?
+    "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    "One weak round does not end the run: after 2 weak rounds in a row, stop and submit."
+    So I have 1 weak round (Round 2). If Round 3 is weak, I stop.
+    So I need Round 3 to be strong (AP gain >= 1.5, FA cut >= 3).
+    Target FA: < 12%.
+    Target AP: > 59.0.
+
+    How to reduce FA?
+    The FA sources are: Red Panda (35%), Skunk (29%), Raccoon (21%), Other (100%).
+    I need to generate "other" images for Red Panda, Skunk, Raccoon.
+    This will teach the model that these are NOT bears/pandas.
+    This should reduce FA significantly.
+    How to improve AP?
+    The model is missing Large Bears (36%) and Medium Pandas (40%).
+    I need to generate "bear" and "panda" images.
+    So I should generate both "other" (for false alarms) and "bear"/"panda" (for missed detections).
+
+    **Set 1: Other (False Alarms)**
+    Subject: "other"
+    n: 15 (to cover Red Panda, Skunk, Raccoon well).
+    Mode: "free"
+    Animals: ["red panda", "skunk", "raccoon"]
+    Scenes:
+    "A red panda in the forest"
+    "A skunk on a log"
+    "A raccoon in the tree"
+    "A red panda eating"
+    "A skunk walking"
+    "A raccoon sleeping"
+    "A red panda climbing"
+    "A skunk in the grass"
+    "A raccoon on a rock"
+    "A red panda lying down"
+    "A skunk near water"
+    "A raccoon eating"
+    This should provide clear examples of these animals as "other", helping the model distinguish them.
+
+    **Set 2: Bear (Missed Large Bears)**
+    Subject: "bear"
+    n: 10
+    Mode: "layout"
+    Scenes:
+    "A large polar bear lying in the snow"
+    "A large brown bear swimming in water"
+    "A large brown bear standing in the forest"
+    "A large polar bear walking on ice"
+    "A large brown bear eating honey"
+    "A large polar bear with a cub"
+    "A large brown bear lying down"
+    "A large polar bear in a cave"
+    "A large brown bear in a zoo enclosure"
+    "A large polar bear looking at camera"
+    This targets the missed large bears.
+
+    **Set 3: Panda (Missed Pandas)**
+    Subject: "panda"
+    n: 5
+    Mode: "layout"
+    Scenes:
+    "A large panda eating bamboo"
+    "A medium panda climbing a tree"
+    "A large panda lying down"
+    "A medium panda walking in the grass"
+    "A large panda in a zoo"
+    This targets the missed pandas.
+
+    Total images: 15 + 10 + 5 = 30. Perfect.
+
+    Wait, I need to check the "animals" field for "other" subject.
+    "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    So for Set 1 (subject "other"), I need to specify `animals`.
+    `animals: ["red panda", "skunk", "raccoon"]`
+    And `scenes` must cycle through these.
+
+    Wait, the prompt says "Leave it out for bear and panda."
+    So for Set 2 and Set 3, `animals` is not needed (or can be omitted).
+    But for Set 1, `animals` is required.
+
+    Let's refine the sets.
+    Set 1:
+    subject: "other"
+    n: 15
+    mode: "free"
+    animals: ["red panda", "skunk", "raccoon"]
+    scenes:
+    "A red panda in the forest"
+    "A skunk on a log"
+    "A raccoon in the tree"
+    "A red panda eating"
+    "A skunk walking"
+    "A raccoon sleeping"
+    "A red panda climbing"
+    "A skunk in the grass"
+    "A raccoon on a rock"
+    "A red panda lying down"
+    "A skunk near water"
+    "A raccoon eating"
+    "A red panda playing"
+    "A skunk digging"
+    "A raccoon in a cage"
+    Cycle: 15 images / 3 animals = 5 cycles. This covers the variations well.
+
+    Set 2:
+    subject: "bear"
+    n: 10
+    mode: "layout"
+    scenes:
+    "A large polar bear lying in the snow"
+    "A large brown bear swimming in water"
+    "A large brown bear standing in the forest"
+    "A large polar bear walking on ice"
+    "A large brown bear eating honey"
+    "A large polar bear with a cub"
+    "A large brown bear lying down"
+    "A large polar bear in a cave"
+    "A large brown bear in a zoo enclosure"
+    "A large polar bear looking at camera"
+
+    Set 3:
+    subject: "panda"
+    n: 5
+    mode: "layout"
+    scenes:
+    "A large panda eating bamboo"
+    "A medium panda climbing a tree"
+    "A large panda lying down"
+    "A medium panda walking in the grass"
+    "A large panda in a zoo"
+
+    Wait, I need to check if I can have 3 sets.
+    "You call no tools: you only write this round's sets."
+    The JSON structure is `{"sets": [...]}`.
+    So yes, I can list multiple sets.
+
+    One detail: "Only one job (generation or training) runs at a time".
+    So I submit the JSON, and the system runs `generate_images` for each set in the JSON.
+    The prompt says "generate_images once for each set you write".
+    So if I write 3 sets, it calls `generate_images` 3 times.
+    This is fine.
+
+    Another detail: "A bear or panda image is kept only if OWLv2 finds the animal".
+    I should use prompts that are likely to be detected by OWLv2.
+    "A large polar bear lying in the snow" -> "polar bear" is a COCO class? No, COCO has "bear".
+    OWLv2 knows COCO classes. So "bear" is a COCO class.
+    "polar bear" might not be in COCO.
+    The task is "bear" and "panda".
+    So I should use "bear" in the prompt for the bear images.
+    "A large bear lying in the snow"
+    "A large bear swimming in water"
+    ...
+    And "panda" in the prompt for panda images.
+    "A large panda eating bamboo"
+    "A medium panda climbing a tree"
+    ...
+    And "red panda", "skunk", "raccoon" in the prompt for the "other" images.
+    Wait, for "other" images, the subject is "other", but the `animals` field specifies what animal is in the image.
+    So for the "other" images, the caption should be like "A red panda in the forest".
+    The model will see this image and there will be no box (subject "other").
+    But the `animals` field tells me that the image contains a red panda.
+    So if the model predicts a box on this image with class "bear" or "panda" with high confidence, it's a false alarm.
+    By generating this image as "other", I am teaching the model that this image is negative.
+    But wait, the `animals` field is for the generation prompt?
+    "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    So for Set 1 (subject "other"), I need to specify `animals`.
+    The captions will be generated based on `scenes`.
+    The `animals` field is used for the VLM check?
+    "An image with no box is kept only if OWLv2 finds its animal".
+    So if I generate an image with caption "A red panda in the forest", OWLv2 needs to find "red panda" (or whatever animal is in it).
+    But the ground truth label for the image is "other" (no box).
+    So if OWLv2 finds "red panda", then the image is valid (it contains red panda).
+    But wait, if the ground truth is "other", it means there is no bear or panda.
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+"sets": [
+{
+"subject": "other",
+"n": 10,
+"mode": "free",
+"animals": [
+"red panda",
+"skunk",
+"raccoon",
+"wombat",
+"coati"
+],
+"scenes": [
+"A red panda in the grass",
+"A skunk on a log",
+"A raccoon in the tree",
+"A wombat in the bush",
+"A coati on a branch",
+"A red panda eating",
+"A skunk walking",
+"A raccoon sleeping",
+"A wombat digging",
+"A coati climbing"
+]
+},
+{
+"subject": "bear",
+"n": 10,
+"mode": "layout",
+"scenes": [
+"A large polar bear lying in the snow",
+"A large brown bear swimming in water",
+"A large brown bear standing in the forest",
+"A large polar bear walking on ice",
+"A large brown bear eating honey",
+"A large polar bear with a cub",
+"A large brown bear lying down",
+"A large polar bear in a cave",
+"A large brown bear in a zoo enclosure",
+"A large polar bear looking at camera"
+]
+},
+{
+"subject": "panda",
+"n": 5,
+"mode": "layout",
+"scenes": [
+"A large panda eating bamboo",
+"A medium panda climbing a tree",
+"A large panda lying down",
+"A medium panda walking in the grass",
+"A large panda in a zoo"
+]
+}
+],
+"reason": "The current model (t02) has high false alarms on red panda, skunk, and raccoon images, and misses many large bears and medium pandas. I am generating 'other' images for these look-alike animals to reduce false positives, and 'bear'/'panda' images with varied poses and sizes to improve recall on the positive class."
+}

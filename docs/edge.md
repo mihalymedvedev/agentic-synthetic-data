@@ -23,7 +23,7 @@ recipe, trained on data seed 0, the first draw of the real training photos. The 
 | ONNX INT8, head in FP32 | ONNX Runtime, CPU, all cores | 3.4 | 56.9 | 17.4% | 10.7 |
 | ONNX INT8, head in FP32 | ONNX Runtime, CPU, 1 thread | 3.4 | **56.9** | 17.4% | **35.9** |
 
-- **AP:** mAP50-95 × 100 on the test set, D_test, on a 640 × 640 square input.
+- **AP:** mAP50-95 x 100 on the test set, D_test, on a 640 x 640 square input.
 - **False alarms:** the share of D_test's 339 photos without a bear or panda that get a box at
   confidence 0.25.
 - **Latency:** batch 1, inference only, without preprocessing or NMS: the median of 200 runs on
@@ -39,13 +39,13 @@ recipe, trained on data seed 0, the first draw of the real training photos. The 
 - **Quantizing the whole graph breaks the detector:** AP 0, with every bear and panda missed.
   The head's box and class-score outputs do not survive 8-bit quantization here. Keeping the
   head (layer `model.23`) in FP32 gives:
-  - AP 56.9, which is −1.7;
+  - AP 56.9, which is -1.7;
   - a 2.9 times smaller file, and 2.0 times faster inference on one CPU thread;
   - 0.3 points more false alarms and 2.8 points more missed bears and pandas.
 - **The INT8 model and the PyTorch checkpoint are not distributed in this version.** Their
   model card, [weights/README.md](../weights/README.md), has the training data, the scores and
-  the reason: part of the training data comes from FLUX 3 Klein, whose licence is
-  non-commercial.
+  the reason: part of the training data comes from FLUX 3 Klein, whose licence limits
+  commercial use ([THIRD_PARTY.md](../THIRD_PARTY.md)).
 - **`make demo` runs the INT8 model,** once it is in `weights/` or exported to `runs/edge/`.
   - Pass a folder of photos: `make demo IMAGES=<folder>`.
   - Without a folder, once the bear and panda photos are downloaded (`asd-build-bears`), it
@@ -56,4 +56,4 @@ recipe, trained on data seed 0, the first draw of the real training photos. The 
   - These are measurements on a Mac, not on an edge device. One CPU thread stands in for a
     small edge CPU.
   - There is no TensorRT or Jetson run. There is no Core ML INT8 either, because Ultralytics'
-    Core ML export needs numpy ≤ 2.3.5, while this project uses 2.5.
+    Core ML export needs numpy 2.3.5 or older, while this project uses 2.5.

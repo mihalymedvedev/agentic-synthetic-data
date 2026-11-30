@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1795970979.231287,
+ "subject": "other",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A skunk foraging in the grass",
+  "A skunk walking on a wooden deck",
+  "A skunk spraying its spray",
+  "A skunk lying down in the snow",
+  "A skunk near a picnic basket"
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 4",
+ "seed": 3510
+}

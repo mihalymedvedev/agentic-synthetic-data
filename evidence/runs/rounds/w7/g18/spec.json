@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1795926057.620218,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A teddy bear on a rug",
+  "A red panda in a tree",
+  "A skunk on a rock",
+  "A red panda sleeping",
+  "A skunk in a bush",
+  "A teddy bear in a box",
+  "A red panda climbing",
+  "A skunk walking",
+  "A teddy bear on a blanket",
+  "A red panda looking at camera"
+ ],
+ "animals": [
+  "teddy bear",
+  "red panda",
+  "skunk",
+  "red panda",
+  "skunk",
+  "teddy bear",
+  "red panda",
+  "skunk",
+  "teddy bear",
+  "red panda"
+ ],
+ "note": "workflow round 5",
+ "seed": 3417
+}

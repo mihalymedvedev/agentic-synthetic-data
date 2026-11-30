@@ -1,0 +1,559 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+I need to analyze the current model's performance on D_dev and D_val, and the failure sheets to decide what to generate.
+
+**Current Model: t01**
+- **D_dev:**
+    - AP: 57.1 (mean). Target is to beat start0 (53.6) by >1.5 AP (so >55.1) AND cut false alarms by 3 points (so <19.3%). Wait, the stop rule says: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    - Actually, looking at D_val for t01: AP 53.4, false alarms 16.5%.
+    - Start0 on D_val: AP 52.3, false alarms 22.5%.
+    - Improvement: AP +1.1 (53.4 - 52.3), False Alarms -6.0 (22.5 - 16.5).
+    - This is a strong round (AP +1.1 is less than 1.5? No, 1.1 < 1.5. Wait. The rule says "adds less than +1.5 AP... is a weak round". So 1.1 is a weak round in terms of AP gain).
+    - Let's check the rule again: "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    - AP gain: 1.1 < 1.5. False alarm reduction: 6.0 > 3.0. This is a "weak" round because the AP gain isn't big enough, even though false alarms went down.
+    - However, the prompt says "One weak round does not end the run: after 2 weak rounds in a row, stop".
+    - So I need to try to make a strong round (AP gain >= 1.5 OR FA reduction >= 3). Or at least not be the second weak round.
+    - Wait, looking at the table for start1: D_val AP 54.1, FA 20.5%. Start0 D_val AP 52.3, FA 22.5%.
+    - Start1 is better than Start0 on D_val (AP +1.8).
+    - So the "best model so far" on D_val is Start1 (AP 54.1).
+    - t01 AP on D_val is 53.4. This is 0.7 points below Start1.
+    - So t01 is the current best model on D_val.
+    - I need to improve upon t01 (AP 53.4, FA 16.5%).
+    - To be a "good" round, I need to beat the "best model so far" (Start1).
+    - Start1 D_val AP: 54.1. FA: 20.5%.
+    - If I can get AP > 55.6 (54.1 + 1.5) OR FA < 17.5 (20.5 - 3), I'm good.
+    - Currently t01 is AP 53.4. I need to get AP to at least 54.6 (53.4 + 1.2? No, need to beat start1).
+    - Actually, the decision is based on D_val.
+    - "Decide on D_val whether a round helped; use D_dev to find out why."
+    - "Stop rule: ... compared on D_val with the best model so far: of start0 and the earlier rounds' models whose AP is at most 1 point below start0's..."
+    - Wait, "best model so far" refers to the models kept from *previous* rounds.
+    - Round 1 resulted in t01.
+    - Start0 is the baseline.
+    - Start1 is the baseline seed 1.
+    - t01 is the result of Round 1.
+    - Comparison is usually against the best previous model.
+    - The prompt says: "Decide on D_val whether a round helped; use D_dev to find out why."
+    - "This run works in rounds... In each round: 1. find out what the current model gets wrong... 2. generate... 3. train... After each training, wait reports the new model... next to the best model so far on D_val".
+    - So I need to generate images that will, when trained on top of the current set (start0 + kept sets), produce a model better than the current best on D_val.
+    - Current best on D_val: t01 (AP 53.4, FA 16.5%). Wait, Start1 (AP 54.1, FA 20.5%) is also a candidate.
+    - The "best model so far" is the one with highest AP (if AP is within 1 point of start0).
+    - Start0 AP: 52.3.
+    - t01 AP: 53.4. (53.4 - 52.3 = 1.1 <= 1.5). So t01 is eligible.
+    - Start1 AP: 54.1. (54.1 - 52.3 = 1.8 > 1.5). So Start1 is the best model so far.
+    - So I need to beat Start1 on D_val.
+    - Start1 D_val: AP 54.1, FA 20.5%.
+    - I need to get AP > 55.6 (54.1 + 1.5) OR FA < 17.5 (20.5 - 3).
+    - Or simply, I need to improve the current model t01 significantly.
+    - But the metric is against the best model so far (Start1).
+    - t01 is currently AP 53.4. Start1 is 54.1. I am 0.7 points behind.
+    - I need to gain at least 1.2 points to beat Start1's AP (54.1 + 1.5 = 55.6).
+    - Or reduce FA significantly.
+
+**Analysis of Failures for t01:**
+- **False Alarms:**
+    - Skunk: 7/14 (50%). This is a major issue. Skunks look like pandas (black and white stripes).
+    - Raccoon: 4/14 (29%). Raccoons look like bears/pandas (mask).
+    - Red Panda: 3/17 (18%). Red pandas look like pandas (red fur, ringed tail).
+    - Teddy Bear: 2/15 (13%). Stuffed animals.
+    - Other: 1/2 (50%).
+    - The model is confusing Skunks, Raccoons, Red Pandas, and Teddy Bears with Bears/Pandas.
+    - Specifically, Skunks are the biggest problem (50% of false alarms).
+- **Missed:**
+    - Bear (large): 15/50 (30%). Large bears are often missed.
+    - Bear (medium): 1/3 (33%).
+    - Panda (medium): 4/15 (27%). Medium pandas are missed.
+    - Panda (large): 3/38 (8%). Large pandas are found well.
+    - Confused: 1 panda (medium) as bear.
+    - The model misses medium-sized bears and pandas. It finds large ones well.
+    - It confuses medium pandas with bears.
+
+**Strategy:**
+1.  **Fix False Alarms (Skunks):** The biggest false alarm source is Skunks. I should generate images of Skunks (negative samples) to teach the model "this is not a bear/panda".
+    - Subject: "skunk".
+    - Mode: "free". (Z-Image-Turbo is fast).
+    - Scenes: Need to cover various skunk appearances. "A skunk in a zoo enclosure", "A skunk walking on grass", "A skunk near a tree", etc.
+    - Count: The failure sheet shows 14 skunks causing false alarms. I should generate a decent number, maybe 10-15.
+2.  **Fix False Alarms (Raccoons, Red Pandas):** Raccoons and Red Pandas are also causing false alarms.
+    - Subject: "raccoon", "red panda".
+    - Mode: "free".
+    - Scenes: "A raccoon in a tree", "A red panda in the bushes".
+3.  **Fix Missed (Bears/Pandas):**
+    - Missed: Bear (large) 30%, Bear (medium) 33%, Panda (medium) 27%.
+    - The model is good at Large Pandas (8% missed).
+    - The model is bad at Medium Bears and Medium Pandas.
+    - This suggests the model is biased towards large animals or specific poses.
+    - I should generate more images of Medium Bears and Medium Pandas.
+    - Subject: "bear", "panda".
+    - Mode: "layout" (FLUX 3 Klein) allows controlling the box size/position? No, layout mode places the box.
+    - Wait, the prompt says: "mode: 'free', or 'layout' for bear and panda only."
+    - "Without `scenes` the prompts come from templates (varied wild and zoo settings, light, viewpoints, photo styles)".
+    - "With `scenes`, each caption is one image's prompt."
+    - I can use "layout" mode to force specific bounding boxes.
+    - If I want to generate Medium Bears, I can use a prompt like "A medium brown bear in a zoo".
+    - But "layout" places the box. I can define the box size in the prompt? "bear (medium)".
+    - The prompt says: "mode: 'free', or 'layout' for bear and panda only."
+    - Let's check the failure sheet images again.
+    - Image 1: red panda (false alarm). Box is small.
+    - Image 2: skunk (false alarm). Box is large.
+    - Image 3: raccoon (false alarm). Box is small.
+    - Image 4: skunk (false alarm). Box is large.
+    - Image 5: skunk (false alarm). Box is large.
+    - Image 6: raccoon (false alarm). Box is small.
+    - Image 7: teddy bear (false alarm). Box is small.
+    - Image 8: teddy bear (false alarm). Box is small.
+    - Image 9: raccoon (false alarm). Box is small.
+    - Image 10: red panda (false alarm). Box is small.
+    - Image 11: skunk (false alarm). Box is large.
+    - Image 12: skunk (false alarm). Box is large.
+
+    - Missed images:
+    - Image 1: bear (large). Box is large.
+    - Image 2: bear (large). Box is large.
+    - Image 3: bear (large). Box is large.
+    - Image 4: bear (large). Box is large.
+    - Image 5: panda (large). Box is large.
+    - Image 6: bear (large). Box is large.
+    - Image 7: bear (large). Box is large.
+    - Image 8: bear (large). Box is large.
+    - Image 9: bear (large). Box is large.
+    - Image 10: bear (large). Box is large.
+    - Image 11: bear (large). Box is large.
+    - Image 12: bear (large). Box is large.
+
+    - Confused:
+    - Image 1: panda (medium) as bear. Box is small (red box).
+
+    - So the model misses medium bears/pandas.
+    - It also misses large bears (30% miss rate). Wait, 15/50 missed.
+    - It finds large pandas well (only 3/38 missed).
+    - It finds small raccoons well? No, raccoons are false alarms.
+    - It finds small red pandas well? No, red pandas are false alarms.
+
+    - **Problem:** The model is biased towards Large Pandas. It misses Medium Bears and Medium Pandas.
+    - **Problem:** The model confuses Skunks, Raccoons, Red Pandas.
+
+    - **Plan:**
+        1.  Generate **Skunks** (negative samples). This is the top false alarm source.
+        2.  Generate **Raccoons** (negative samples).
+        3.  Generate **Red Pandas** (negative samples).
+        4.  Generate **Teddy Bears** (negative samples).
+        5.  Generate **Medium Bears** (positive samples).
+        6.  Generate **Medium Pandas** (positive samples).
+        7.  Generate **Large Bears** (positive samples).
+
+    - **Constraint:** Total images <= 30.
+    - **Priority:**
+        - Skunks are the biggest false alarm source (50% of 17 = 8.5 images).
+        - Medium Bears/Pandas are the biggest missed source (Bear medium 33%, Panda medium 27%).
+        - Large Bears are also missed (30%).
+        - Raccoons/Red Pandas are secondary false alarms.
+
+    - I will prioritize generating Skunks and Medium Bears/Pandas.
+    - Maybe combine Skunks and Raccoons and Red Pandas into one "negative" set? No, the schema requires one set per call.
+    - Wait, "You call no tools: you only write this round's sets."
+    - "Answer with JSON only, no other text."
+    - I can write multiple sets in the JSON.
+    - `{"sets": [{"subject": "...", ...}, {"subject": "...", ...}]}`
+    - Yes, I can have multiple sets.
+
+    - **Set 1: Skunks (Negative)**
+        - Subject: "skunk"
+        - Mode: "free"
+        - Scenes: "A skunk walking on grass", "A skunk in a zoo enclosure", "A skunk near a tree", "A skunk lying down", "A skunk in the snow", "A skunk near water".
+        - Count: 10 images.
+
+    - **Set 2: Raccoons (Negative)**
+        - Subject: "raccoon"
+        - Mode: "free"
+        - Scenes: "A raccoon in a tree", "A raccoon on a log", "A raccoon walking on pavement", "A raccoon near a dumpster".
+        - Count: 5 images.
+
+    - **Set 3: Red Pandas (Negative)**
+        - Subject: "red panda"
+        - Mode: "free"
+        - Scenes: "A red panda in the bushes", "A red panda in a tree", "A red panda walking on a rock".
+        - Count: 5 images.
+
+    - **Set 4: Teddy Bears (Negative)**
+        - Subject: "teddy bear"
+        - Mode: "free"
+        - Scenes: "A teddy bear on a table", "A teddy bear in a bag", "A teddy bear on the grass".
+        - Count: 5 images.
+
+    - **Set 5: Medium Bears (Positive)**
+        - Subject: "bear"
+        - Mode: "layout" (to ensure medium size)
+        - Scenes: "A medium brown bear in a zoo enclosure", "A medium black bear in the snow".
+        - Count: 5 images.
+
+    - **Set 6: Medium Pandas (Positive)**
+        - Subject: "panda"
+        - Mode: "layout"
+        - Scenes: "A medium giant panda in a zoo enclosure", "A medium giant panda eating bamboo".
+        - Count: 5 images.
+
+    - Total: 10+5+5+5+5+5 = 35. Too many. Max 30.
+    - I need to cut down.
+    - Skunks are 50% of false alarms. Raccoons 29%. Red Pandas 18%. Teddy Bears 13%.
+    - Missed: Bear Large 30%, Bear Medium 33%, Panda Medium 27%, Panda Large 8%.
+    - I should focus on the top issues.
+    - Top False Alarms: Skunks.
+    - Top Missed: Bear Medium, Panda Medium, Bear Large.
+    - Top Confused: Panda Medium as Bear.
+
+    - Let's combine some negatives.
+    - Set 1: Skunks (10 images).
+    - Set 2: Raccoons (5 images).
+    - Set 3: Red Pandas (5 images).
+    - Set 4: Teddy Bears (5 images).
+    - Set 5: Medium Bears (5 images).
+    - Set 6: Medium Pandas (5 images).
+    - Total 35. Cut to 30.
+    - Remove Teddy Bears? 13% of false alarms. 2 images.
+    - Remove Red Pandas? 18%. 3 images.
+    - Remove Raccoons? 29%. 4 images.
+    - Remove Skunks? 50%. 8 images.
+    - Remove Medium Bears? 33%.
+    - Remove Medium Pandas? 27%.
+
+    - Priorities:
+        1. Skunks (False Alarm 50%).
+        2. Bear Medium (Missed 33%).
+        3. Panda Medium (Missed 27%).
+        4. Bear Large (Missed 30%).
+        5. Raccoon (False Alarm 29%).
+        6. Red Panda (False Alarm 18%).
+
+    - I have 30 images.
+    - 10 Skunks.
+    - 5 Bear Medium.
+    - 5 Panda Medium.
+    - 5 Bear Large.
+    - 5 Raccoon.
+    - Total 35.
+    - I need to drop 5.
+    - Maybe drop Bear Large? It's missed 30%, but maybe the model is already good at Large Bears (AP 57.1 is mean, bear 57.1). Wait, the table says "bear 57.1". Missed bear large 15/50 (30%).
+    - If I generate 10 images of Bear Large, it might help.
+    - If I generate 5 images of Bear Medium, it might help more (missed 33%).
+    - If I generate 5 images of Panda Medium, it might help more (missed 27%).
+
+    - Let's try:
+        - 10 Skunks.
+        - 5 Bear Medium.
+        - 5 Panda Medium.
+        - 5 Bear Large.
+        - 5 Raccoon.
+        - Total 35.
+    - I need to reduce.
+    - Maybe 8 Skunks, 5 Bear Medium, 5 Panda Medium, 5 Bear Large, 5 Raccoon. (28 images).
+    - Or 10 Skunks, 5 Bear Medium, 5 Panda Medium, 5 Bear Large. (25 images).
+    - Or 10 Skunks, 5 Bear Medium, 5 Panda Medium, 5 Raccoon. (25 images).
+
+    - Looking at the failure sheet, "bear (large)" is missed 12 times in the first 12 images.
+    - "panda (medium)" is missed (image 5 is panda large, image 1 is panda medium).
+    - "bear (medium)" is missed (image 1 is bear large).
+    - The model is very bad at Medium Bears/Pandas.
+    - The model is very bad at Skunks (False Alarms).
+
+    - I will generate:
+        1. Skunks (10 images).
+        2. Bear Medium (5 images).
+        3. Panda Medium (5 images).
+        4. Bear Large (5 images).
+        5. Raccoon (5 images).
+        Total 35.
+    - I need to pick the top 5 sets.
+    - 1. Skunks (10).
+    - 2. Bear Medium (5).
+    - 3. Panda Medium (5).
+    - 4. Bear Large (5).
+    - 5. Raccoon (5).
+    - Total 35.
+    - I must reduce one set.
+    - Raccoon is 29% false alarms. Bear Large is 30% missed. Panda Medium is 27% missed.
+    - Bear Large is missed 30%. Raccoon is false alarm 29%.
+    - Maybe drop one of them.
+    - If I drop Bear Large (5 images), I have 30 images.
+    - Sets: Skunks (10), Bear Medium (5), Panda Medium (5), Bear Large (5), Raccoon (5). Total 30.
+    - Wait, 10+5+5+5+5 = 30. Perfect.
+
+    - Wait, I need to check the "animals" field for non-bear/panda subjects.
+    - For Skunks, animals: ["skunk"].
+    - For Bear Medium/Panda Medium/Bear Large/Raccoon:
+        - Bear/Panda subjects have "animals": [] (leave out).
+        - But Raccoon is a subject "raccoon".
+        - "animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+        - So for Raccoon set, I need "animals": ["raccoon"].
+
+    - Wait, for Bear/Panda sets (positive), I don't need "animals".
+    - For Skunk set (negative), I need "animals": ["skunk"].
+
+    - Let's refine the sets.
+    - Set 1: Skunks. Subject "skunk", mode "free", n=10. Scenes: "A skunk in a zoo", "A skunk in the woods", "A skunk on a rock", "A skunk on the ground", "A skunk near water", "A skunk in the snow", "A skunk in the grass", "A skunk near a tree", "A skunk in a cage", "A skunk walking".
+    - Set 2: Bear Medium. Subject "bear", mode "layout", n=5. Scenes: "A medium brown bear in a zoo enclosure", "A medium black bear in the snow", "A medium brown bear in the wild", "A medium brown bear walking", "A medium brown bear lying down".
+    - Set 3: Panda Medium. Subject "panda", mode "layout", n=5. Scenes: "A medium giant panda in a zoo enclosure", "A medium giant panda eating bamboo", "A medium giant panda in the wild", "A medium giant panda walking", "A medium giant panda lying down".
+    - Set 4: Bear Large. Subject "bear", mode "layout", n=5. Scenes: "A large brown bear in a zoo enclosure", "A large black bear in the snow", "A large brown bear in the wild", "A large brown bear walking", "A large brown bear lying down".
+    - Set 5: Raccoons. Subject "raccoon", mode "free", n=5. Scenes: "A raccoon in a tree", "A raccoon on a log", "A raccoon on the ground", "A raccoon near a dumpster", "A raccoon in the bushes".
+
+    - Wait, I need to check the "n" limit. "at most 30 images for it, in one or more sets".
+    - Total images across all sets must be <= 30.
+    - My plan has 10+5+5+5+5 = 30.
+    - This fits perfectly.
+
+    - One detail: "With `scenes`, each caption is one image's prompt."
+    - "Without `scenes` the prompts come from templates".
+    - For "layout" mode, I should probably provide scenes to control the box?
+    - "mode: 'free', or 'layout' for bear and panda only."
+    - "With `scenes`, each caption is one image's prompt."
+    - If I use "layout", I can specify the box in the prompt?
+    - The prompt says: "the box placed by the prompt".
+    - So if I write "bear (medium) in a zoo", the layout mode will place a box around the bear with the size "medium".
+    - I should provide specific scenes for each image to vary the content.
+
+    - Let's check the "animals" field again.
+    - "animals: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+    - So for Skunk set (subject "skunk"), I must include "animals": ["skunk"].
+    - For Bear/Panda sets (subject "bear" or "panda"), I must leave "animals" out (or not include the key).
+
+    - Wait, the JSON schema says:
+    - `"animals": for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda.`
+    - So for bear/panda sets, I should not include the "animals" key.
+    - For skunk/raccoon sets, I should include "animals".
+
+    - Let's refine the scenes to be diverse.
+    - Skunks:
+        1. "A skunk walking on grass"
+        2. "A skunk in a zoo enclosure"
+        3. "A skunk near a tree"
+        4. "A skunk lying down"
+        5. "A skunk in the snow"
+        6. "A skunk near water"
+        7. "A skunk in the bushes"
+        8. "A skunk on a rock"
+        9. "A skunk in a cage"
+        10. "A skunk walking on pavement"
+    - Bear Medium:
+        1. "A medium brown bear in a zoo enclosure"
+        2. "A medium black bear in the snow"
+        3. "A medium brown bear in the wild"
+        4. "A medium brown bear walking"
+        5. "A medium brown bear lying down"
+    - Panda Medium:
+        1. "A medium giant panda in a zoo enclosure"
+        2. "A medium giant panda eating bamboo"
+        3. "A medium giant panda in the wild"
+        4. "A medium giant panda walking"
+        5. "A medium giant panda lying down"
+    - Bear Large:
+        1. "A large brown bear in a zoo enclosure"
+        2. "A large black bear in the snow"
+        3. "A large brown bear in the wild"
+        4. "A large brown bear walking"
+        5. "A large brown bear lying down"
+    - Raccoons:
+        1. "A raccoon in a tree"
+        2. "A raccoon on a log"
+        3. "A raccoon on the ground"
+        4. "A raccoon near a dumpster"
+        5. "A raccoon in the bushes"
+
+    - Wait, I need to make sure I don't exceed 30 images.
+    - 10 + 5 + 5 + 5 + 5 = 30.
+    - This is exactly 30.
+
+    - Reasoning:
+    - The model t01 has high false alarms from skunks (50%) and raccoons (29%).
+    - It misses medium bears (33%) and medium pandas (27%).
+    - It misses large bears (30%).
+    - I will generate 10 skunk images to reduce false alarms.
+    - I will generate 5 medium bear, 5 medium panda, 5 large bear images to improve recall for bears.
+    - I will generate 5 raccoon images to reduce false alarms from raccoons.
+    - Total 30 images.
+
+    - Wait, is "bear large" really missed 30%?
+    - "bear, large 15/50 (30%)". Yes.
+    - Is "bear medium" really missed 33%?
+    - "bear, medium 1/3 (33%)". Yes.
+    - Is "panda medium" really missed 27%?
+    - "panda, medium 4/15 (27%)". Yes.
+
+    - So generating medium bears and medium pandas is crucial.
+    - Generating large bears might help too.
+    - But I have limited budget.
+    - Skunks are 50% of false alarms. This is the biggest problem.
+    - So Skunks set should be the largest. 10 images.
+    - Raccoons are 29% of false alarms. 5 images.
+    - Red Pandas are 18% of false alarms. 5 images.
+    - Teddy Bears are 13% of false alarms. 5 images.
+    - Missed: Bear Medium (33%), Panda Medium (27%), Bear Large (30%).
+
+    - If I have 30 images.
+    - 10 Skunks.
+    - 5 Bear Medium.
+    - 5 Panda Medium.
+    - 5 Bear Large.
+    - 5 Raccoon.
+    - Total 35.
+    - I need to cut 5.
+    - Maybe drop Bear Large?
+    - Or drop Raccoon?
+    - Raccoon is 29% false alarms. Bear Large is 30% missed.
+    - Missed is more important than false alarms?
+    - "Goal: a better detector on photos it has not seen. Two numbers count: AP50-95... false alarms...".
+    - "Stop rule: ... adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+    - So I need to improve AP or cut false alarms.
+    - If I focus on reducing false alarms (Skunks), I might improve FA.
+    - If I focus on missing bears, I might improve AP (but maybe also increase false alarms if the model gets confused).
+    - Actually, adding more positive examples (bears) usually increases AP.
+    - Adding more negative examples (skunks) decreases false alarms.
+    - I should try to do both.
+    - 10 Skunks (reduce FA).
+    - 5 Bear Medium (increase AP for bears).
+    - 5 Panda Medium (increase AP for pandas).
+    - 5 Bear Large (increase AP for bears).
+    - 5 Raccoon (reduce FA).
+    - Total 35.
+    - I must cut 5.
+    - Maybe cut Bear Large?
+    - Or cut Raccoon?
+    - Raccoon is a false alarm. Bear Large is a missed detection.
+    - Both contribute to AP.
+    - False alarms hurt FA. Missed hurt AP (and increase FA? No, missed means no box, so FA is 0 for that image).
+    - Wait, "false alarms: the share of photos without a bear or panda on which the detector fires".
+    - "missed bears and pandas: ...".
+    - So if I generate a Bear Large image, the detector will fire on it (hopefully). This adds to the "hits".
+    - If I generate a Skunk image, the detector should NOT fire on it. This reduces false alarms.
+    - So I need both.
+    - I will keep Bear Large, Bear Medium, Panda Medium. (15 positive images).
+    - I will keep Skunks, Raccoons, Red Pandas, Teddy Bears. (10+5+5+5 = 25 negative images).
+    - Total 40. Too many.
+    - I need to cut 10.
+    - I will cut Teddy Bears (13% FA).
+    - I will cut Red Pandas (18% FA).
+    - I will keep Bear Large (30% missed).
+    - I will keep Bear Medium (33% missed).
+    - I will keep Panda Medium (27% missed).
+    - I will keep Skunks (50% FA).
+    - I will keep Raccoons (29% FA).
+    - Total: 5 (Bear Large) + 5 (Bear Medium) + 5 (Panda Medium) + 10 (Skunks) + 5 (Raccoons) = 30.
+    - This fits perfectly.
+
+    - Wait, is Bear Large really missed 30%?
+    - "bear, large 15/50 (30%)".
+    - Yes.
+    - Is Bear Medium really missed 33%?
+    - "bear, medium 1/3 (33%)".
+    - Yes.
+    - Is Panda Medium really missed 27%?
+    - "panda, medium 4/15 (27%)".
+    - Yes.
+
+    - So I will generate:
+        1. Skunks (10 images).
+        2. Bear Medium (5 images).
+        3. Panda Medium (5 images).
+        4. Bear Large (5 images).
+        5. Raccoons (5 images).
+    - Total 30 images.
+
+    - Wait, I need to check if "bear large" is a good class to generate.
+    - The start model has AP 50.7 for bear.
+    - The failure sheet shows "bear (large)" is missed 12 times in the first 12 images.
+    - So yes, generating more bear large images is a good idea.
+
+    - One detail: "mode: 'free', or 'layout' for bear and panda only."
+    - For Skunks, Raccoons, I must use "free".
+    - For Bear/Panda, I can use "layout".
+    - "With `scenes`, each caption is one image's prompt."
+    - "Without `scenes` the prompts come from templates".
+    - I should use "scenes" for all sets to ensure diversity and control.
+    - For Bear/Panda sets, I will use "layout" mode and provide scenes.
+    - For Skunk/Raccoon sets, I will use "free" mode and provide scenes.
+
+    - Let's finalize the sets.
+    - Set 1: Skunks. Subject "skunk", mode "free", n=10.
+        - Scenes: "A skunk walking on grass", "A skunk in a zoo enclosure", "A skunk near a tree", "A skunk lying down", "A skunk in the snow", "A skunk near water", "A skunk in the bushes", "A skunk on a rock", "A skunk in a cage", "A skunk walking on pavement".
+    - Set 2: Bear Medium. Subject "bear", mode "layout", n=5.
+        - Scenes: "A medium brown bear in a zoo enclosure", "A medium black bear in the snow", "A medium brown bear in the wild", "A medium brown bear walking", "A medium brown bear lying down".
+    - Set 3: Panda Medium. Subject "panda", mode "layout", n=5.
+        - Scenes: "A medium giant panda in a zoo enclosure", "A medium giant panda eating bamboo", "A medium giant panda in the wild", "A medium giant panda walking", "A medium giant panda lying down".
+    - Set 4: Bear Large. Subject "bear", mode "layout", n=5.
+        - Scenes: "A large brown bear in a zoo enclosure", "A large black bear in the snow", "A large brown bear in the wild", "A
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "skunk",
+      "n": 10,
+      "mode": "free",
+      "animals": ["skunk"],
+      "scenes": [
+        "A skunk walking on grass",
+        "A skunk in a zoo enclosure",
+        "A skunk near a tree",
+        "A skunk lying down",
+        "A skunk in the snow",
+        "A skunk near water",
+        "A skunk in the bushes",
+        "A skunk on a rock",
+        "A skunk in a cage",
+        "A skunk walking on pavement"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 5,
+      "mode": "layout",
+      "animals": [],
+      "scenes": [
+        "A medium brown bear in a zoo enclosure",
+        "A medium black bear in the snow",
+        "A medium brown bear in the wild",
+        "A medium brown bear walking",
+        "A medium brown bear lying down"
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 5,
+      "mode": "layout",
+      "animals": [],
+      "scenes": [
+        "A medium giant panda in a zoo enclosure",
+        "A medium giant panda eating bamboo",
+        "A medium giant panda in the wild",
+        "A medium giant panda walking",
+        "A medium giant panda lying down"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 5,
+      "mode": "layout",
+      "animals": [],
+      "scenes": [
+        "A large brown bear in a zoo enclosure",
+        "A large black bear in the snow",
+        "A large brown bear in the wild",
+        "A large brown bear walking",
+        "A large brown bear lying down"
+      ]
+    },
+    {
+      "subject": "raccoon",
+      "n": 5,
+      "mode": "free",
+      "animals": ["raccoon"],
+      "scenes": [
+        "A raccoon in a tree",
+        "A raccoon on a log",
+        "A raccoon on the ground",
+        "A raccoon near a dumpster",
+        "A raccoon in the bushes"
+      ]
+    }
+  ],
+  "reason": "The current model t01 has high false alarms from skunks (50%) and raccoons (29%), and misses medium bears (33%), medium pandas (27%), and large bears (30%). I will generate 10 skunk images to reduce false alarms, 5 raccoon images to reduce false alarms, and 15 bear/panda images (5 medium bear, 5 medium panda, 5 large bear) to improve recall for missed bears and pandas, totaling 30 images."
+}

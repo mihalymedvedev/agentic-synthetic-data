@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "b7",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1795882403.596679,
+ "subject": "skunk",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A skunk lying on the ground.",
+  "A skunk standing in the grass.",
+  "A skunk on a rock.",
+  "A skunk in the grass.",
+  "A striped skunk is in the foreground of the image."
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 3",
+ "seed": 2913
+}

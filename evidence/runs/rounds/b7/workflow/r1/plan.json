@@ -1,0 +1,60 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 8,
+   "mode": "free",
+   "scenes": [
+    "A red panda sleeping on a tree branch",
+    "A red panda eating bamboo on the ground",
+    "A red panda perched on a high branch",
+    "A red panda walking on a wooden platform",
+    "A red panda in dense foliage",
+    "A red panda looking at the camera",
+    "A red panda curled up sleeping",
+    "A red panda on a rock"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A ring-tailed lemur sitting on a tree branch",
+    "A ring-tailed lemur on the ground",
+    "A ring-tailed lemur on a stone ledge",
+    "A black and white lemur sitting on grass",
+    "A group of ring-tailed lemurs"
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear sleeping on ice",
+    "A polar bear swimming in the water",
+    "A brown bear in the water with an otter",
+    "A small bear cub peeking through leaves"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo in a tree",
+    "A giant panda lying down in the grass",
+    "A giant panda in dense green foliage",
+    "A giant panda close up"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarms (25%) mostly from red pandas and lemurs being detected as bears or pandas, and missed detections for bears in water, sleeping, or with other animals, and pandas in foliage. This set generates negative examples of these confusing look-alikes and hard positive examples of bears and pandas in challenging scenarios to improve AP and reduce false alarms."
+}

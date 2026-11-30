@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795979552.117575,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A bear is walking in a dense forest.",
+  "A bear is lying down in the snow.",
+  "A bear is swimming in a river.",
+  "A bear is eating honey from a tree.",
+  "A bear is looking at the camera in the wild.",
+  "A bear is playing with a stick.",
+  "A bear is sleeping in a cave.",
+  "A bear is walking on a rocky cliff.",
+  "A bear is interacting with a panda.",
+  "A bear is in a zoo enclosure."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 3601
+}

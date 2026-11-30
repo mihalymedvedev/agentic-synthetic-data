@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w9",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1795999437.05694,
+ "subject": "panda",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A panda eating bamboo in the forest",
+  "A panda climbing a tree",
+  "A panda lying down on a rock",
+  "A panda swimming in water",
+  "A panda with a baby panda",
+  "A panda on a stone platform",
+  "A panda in a bamboo grove",
+  "A panda looking at the camera",
+  "A panda in the shade",
+  "A panda in the sun"
+ ],
+ "animals": [],
+ "note": "workflow round 4",
+ "seed": 3710
+}

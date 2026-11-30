@@ -1,0 +1,18 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1795988744.411851,
+ "subject": "other",
+ "n": 1,
+ "mode": "free",
+ "scenes": [
+  "Two dogs are lying on the grass."
+ ],
+ "animals": [
+  "two dogs"
+ ],
+ "note": "workflow round 5",
+ "seed": 3620
+}

@@ -1,0 +1,534 @@
+The user wants me to plan the next round of image generation for a bear/panda detector.
+The current model is `t01`.
+The performance on D_val for `t01` is AP 54.0, false alarms 14.5%.
+The best model so far on D_val is `t01` (AP 54.0, false alarms 14.5%).
+The start0 model has AP 52.3, false alarms 22.5%.
+The goal is to improve AP on D_val (target +1.5 points from start0, i.e., >53.8) and reduce false alarms (target <21.25% of start0, i.e., <19.125%). Actually, the rule says "A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+Wait, let's re-read the stop rule carefully.
+"Decide on D_val whether a round helped; use D_dev to find out why."
+"Stop rule: each round's model is compared on D_val with the best model so far: of start0 and the earlier rounds' models whose AP is at most 1 point below start0's (of equal ones, the highest AP), the one with the fewest false alarms... A round that adds less than +1.5 AP to it and does not cut its false alarms by 3 points or more is a weak round."
+Current best on D_val: t01 (AP 54.0, FA 14.5%).
+Start0 on D_val: AP 52.3, FA 22.5%.
+Difference: +1.7 AP, -8.0 FA. This is a strong improvement.
+So I need to keep `t01` as the best model.
+I need to generate images for the next round. The budget is 30 images per round.
+I have 4 rounds left (total 5, used 1).
+
+Analysis of D_dev failures for t01:
+- False alarms:
+    - red panda: 8/17 (47%). This is a major issue. The model is confusing red pandas with bears/pandas.
+    - skunk: 5/14 (36%). Skunks are being detected as bears/pandas.
+    - raccoon: 3/14 (21%).
+    - teddy bear: 1/15 (7%).
+    - other: 1/2 (50%).
+- Missed:
+    - bear (large): 14/50 (28%). This is a significant issue. Large bears are often missed.
+    - panda (medium): 6/15 (40%). Medium pandas are often missed.
+    - bear (medium): 1/3 (33%).
+
+Analysis of D_val failures for t01:
+- AP 54.0, FA 14.5%.
+- I need to maintain this or improve it.
+- If I improve AP too much but FA goes up, I might lose the "best model" status if FA goes above 14.5% + 3 points? No, the rule is "fewest false alarms". If AP is equal, fewest FA wins.
+- Wait, "of start0 and the earlier rounds' models whose AP is at most 1 point below start0's". Start0 AP is 52.3. So I need AP >= 51.3 to be considered for "best model" (t01 is 54.0, which is > 51.3).
+- Actually, the rule says: "one with the fewest false alarms (of equal ones, the higher AP)".
+- So if my new round (let's call it t02) has AP < 54.0, it's not the best model.
+- If my new round has AP = 54.0, I compare FA. If FA < 14.5%, it becomes the best model.
+- If my new round has AP > 54.0, it becomes the best model.
+- So I want to improve AP or keep FA low. Ideally improve both.
+
+Strategy:
+1.  **Reduce False Alarms:** The top false alarm sources are red panda (47%), skunk (36%), raccoon (21%).
+    - I need to generate images that look *less* like bears/pandas to teach the model to say "no bear/panda".
+    - Or generate images of red pandas, skunks, raccoons to teach the model "not bear/panda".
+    - The failure sheet shows "red panda" being classified as "bear" or "panda". The captions say "red panda", "skunk", etc.
+    - The model is likely classifying red pandas as bears/pandas because they look similar (reddish fur, ringed tail).
+    - The model is likely classifying skunks as bears/pandas because of the black and white markings.
+    - The model is likely classifying raccoons as bears/pandas because of the mask and tail.
+    - I should generate negative samples (images of these confusing animals) to teach the model what *not* to detect.
+    - Negative samples are generated with subject "other" (or specific confusing animals) and mode "free".
+    - Wait, the instruction says: "any other subject (a look-alike animal, an object): images with no box, free mode. scenes are required".
+    - So I can generate sets of images containing red pandas, skunks, raccoons, etc., with no bounding box. This will teach the model that these are *not* bears/pandas.
+    - Specifically, targeting the top false alarm categories: red panda, skunk, raccoon.
+
+2.  **Reduce Missed Detections:**
+    - Bear (large) is missed 28% of the time.
+    - Panda (medium) is missed 40% of the time.
+    - I need to generate more examples of large bears and medium pandas.
+    - For bears: "bear (large)". Maybe "brown bear", "polar bear" (though D_dev focuses on "bear", D_val might have variations). The start model is fine-tuned from COCO "bear". The D_dev has "bear" and "panda". The prompt says "A YOLO26n detector with two classes, bear and panda".
+    - The start model is trained on 50 real Open Images photos per class (92 images).
+    - I should generate images of bears, specifically large ones. And pandas, specifically medium ones.
+    - For pandas: "panda (medium)".
+    - For bears: "bear (large)".
+    - I can use "layout" mode for bear and panda subjects.
+
+Let's look at the images provided in the prompt to understand the visual characteristics.
+- Row 1, Col 1: "01 on D_dev: false alarms". Image shows a red panda in a tree. Box is red (bear). Caption: "red panda". This confirms red panda is a false positive for bear.
+- Row 1, Col 2: "teddy bear". Image shows stuffed animals. Box is orange (panda). Caption: "teddy bear". This confirms teddy bear is a false positive for panda.
+- Row 1, Col 3: "skunk". Image shows a skunk. Box is orange (panda). Caption: "skunk". This confirms skunk is a false positive for panda.
+- Row 1, Col 4: "red panda". Image shows a red panda. Box is red (bear). Caption: "bear". Wait, caption says "red panda" but box is red (bear). This is a false positive for bear (red panda detected as bear).
+- Row 2, Col 1: "red panda". Image shows a lemur. Box is orange (panda). Caption: "red panda". This is a false positive for panda (lemur detected as panda). This is weird. The caption says "red panda" but the image is a lemur. The box says "panda". This suggests the model is confused. Or maybe the caption in the failure sheet is just the ground truth animal, but the model predicted "panda".
+- Row 2, Col 2: "teddy bear". Image shows a red panda. Box is orange (panda). Caption: "teddy bear". This is a false positive for panda (red panda detected as panda).
+- Row 2, Col 3: "skunk". Image shows a Tasmanian devil? Or a possum? Caption: "skunk". Box is red (bear).
+- Row 2, Col 4: "red panda". Image shows a red panda. Box is red (bear). Caption: "red panda". False positive for bear.
+- Row 3, Col 1: "skunk". Image shows skunks. Box is orange (panda). Caption: "skunk". False positive for panda.
+- Row 3, Col 2: "red panda". Image shows a red panda. Box is orange (panda). Caption: "red panda". False positive for panda.
+- Row 3, Col 3: "other". Image shows a bear and a raccoon? Caption: "other". Boxes: "bear 0.99", "bear 0.60". Wait, caption says "other". This means the ground truth is "other" (no bear/panda). But the model predicted bear.
+- Row 3, Col 4: "red panda". Image shows a red panda. Box is orange (panda). Caption: "red panda". False positive for panda.
+- Row 4, Col 1: "skunk". Image shows skunks. Box is orange (panda). Caption: "skunk". False positive for panda.
+- Row 4, Col 2: "red panda". Image shows a red panda. Box is orange (panda). Caption: "red panda". False positive for panda.
+- Row 4, Col 3: "other". Image shows a bear and a raccoon. Caption: "other". Boxes: "bear 0.99", "bear 0.60". False positive for bear.
+- Row 4, Col 4: "skunk". Image shows a skunk. Box is orange (panda). Caption: "skunk". False positive for panda.
+
+Missed images (Row 2, Row 3, Row 4, Row 5):
+- Row 2, Col 1: "bear (large)". Polar bear. Missed.
+- Row 2, Col 2: "bear (large)". Black bear. Missed.
+- Row 2, Col 3: "bear (large)". Polar bear cubs? Missed.
+- Row 2, Col 4: "bear (large)". Red panda? No, caption says "bear (large)". Image shows red pandas. Missed.
+- Row 3, Col 1: "bear (large)". Red pandas. Missed.
+- Row 3, Col 2: "bear (large)". Polar bear swimming. Missed.
+- Row 3, Col 3: "bear (large)". Black bear and otter? Caption: "bear (large)". Box: "bear 0.63". Wait, caption says "bear (large)". So it was detected.
+- Row 3, Col 4: "bear (large)". Giant pandas. Missed.
+- Row 4, Col 1: "bear (large)". Red pandas. Missed.
+- Row 4, Col 2: "bear (large)". Giant panda. Missed.
+- Row 4, Col 3: "bear (large)". Bear and otter. Missed.
+- Row 4, Col 4: "panda (large)". Giant pandas. Missed.
+
+Summary of issues:
+- **False Positives (FP):** Red panda, skunk, raccoon, teddy bear.
+    - Red panda is often detected as bear or panda.
+    - Skunk is often detected as panda.
+    - Raccoon is often detected as bear.
+    - Teddy bear is often detected as panda.
+- **False Negatives (FN):** Large bears, medium pandas.
+    - Large bears are hard to detect (maybe lighting, pose, occlusion).
+    - Medium pandas are hard to detect (small, occlusion).
+
+Plan for Round 2:
+1.  **Generate Negative Samples (to reduce FP):**
+    - I need to generate images of animals that look like bears/pandas but are NOT bears/pandas.
+    - Top FPs: Red panda, Skunk, Raccoon.
+    - I will generate a set of "other" images containing these animals.
+    - Subjects: "red panda", "skunk", "raccoon".
+    - Mode: "free".
+    - Scenes: I need to vary the scenes to cover different contexts.
+    - I will generate ~15 images for this set to cover these top error sources.
+    - Prompts:
+        - "A red panda in a tree"
+        - "A red panda on the ground"
+        - "A red panda in the snow"
+        - "A skunk on the ground"
+        - "A skunk in the grass"
+        - "A raccoon in a tree"
+        - "A raccoon on the ground"
+        - "A teddy bear on a blanket"
+        - "A stuffed panda in a box"
+        - "A lemur" (since lemur was detected as panda in Row 2, Col 1).
+        - "A Tasmanian devil" (detected as bear in Row 2, Col 3).
+        - "A possum" (maybe similar to raccoon).
+    - Actually, looking at the failure sheet, "red panda" is the #1 source of FP. "skunk" is #2. "raccoon" is #3. "teddy bear" is #6.
+    - I should prioritize generating images of these specific animals to teach the model "this is not a bear/panda".
+    - Set name: "other".
+    - Animals: "red panda", "skunk", "raccoon", "teddy bear", "lemur".
+    - I'll make 5 images for each of the top 3 (red panda, skunk, raccoon). That's 15 images.
+    - Wait, budget is 30 images per round. I have 4 rounds left. I should use the budget efficiently.
+    - Maybe 10 images of "other" (focusing on top errors).
+    - Or maybe 15 images.
+    - Let's aim for 10 images of "other" with these specific animals.
+    - Scenes: "A red panda on a log", "A skunk in the grass", "A raccoon in a tree", "A teddy bear in a basket", "A lemur sitting on a rock", "A red panda eating bamboo", "A skunk spraying", "A raccoon fishing", "A teddy bear on a bed", "A lemur in a tree".
+
+2.  **Generate Positive Samples (to reduce FN):**
+    - I need to generate images of bears and pandas that are currently missed.
+    - Missed: Large bears (28%), Medium pandas (40%).
+    - I need more examples of large bears and medium pandas.
+    - Subjects: "bear", "panda".
+    - Mode: "layout".
+    - Animals: None (since it's bear/panda).
+    - Prompts:
+        - "A large brown bear in the forest"
+        - "A large polar bear in the snow"
+        - "A large black bear in a cave"
+        - "A medium giant panda eating bamboo"
+        - "A medium giant panda playing in water"
+        - "A large bear swimming"
+        - "A medium panda climbing a tree"
+        - "A large bear eating fish"
+        - "A medium panda sleeping"
+        - "A large bear in the zoo"
+    - I need 10 images.
+    - Let's mix 5 bear images and 5 panda images.
+
+Wait, looking at the failure sheet again.
+- Row 2, Col 1: "bear (large)". Polar bear. Missed.
+- Row 3, Col 3: "bear (large)". Bear and otter. Detected.
+- Row 4, Col 4: "panda (large)". Giant pandas. Missed.
+- Row 4, Col 2: "red panda". Giant panda. Missed. Wait, caption says "red panda" but image shows giant panda. This means the model missed the giant panda because it thought it was a red panda? No, the caption is the ground truth. The ground truth is "red panda". The image shows a giant panda. This is a data error in D_dev? Or maybe the model missed both.
+- Actually, Row 4, Col 4 caption says "panda (large)". Image shows giant pandas. Missed.
+- Row 2, Col 4 caption says "bear (large)". Image shows red pandas. Missed. This means the model didn't detect the red pandas as bears/pandas. This contributes to the "missed" count for red panda?
+- Row 2 caption says "bear (large)". Image shows red pandas. Missed.
+- Row 3 caption says "bear (large)". Image shows red pandas. Missed.
+- Row 4 caption says "bear (large)". Image shows red pandas. Missed.
+- Row 4 caption says "panda (large)". Image shows giant pandas. Missed.
+
+So the model is bad at detecting:
+- Large bears (brown, polar, black).
+- Medium pandas (giant pandas).
+- Red pandas (missed).
+
+Wait, the "missed" count for red panda is not explicitly given in the summary, but in the failure sheet (Row 1, Col 1) there is a red panda that is detected as a false alarm (bear).
+The "missed" count for red panda is not in the "missed bears and pandas" summary. The summary says "missed bears and pandas: 21.7% (23/106 (22%)); by class and size: bear, large 14/50 (28%), bear, medium 1/3 (33%), panda, medium 6/15 (40%), panda, large 2/38 (5%)".
+It doesn't list "red panda". Maybe red pandas are not in the "missed" list because they are not the target class?
+The task says "A YOLO26n detector with two classes, bear and panda".
+So "red panda" is NOT a target class. It is an "other" class.
+So if a red panda is detected as "bear" or "panda", it's a false alarm.
+If a red panda is NOT detected, it's a false negative for the "red panda" class (but we don't care about that class).
+We only care about missed "bear" or "panda".
+So the missed images are:
+- Large bears (28%).
+- Medium pandas (40%).
+- Maybe some red pandas that look like bears/pandas but weren't detected as such? No, if they are detected as bear/panda, they are false alarms.
+- So the main issue is missing large bears and medium pandas.
+
+So I need to generate:
+1.  **Negative samples:** Images of red pandas, skunks, raccoons, teddy bears, lemons, etc., with NO bounding box. This will teach the model "this is not a bear/panda".
+2.  **Positive samples:** Images of large bears and medium pandas with bounding boxes. This will teach the model "this is a bear/panda".
+
+Let's refine the negative samples.
+- Top false alarms: red panda, skunk, raccoon.
+- I should generate images of these animals.
+- Subjects: "red panda", "skunk", "raccoon", "teddy bear", "lemur".
+- Mode: "free".
+- Scenes: I need to make sure the scenes cover the contexts where false alarms happen.
+    - Red panda in trees (Row 1, Col 4; Row 2, Col 4; Row 4, Col 2; Row 4, Col 4).
+    - Skunk in grass (Row 1, Col 3; Row 3, Col 1).
+    - Raccoon (Row 1, Col 11; Row 2, Col 3).
+    - Teddy bear (Row 1, Col 2; Row 2, Col 6).
+    - Lemur (Row 2, Col 1).
+    - Other animals (Row 3, Col 3; Row 4, Col 3).
+- I will generate a set of "other" images with these animals.
+
+Let's refine the positive samples.
+- Missed: Large bears, Medium pandas.
+- Subjects: "bear", "panda".
+- Mode: "layout".
+- Animals: None.
+- Prompts:
+    - "A large brown bear in the forest"
+    - "A large polar bear in the snow"
+    - "A large black bear in a cave"
+    - "A medium giant panda eating bamboo"
+    - "A medium giant panda playing in water"
+    - "A large bear swimming"
+    - "A medium panda climbing a tree"
+    - "A large bear eating fish"
+    - "A medium panda sleeping"
+    - "A large bear in the zoo"
+- I will generate 10 images. 5 bear, 5 panda.
+
+Wait, I need to check the budget. 30 images per round.
+I can generate:
+- 15 images of "other" (negative samples).
+- 15 images of "bear" and "panda" (positive samples).
+Total 30 images.
+
+Let's check the subjects for "other" set.
+- "red panda", "skunk", "raccoon", "teddy bear", "lemur", "skunk", "raccoon", "teddy bear", "lemur".
+- Actually, I can just use "other" as the subject for the "other" set.
+- The instruction says: "any other subject (a look-alike animal, an object): images with no box, free mode. scenes are required".
+- So I can use subject "other".
+- Animals: ["red panda", "skunk", "raccoon", "teddy bear", "lemur"].
+- Scenes:
+    1. "A red panda on a log"
+    2. "A skunk in the grass"
+    3. "A raccoon in a tree"
+    4. "A teddy bear in a basket"
+    5. "A lemur sitting on a rock"
+    6. "A red panda eating bamboo"
+    7. "A skunk spraying"
+    8. "A raccoon fishing"
+    9. "A teddy bear on a bed"
+    10. "A lemur in a tree"
+    11. "A red panda in the snow"
+    12. "A skunk in the water"
+    13. "A raccoon eating"
+    14. "A teddy bear in a box"
+    15. "A lemur on a branch"
+- Wait, I need 15 images for "other".
+- And 15 images for "bear" and "panda".
+- Total 30 images.
+- But I can split into multiple sets.
+- Set 1: "other", n=15.
+- Set 2: "bear", n=10.
+- Set 3: "panda", n=10.
+- Total 35 images. Too many.
+- I need to reduce.
+- Let's do 10 images for "other", 10 for "bear", 10 for "panda". Total 30.
+
+Wait, I should prioritize.
+- Red panda is the biggest source of false alarms (47%).
+- Skunk is next (36%).
+- Raccoon is next (21%).
+- Large bears are the biggest source of missed detections (28%).
+- Medium pandas are next (40%).
+
+So I should generate:
+- 5 images of "other" (red panda, skunk, raccoon).
+- 5 images of "bear" (large bear).
+- 5 images of "panda" (medium panda).
+- 5 images of "other" (teddy bear, lemur).
+Total 20 images. I can add 10 more.
+- 5 images of "other" (skunk, raccoon, teddy bear).
+- 5 images of "bear" (polar bear, brown bear, black bear).
+- 5 images of "panda" (giant panda).
+
+Let's simplify.
+- Set 1: "other", n=10. Animals: ["red panda", "skunk", "raccoon", "teddy bear", "lemur"]. (2 images each).
+- Set 2: "bear", n=10. Prompts: "A large brown bear in the forest", "A large polar bear in the snow", "A large black bear in a cave", "A large bear swimming", "A large bear eating fish", "A large bear in the zoo", "A large bear on a rock", "A large bear sleeping", "A large bear in the water", "A large bear climbing a tree".
+- Set 3: "panda", n=10. Prompts: "A medium giant panda eating bamboo", "A medium giant panda playing in water", "A medium giant panda climbing a tree", "A medium giant panda sleeping", "A medium giant panda in the zoo", "A medium giant panda in the snow", "A medium giant panda in the grass", "A medium giant panda on a rock", "A medium giant panda in the water", "A medium giant panda in the cave".
+
+Wait, I need to make sure the images are generated correctly.
+- For "other" set, I need scenes.
+- For "bear" and "panda" sets, I don't need scenes (mode "layout").
+
+Let's check the failure sheet again for "bear" and "panda" misses.
+- Bear misses: Large bears.
+- Panda misses: Medium pandas.
+- So I should generate large bears and medium pandas.
+
+For "other" set, I need to target the top false alarms.
+- Red panda, skunk, raccoon, teddy bear.
+- Lemur is also a false alarm (detected as panda).
+- So I should include lemur.
+
+So, plan:
+- Set 1: "other", n=10. Animals: ["red panda", "skunk", "raccoon", "teddy bear", "lemur"].
+- Set 2: "bear", n=10. Mode: "layout". Prompts: "A large brown bear in the forest", "A large polar bear in the snow", "A large black bear in a cave", "A large bear swimming", "A large bear eating fish", "A large bear in the zoo", "A large bear on a rock", "A large bear sleeping", "A large bear in the water", "A large bear climbing a tree".
+- Set 3: "panda", n=10. Mode: "layout". Prompts: "A medium giant panda eating bamboo", "A medium giant panda playing in water", "A medium giant panda climbing a tree", "A medium giant panda sleeping", "A medium giant panda in the zoo", "A medium giant panda in the snow", "A medium giant panda in the grass", "A medium giant panda on a rock", "A medium giant panda in the water", "A medium giant panda in the cave".
+
+Wait, 3 sets is fine. Total 30 images.
+The instruction says "at most 30 images for it, in one or more sets".
+So I can have multiple sets.
+
+Let's refine the prompts for "bear" and "panda" to be diverse.
+- Bear:
+    - "A large brown bear in the forest"
+    - "A large polar bear in the snow"
+    - "A large black bear in a cave"
+    - "A large bear swimming"
+    - "A large bear eating fish"
+    - "A large bear in the zoo"
+    - "A large bear on a rock"
+    - "A large bear sleeping"
+    - "A large bear in the water"
+    - "A large bear climbing a tree"
+- Panda:
+    - "A medium giant panda eating bamboo"
+    - "A medium giant panda playing in water"
+    - "A medium giant panda climbing a tree"
+    - "A medium giant panda sleeping"
+    - "A medium giant panda in the zoo"
+    - "A medium giant panda in the snow"
+    - "A medium giant panda in the grass"
+    - "A medium giant panda on a rock"
+    - "A medium giant panda in the water"
+    - "A medium giant panda in the cave"
+
+Wait, I need to check if "bear" and "panda" are the correct subjects for the prompts.
+- Yes, "bear" and "panda" are the subjects for the "bear" and "panda" sets.
+- For "other" set, the subject is "other".
+
+One more thing: "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+- For "other" set, I need to make sure OWLv2 does NOT find a bear or panda.
+- So I should avoid scenes that look like bears or pandas.
+- Red panda, skunk, raccoon, teddy bear, lemur.
+- Red panda looks like a bear (reddish fur, ringed tail).
+- Skunk looks like a panda (black and white).
+- Raccoon looks like a bear (mask, tail).
+- Teddy bear looks like a panda (black and white).
+- Lemur looks like a panda (black and white, ringed tail).
+- So these are good candidates for "other" set.
+
+I will generate 10 images for "other" set.
+- 2 images for each animal: red panda, skunk, raccoon, teddy bear, lemur.
+- Scenes:
+    1. "A red panda on a log"
+    2. "A skunk in the grass"
+    3. "A raccoon in a tree"
+    4. "A teddy bear in a basket"
+    5. "A lemur sitting on a rock"
+    6. "A red panda eating bamboo"
+    7. "A skunk spraying"
+    8. "A raccoon fishing"
+    9. "A teddy bear on a bed"
+    10. "A lemur in a tree"
+
+I will generate 10 images for "bear" set.
+- 5 prompts for large bears.
+- Prompts:
+    - "A large brown bear in the forest"
+    - "A large polar bear in the snow"
+    - "A large black bear in a cave"
+    - "A large bear swimming"
+    - "A large bear eating fish"
+
+I will generate 10 images for "panda" set.
+- 5 prompts for medium pandas.
+- Prompts:
+    - "A medium giant panda eating bamboo"
+    - "A medium giant panda playing in water"
+    - "A medium giant panda climbing a tree"
+    - "A medium giant panda sleeping"
+    - "A medium giant panda in the zoo"
+
+Total 30 images.
+
+Wait, I should check the "missed" counts again.
+- Bear (large): 14/50 (28%).
+- Panda (medium): 6/15 (40%).
+- So I need to generate more large bears and medium pandas.
+- 10 images for "bear" set (large bears).
+- 10 images for "panda" set (medium pandas).
+- 10 images for "other" set (look-alikes).
+Total 30 images.
+
+This seems like a good plan.
+
+One detail: "For subjects other than bear and panda, scenes are required".
+- For "bear" and "panda", scenes are optional (mode "layout").
+- So for "bear" and "panda" sets, I can use mode "layout" and not include scenes.
+- For "other" set, I must include scenes.
+
+Let's write the JSON.
+
+```json
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda", "skunk", "raccoon", "teddy bear", "lemur"],
+      "scenes": [
+        "A red panda on a log",
+        "A skunk in the grass",
+        "A raccoon in a tree",
+        "A teddy bear in a basket",
+        "A lemur sitting on a rock",
+        "A red panda eating bamboo",
+        "A skunk spraying",
+        "A raccoon fishing",
+        "A teddy bear on a bed",
+        "A lemur in a tree"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": []
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "animals": []
+    }
+  ],
+  "reason": "Generate 10 'other' images (red panda, skunk, raccoon, teddy bear, lemur) to reduce false alarms on D_dev, and 10 'bear' and 10 'panda' images (large bears, medium pandas) to reduce missed detections on D_dev, targeting the top error sources."
+}
+```
+
+Wait, I need to make sure the prompts for "bear" and "panda" are included in the JSON.
+The instruction says: "With `scenes`, each caption is one image's prompt".
+For "layout" mode, "the box placed by the prompt".
+So I need to include the prompts in the "scenes" field?
+No, the instruction says: "With `scenes`, each caption is one image's prompt".
+But for "layout" mode, it says "the box placed by the prompt".
+So I think I need to provide the prompts in the "scenes" field for "layout" mode as well.
+Wait, let's re-read.
+"- subject "bear" or "panda": images with a box, mode "free" (Z-Image-Turbo, about 25 s per image) or "layout" (FLUX 3 Klein, the box placed by the prompt, about 45 s per image). Without `scenes` the prompts come from templates... with `scenes`, each caption is one image's prompt."
+So for "layout" mode, I should provide the prompts in the "scenes" field.
+For "free" mode, I should provide the scenes in the "scenes" field.
+Wait, for "free" mode, "Without `scenes` the prompts come from templates".
+So for "free" mode, I must provide `scenes`.
+For "layout" mode, I can omit `scenes` and use templates, or provide `scenes` and use them as prompts.
+I'll provide prompts for "bear" and "panda" sets as well to be safe and ensure diversity.
+
+So:
+```json
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda", "skunk", "raccoon", "teddy bear", "lemur"],
+      "scenes": [
+        "A red panda on a log",
+        "A skunk in the grass",
+        "A raccoon in a tree",
+        "A teddy bear in a basket",
+        "A lemur sitting on a
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": ["red panda", "skunk", "raccoon", "teddy bear", "lemur"],
+      "scenes": [
+        "A red panda on a log",
+        "A skunk in the grass",
+        "A raccoon in a tree",
+        "A teddy bear in a basket",
+        "A lemur sitting on a rock",
+        "A red panda eating bamboo",
+        "A skunk spraying",
+        "A raccoon fishing",
+        "A teddy bear on a bed",
+        "A lemur in a tree"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": [],
+      "scenes": [
+        "A large brown bear in the forest",
+        "A large polar bear in the snow",
+        "A large black bear in a cave",
+        "A large bear swimming",
+        "A large bear eating fish",
+        "A large bear in the zoo",
+        "A large bear on a rock",
+        "A large bear sleeping",
+        "A large bear in the water",
+        "A large bear climbing a tree"
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "animals": [],
+      "scenes": [
+        "A medium giant panda eating bamboo",
+        "A medium giant panda playing in water",
+        "A medium giant panda climbing a tree",
+        "A medium giant panda sleeping",
+        "A medium giant panda in the zoo",
+        "A medium giant panda in the snow",
+        "A medium giant panda in the grass",
+        "A medium giant panda on a rock",
+        "A medium giant panda in the water",
+        "A medium giant panda in the cave"
+      ]
+    }
+  ],
+  "reason": "Generate 10 'other' images (red panda, skunk, raccoon, teddy bear, lemur) to reduce false alarms on D_dev, and 10 'bear' and 10 'panda' images (large bears, medium pandas) to reduce missed detections on D_dev, targeting the top error sources."
+}

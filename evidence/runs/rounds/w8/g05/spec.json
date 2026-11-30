@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "w8",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1795966123.113332,
+ "subject": "other",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A raccoon on a tree",
+  "A raccoon on a log",
+  "A raccoon in the bush",
+  "A raccoon close up",
+  "A raccoon with mask"
+ ],
+ "animals": [
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon"
+ ],
+ "note": "workflow round 2",
+ "seed": 3504
+}

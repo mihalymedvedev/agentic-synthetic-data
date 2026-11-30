@@ -17,3 +17,30 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      - run: make verify   # the reports that read no model, rebuilt from evidence/: no byte may change
+
+  check-linux:
+    # The model-free part on Linux: ruff and the tests. uv.lock is for Apple Silicon only
+    # (pyproject.toml, [tool.uv]), so this job installs the core and the dev group without it,
+    # at the lock's versions: they go in as constraints.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv venv
+      - name: The lock's versions as constraints
+        run: |
+          .venv/bin/python - > constraints.txt <<'EOF'
+          import tomllib
+
+          with open("uv.lock", "rb") as f:
+              for p in tomllib.load(f)["package"]:
+                  if "registry" in p["source"]:
+                      print(f"{p['name']}=={p['version']}")
+          EOF
+      - run: uv pip install -e . --group dev --constraints constraints.txt
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/ruff format --check .
+      - run: .venv/bin/pytest -q

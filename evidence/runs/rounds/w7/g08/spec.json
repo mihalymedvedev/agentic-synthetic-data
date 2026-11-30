@@ -1,0 +1,20 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1795920101.6171432,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A large brown bear in a forest.",
+  "A large polar bear in the snow.",
+  "A large black bear in a cave.",
+  "Two large bears playing.",
+  "A large bear sleeping on a rock."
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 3407
+}

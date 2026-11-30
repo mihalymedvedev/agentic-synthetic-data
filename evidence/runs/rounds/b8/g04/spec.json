@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1795954181.7889202,
+ "subject": "red panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "A red panda is standing in the grass with its bushy tail visible.",
+  "A red panda is climbing a rock face, looking down.",
+  "A red panda is in a zoo enclosure with a wooden fence.",
+  "A red panda is partially hidden by leaves in a forest."
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda"
+ ],
+ "note": "workflow round 2",
+ "seed": 3103
+}

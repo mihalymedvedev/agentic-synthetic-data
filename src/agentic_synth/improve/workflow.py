@@ -14,13 +14,22 @@ Each round r = 1..5:
    report;
 5. stop when the server's stop rule is met (less than +1.5 AP on D_val and less than 3 points
    fewer false alarms than the previous round's model), or after round 5.
-Submit (fixed before the runs): the round with the fewest D_val false alarms among the rounds
-whose D_val AP is at most 1 point below start0's; none: start0. Scoring as for the agents' runs:
+Submit (fixed before the runs; rules.pick_round): the round with the fewest D_val false alarms
+among the rounds whose D_val AP is at most 1 point below start0's; none: start0. Scoring as for
+the agents' runs:
 scripts/rounds_run.py final <arm> (the sets trained again on data seeds 1 and 2, D_test).
+
+Stop rule v2 (an arm with stop = 2 in configs/runs.toml, e.g. b6, w5): step 5 stops after two
+weak rounds in a row, or after round 5. A weak round is one that fails the same rule against the
+best D_val model so far, start0 among them, not against the previous round's
+(rules.verdicts). The rest is the same loop, and the submit rule is the same: it already
+picked the best round on D_val, not the last one. A restart reads each round's stop from
+rounds.json, which has the v2 verdict of every round (weak, weak rounds in a row, best model).
 
 The tools' texts go to the planner. What the code itself decides on, it reads from the job
 records the server keeps on disk (spec.json, result.json): which job a call started, what a set
-kept, and the stop rule (server.round_verdict, which also words the server's round report).
+kept, and the stop rule (server.round_verdict, which also words the server's round report;
+the rule itself is improve/rules.py's).
 
 Resumable: a round's prompt, plan and started jobs are kept in runs/rounds/<arm>/workflow/r<k>/.
 A set that the server refuses, or whose generation fails, is noted with the reason in the
@@ -30,8 +39,18 @@ While another run's job has the GPU, the server starts nothing ("... is still ru
 time"). That says nothing about the set, so it is not noted: the loop waits for that job and
 makes the call again (start_job).
 
+A blind-discovery run (an arm with blind = true in configs/runs.toml, e.g. b1): the server's
+tools do not say what is in the photos behind the false alarms (server.BlindSession), so step 1
+finds it out. The loop pages through the false alarms (`show_failures`, up to BLIND_PAGES pages
+of 12), shows each photo on its own to Qwen3.5-9B with the question LOOK, and gives the planner
+the answers, one line per photo and counted by name, after the sheets (of the false alarms, the
+first page's). The rest is the same loop. The naming log, for scoring the names after the run:
+runs/rounds/<arm>/blind/naming_r<k>.json has, per photo, what the VLM said and what Open Images
+says (true_kind). The planner gets the first and never the second.
+
 Usage: HF_HUB_OFFLINE=1 uv run python -m agentic_synth.improve.workflow run --arm w1
        uv run python -m agentic_synth.improve.workflow plan --dir <round dir>   (used by run)
+       uv run python -m agentic_synth.improve.workflow look --dir <round dir>   (blind runs)
 """
 
 from __future__ import annotations
@@ -44,13 +63,15 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
-from agentic_synth.config import REPO_ROOT, RUNS_DIR, load_registry
+from agentic_synth.config import REPO_ROOT, RUNS_DIR, hub_pin, load_registry
 from agentic_synth.data.bears import NAMES
 from agentic_synth.improve import check
 from agentic_synth.improve.jobs import BUSY, Arm, any_active, result_of
-from agentic_synth.improve.server import MAX_SET, round_verdict
+from agentic_synth.improve.rules import BEST_AP, pick_round
+from agentic_synth.improve.server import BLIND_ARMS, MAX_SET, STOP2_ARMS, round_verdict
 
 ROOT = RUNS_DIR / "rounds"
 ROUNDS, ROUND_IMAGES = 5, 30
@@ -60,11 +81,15 @@ POLL_S = 10.0  # between two `wait` calls, when one came back before the job had
 BUSY_END = re.compile(rf"\bjob \S+/\S+ {re.escape(BUSY)}$")
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20}  # Qwen's thinking-mode settings
 THINK_TOKENS, ANSWER_TOKENS = 8192, 3000  # 8192 as in improve/qwen_agent.py
-FORCE = ("\n\nConsidering the limited time, I have to give the answer based on the thinking "
-         "directly now.\n</think>\n\n")  # Qwen's recipe for a thinking budget  # fmt: skip
+FORCE = (
+    "\n\nConsidering the limited time, I have to give the answer based on the thinking "
+    "directly now.\n</think>\n\n"
+)  # Qwen's recipe for a thinking budget
 
-EXAMPLE = ('{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], '
-           '"scenes": ["...", "..."]}], "reason": "<one or two sentences>"}')  # fmt: skip
+EXAMPLE = (
+    '{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], '
+    '"scenes": ["...", "..."]}], "reason": "<one or two sentences>"}'
+)
 PREAMBLE = f"""You plan the image sets for one round of the task below. A fixed workflow runs the
 tools for you. It has already called get_task, and evaluate and show_failures for the current
 model: their results are below, and the attached images are the failure sheets. After your
@@ -82,6 +107,40 @@ Answer with JSON only, no other text:
 - animals: for images with no box, the animal each caption shows (one per caption, or one for
   all). Leave it out for bear and panda."""
 
+# --- a blind-discovery run's words ---------------------------------------------------------------
+# Its second paragraph is on the plan check's rules, in the words of PREAMBLE's list below it.
+# The other runs' planner copied the animals' names from `evaluate`; a blind run's planner
+# makes them up, and b1's first three answers were all sent back: 10 animals for 30 captions,
+# then "red_panda" and "ring_tailed_lemur" for captions with "red panda" and "ring-tailed
+# lemur". No stored answer of w1-w4 has such a name.
+BLIND_AT = "write this round's sets.\n"  # PREAMBLE's first paragraph ends here
+BLIND_PREAMBLE = PREAMBLE.replace(
+    BLIND_AT,
+    BLIND_AT
+    + """
+This is a blind run: no tool says what is in the photos behind the false alarms. The workflow
+has shown each of those photos, on its own, to a VLM and asked what the detector's box holds.
+Its answers are below, after the sheets; nobody checked them. Find out from them and from the
+sheets what the detector takes for a bear or a panda, and plan the sets from that.
+
+The animals' names are yours to write here, so mind the check of your answer: a name is plain
+words, written the same way in `animals` and in its captions ("grey heron" for "A grey heron on
+a log", never "grey_heron"); every caption is a full sentence that has its animal's name in it;
+and `animals` has one name for the whole set or exactly one per caption.
+""",
+)
+if BLIND_PREAMBLE.count("This is a blind run") != 1:
+    raise RuntimeError("PREAMBLE has no place for the blind run's paragraph")
+BLIND_PAGES, PAGE_N = 4, 12  # the false alarms a blind run names: the 48 most confident
+LOOK_PX, NAME_TOKENS = 640, 160
+LOOK = (
+    "A detector drew the red or orange box in this photo and called what is in it a bear or a "
+    "giant panda. That is wrong: the photo shows no bear and no giant panda. What is in the "
+    "box? Answer with JSON only, no other text: "
+    '{"name": "<what it is, one to three words>", '
+    '"description": "<one sentence: what it is and where it is>"}'
+)
+
 
 class ToolFailed(Exception):
     pass
@@ -97,7 +156,8 @@ class JobFailed(RuntimeError):
 def load_planner():
     from mlx_vlm import load
 
-    return load(load_registry()["vlm"]["judge"]["hf_repo"])
+    repo = load_registry()["vlm"]["judge"]["hf_repo"]
+    return load(repo, **hub_pin(repo))
 
 
 def ask_planner(model, proc, text: str, images: list[str]) -> str:
@@ -107,8 +167,12 @@ def ask_planner(model, proc, text: str, images: list[str]) -> str:
     from mlx_vlm import generate
 
     content = [{"type": "image"} for _ in images] + [{"type": "text", "text": text}]
-    prompt = proc.apply_chat_template([{"role": "user", "content": content}], tokenize=False,
-                                      add_generation_prompt=True, enable_thinking=True)  # fmt: skip
+    prompt = proc.apply_chat_template(
+        [{"role": "user", "content": content}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=True,
+    )
 
     def gen(p: str, n: int) -> tuple[str, bool]:
         r = generate(model, proc, p, image=images, max_tokens=n, verbose=False, **SAMPLING)
@@ -124,9 +188,61 @@ def ask_planner(model, proc, text: str, images: list[str]) -> str:
     return out
 
 
-def parse_plan(answer: str) -> dict:
+# A caption may name its animal otherwise than the plan does (Open Images' "cattle" in a caption
+# saying "a cow"). Only a plan the check would refuse is changed: for such a caption the planner
+# (NAMER_TEXT) says which words of the caption name the animal, and the check then looks for
+# those words. What it says is taken only if the words are in the caption, as they are, and are
+# neither a bear or panda nor a group word; else the plan is refused as before.
+NAMER_TEXT = (
+    "An image will be generated from this caption alone: {caption!r}\n"
+    "Is the animal in it one of these, perhaps by another name: {animals}? If it is, answer "
+    "with the words of the caption that name it, copied exactly. If it is not, answer NONE."
+)
+
+
+def name_in(caption: str, animals: list[str], namer=None) -> str:
+    """The words of `caption` that name one of `animals`, or "": the animal's own name if the
+    caption has it (the longest first, so "red panda" wins over "panda"), else what namer(caption,
+    animals) says, if it passes the checks above. namer: None in tests and outside a planner."""
+    low = caption.lower()
+    for a in sorted(animals, key=len, reverse=True):
+        if a.strip() and a.lower() in low:
+            return a
+    if namer is None:
+        return ""
+    w = " ".join(str(namer(caption, animals) or "").strip().strip(".\"'").split())
+    if not w or w.upper() == "NONE" or w.lower() not in low:
+        return ""
+    return "" if check.caption_problem(caption, w) else w
+
+
+def mend_names_in(scenes: list[str], animals: list[str], namer=None) -> list[str]:
+    """animals, mended where the check would refuse them: a caption that does not name its animal
+    word for word gets the words it uses (name_in), and animals neither one per caption nor one
+    for all are matched to the captions when every caption names one of them. Unchanged if the
+    check takes them as they are, or if a caption names none."""
+    if not scenes:
+        return animals
+    one = len(animals) in (1, len(scenes))
+    per = [animals[k % len(animals)] for k in range(len(scenes))] if one else None
+    if per and all(a.lower() in c.lower() for a, c in zip(per, scenes, strict=True)):
+        return animals
+    found = [
+        a if per and a.lower() in c.lower() else name_in(c, [a] if per else animals, namer)
+        for c, a in zip(scenes, per or scenes, strict=True)
+    ]
+    return found if all(found) else animals
+
+
+def parse_plan(
+    answer: str, example: str = check.EXAMPLE, mend_names: bool = False, namer=None
+) -> dict:
     """The planner's JSON, checked as generate_images would check it; raises ValueError with the
-    reason, which goes back to the planner."""
+    reason, which goes back to the planner. A set with no box is refused by the server's own
+    rule (check.set_problem); what the server would refuse and the code can mend, a mode or a
+    count out of range, is mended here. example: the animal a reason names as an example.
+    mend_names (blind runs, from b2 on): a label-like name, red_panda, is read as red panda.
+    namer: asked when a caption names its animal otherwise (mend_names_in)."""
     m = re.search(r"\{.*\}", answer, flags=re.S)
     if not m:
         raise ValueError("no JSON object")
@@ -150,8 +266,7 @@ def parse_plan(answer: str) -> dict:
         except (TypeError, ValueError, OverflowError):  # OverflowError: 1e999, JSON's Infinity
             n = 0
         if n < 1:  # generate_images refuses it; leaving the set out would hide that
-            raise ValueError(f"set {k + 1} ({subject}): n must be 1-{MAX_SET}, "
-                             f"not {s.get('n')!r}")  # fmt: skip
+            raise ValueError(f"set {k + 1} ({subject}): n must be 1-{MAX_SET}, not {s.get('n')!r}")
         mode = str(s.get("mode", "free")).strip().lower()
         scenes = [str(x).strip() for x in s.get("scenes") or [] if str(x).strip()]
         if mode not in ("free", "layout") or (mode == "layout" and subject not in NAMES):
@@ -159,17 +274,20 @@ def parse_plan(answer: str) -> dict:
         out = {"subject": subject, "n": min(n, MAX_SET), "mode": mode, "scenes": scenes}
         if subject not in NAMES:
             animals = [str(x).strip() for x in s.get("animals") or [] if str(x).strip()]
+            if mend_names:  # a blind planner invents the names and may write them as labels
+                animals = [" ".join(a.replace("_", " ").split()) for a in animals]
+            animals = mend_names_in(scenes, animals, namer)
             animals = animals or [subject]
-            if not scenes:
+            what, i, why = check.set_problem(scenes, animals, example) or ("", 0, "")
+            if what == "scenes":
                 raise ValueError(f"set {k + 1} ({subject}): scenes are required")
-            n_a, n_s = len(animals), len(scenes)
-            if n_a not in (1, n_s):
-                raise ValueError(f"set {k + 1} ({subject}): animals must be one per caption or "
-                                 f"one for all, not {n_a} for {n_s} captions")  # fmt: skip
-            for i, caption in enumerate(scenes):
-                why = check.caption_problem(caption, animals[i % len(animals)])
-                if why:
-                    raise ValueError(f"set {k + 1} ({subject}), caption {i + 1}: {why}")
+            if what == "animals":
+                raise ValueError(
+                    f"set {k + 1} ({subject}): animals must be one per caption or one for all, "
+                    f"not {len(animals)} for {len(scenes)} captions"
+                )
+            if what == "caption":
+                raise ValueError(f"set {k + 1} ({subject}), caption {i + 1}: {why}")
             out["animals"] = animals
         sets.append(out)
     if not sets:
@@ -185,25 +303,140 @@ def parse_plan(answer: str) -> dict:
     return {"sets": sets, "reason": str(p.get("reason", ""))[:600]}
 
 
-def step_plan(d: Path) -> None:
+PLAN_ANSWERS = 5  # the planner's answers per round before the run stops
+PLAN_HINT = (
+    'Fix only that: every set needs its scenes (full-sentence captions); "animals" is one '
+    "name for all captions or one per caption, as many as the captions; and each caption must "
+    "contain its animal's name word for word."
+)
+
+
+def step_plan(d: Path, blind: bool = False) -> None:
+    example = check.BLIND_EXAMPLE if blind else check.EXAMPLE
     text = (d / "prompt.txt").read_text()
     sheets = json.loads((d / "sheets.json").read_text())
     model, proc = load_planner()
+    named: dict = {}
+
+    def namer(caption: str, animals: list[str]) -> str:  # one question per caption and animals
+        key = (caption, tuple(animals))
+        if key not in named:
+            q = NAMER_TEXT.format(caption=caption, animals=", ".join(animals))
+            named[key] = ask_planner(model, proc, q, []).split("</think>")[-1].strip()
+            with (d / "namer.jsonl").open("a") as f:
+                f.write(
+                    json.dumps({"caption": caption, "animals": animals, "said": named[key]}) + "\n"
+                )
+        return named[key]
+
     err = ""
-    for attempt in range(3):
-        ask = text + (f"\n\nYour last answer was not usable: {err}. Answer with the JSON only."
-                      if err else "")  # fmt: skip
+    for attempt in range(PLAN_ANSWERS):
+        ask = text + (
+            f"\n\nYour last answer was not usable: {err}. {PLAN_HINT} Answer with the JSON only."
+            if err
+            else ""
+        )
         raw = ask_planner(model, proc, ask, sheets)
         (d / f"planner_raw_{attempt}.txt").write_text(raw)
         try:
-            plan = parse_plan(raw.split("</think>")[-1])
+            plan = parse_plan(raw.split("</think>")[-1], example, mend_names=blind, namer=namer)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as e:
             err = str(e)
     else:
-        raise RuntimeError(f"no usable plan after 3 answers ({err})")
+        raise RuntimeError(f"no usable plan after {PLAN_ANSWERS} answers ({err})")
     (d / "plan.json").write_text(json.dumps(plan, indent=1))
     print(f"plan {d.name}:", json.dumps(plan)[:1500], flush=True)
+
+
+# --- a blind run: what the false-alarm photos show (a subprocess per round, as the planner) -------
+
+
+def ask_look(model, proc, image: str) -> str:
+    """The VLM's answer to LOOK for one photo: no thinking, no sampling."""
+    import mlx.core as mx
+    from mlx_vlm import generate
+
+    content = [{"type": "image"}, {"type": "text", "text": LOOK}]
+    prompt = proc.apply_chat_template(
+        [{"role": "user", "content": content}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    r = generate(
+        model, proc, prompt, image=[image], max_tokens=NAME_TOKENS, temperature=0.0, verbose=False
+    )
+    mx.clear_cache()
+    return getattr(r, "text", r)
+
+
+def parse_name(answer: str) -> dict:
+    """{"name", "description"} from the VLM's answer about one photo. An answer that is not
+    that JSON has no name, and its text is the description: the planner reads it as it is."""
+    text = answer.split("</think>")[-1].strip()
+    m = re.search(r"\{.*\}", text, flags=re.S)
+    try:
+        p = json.loads(m.group(0)) if m else None
+    except json.JSONDecodeError:
+        p = None
+    if not isinstance(p, dict):
+        return {"name": "", "description": " ".join(text.split())[:300]}
+    name, desc = (p.get(k) if isinstance(p.get(k), str) else "" for k in ("name", "description"))
+    return {"name": " ".join(name.split())[:60], "description": " ".join(desc.split())[:300]}
+
+
+def step_look(d: Path) -> None:
+    """look.json's photos, each with the detector's boxes drawn in (look/case_<n>.png), shown
+    to the VLM one at a time: its answers to looked.json."""
+    from agentic_synth.improve import analysis
+
+    cases = json.loads((d / "look.json").read_text())
+    (d / "look").mkdir(exist_ok=True)
+    model, proc = load_planner()
+    out = []
+    for c in cases:
+        png = d / "look" / f"case_{c['case']:02d}.png"
+        tile = {"image": c["image"], "dets": c["dets"], "why": ""}
+        png.write_bytes(analysis.sheet([tile], "", tile=LOOK_PX, cols=1))
+        raw = ask_look(model, proc, str(png))
+        out.append({"case": c["case"], "image": c["image"], "raw": raw} | parse_name(raw))
+        print(f"look {d.name} case {c['case']}: {out[-1]['name']!r}", flush=True)
+    (d / "looked.json").write_text(json.dumps(out, indent=1))
+
+
+def name_key(name: str) -> str:
+    """A name as it is counted: lower case, without an article."""
+    return re.sub(r"^(a|an|the)\s+", "", " ".join(name.lower().split()).strip(" ."))
+
+
+def seen_text(cases: list[dict], looked: list[dict], total: int) -> str:
+    """For the planner: what the VLM said of each false-alarm photo, and its names counted.
+    cases: the server's record of the photos shown; of it, only the number and what each was
+    detected as go into the text."""
+    if not cases:
+        return "The current model has no false alarms on D_dev: there was no photo to look at."
+    lines = []
+    for c, x in zip(cases, looked, strict=True):
+        cls, conf, _ = max(c["dets"], key=lambda det: det[1])
+        lines.append(
+            f"{c['case']}. {x['name'] or '(no name)'}: {x['description'] or '(no description)'} "
+            f"(detected as {NAMES[cls]} {conf:.2f})"
+        )
+    counts = Counter(name_key(x["name"]) or "(no name)" for x in looked)
+    which = (
+        f"All {total} false alarms"
+        if len(cases) == total
+        else f"The {len(cases)} most confident of the {total} false alarms"
+    )
+    return (
+        f"{which}, the most confident first (the false-alarm sheet shows cases 1-"
+        f"{min(PAGE_N, len(cases))}):\n\n"
+        + "\n".join(lines)
+        + "\n\nThe names counted: "
+        + ", ".join(f"{k} {v}" for k, v in counts.most_common())
+        + "."
+    )
 
 
 # --- the loop -----------------------------------------------------------------------------------
@@ -243,8 +476,9 @@ def job_ids(arm: str) -> set[str]:
 def new_job(arm: str, before: set[str], kind: str) -> str:
     """The job a tool call has just started: the one job of this kind that the arm did not have
     before the call. The server writes a job's spec.json as it starts it."""
-    new = [r.run_id for r in Arm(arm, ROOT).jobs()
-           if r.run_id not in before and r.spec["kind"] == kind]  # fmt: skip
+    new = [
+        r.run_id for r in Arm(arm, ROOT).jobs() if r.run_id not in before and r.spec["kind"] == kind
+    ]
     if len(new) != 1:
         raise RuntimeError(f"one new {kind} job expected after the call, found {new or 'none'}")
     return new[0]
@@ -299,17 +533,82 @@ def history_text(rounds: list[dict]) -> str:
     lines = []
     for h in rounds:
         sets = ", ".join(set_text(s) for s in h["sets"])
-        lines.append(f"Round {h['round']}: sets {sets or 'none'}; model {h['model']}.\n"
-                     f"{h['report']}")  # fmt: skip
+        lines.append(
+            f"Round {h['round']}: sets {sets or 'none'}; model {h['model']}.\n{h['report']}"
+        )
     return "\n\n".join(lines)
 
 
-def pick_round(rounds: list[dict], start_val: dict) -> dict | None:
-    """The round to submit, by the rule fixed before the runs: the fewest D_val false alarms
-    among the rounds whose D_val AP is at most 1 point below start0's (of equal ones, the higher
-    AP). None if no round is: start0 is submitted."""
-    ok = [h for h in rounds if h["val"]["mean"] >= start_val["mean"] - 1.0]
-    return min(ok, key=lambda h: (h["val"]["fa"], -h["val"]["mean"])) if ok else None
+def last_shown(arm: str, model: str, what: str, page: int) -> dict:
+    """The blind server's record of the show_failures call just made (shown.jsonl's last line):
+    the cases on the sheet with their photos, and for a false alarm the photo's kind. The code
+    reads it as it reads the job records; none of it is a tool's answer."""
+    lines = (ROOT / arm / "blind" / "shown.jsonl").read_text().splitlines()
+    row = json.loads(lines[-1])
+    if (row["model"], row["what"], row["page"]) != (model, what, page):
+        raise RuntimeError(f"shown.jsonl's last line is not {model}'s {what}, page {page}")
+    return row
+
+
+async def look_at_failures(session, arm: str, model: str, rd: Path, r: int) -> tuple:
+    """Step 1 of a blind run's round, after `evaluate`: the sheets and their captions for the
+    planner, as in the other runs (of the false alarms, the first page's), and the text of what
+    the VLM saw in every false-alarm photo of up to BLIND_PAGES pages (seen_text). Writes the
+    naming log, <arm>/blind/naming_r<r>.json: each photo with the VLM's name and description
+    and its kind by Open Images. The kind goes there and nowhere else."""
+    sheets, caps, cases, total = [], [], [], 0
+    for page in range(1, BLIND_PAGES + 1):
+        txt, imgs = await tool(
+            session, "show_failures", model=model, what="false_alarms", n=PAGE_N, page=page
+        )
+        row = last_shown(arm, model, "false_alarms", page)
+        cases += row["cases"]
+        total = row["total"]
+        for b in imgs:
+            p = rd / ("false_alarms_0.png" if page == 1 else f"false_alarms_p{page}.png")
+            p.write_bytes(b)
+            if page == 1:
+                sheets.append(str(p))
+        if page == 1:
+            caps.append(txt)
+        if page >= row["pages"]:
+            break
+    for what in ("missed", "confused"):
+        txt, imgs = await tool(session, "show_failures", model=model, what=what, n=PAGE_N)
+        caps.append(txt)
+        for i, b in enumerate(imgs):
+            p = rd / f"{what}_{i}.png"
+            p.write_bytes(b)
+            sheets.append(str(p))
+    asked = [{k: c[k] for k in ("case", "image", "dets")} for c in cases]
+    (rd / "look.json").write_text(json.dumps(asked))
+    done = rd / "looked.json"
+    looked = json.loads(done.read_text()) if done.exists() else None
+    photos = [(c["case"], c["image"]) for c in cases]
+    if not photos:  # no false alarm: no photo to show, and no model to load
+        looked = []
+    elif looked is None or [(x["case"], x["image"]) for x in looked] != photos:
+        # not after a restart that finds the same photos already named
+        cmd = [sys.executable, "-m", "agentic_synth.improve.workflow", "look", "--dir", str(rd)]
+        subprocess.run(cmd, check=True, cwd=REPO_ROOT)
+        looked = json.loads(done.read_text())
+    naming = [
+        {
+            "round": r,
+            "model": model,
+            "case": c["case"],
+            "image": c["image"],
+            "vlm_name": x["name"],
+            "vlm_description": x["description"],
+            "true_kind": c["kind"],
+        }
+        for c, x in zip(cases, looked, strict=True)
+    ]
+    log = ROOT / arm / "blind" / f"naming_r{r}.json"
+    log.write_text(json.dumps(naming, indent=1))
+    names = Counter(name_key(x["name"]) or "(no name)" for x in looked)
+    print(f"round {r}: {len(cases)} of {total} false alarms named:", dict(names), flush=True)
+    return sheets, caps, seen_text(cases, looked, total)
 
 
 async def run(arm: str) -> None:
@@ -318,6 +617,8 @@ async def run(arm: str) -> None:
 
     d = ROOT / arm / "workflow"
     d.mkdir(parents=True, exist_ok=True)
+    blind = arm in BLIND_ARMS  # the server gives such an arm its blind tools
+    stop2 = arm in STOP2_ARMS  # the server's verdict on a round is stop rule v2's
     (ROOT / f"ready_{arm}").touch()
     server = StdioServerParameters(
         command=sys.executable, cwd=REPO_ROOT,
@@ -342,23 +643,50 @@ async def run(arm: str) -> None:
             jobs = json.loads(jobs_path.read_text()) if jobs_path.exists() else new
             if not (rd / "plan.json").exists():
                 ev, _ = await tool(session, "evaluate", models=[model])
-                sheets, caps = [], []
-                for what in ("false_alarms", "missed", "confused"):
-                    txt, imgs = await tool(session, "show_failures", model=model, what=what, n=12)
-                    caps.append(txt)
-                    for i, b in enumerate(imgs):
-                        p = rd / f"{what}_{i}.png"
-                        p.write_bytes(b)
-                        sheets.append(str(p))
-                text = (PREAMBLE + "\n\n# The task (get_task)\n\n" + task
-                        + "\n\n# The rounds so far\n\n" + history_text(rounds)
-                        + f"\n\n# The current model ({model}) on D_dev (evaluate)\n\n" + ev
-                        + "\n\n# The failure sheets (show_failures), in the order of the images\n\n"
-                        + "\n\n".join(caps))  # fmt: skip
+                sheets, caps, seen = [], [], ""
+                if blind:
+                    sheets, caps, seen = await look_at_failures(session, arm, model, rd, r)
+                else:
+                    for what in ("false_alarms", "missed", "confused"):
+                        txt, imgs = await tool(
+                            session, "show_failures", model=model, what=what, n=12
+                        )
+                        caps.append(txt)
+                        for i, b in enumerate(imgs):
+                            p = rd / f"{what}_{i}.png"
+                            p.write_bytes(b)
+                            sheets.append(str(p))
+                text = (
+                    (BLIND_PREAMBLE if blind else PREAMBLE)
+                    + "\n\n# The task (get_task)\n\n"
+                    + task
+                    + "\n\n# The rounds so far\n\n"
+                    + history_text(rounds)
+                    + f"\n\n# The current model ({model}) on D_dev (evaluate)\n\n"
+                    + ev
+                    + "\n\n# The failure sheets (show_failures), in the order of the images\n\n"
+                    + "\n\n".join(caps)
+                )
+                if blind:
+                    text += (
+                        "\n\n# What the false-alarm photos show (the VLM's answers, one photo "
+                        "at a time; not checked)\n\n" + seen
+                    )
                 (rd / "prompt.txt").write_text(text)
                 (rd / "sheets.json").write_text(json.dumps(sheets))
-                subprocess.run([sys.executable, "-m", "agentic_synth.improve.workflow", "plan",
-                                "--dir", str(rd)], check=True, cwd=REPO_ROOT)  # fmt: skip
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "agentic_synth.improve.workflow",
+                        "plan",
+                        "--dir",
+                        str(rd),
+                        *(["--blind"] if blind else []),
+                    ],
+                    check=True,
+                    cwd=REPO_ROOT,
+                )
             plan = json.loads((rd / "plan.json").read_text())
             for k, s in enumerate(plan["sets"]):
                 fresh = k == len(jobs["sets"])  # else: started before a restart
@@ -369,8 +697,9 @@ async def run(arm: str) -> None:
                         args["animals"] = s["animals"]
                     entry = {"subject": s["subject"], "n": s["n"], "job": None}
                     try:
-                        entry["job"] = await start_job(session, arm, "generate_images",
-                                                       "generate", **args)  # fmt: skip
+                        entry["job"] = await start_job(
+                            session, arm, "generate_images", "generate", **args
+                        )
                     except ToolFailed as e:  # the round goes on without the set, and says why
                         entry["refused"] = str(e).removeprefix("generate_images: ")[:300]
                         print(f"round {r} set {k + 1} refused: {e}", flush=True)
@@ -382,36 +711,73 @@ async def run(arm: str) -> None:
                         await wait_job(session, arm, entry["job"])
                 note_kept(arm, entry)
                 if entry.get("failed"):
-                    print(f"round {r} set {k + 1} ({entry['job']}) failed: {entry['failed']}",
-                          flush=True)  # fmt: skip
-            if (jobs["train"] and (job_result(arm, jobs["train"]) or {}).get("state")
-                    not in (None, "finished")):  # fmt: skip
+                    print(
+                        f"round {r} set {k + 1} ({entry['job']}) failed: {entry['failed']}",
+                        flush=True,
+                    )
+            if jobs["train"] and (job_result(arm, jobs["train"]) or {}).get("state") not in (
+                None,
+                "finished",
+            ):
                 # found failed after a restart: it was not counted, so the round trains again
                 jobs.setdefault("failed_trainings", []).append(jobs["train"])
                 jobs["train"] = None
             if not jobs["train"]:
-                jobs["train"] = await start_job(session, arm, "train", "train",
-                                                note=f"workflow round {r}")  # fmt: skip
+                jobs["train"] = await start_job(
+                    session, arm, "train", "train", note=f"workflow round {r}"
+                )
                 jobs_path.write_text(json.dumps(jobs, indent=1))
             report, res = await wait_job(session, arm, jobs["train"])
             a = Arm(arm, ROOT)
-            stop = round_verdict(a, a.job(jobs["train"]))["stop"] or r == ROUNDS
-            rounds.append({"round": r, "sets": jobs["sets"], "model": jobs["train"],
-                           "dev": res["dev"], "val": res["val"], "report": report,
-                           "stop": stop})  # fmt: skip
+            rv = round_verdict(a, a.job(jobs["train"]))
+            stop = rv["stop"] or r == ROUNDS
+            rounds.append(
+                {
+                    "round": r,
+                    "sets": jobs["sets"],
+                    "model": jobs["train"],
+                    "dev": res["dev"],
+                    "val": res["val"],
+                    "report": report,
+                    "stop": stop,
+                }
+            )
+            if stop2:  # what the stop went by: the model compared with, and the weak rounds
+                keys = ("prev", "weak", "weak_run", "best", "submit")
+                rounds[-1]["verdict"] = {k: rv[k] for k in keys}
             hist_path.write_text(json.dumps(rounds, indent=1))
             model = jobs["train"]
-            print(f"round {r}: {model}, D_val AP {res['val']['mean']:.1f}, false alarms "
-                  f"{res['val']['fa']:.1f}%, stop {stop}", flush=True)  # fmt: skip
+            print(
+                f"round {r}: {model}, D_val AP {res['val']['mean']:.1f}, false alarms "
+                f"{res['val']['fa']:.1f}%, stop {stop}",
+                flush=True,
+            )
         if not (ROOT / arm / "final.json").exists():
             pick = pick_round(rounds, Arm("reference", ROOT).job("start0").result["val"])
             name = pick["model"] if pick else "start0"
-            why = (f"round {pick['round']}: the fewest D_val false alarms "
-                   f"({pick['val']['fa']:.1f}%) among the rounds within 1 AP of start0 on D_val "
-                   f"(AP {pick['val']['mean']:.1f})"
-                   if pick else "no round within 1 AP of start0 on D_val")  # fmt: skip
-            report = (f"Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. "
-                      f"{len(rounds)} rounds. Submitted {name}: {why}.")  # fmt: skip
+            why = (
+                f"round {pick['round']}: the fewest D_val false alarms "
+                f"({pick['val']['fa']:.1f}%) among the rounds within {BEST_AP:g} AP of start0 "
+                f"on D_val (AP {pick['val']['mean']:.1f})"
+                if pick
+                else f"no round within {BEST_AP:g} AP of start0 on D_val"
+            )
+            report = (
+                f"Workflow mode: a fixed loop; Qwen3.5-9B wrote each round's image sets. "
+                f"{len(rounds)} rounds. Submitted {name}: {why}."
+            )
+            if blind:
+                report = (
+                    "Blind workflow mode: a fixed loop; no tool said what is in the photos "
+                    "behind the false alarms. Qwen3.5-9B named what each of them shows, then "
+                    f"wrote each round's image sets. {len(rounds)} rounds. Submitted {name}: "
+                    f"{why}."
+                )
+            if stop2:
+                report += (
+                    " Stop rule v2: the run ends after two weak rounds in a row, each compared "
+                    "with the best D_val model so far."
+                )
             txt, _ = await tool(session, "submit_final", model=name, report=report)
             (d / "submitted.txt").write_text(txt)
             print("submitted", name, flush=True)
@@ -419,14 +785,15 @@ async def run(arm: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("step", choices=["run", "plan"])
-    ap.add_argument("--arm", help="run: the arm, e.g. w1")
-    ap.add_argument("--dir", type=Path, help="plan: the round's directory")
+    ap.add_argument("step", choices=["run", "plan", "look"])
+    ap.add_argument("--arm", help="run: the arm, e.g. w1; a blind run's arm, e.g. b1, runs blind")
+    ap.add_argument("--dir", type=Path, help="plan, look: the round's directory")
+    ap.add_argument("--blind", action="store_true", help="plan: a blind run's round (set by run)")
     a = ap.parse_args()
-    if a.step == "plan":
+    if a.step in ("plan", "look"):
         if a.dir is None:
-            ap.error("plan needs --dir")
-        step_plan(a.dir)
+            ap.error(f"{a.step} needs --dir")
+        step_look(a.dir) if a.step == "look" else step_plan(a.dir, a.blind)
     else:
         if not a.arm:
             ap.error("run needs --arm")

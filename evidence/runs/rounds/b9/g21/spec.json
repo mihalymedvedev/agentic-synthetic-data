@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b9",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1795939156.157639,
+ "subject": "cow",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A brown cow standing in a field.",
+  "A cow looking at the camera.",
+  "A cow grazing in grass.",
+  "A cow in a barn.",
+  "A cow eating hay."
+ ],
+ "animals": [
+  "cow",
+  "cow",
+  "cow",
+  "cow",
+  "cow"
+ ],
+ "note": "workflow round 5",
+ "seed": 3220
+}

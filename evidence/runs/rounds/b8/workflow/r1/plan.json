@@ -1,0 +1,37 @@
+{
+ "sets": [
+  {
+   "subject": "animal",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda sleeping on a tree branch",
+    "A red panda standing in a grassy area",
+    "A red panda eating bamboo",
+    "A red panda perched on a tree branch",
+    "A red panda walking on the ground",
+    "A red panda in a zoo enclosure",
+    "A red panda in the snow",
+    "A red panda in the forest",
+    "A red panda in the rain",
+    "A red panda in a cage"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": []
+  }
+ ],
+ "reason": "The model has high false alarms for red pandas (detected as bear/panda) and misses many bears. This set generates 10 negative examples of red pandas to reduce false alarms, and 10 positive examples each for bears and pandas to improve detection and reduce missed instances."
+}

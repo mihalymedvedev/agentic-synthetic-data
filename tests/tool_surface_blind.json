@@ -1,0 +1,256 @@
+{
+ "asd-improve": {
+  "instructions": "Improve a bear/panda detector with generated training data. Call get_task first, with the arm your instructions name.",
+  "tools": [
+   {
+    "name": "get_task",
+    "description": "The task, the rules, the budget and the start model's D_dev results. Call it first,\n        with the arm your instructions name. It waits until your run may start (up to 50 minutes\n        per call); if it says the run is not open yet, call it again.",
+    "input_schema": {
+     "properties": {
+      "arm": {
+       "title": "Arm",
+       "type": "string"
+      }
+     },
+     "required": [
+      "arm"
+     ],
+     "title": "get_taskArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "evaluate",
+    "description": "D_dev results of one or more models side by side: AP, false alarms (one number:\n        nothing says what is in the photos), missed bears and pandas by class and size, and\n        bear/panda mix-ups. Models: start0, start1, or your trainings (t01, ...).",
+    "input_schema": {
+     "properties": {
+      "models": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Models",
+       "type": "array"
+      }
+     },
+     "required": [
+      "models"
+     ],
+     "title": "evaluateArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "show_failures",
+    "description": "An image sheet of a model's worst D_dev cases. what: false_alarms (photos without a\n        bear or panda that got a detection, most confident first), missed (bears and pandas\n        with no detection, largest first) or confused (a bear detected as panda or the other way\n        round). Each case has its number, and a false alarm's caption says only what it was\n        detected as: what the photo shows, you have to see. kind narrows missed and confused to\n        a class or size; false alarms have none. page: the cases after the first n (page 2 of\n        n=12: cases 13-24). Green: true boxes; red: detected as bear; orange: detected as\n        panda.",
+    "input_schema": {
+     "properties": {
+      "model": {
+       "title": "Model",
+       "type": "string"
+      },
+      "what": {
+       "default": "false_alarms",
+       "title": "What",
+       "type": "string"
+      },
+      "kind": {
+       "default": "",
+       "title": "Kind",
+       "type": "string"
+      },
+      "n": {
+       "default": 12,
+       "title": "N",
+       "type": "integer"
+      },
+      "page": {
+       "default": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "model"
+     ],
+     "title": "show_failuresArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "generate_images",
+    "description": "Generate one image set (at most 60 images), then the check. subject: \"bear\" or\n        \"panda\" for images with a box, anything else for images with no box (then scenes are\n        required). mode: free or layout (bear and panda only). scenes: captions, one per image,\n        cycled. animals: for images with no box, the animal each caption shows (one per caption,\n        or one for all; default: subject); each caption must name it. note: why you want this\n        set (kept in the log). Returns a job id; follow it with wait. Every generated image\n        counts against the budget.",
+    "input_schema": {
+     "properties": {
+      "subject": {
+       "title": "Subject",
+       "type": "string"
+      },
+      "n": {
+       "title": "N",
+       "type": "integer"
+      },
+      "mode": {
+       "default": "free",
+       "title": "Mode",
+       "type": "string"
+      },
+      "scenes": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Scenes"
+      },
+      "animals": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Animals"
+      },
+      "note": {
+       "default": "",
+       "title": "Note",
+       "type": "string"
+      }
+     },
+     "required": [
+      "subject",
+      "n"
+     ],
+     "title": "generate_imagesArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "show_images",
+    "description": "An image sheet of a generated set: kept images with their boxes (green), or with\n        dropped=true the images the check dropped, with the reason.",
+    "input_schema": {
+     "properties": {
+      "image_set": {
+       "title": "Image Set",
+       "type": "string"
+      },
+      "n": {
+       "default": 12,
+       "title": "N",
+       "type": "integer"
+      },
+      "dropped": {
+       "default": false,
+       "title": "Dropped",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "image_set"
+     ],
+     "title": "show_imagesArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "train",
+    "description": "Train the start set plus the given image sets (your generation job ids) with the fixed\n        recipe, then evaluate. An empty list trains the start set alone; leaving image_sets out\n        uses every finished image set you have. About 19\n        minutes. Returns a job id (the model's name); follow it with wait.",
+    "input_schema": {
+     "properties": {
+      "image_sets": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Image Sets"
+      },
+      "train_seed": {
+       "default": 0,
+       "title": "Train Seed",
+       "type": "integer"
+      },
+      "note": {
+       "default": "",
+       "title": "Note",
+       "type": "string"
+      }
+     },
+     "title": "trainArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wait",
+    "description": "Wait for a job (default: the running one) to finish, up to max_minutes (at most 15),\n        then report it: a set's kept and dropped counts, or a model's D_dev results.",
+    "input_schema": {
+     "properties": {
+      "job_id": {
+       "default": "",
+       "title": "Job Id",
+       "type": "string"
+      },
+      "max_minutes": {
+       "default": 10,
+       "title": "Max Minutes",
+       "type": "number"
+      }
+     },
+     "title": "waitArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "status",
+    "description": "Your image sets and models so far, and the budget.",
+    "input_schema": {
+     "properties": {},
+     "title": "statusArguments",
+     "type": "object"
+    }
+   },
+   {
+    "name": "submit_final",
+    "description": "Submit the model you trust most (a training of yours, or start0) with a report in\n        Markdown. Its image sets are what gets retrained and tested. Once only; nothing may be\n        running.",
+    "input_schema": {
+     "properties": {
+      "model": {
+       "title": "Model",
+       "type": "string"
+      },
+      "report": {
+       "title": "Report",
+       "type": "string"
+      }
+     },
+     "required": [
+      "model",
+      "report"
+     ],
+     "title": "submit_finalArguments",
+     "type": "object"
+    }
+   }
+  ]
+ }
+}

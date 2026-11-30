@@ -1,0 +1,22 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1795918219.137859,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A dog running in a park",
+  "A teddy bear on a sofa",
+  "A civet in the bushes"
+ ],
+ "animals": [
+  "dog",
+  "teddy bear",
+  "civet"
+ ],
+ "note": "workflow round 1",
+ "seed": 3401
+}

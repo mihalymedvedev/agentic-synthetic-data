@@ -2,8 +2,8 @@
 
 VQAScore-style: each question is answered with P(yes) / (P(yes) + P(no)) of the first answer
 token, a number in [0, 1], not a hard yes or no. This is version 2, chosen against 187 human
-labels on day 4 (scripts/judge_probe.py, reports/judge_probe.md): version 1 agreed with the person
-no better than chance (Cohen's kappa -0.03).
+labels on day 4 (scripts/archive/judge_probe.py, reports/judge_probe.md): version 1 agreed with
+the person no better than chance (Cohen's kappa -0.03).
 - present:  "Is there a <class> in this image?"
 - real:     a real photograph, not a drawing, a painting, a 3D render or a toy
 - crop:     "Is this a <class>?" on a crop around the main label box, with some context
@@ -63,8 +63,12 @@ class Judge(Protocol):
 def crop(path: Path, box: Box, out: Path, pad: float = PAD) -> Path:
     img = Image.open(path).convert("RGB")
     w, h = box[2] - box[0], box[3] - box[1]
-    region = (max(0, box[0] - pad * w), max(0, box[1] - pad * h),
-              min(img.width, box[2] + pad * w), min(img.height, box[3] + pad * h))  # fmt: skip
+    region = (
+        max(0, box[0] - pad * w),
+        max(0, box[1] - pad * h),
+        min(img.width, box[2] + pad * w),
+        min(img.height, box[3] + pad * h),
+    )
     c = img.crop(region)
     scale = 448 / max(c.size)
     size = (max(1, round(c.width * scale)), max(1, round(c.height * scale)))
@@ -117,9 +121,11 @@ def class_check(judge: Judge, d: dict, boxes: list[dict], crops: Path) -> float:
     if cls == "stop sign":
         return 1 - judge.p_yes(path, TEXT_Q)
     if cls == "parking meter":
-        heads = [judge.p_yes(crop(path, b["box"], crops / f"{d['image_id']}_tight{k}.jpg", 0.0),
-                             HEAD_Q)
-                 for k, b in enumerate(boxes) if b["class_name"] == "parking meter"]  # fmt: skip
+        heads = [
+            judge.p_yes(crop(path, b["box"], crops / f"{d['image_id']}_tight{k}.jpg", 0.0), HEAD_Q)
+            for k, b in enumerate(boxes)
+            if b["class_name"] == "parking meter"
+        ]
         return min(heads, default=1.0)
     return 1.0
 
@@ -133,22 +139,31 @@ def judge_one(judge: Judge, d: dict, crops: Path) -> dict:
     parts = {
         "p_present": judge.p_yes(path, f"Is there a {cls} in this image?"),
         "p_real": judge.p_yes(path, REAL_Q),
-        "p_crop": judge.p_yes(crop(path, main, crops / f"{d['image_id']}.jpg"),
-                              CROP_Q.format(c=cls)),
+        "p_crop": judge.p_yes(
+            crop(path, main, crops / f"{d['image_id']}.jpg"), CROP_Q.format(c=cls)
+        ),
         "p_place": 1 - judge.p_yes(path, PLACE_Q.format(c=cls)),
         "p_extra": class_check(judge, d, boxes, crops),
         "p_complete": judge.p_yes(boxed, COMPLETE_Q.format(c=cls)),
-    }  # fmt: skip
+    }
     vlm_box = judge.ground(path, cls, w, h)
     # several instances: the VLM may box another one than the main label, so take the best match
     own = [b["box"] for b in boxes if b["class_name"] == cls] or [main]
     iou_ground = max(iou(vlm_box, b) for b in own) if vlm_box else 0.0
     ground_ok = bool(vlm_box) and any(agrees(vlm_box, b) for b in own)
     parts = {k: round(v, 4) for k, v in parts.items()}
-    return ({"image_id": d["image_id"], "class_name": cls, "path": str(path)} | parts
-            | {"iou_ground": round(iou_ground, 3), "ground_ok": ground_ok,
-               "n_dropped": len(dropped), "dropped": dropped, "boxes": boxes}
-            | combine(parts, ground_ok))  # fmt: skip
+    return (
+        {"image_id": d["image_id"], "class_name": cls, "path": str(path)}
+        | parts
+        | {
+            "iou_ground": round(iou_ground, 3),
+            "ground_ok": ground_ok,
+            "n_dropped": len(dropped),
+            "dropped": dropped,
+            "boxes": boxes,
+        }
+        | combine(parts, ground_ok)
+    )
 
 
 def drop_lines(folder: Path, d: dict, boxes: list[dict]) -> None:

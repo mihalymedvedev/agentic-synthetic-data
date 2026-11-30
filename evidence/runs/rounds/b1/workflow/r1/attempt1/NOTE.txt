@@ -1,0 +1,7 @@
+b1, round 1, first start (2026-11-27 22:21-22:33): the planner's three answers were all sent
+back by the plan check, so the run ended with "no usable plan after 3 answers" before any image
+or training. Refusals: (0) 10 animals for 30 captions; (1) animal 'red_panda' for captions with
+"red panda"; (2) animal 'ring_tailed_lemur' for a caption with "ring-tailed lemur". prompt.txt
+here is the prompt of those three answers. The run was started again at 22:36 with one more
+paragraph in the blind preamble (workflow.BLIND_PREAMBLE: the plan check's rules on names); the
+answers of that start are r1/planner_raw_*.txt. Round 1 so had more than three answers in all.

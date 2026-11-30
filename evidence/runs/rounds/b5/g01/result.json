@@ -1,0 +1,30 @@
+{
+ "n_generated": 10,
+ "n_kept": 6,
+ "dropped": {
+  "OWLv2 does not find the bear": 4
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/b5/g01/raw/g01_004.png",
+   "OWLv2 does not find the bear"
+  ],
+  [
+   "runs/rounds/b5/g01/raw/g01_005.png",
+   "OWLv2 does not find the bear"
+  ],
+  [
+   "runs/rounds/b5/g01/raw/g01_007.png",
+   "OWLv2 does not find the bear"
+  ],
+  [
+   "runs/rounds/b5/g01/raw/g01_008.png",
+   "OWLv2 does not find the bear"
+  ]
+ ],
+ "kept_list": "runs/rounds/b5/g01/kept.txt",
+ "check": "v2",
+ "gen_minutes": 4.407,
+ "state": "finished",
+ "minutes": 4.498229587078095
+}

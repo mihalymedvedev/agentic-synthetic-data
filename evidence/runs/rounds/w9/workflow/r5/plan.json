@@ -1,0 +1,68 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear in snow",
+    "A brown bear in a zoo enclosure",
+    "A grizzly bear walking",
+    "A black bear sleeping",
+    "A sun bear in the tree",
+    "A bear cub playing",
+    "A bear with cubs in a zoo",
+    "A bear in snow eating",
+    "A bear in water swimming",
+    "A bear looking at camera"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda eating bamboo",
+    "A red panda in a tree",
+    "A panda cub playing",
+    "A panda with cub in a zoo",
+    "A panda eating bamboo in a zoo",
+    "A panda walking in snow",
+    "A panda sleeping in a zoo",
+    "A panda looking at camera",
+    "A panda in zoo enclosure",
+    "A panda in snow"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A red panda eating bamboo",
+    "A red panda sleeping",
+    "A red panda looking at camera",
+    "A red panda in the snow",
+    "A red panda with a cub",
+    "A red panda in a zoo",
+    "A red panda holding a stick",
+    "A red panda in the water",
+    "A red panda on a rock"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  }
+ ],
+ "reason": ""
+}

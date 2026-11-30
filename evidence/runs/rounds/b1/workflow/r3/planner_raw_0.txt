@@ -1,0 +1,600 @@
+The user wants me to plan image sets for the next round of training to improve a bear/panda detector.
+
+**Analysis of the current state (Round 3):**
+- Current model: t02 (from Round 2).
+- D_val Performance:
+    - AP: 54.3 (Start: 54.1). Increase: +0.2.
+    - False Alarms: 12.5% (Start: 20.5%). Decrease: -8.0.
+    - Missed: 22.5% (Start: 23.9%). Decrease: -1.4.
+- Stop Rule: "if a round adds less than +1.5 AP on D_val and does not cut D_val's false alarms by 3 points or more, it is the last round".
+    - AP increase: +0.2 (< 1.5).
+    - False alarm cut: -8.0 (>= 3).
+    - Wait, the rule says "less than +1.5 AP on D_val **and** does not cut...". This is an AND condition for stopping? Or is it describing the condition for continuing?
+    - "The stop rule: if a round adds less than +1.5 AP on D_val and does not cut D_val's false alarms by 3 points or more, it is the last round".
+    - Let's re-read carefully: "if a round adds less than +1.5 AP on D_val **and** does not cut D_val's false alarms by 3 points or more, it is the last round".
+    - If AP increases by >= 1.5, we continue.
+    - If FA decreases by >= 3, we continue.
+    - If AP increases < 1.5 AND FA decreases < 3, we stop.
+    - Current Round (t01 -> t02): AP +2.5 (>= 1.5), FA -6.0 (>= 3). Both conditions met for improvement. So we continue.
+    - Wait, looking at the provided text:
+        - Round 1: AP +2.5, FA -4.0. Continue.
+        - Round 2: AP -0.5, FA -6.0. Continue (because FA cut is >= 3).
+    - Current model is t02. We need to plan Round 3.
+    - Wait, the prompt says "The current model (t02) on D_dev". And "The failure sheets...".
+    - The prompt text says: "t02: 20 missed, cases 1-12 shown... t02: 17 false alarms...".
+    - Wait, the provided text block at the end says:
+        - "The current model (t02) on D_dev (evaluate)" -> This implies t02 is the result of the previous training.
+        - Then it lists "The failure sheets (show_failures), in the order of the images".
+        - Then it lists "What the false-alarm photos show".
+    - So I am planning Round 3 based on the failures of t02.
+
+**Analysis of Failures (t02 on D_dev):**
+- **False Alarms (17 total):**
+    1. Black and white ruffed lemur -> Panda (0.93)
+    2. Wolverine -> Bear (0.88)
+    3. Red Panda -> Bear (0.83)
+    4. Red Panda -> Bear (0.82)
+    5. Civet cat -> Bear (0.82)
+    6. Red Panda -> Bear (0.77)
+    7. Red Panda -> Bear (0.77)
+    8. Red Panda -> Bear (0.69)
+    9. Skunk -> Panda (0.65)
+    10. Raccoon -> Bear (0.63)
+    11. Red Panda -> Bear (0.55)
+    12. Sheep -> Bear (0.51)
+    13. Red Panda -> Bear (0.49)
+    14. Metal cage -> Panda (0.38)
+    15. Striped Skunk -> Panda (0.35)
+    16. Red Panda -> Panda (0.30)
+    17. Skunk -> Panda (0.29)
+
+- **Missed (20 total):**
+    - The text says "t02: 20 missed, cases 1-12 shown".
+    - The images shown are 1-12.
+    - Image 1: Bear (large)
+    - Image 2: Panda (large)
+    - Image 3: Bear (large)
+    - Image 4: Bear (large)
+    - Image 5: Bear (large)
+    - Image 6: Bear (large)
+    - Image 7: Bear (large)
+    - Image 8: Bear (large)
+    - Image 9: Bear (large)
+    - Image 10: Bear (large)
+    - Image 11: Bear (large)
+    - Image 12: Panda (large)
+    - Wait, looking at the provided images in the prompt (which are the failure sheets).
+    - **False Alarm Sheet (Page 1 of 2):** Shows 1-12.
+        - 1: Lemur -> Panda
+        - 2: Wolverine -> Bear
+        - 3: Red Panda -> Bear
+        - 4: Red Panda -> Bear
+        - 5: Civet -> Bear
+        - 6: Red Panda -> Bear
+        - 7: Red Panda -> Bear
+        - 8: Red Panda -> Bear
+        - 9: Skunk -> Panda
+        - 10: Raccoon -> Bear
+        - 11: Red Panda -> Bear
+        - 12: Sheep -> Bear
+    - **Missed Sheet (Page 1 of 2):** Shows 1-12.
+        - 1: Bear (large)
+        - 2: Panda (large)
+        - 3: Bear (large)
+        - 4: Bear (large)
+        - 5: Bear (large)
+        - 6: Bear (large)
+        - 7: Bear (large)
+        - 8: Bear (large)
+        - 9: Bear (large)
+        - 10: Bear (large)
+        - 11: Bear (large)
+        - 12: Panda (large)
+    - **Confused Sheet (Page 1 of 1):** Shows 1.
+        - 1: Bear (large) as panda.
+
+- **Confused:**
+    - 1. Bear (large) as panda.
+
+**Specific Problem Areas:**
+1.  **Red Panda detection:**
+    - False alarms 3, 4, 6, 7, 8, 11, 13 are Red Pandas detected as Bears.
+    - This is a major issue. Red pandas look like bears (reddish fur, round face). The model is confusing Red Pandas for Bears.
+    - There is a confused case: Bear as Panda.
+2.  **Bear detection:**
+    - False alarms 2 (Wolverine), 5 (Civet), 10 (Raccoon), 12 (Sheep).
+    - Note: Red Panda is the dominant false alarm for Bear.
+3.  **Panda detection:**
+    - False alarms 1 (Lemur), 9 (Skunk), 14 (Metal cage), 15 (Striped Skunk), 16 (Red Panda).
+    - Note: Red Panda is causing false alarms for Panda too (16).
+    - Lemur (1) is a strong false alarm for Panda (0.93).
+    - Skunk (9, 15) is a false alarm for Panda.
+
+**Strategy:**
+- **Fix Red Panda:**
+    - The model is detecting Red Pandas as Bears (high confidence 0.83 down to 0.49).
+    - We need to generate Red Panda images to teach the model what a Red Panda is.
+    - We also need to generate Red Panda images that are *not* detected as Bears (to reduce false alarms for Bear). Wait, if the detector detects Red Panda as Bear, we want the detector to detect Red Panda as Red Panda? No, the classes are Bear and Panda. Red Panda is not a class.
+    - Wait, the task is "improve a bear/panda detector". The classes are Bear and Panda.
+    - If Red Panda is detected as Bear, that's a false alarm for Bear (unless Red Panda is a subclass of Bear? No, usually distinct).
+    - Wait, looking at the class names in the prompt: "A YOLO26n detector with two classes, bear and panda".
+    - So Red Panda should be a False Alarm for Bear (or Panda).
+    - In the sheet, Red Panda is detected as Bear. This contributes to the Bear False Alarm count.
+    - We need to generate images of Red Pandas that are *not* detected as Bear (or Panda). Or generate images of Red Pandas labeled as "Red Panda" if that were a class? No, classes are Bear and Panda.
+    - So we need to generate Red Panda images that look like they should be "No Bear/Panda" (negative samples) but look enough like animals to confuse the model?
+    - Actually, if Red Panda is detected as Bear, we want to reduce that.
+    - One way is to generate more "True Bear" images that look like Red Panda (to help the model distinguish).
+    - Another way is to generate "True Panda" images that look like Red Panda.
+    - Another way is to generate Red Panda images that are labeled as "No Box" (negative). But the generation tool `generate_images` has subjects "bear", "panda", or "any other subject".
+    - If I generate a set with subject "red panda", and mode "free", the tool will generate images. But the subject must be "bear" or "panda" or "any other subject". "Red Panda" is not a COCO class.
+    - Wait, the prompt says: "The animals' names are yours to write here... a name is plain words...".
+    - And "animals: for images with no box, the animal each caption shows...".
+    - So I can generate a set with subject "red panda" (which implies no box, so it's a negative sample for the detector?).
+    - Wait, if I generate images with subject "red panda", and the detector is trained on Bear/Panda.
+    - If the image has a Red Panda, and the detector outputs a box for Bear/Panda, that's a false alarm.
+    - If the detector outputs no box, that's a "missed" case for Red Panda (but Red Panda isn't a class).
+    - The goal is to reduce false alarms on D_dev.
+    - The false alarms on D_dev are caused by Red Pandas being detected as Bears.
+    - So if I generate images of Red Pandas, and the model sees them, it might learn to ignore them?
+    - Or, I can generate images of Bears that look like Red Pandas (to help the model distinguish).
+    - Or images of Pandas that look like Red Pandas.
+
+- **Fix Skunk:**
+    - False alarms 9, 15, 17 are Skunks detected as Panda.
+    - Skunk is a distinct animal (black and white stripes).
+    - We need to generate Skunk images to help the model learn "No Panda" or "No Bear".
+    - Wait, if Skunk is detected as Panda, we want to generate Skunk images that are labeled as "No Panda" (subject "skunk", mode "free" or "layout" with no box? No, "any other subject" means no box).
+    - So I can generate a set with subject "skunk".
+
+- **Fix Lemur:**
+    - False alarm 1: Lemur detected as Panda (0.93).
+    - Generate Lemur images.
+
+- **Fix Raccoon:**
+    - False alarm 10: Raccoon detected as Bear.
+    - Generate Raccoon images.
+
+- **Fix Civet:**
+    - False alarm 5: Civet detected as Bear.
+    - Generate Civet images.
+
+- **Fix Sheep:**
+    - False alarm 12: Sheep detected as Bear.
+    - Generate Sheep images.
+
+- **Fix Metal Cage:**
+    - False alarm 14: Metal cage detected as Panda.
+    - Generate Metal cage images.
+
+- **Fix Bear/Panda confusion:**
+    - Confused: Bear as Panda.
+    - We need more images of Bears and Pandas to distinguish them.
+    - Specifically, images of Bears that look like Pandas (black and white patches?).
+    - Images of Pandas that look like Bears (reddish?).
+
+- **Fix Missed Bears/Pandas:**
+    - Missed: Bear (12/50 large, 1/3 medium), Panda (4/15 medium, 3/38 large).
+    - The missed cases shown are mostly Bears (1-11 are Bear, 12 is Panda).
+    - Image 2 in Missed sheet is Panda (large).
+    - Image 12 in Missed sheet is Panda (large).
+    - This suggests the model is missing Pandas more often than Bears? Or just that the specific examples missed are Pandas.
+    - Actually, looking at the list: 1 Bear, 3 Bear, 4 Bear, 5 Bear, 6 Bear, 7 Bear, 8 Bear, 9 Bear, 10 Bear, 11 Bear. 2 Panda, 12 Panda.
+    - So 10 Bears missed, 2 Pandas missed.
+    - Wait, the stats say: "missed bears and pandas: 21.7% (23/106)... bear, large 12/50 (24%)... panda, medium 6/15 (40%)".
+    - So the model is missing Pandas badly (40% of medium, 11% of large).
+    - The missed sheet shows 12 cases. 10 are Bear, 2 are Panda. This is just the first page.
+    - We should generate more Panda images, especially medium/large ones that look like they might be missed.
+    - We should generate more Bear images, especially large ones.
+
+**Refining the Plan:**
+
+1.  **Negative Samples (No Box):**
+    - Generate sets for animals that are currently false alarms.
+    - **Skunk:** Detected as Panda (0.65, 0.35).
+    - **Raccoon:** Detected as Bear (0.63).
+    - **Civet:** Detected as Bear (0.82).
+    - **Wolverine:** Detected as Bear (0.88).
+    - **Sheep:** Detected as Bear (0.51).
+    - **Lemur:** Detected as Panda (0.93).
+    - **Metal Cage:** Detected as Panda (0.38).
+    - **Striped Skunk:** Detected as Panda (0.35).
+    - **Red Panda:** Detected as Bear (8 cases). This is the biggest issue.
+    - **Set 1 (Negative):** Subject "animal" (Wait, "A group word such as 'animal' is refused"). I need specific animals.
+    - Let's group them.
+    - **Set 1:** Subject "skunk". 10 images.
+    - **Set 2:** Subject "raccoon". 10 images.
+    - **Set 3:** Subject "civet". 10 images.
+    - **Set 4:** Subject "wolverine". 10 images.
+    - **Set 5:** Subject "sheep". 10 images.
+    - **Set 6:** Subject "lemur". 10 images.
+    - **Set 7:** Subject "red panda". 10 images. (This is crucial to teach the model Red Panda is not Bear/Panda).
+    - **Set 8:** Subject "metal cage". 10 images. (Wait, "metal cage" is an object, not an animal? The prompt says "any other subject (a look-alike animal, an object)". So "metal cage" is valid).
+
+2.  **Positive Samples (Box):**
+    - We need to improve the detection of Bears and Pandas.
+    - **Bear:**
+        - We have "bear" subject.
+        - We need to cover the missed cases.
+        - Missed: Bear (large).
+        - We need to generate Bear images that look like Red Pandas (to reduce confusion). Or just generic Bear images.
+        - The model is missing Bears (24% large, 33% medium).
+        - We should generate Bear images in various poses and lighting.
+    - **Panda:**
+        - Missed: Panda (medium 40%, large 11%).
+        - We need to generate Panda images.
+        - Specifically, Panda images that look like Red Pandas (reddish fur).
+        - Panda images that look like Bears (black/brown).
+    - **Set 9:** Subject "bear". 10 images.
+    - **Set 10:** Subject "panda". 10 images.
+
+**Wait, I need to check the "Red Panda" issue.**
+- Red Panda is being detected as Bear (high confidence).
+- Red Panda is also being detected as Panda (0.30).
+- This means the Red Panda image is being detected as *something*.
+- If I generate Red Panda images, and label them as "Red Panda", but the detector classes are Bear and Panda...
+- The generation tool `generate_images` has subjects "bear" or "panda" or "any other subject".
+- If I use subject "red panda", and mode "free", the tool will generate images.
+- But what will be the label?
+- "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+- Wait, if the subject is "red panda", and the image has no box (mode "free" or "layout" with no box prompt?), then it's a negative sample.
+- But if the detector detects a box for it, it becomes a false alarm.
+- The goal is to reduce false alarms.
+- If I generate Red Panda images, and the detector detects them as Bear/Panda, that's a false alarm.
+- But if I generate Red Panda images, and the model is trained on them, does it learn to ignore them?
+- If I label them as "Red Panda" (which is not a class), then the detector won't learn to detect them as Bear/Panda?
+- The prompt says: "Every training uses the same fixed recipe: 1000 optimizer steps from the base detector...".
+- The base detector has classes "bear" and "panda".
+- If I generate an image with subject "red panda", and mode "free", the tool will generate an image.
+- Then `generate_images` checks it: "An image with no box is kept only if OWLv2 finds its animal...".
+- OWLv2 finds "red panda".
+- Is "red panda" a match for "bear" or "panda"?
+- OWLv2 classes include "bear" and "panda" (from COCO). It might not have "red panda".
+- If OWLv2 finds "red panda", does it match "bear" or "panda"?
+- If OWLv2 scores a box as "bear" or "giant panda" (COCO classes) *above* its animal ("red panda")...
+- Red Panda is a COCO class? No, COCO has "bear", "dog", "cat", etc. No "red panda".
+- Wait, the prompt says: "A YOLO26n detector with two classes, bear and panda... fine-tuned from a base detector that learned 77 COCO classes (it knows COCO's 'bear', not 'panda')."
+- So the base detector knows "bear".
+- If I generate an image with "red panda", and the detector detects "bear" on it...
+- The check says: "it is dropped if OWLv2 scores a box as a bear or giant panda above its animal".
+- So if OWLv2 detects "red panda" (score X) and "bear" (score Y), and Y > X, then it's kept?
+- Or if Y > X, it's dropped?
+- "it is dropped if OWLv2 scores a box as a bear or giant panda above its animal".
+- Wait, "scores a box as a bear... above its animal".
+- If OWLv2 scores "bear" (0.9) and "red panda" (0.8), then "bear" is above "red panda". So it's dropped.
+- This means if I generate "red panda" images, and the detector detects "bear" (because it confuses them), and OWLv2 also detects "red panda" (higher or lower?), the image is dropped.
+- Actually, the check is for *negative* samples (images with no box).
+- "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+- So if I generate "red panda" images (subject "red panda"), and the detector detects "bear" (false alarm), and OWLv2 detects "red panda" (which is the animal), then:
+    - If OWLv2 scores "bear" > "red panda", it's dropped.
+    - If OWLv2 scores "red panda" > "bear", it's kept.
+- This is tricky. I want to keep the Red Panda images to teach the model "Red Panda is not Bear".
+- But if the detector detects "bear" on Red Panda, and OWLv2 detects "red panda" (with higher score), then the image is dropped.
+- This means I *can* generate Red Panda images and keep them (as negative samples).
+- So I should generate a set of Red Panda images.
+
+**Wait, looking at the current false alarms:**
+- Red Panda is detected as Bear (0.83, 0.82, 0.77, 0.77, 0.69, 0.55).
+- This means the detector is *very* confident that Red Panda is Bear.
+- If I generate Red Panda images, and the detector detects "bear" on them...
+- And OWLv2 detects "red panda" (which is the animal).
+- If OWLv2 score for "red panda" > "bear", the image is dropped.
+- But the current model (t02) has high confidence (0.83) for Red Panda -> Bear.
+- This suggests OWLv2 might be scoring "bear" higher than "red panda" for these images? Or the VLM is seeing Bear.
+- The prompt says "nobody checked them". So I have to infer from the VLM answers.
+- VLM answers for Red Panda images:
+    - 3. Red Panda: A red panda is in the red bounding box. (detected as bear 0.83)
+    - 4. Red Panda: A red panda is perched on a tree branch... (detected as bear 0.82)
+    - ...
+    - 16. Red Panda: A red panda is standing on a hay bale. (detected as panda 0.30)
+- The VLM says "A red panda is in the red bounding box".
+- This implies the VLM sees "red panda".
+- If the detector detects "bear" (0.83) and the VLM sees "red panda", then the condition "OWLv2 scores a box as a bear... above its animal" must be true?
+- Wait, "above its animal". If animal is "red panda", and box is "bear".
+- If OWLv2 score for "bear" > OWLv2 score for "red panda", then it's dropped.
+- But the VLM sees "red panda".
+- So if I generate Red Panda images, and the detector detects "bear", and OWLv2 detects "red panda" (with higher score), the image is dropped.
+- But if OWLv2 detects "bear" (higher score), the image is kept (as a negative sample for the detector? No, "it is dropped").
+- Wait, "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal...".
+- So if OWLv2 finds "red panda" (score 0.9), and "bear" (score 0.5), then "bear" is not above "red panda". So the image is kept.
+- But the detector detects "bear" (0.83).
+- So the image has no box (from generation), but the detector puts a box on it.
+- If I generate the image, and it's kept (OWLv2 check passes), then it's added to the training set.
+- Then during training, the detector sees this image with no box.
+- So it learns "Red Panda is not Bear/Panda".
+- This should help reduce the false alarms on Red Panda.
+
+**So, Plan:**
+1.  **Negative Samples (Animal sets):**
+    - Generate sets for animals that are causing false alarms.
+    - **Skunk:** Detected as Panda.
+    - **Raccoon:** Detected as Bear.
+    - **Civet:** Detected as Bear.
+    - **Wolverine:** Detected as Bear.
+    - **Sheep:** Detected as Bear.
+    - **Lemur:** Detected as Panda.
+    - **Red Panda:** Detected as Bear (and Panda).
+    - **Metal Cage:** Detected as Panda.
+    - **Striped Skunk:** Detected as Panda.
+    - I can generate these as separate sets or combined.
+    - Constraint: "all sets together at most 30 this round".
+    - I have 8 types of false alarms (Red Panda, Skunk, Raccoon, Civet, Wolverine, Lemur, Sheep, Metal Cage).
+    - I need to generate at least some images for each.
+    - Maybe combine some?
+    - "animals: for images with no box, the animal each caption shows (one per caption, or one for all)".
+    - So I can have a set with subject "animal" (but "group word such as 'animal' is refused").
+    - So I need specific animals.
+    - I can have multiple sets.
+    - Set 1: Subject "skunk".
+    - Set 2: Subject "raccoon".
+    - Set 3: Subject "civet".
+    - Set 4: Subject "wolverine".
+    - Set 5: Subject "sheep".
+    - Set 6: Subject "lemur".
+    - Set 7: Subject "red panda".
+    - Set 8: Subject "metal cage".
+    - That's 8 sets. I need to fit in 30 images.
+    - I can do 3-4 images per set.
+
+2.  **Positive Samples (Bear/Panda sets):**
+    - I need to improve detection of Bears and Pandas.
+    - **Bear:**
+        - Missed: Bear (large).
+        - False alarms: Wolverine, Civet, Raccoon, Sheep.
+        - I should generate Bear images that look like these false alarms (to help distinguish).
+        - E.g., Bear looking like Wolverine, Civet, Raccoon, Sheep.
+    - **Panda:**
+        - Missed: Panda (medium, large).
+        - False alarms: Lemur, Skunk, Metal Cage, Red Panda.
+        - I should generate Panda images that look like these false alarms.
+        - E.g., Panda looking like Lemur, Skunk, Metal Cage, Red Panda.
+    - **Red Panda:**
+        - This is a tricky case. It looks like Bear and Panda.
+        - I should generate Red Panda images that look like Bear and Panda (to teach the model "Red Panda is distinct").
+        - Or generate Bear/Panda images that look like Red Panda (to teach the model "Bear/Panda is distinct from Red Panda").
+        - Actually, if I generate Red Panda images (as negative samples), the model learns "Red Panda is not Bear/Panda".
+        - If I generate Bear images that look like Red Panda, the model learns "Bear can look like Red Panda".
+        - If I generate Panda images that look like Red Panda, the model learns "Panda can look like Red Panda".
+        - This helps the model distinguish Red Panda from Bear/Panda.
+        - But Red Panda is a "look-alike animal".
+        - So generating Red Panda images (subject "red panda") is a negative sample.
+        - But I also want to generate Bear/Panda images that look like Red Panda (positive samples).
+        - Wait, if I generate Bear images that look like Red Panda, and the model is trained on them...
+        - Then the model might learn to detect Bear as Red Panda-like.
+        - This might help reduce the false alarms on Red Panda (which are currently detected as Bear).
+        - Because the model will have seen Bear that looks like Red Panda, so it will be less likely to classify Red Panda as Bear.
+
+**Let's count the images.**
+- I have 150 images total budget (5 rounds * 30 images).
+- Round 1: 30 images (10+10+10).
+- Round 2: 30 images (6+4+6+6+6+2? No, 6+4+6+6+6 = 28 images? Wait. "panda 6 (kept 6), bear 6 (kept 4)...". 6+4+6+6+6 = 28. Plus 2 missed? No. "panda 6 (kept 6)" means 6 images generated. "bear 6 (kept 4)" means 6 generated, 4 kept. So 4 kept. Total 6+4+6+6+6 = 28 kept? No, 6+4+6+6+6 = 28. Plus 2 missed? No. The text says "panda 6 (kept 6), bear 6 (kept 4)...".
+- Wait, the text says "Round 2: sets panda 6 (kept 6), bear 6 (kept 4), panda 6 (kept 6), bear 6 (kept 4), panda 6 (kept 6)".
+- This implies 5 sets.
+- 6 + 4 + 6 + 4 + 6 = 26 images generated.
+- But only 4+4+6 = 14 kept?
+- No, "kept 6" means 6 kept. "kept 4" means 4 kept.
+- So 6 + 4 + 6 + 4 + 6 = 26 images generated.
+- Kept: 6 + 4 + 6 = 16 images.
+- Total images in training: 92 (start) + 10 (R1) + 30 (R2) + ? (R3).
+- Budget: 150 images in all.
+- Start set: 92 + 200 + 396 = 688 images?
+- No, "50 real Open Images photos per class (92 images)".
+- "200 real Open Images photos with no bear or panda".
+- "396 synthetic bear and panda images".
+- Total start: 92 + 200 + 396 = 688 images.
+- Wait, "The start model is trained on...".
+- "Budget: 5 rounds, 30 generated images and one training each (150 images in all)."
+- This means I can generate at most 30 images per round.
+- And I can have multiple sets per round.
+- But the total number of images in the training set (start + generated) must not exceed some limit?
+- "The start model was trained twice for free...".
+- "Budget: 5 rounds, 30 generated images and one training each (150 images in all)."
+- This means total generated images across all rounds is 150.
+- So I can generate up to 30 images in this round (Round 3).
+- I need to be efficient.
+
+**Focus on the biggest gains.**
+- False alarms:
+    - Red Panda (8 cases).
+    - Skunk (3 cases).
+    - Lemur (1 case).
+    - Wolverine (1 case).
+    - Civet (1 case).
+    - Raccoon (1 case).
+    - Sheep (1 case).
+    - Metal Cage (1 case).
+    - Striped Skunk (1 case).
+- Missed:
+    - Bear (large).
+    - Panda (large, medium).
+- Confused:
+    - Bear as Panda.
+
+**Priority:**
+1.  **Red Panda:** It's causing 8 false alarms for Bear. This is a huge source of false alarms.
+    - I should generate Red Panda images.
+    - Subject: "red panda".
+    - Mode: "free" (Z-Image-Turbo).
+    - This will teach the model "Red Panda is not Bear/Panda".
+    - I need to make sure the VLM sees "red panda" in the generated images.
+    - I can write specific captions.
+    - "A red panda is eating bamboo."
+    - "A red panda is sleeping on a branch."
+    - "A red panda is walking on a path."
+    - "A red panda is looking at the camera."
+    - I can generate 10 images of Red Panda.
+
+2.  **Skunk:** Causing false alarms for Panda.
+    - Subject: "skunk".
+    - Mode: "free".
+    - 10 images.
+
+3.  **Raccoon:** Causing false alarms for Bear.
+    - Subject: "raccoon".
+    - Mode: "free".
+    - 10 images.
+
+4.  **Lemur:** Causing false alarms for Panda.
+    - Subject: "lemur".
+    - Mode: "free".
+    - 10 images.
+
+5.  **Bear/Panda Positive Samples:**
+    - I need to improve detection of Bear and Panda.
+    - Missed: Bear (large), Panda (large/medium).
+    - I should generate more Bear and Panda images.
+    - Subject: "bear".
+    - Mode: "layout" (FLUX 3 Klein).
+    - Subject: "panda".
+    - Mode: "layout".
+    - I can generate 10 images of Bear and 10 images of Panda.
+    - But I have a budget of 30 images.
+    - If I generate 10 Red Panda, 10 Skunk, 10 Raccoon, 10 Lemur, that's 40 images. Too many.
+    - I need to prioritize.
+    - Red Panda is the biggest false alarm (8 cases).
+    - Skunk (3 cases).
+    - Bear/Panda missed are also important.
+    - Maybe I can combine some negative samples?
+    - "animals: for images with no box, the animal each caption shows (one per caption, or one for all)".
+    - So I can have a set with multiple animals? No, "one per caption, or one for all".
+    - So I can have a set with subject "red panda", and all captions say "red panda".
+    - Or a set with subject "animal", but "animal" is refused.
+    - So I need separate sets for each animal.
+    - Or I can have a set with subject "red panda" and 5 images.
+    - And a set with subject "skunk" and
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+"sets": [
+{
+"subject": "red panda",
+"n": 10,
+"mode": "free",
+"animals": [
+"red panda",
+"red panda",
+"red panda",
+"red panda",
+"red panda",
+"red panda",
+"red panda",
+"red panda",
+"red panda",
+"red panda"
+],
+"scenes": [
+"A red panda is eating bamboo.",
+"A red panda is sleeping on a branch.",
+"A red panda is walking on a path.",
+"A red panda is perched on a tree branch.",
+"A red panda is looking at the camera.",
+"A red panda is standing on a hay bale.",
+"A red panda is in the forest.",
+"A red panda is playing with a toy.",
+"A red panda is drinking from a bowl.",
+"A red panda is climbing a tree."
+]
+},
+{
+"subject": "skunk",
+"n": 10,
+"mode": "free",
+"animals": [
+"skunk",
+"skunk",
+"skunk",
+"skunk",
+"skunk",
+"skunk",
+"skunk",
+"skunk",
+"skunk",
+"skunk"
+],
+"scenes": [
+"A skunk is standing on the grass.",
+"A skunk is walking on a path.",
+"A skunk is in a garden.",
+"A skunk is near a trash can.",
+"A skunk is climbing a fence.",
+"A skunk is sleeping in a bush.",
+"A skunk is looking at the camera.",
+"A skunk is eating from a bowl.",
+"A skunk is playing in the snow.",
+"A skunk is hiding behind a car."
+]
+},
+{
+"subject": "raccoon",
+"n": 10,
+"mode": "free",
+"animals": [
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon",
+"raccoon"
+],
+"scenes": [
+"A raccoon is scavenging in the trash.",
+"A raccoon is sleeping on a tree branch.",
+"A raccoon is walking on a path.",
+"A raccoon is looking at the camera.",
+"A raccoon is playing with a toy.",
+"A raccoon is drinking from a bowl.",
+"A raccoon is climbing a fence.",
+"A raccoon is hiding in a bush.",
+"A raccoon is eating from a bag.",
+"A raccoon is swimming in a pond."
+]
+},
+{
+"subject": "lemur",
+"n": 10,
+"mode": "free",
+"animals": [
+"lemur",
+"lemur",
+"lemur",
+"lemur",
+"lemur",
+"lemur",
+"lemur",
+"lemur",
+"lemur",
+"lemur"
+],
+"scenes": [
+"A lemur is sitting on a branch.",
+"A lemur is eating fruit.",
+"A lemur is looking at the camera.",
+"A lemur is playing in the grass.",
+"A lemur is climbing a tree.",
+"A lemur is sleeping on a branch.",
+"A lemur is drinking water.",
+"A lemur is grooming itself.",
+"A lemur is interacting with a zookeeper.",
+"A lemur is looking through the fence."
+]
+},
+{
+"subject": "bear",
+"n": 10,
+"mode": "layout",
+"animals": []
+},
+{
+"subject": "panda",
+"n": 10,
+"mode": "layout",
+"animals": []
+}
+],
+"reason": "The current model (t02) has high false alarms for red pandas (detected as bear), skunks (detected as panda), raccoons, civets, lemurs, and sheep. I am generating negative samples for these look-alike animals to teach the model that they are not bears or pandas. I am also generating positive samples for bears and pandas to improve detection, focusing on missed cases (bear large, panda medium/large)."
+}

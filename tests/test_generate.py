@@ -11,7 +11,7 @@ from PIL import Image
 
 from agentic_synth import db
 from agentic_synth.boxes import grid_to_xyxy, iou, xyxy_to_grid
-from agentic_synth.mcp_server import build_server
+from agentic_synth.mcp_server import TOOLS, Session, build_server
 from agentic_synth.tools import generate as gen
 from agentic_synth.tools import prompts
 
@@ -151,18 +151,25 @@ def test_label_path_and_read_yolo(tmp_path):
     assert c == 10 and b == pytest.approx([0.4, 0.3, 0.6, 0.7])
 
 
-def test_mcp_server_lists_and_runs_generate_images(tmp_path, background):
+def test_mcp_server_lists_and_runs_generate_images(tmp_path, background, pinned_surface):
     fake = FakeBackend()
     server = build_server(
-        backend_factory=lambda: fake, out_root=tmp_path, db_path=tmp_path / "t.duckdb",
-        priors={"stop sign": PRIORS}, backgrounds=[background],
-    )  # fmt: skip
+        backend_factory=lambda: fake,
+        out_root=tmp_path,
+        db_path=tmp_path / "t.duckdb",
+        priors={"stop sign": PRIORS},
+        backgrounds=[background],
+    )
     tools = asyncio.run(server.list_tools())
+    assert [t.name for t in tools] == [*TOOLS, "budget_status"]
+    pinned_surface(server)  # every description and argument, written out in tool_surface.json
+    for t in tools:  # a tool's description is its method's docstring, as it stands
+        assert t.description == getattr(Session, t.name).__doc__
     (tool,) = [t for t in tools if t.name == "generate_images"]
     assert {"class_name", "mode", "n", "seed", "scenes"} <= set(tool.input_schema["properties"])
-    res = asyncio.run(server.call_tool(
-        "generate_images", {"class_name": "stop sign", "mode": "insert", "n": 2}
-    ))  # fmt: skip
+    res = asyncio.run(
+        server.call_tool("generate_images", {"class_name": "stop sign", "mode": "insert", "n": 2})
+    )
     assert not res.is_error
     out = res.structured_content
     assert out["n_images"] == 2 and len(fake.calls) == 2
@@ -183,18 +190,21 @@ def test_mcp_server_lists_and_runs_generate_images(tmp_path, background):
 def test_size_sets_the_box_area_or_the_words(background):
     for size, (lo, hi) in gen.SIZES.items():
         reqs = gen.plan_requests("fire hydrant", "layout", 20, 3, priors=PRIORS, size=size)
-        areas = [(r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) / (r.width * r.height)
-                 for r in reqs]  # fmt: skip
+        areas = [(r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) / (r.width * r.height) for r in reqs]
         assert all(lo * 0.999 <= a <= hi * 1.001 for a in areas), size
-    small = gen.plan_requests("fire hydrant", "insert", 5, 0, priors=PRIORS,
-                              backgrounds=[background], size="small")  # fmt: skip
+    small = gen.plan_requests(
+        "fire hydrant", "insert", 5, 0, priors=PRIORS, backgrounds=[background], size="small"
+    )
     assert all((r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) < 32**2 for r in small)
     # without a size the prior's area is kept, and never under MIN_AREA_FRAC
     plain = gen.plan_requests("fire hydrant", "layout", 20, 3, priors=PRIORS)
-    assert min((r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) / (r.width * r.height)
-               for r in plain) >= gen.MIN_AREA_FRAC * 0.999  # fmt: skip
-    (free,) = gen.plan_requests("stop sign", "free", 1, 0, scenes=["A stop sign at dusk."],
-                                priors=PRIORS, size="small")  # fmt: skip
+    assert (
+        min((r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) / (r.width * r.height) for r in plain)
+        >= gen.MIN_AREA_FRAC * 0.999
+    )
+    (free,) = gen.plan_requests(
+        "stop sign", "free", 1, 0, scenes=["A stop sign at dusk."], priors=PRIORS, size="small"
+    )
     words = prompts.SIZE_WORDS["small"].format(c="stop sign")
     assert free.prompt == f"A stop sign at dusk. {words}" and free.box is None
     with pytest.raises(ValueError, match="size"):

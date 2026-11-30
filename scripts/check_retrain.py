@@ -30,6 +30,7 @@ import improve_run as ir  # noqa: E402
 
 from agentic_synth.config import RUNS_DIR  # noqa: E402
 from agentic_synth.data.bears import BEARS_DIR, NAMES  # noqa: E402
+from agentic_synth.improve.analysis import at_recall, at_threshold  # noqa: E402
 from agentic_synth.improve.jobs import ITERS, Arm  # noqa: E402
 
 OUT = RUNS_DIR / "checkv2"
@@ -91,28 +92,48 @@ def step_train(run: str) -> None:
     lists = json.loads((OUT / "sets" / f"{run}.json").read_text())
     arm = Arm(ARM, OUT)
     for ds in SEEDS:
-        ir.ensure(arm, f"{run}_d{ds}", "train", {
-            "sets": lists["sets"], "set_ids": lists["set_ids"], "data_seed": ds,
-            "train_seed": 0, "eval_splits": ["dev", "test"], "iters": ITERS})  # fmt: skip
+        ir.ensure(
+            arm,
+            f"{run}_d{ds}",
+            "train",
+            {
+                "sets": lists["sets"],
+                "set_ids": lists["set_ids"],
+                "data_seed": ds,
+                "train_seed": 0,
+                "eval_splits": ["dev", "test"],
+                "iters": ITERS,
+            },
+        )
 
 
 def step_val() -> None:
     """P, R, mAP50 and mAP50-95 on D_test with the call scripts/val_metrics.py makes."""
     from ultralytics import YOLO
 
-    from agentic_synth.detector.yolo import COMMON
+    from agentic_synth.detector.yolo import common
 
-    common = {k: v for k, v in COMMON.items() if k not in ("workers", "plots", "verbose")}
+    shared = {k: v for k, v in common().items() if k not in ("workers", "plots", "verbose")}
     (OUT / "val").mkdir(exist_ok=True)
     for run in RUNS:
         for ds in SEEDS:
             res = json.loads((OUT / ARM / f"{run}_d{ds}" / "result.json").read_text())
             r = YOLO(res["weights"]).val(
-                data=str(BEARS_DIR / "test.yaml"), plots=False, verbose=False,
-                project=str(OUT / "_ultralytics"), name=f"{run}_d{ds}", exist_ok=True, **common
-            )  # fmt: skip
-            rec = {"p": float(r.box.mp), "r": float(r.box.mr), "map50": float(r.box.map50),
-                   "map50_95": float(r.box.map), "stored_mean_ap": res["test"]["mean"]}  # fmt: skip
+                data=str(BEARS_DIR / "test.yaml"),
+                plots=False,
+                verbose=False,
+                project=str(OUT / "_ultralytics"),
+                name=f"{run}_d{ds}",
+                exist_ok=True,
+                **shared,
+            )
+            rec = {
+                "p": float(r.box.mp),
+                "r": float(r.box.mr),
+                "map50": float(r.box.map50),
+                "map50_95": float(r.box.map),
+                "stored_mean_ap": res["test"]["mean"],
+            }
             (OUT / "val" / f"{run}_d{ds}.json").write_text(json.dumps(rec, indent=1))
             ce.log(f"{run}_d{ds}: {rec}")
 
@@ -132,8 +153,9 @@ def step_curves() -> None:
             at = next(p for p in c if p["t"] == 0.25)
             check = {k: [round(res["test"][k], 2), round(at[k], 2)] for k in ("fa", "missed")}
             if any(abs(a - b) > rt.TOL for a, b in check.values()):
-                raise SystemExit(f"{run}_d{ds}: at 0.25 the stored result and the curve differ: "
-                                 f"{check}")  # fmt: skip
+                raise SystemExit(
+                    f"{run}_d{ds}: at 0.25 the stored result and the curve differ: {check}"
+                )
             out[f"{run}_d{ds}"] = {"check_at_0.25": check, "curve": c}
             ce.log(f"{run}_d{ds}: at 0.25 stored and now {check}")
     (OUT / "curves.json").write_text(json.dumps(out, indent=1))
@@ -142,24 +164,24 @@ def step_curves() -> None:
 
 def rounded(curve: list[dict]) -> list[dict]:
     """The rounding scripts/matched_recall.py applies before it compares models."""
-    return [{"t": round(p["t"], 3), "fa": round(p["fa"], 2), "missed": round(p["missed"], 2)}
-            for p in curve]  # fmt: skip
+    return [
+        {"t": round(p["t"], 3), "fa": round(p["fa"], 2), "missed": round(p["missed"], 2)}
+        for p in curve
+    ]
 
 
 def step_summary() -> None:
     """Per run and data seed, for v1 (the README's models) and v2: false alarms (look-alikes with
     a detection, %) at conf 0.25 and at the control's recall, as scripts/matched_recall.py
     counts them, false alarms on red pandas, and Ultralytics' mAP50-95, mAP50, P and R."""
-    import matched_recall as mr
-
     val1 = json.loads((RUNS_DIR / "val_metrics" / "summary.json").read_text())
     curves1 = json.loads((RUNS_DIR / "reinfer" / "curves.json").read_text())
     curves2 = json.loads((OUT / "curves.json").read_text())
     ctl = [rounded(curves1[f"bears/real50_pos_s{ds}"]["curve"]) for ds in SEEDS]
-    target = [100 - mr.at(c, 0.25)["missed"] for c in ctl]
+    target = [100 - at_threshold(c, 0.25)["missed"] for c in ctl]
 
     def fa_eq(curve: list[dict], ds: int) -> float:
-        m = mr.matched(rounded(curve), target[ds])
+        m = at_recall(rounded(curve), target[ds])
         return m["fa"] if m else float("nan")
 
     def red_panda(test: dict) -> float:
@@ -175,9 +197,14 @@ def step_summary() -> None:
     control = []
     for ds in SEEDS:
         fired = la["fired"][f"bears_real50_pos_s{ds}"].get("Red panda", 0)
-        control.append({"fa": ir.experiment_b("real50_pos", ds)["fa"], "fa_eq": fa_eq(ctl[ds], ds),
-                        "red_panda": 100 * fired / la["images"]["Red panda"],
-                        **ultra(val1[f"bears/real50_pos_s{ds}"])})  # fmt: skip
+        control.append(
+            {
+                "fa": ir.experiment_b("real50_pos", ds)["fa"],
+                "fa_eq": fa_eq(ctl[ds], ds),
+                "red_panda": 100 * fired / la["images"]["Red panda"],
+                **ultra(val1[f"bears/real50_pos_s{ds}"]),
+            }
+        )
     out = {"control": {"v1": control}, "target_recall": target}
     for run in RUNS:
         lists = json.loads((OUT / "sets" / f"{run}.json").read_text())
@@ -185,12 +212,24 @@ def step_summary() -> None:
         for ds in SEEDS:
             r1 = json.loads((v1_job(run, ds) / "result.json").read_text())["test"]
             name1 = str(v1_job(run, ds).relative_to(RUNS_DIR))
-            rows["v1"].append({"fa": r1["fa"], "fa_eq": fa_eq(curves1[name1]["curve"], ds),
-                               "red_panda": red_panda(r1), **ultra(val1[name1])})  # fmt: skip
+            rows["v1"].append(
+                {
+                    "fa": r1["fa"],
+                    "fa_eq": fa_eq(curves1[name1]["curve"], ds),
+                    "red_panda": red_panda(r1),
+                    **ultra(val1[name1]),
+                }
+            )
             r2 = json.loads((OUT / ARM / f"{run}_d{ds}" / "result.json").read_text())["test"]
             v2 = json.loads((OUT / "val" / f"{run}_d{ds}.json").read_text())
-            rows["v2"].append({"fa": r2["fa"], "fa_eq": fa_eq(curves2[f"{run}_d{ds}"]["curve"], ds),
-                               "red_panda": red_panda(r2), **ultra(v2)})  # fmt: skip
+            rows["v2"].append(
+                {
+                    "fa": r2["fa"],
+                    "fa_eq": fa_eq(curves2[f"{run}_d{ds}"]["curve"], ds),
+                    "red_panda": red_panda(r2),
+                    **ultra(v2),
+                }
+            )
         out[run] = rows
     (OUT / "retrain.json").write_text(json.dumps(out, indent=1))
     ce.log(f"wrote {OUT / 'retrain.json'}")
@@ -206,8 +245,12 @@ def main() -> None:
             p.error("train needs a run")
         step_train(a.run)
     else:
-        steps = {"lists": step_lists, "val": step_val, "curves": step_curves,
-                 "summary": step_summary}  # fmt: skip
+        steps = {
+            "lists": step_lists,
+            "val": step_val,
+            "curves": step_curves,
+            "summary": step_summary,
+        }
         steps[a.step]()
 
 

@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "w9",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1795999226.6793349,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda on a tree branch",
+  "A red panda in a bamboo forest",
+  "A red panda in a zoo enclosure",
+  "A red panda eating",
+  "A red panda looking at camera",
+  "A skunk on a log",
+  "A skunk in the grass",
+  "A skunk walking",
+  "A raccoon in a tree",
+  "A raccoon on a street"
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "red panda",
+  "skunk",
+  "skunk",
+  "skunk",
+  "raccoon",
+  "raccoon"
+ ],
+ "note": "workflow round 4",
+ "seed": 3709
+}

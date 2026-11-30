@@ -1,0 +1,161 @@
+You plan the image sets for one round of the task below. A fixed workflow runs the
+tools for you. It has already called get_task, and evaluate and show_failures for the current
+model: their results are below, and the attached images are the failure sheets. After your
+answer it calls generate_images once for each set you write, then train (with every image set
+kept so far, training seed 0), then reports the round on D_val. You call no tools: you only
+write this round's sets.
+
+Answer with JSON only, no other text:
+{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], "scenes": ["...", "..."]}], "reason": "<one or two sentences>"}
+- subject: "bear" or "panda" for images with a box; any other subject for images with no box.
+- n: the images in the set; all sets together at most 30 this round.
+- mode: "free", or "layout" for bear and panda only.
+- scenes: one caption per image (cycled if there are fewer than n). Required for subjects other
+  than bear and panda, and each caption must name its animal.
+- animals: for images with no box, the animal each caption shows (one per caption, or one for
+  all). Leave it out for bear and panda.
+
+# The task (get_task)
+
+# Task: improve a bear/panda detector with generated training data
+
+A YOLO26n detector with two classes, bear and panda, is fine-tuned from a base detector that
+learned 77 COCO classes (it knows COCO's "bear", not "panda").
+
+**The start model** is trained on:
+- 50 real Open Images photos per class (92 images);
+- 200 real Open Images photos with no bear or panda in them;
+- 396 synthetic bear and panda images (FLUX 3 Klein layout mode, boxes from OWLv2).
+
+Every training uses the same fixed recipe: 1000 optimizer steps from the base detector (about
+17 minutes), batch 32, 640 px. You change the data: you add image sets that you generate.
+
+**Goal:** a better detector on photos it has not seen. Two numbers count:
+- AP50-95, the mean of bear and panda, x 100: higher is better;
+- false alarms: the share of photos without a bear or panda on which the detector fires (any box
+  at confidence 0.25): lower is better.
+
+**D_dev** is the only labelled split you see: 194 Open Images photos, 90 with 106 bears and
+pandas, 104 without. `evaluate` and `show_failures` show what a model gets wrong there.
+
+**How it is judged:** you submit one model. The image sets it was trained on are added to the
+start set of two other data seeds (other real photos), trained again, and scored on a held-out
+test set, next to other ways of adding images. Your D_dev numbers are not the score.
+
+**This run works in rounds,** up to 5 of them. In each round:
+1. find out what the current model gets wrong on D_dev (`evaluate`, `show_failures`);
+2. generate at most 30 images for it, in one or more sets (every generated image
+   counts, kept or not);
+3. train once. A training uses the start set plus every image set you have kept so far, unless
+   you name the sets to use. The training seed is fixed at 0, so rounds differ only in their
+   data. The training ends the round.
+
+After each training, `wait` reports the new model on D_dev and on **D_val**, next to the
+best model so far on D_val (start0 before round 1).
+
+**D_val** is a second labelled split, for deciding: 380 Open Images photos, 180 with 218 bears
+and pandas, 200 without. None of them is in D_dev. You get D_val's numbers, never its images.
+Decide on D_val whether a round helped; use D_dev to find out why.
+
+**Stop rule:** each round's model is compared on D_val with the best model so far: of
+start0 and the earlier rounds' models whose AP is at most 1 point below start0's, the one
+with the fewest false alarms (of equal ones, the higher AP). A round that adds less than +1.5 AP
+to it and does not cut its false alarms by 3 points or more is a weak round. One weak round
+does not end the run: after 2 weak rounds in a row, stop and submit. Otherwise go on, up
+to 5 rounds.
+
+**What to submit:** not the last model as such: the round's model with the fewest D_val false
+alarms among the rounds' models whose D_val AP is at most 1 point below start0's (of equal
+ones, the higher AP, then the earlier round), and start0 if no round's model is. The round
+report names it when the run ends.
+
+**Budget:** 5 rounds, 30 generated images and one training each
+(150 images in all). The start model was trained twice for free (start0, start1:
+training seeds 0 and 1); start0 is round 0:
+
+| model | AP | bear | panda | false alarms | missed |
+|---|---|---|---|---|---|
+| start0 | 53.6 | 50.7 | 56.5 | 25.0% | 19.8% |
+| start1 | 55.7 | 53.3 | 58.1 | 26.9% | 17.9% |
+
+The two training seeds differ by 2.1 points of AP and 1.9 points of false alarms: that is the noise of one training on D_dev.
+
+On D_val:
+
+| model | AP | false alarms | missed |
+|---|---|---|---|
+| start0 | 52.3 | 22.5% | 22.0% |
+| start1 | 54.1 | 20.5% | 23.9% |
+
+On D_val the two seeds differ by 1.8 points of AP and 2.0 points of false alarms.
+
+**Generation** (`generate_images`, one set per call, at most 60 images):
+- subject "bear" or "panda": images with a box, mode "free" (Z-Image-Turbo, about 25 s per
+  image) or "layout" (FLUX 3 Klein, the box placed by the prompt, about 45 s per image).
+  Without `scenes` the prompts come from templates (varied wild and zoo settings, light,
+  viewpoints, photo styles); with `scenes`, each caption is one image's prompt.
+- any other subject (a look-alike animal, an object): images with no box, free mode. `scenes`
+  are required: one caption per image (cycled). `animals` names what each caption shows, one
+  per caption, or one for all (the default is the subject), and each caption must name it:
+  "raccoon" for "A raccoon on a log". A group word such as "animal" is refused.
+- Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal, and its
+  boxes become the labels. An image with no box is kept only if OWLv2 finds its animal, and it
+  is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM
+  (Qwen3.5-9B) also sees a bear or giant panda in it. `show_images` shows a set, kept or
+  dropped.
+
+**Known from earlier experiments in this project** (another detector: fire hydrant, stop sign,
+parking meter): image sets aimed narrowly at the dev split's weak slices raised the dev score
+but not the test scores; broad sets did better there. One training's score moves by a few
+points with the training seed alone.
+
+Only one job (generation or training) runs at a time; `wait` follows it.
+
+
+# The rounds so far
+
+Round 1: sets other 10 (kept 10), bear 10 (kept 10), panda 10 (kept 10); model t01.
+t01 done.
+
+## t01
+- AP: mean 57.4 (bear 58.7, panda 56.2)
+- false alarms: 14.4% of images without a bear or panda (15/104 (14%)); by what is in them: other 2/2 (100%), red panda 5/17 (29%), raccoon 3/14 (21%), skunk 3/14 (21%), cattle 1/14 (7%), teddy bear 1/15 (7%), dog 0/14 (0%), cat 0/14 (0%)
+- missed bears and pandas: 24.5% (26/106 (25%)); by class and size: bear, large 13/50 (26%), bear, medium 1/3 (33%), panda, medium 5/15 (33%), panda, large 7/38 (18%)
+- mixed up: panda as bear 1, bear as panda 1
+- **D_val** (numbers only; decide on these): AP 53.5, false alarms 15.0% (30/200 (15%)), missed 22.9%
+
+**Round 1 on D_val** (start0 → t01): AP 52.3 → 53.5 (+1.2); false alarms 22.5% → 15.0% (-7.5 points).
+The stop rule is not met; 4 rounds are left. The best model on D_val so far: t01.
+Budget: 30 of 150 images and 1 of 5 trainings used.
+
+Round 2: sets other 10 (kept 10), other 5 (kept 5), bear 10 (kept 10), panda 5 (kept 5); model t02.
+t02 done.
+
+## t02
+- AP: mean 55.6 (bear 56.4, panda 54.8)
+- false alarms: 7.7% of images without a bear or panda (8/104 (8%)); by what is in them: other 2/2 (100%), red panda 3/17 (18%), skunk 2/14 (14%), raccoon 1/14 (7%), teddy bear 0/15 (0%), cattle 0/14 (0%), dog 0/14 (0%), cat 0/14 (0%)
+- missed bears and pandas: 22.6% (24/106 (23%)); by class and size: bear, large 14/50 (28%), bear, medium 1/3 (33%), panda, medium 5/15 (33%), panda, large 4/38 (11%)
+- mixed up: panda as bear 0, bear as panda 0
+- **D_val** (numbers only; decide on these): AP 56.7, false alarms 15.5% (31/200 (16%)), missed 21.1%
+
+**Round 2 on D_val** (t01 → t02): AP 53.5 → 56.7 (+3.2); false alarms 15.0% → 15.5% (+0.5 points).
+The stop rule is not met; 3 rounds are left. The best model on D_val so far: t01.
+Budget: 60 of 150 images and 2 of 5 trainings used.
+
+# The current model (t02) on D_dev (evaluate)
+
+## t02
+- AP: mean 55.6 (bear 56.4, panda 54.8)
+- false alarms: 7.7% of images without a bear or panda (8/104 (8%)); by what is in them: other 2/2 (100%), red panda 3/17 (18%), skunk 2/14 (14%), raccoon 1/14 (7%), teddy bear 0/15 (0%), cattle 0/14 (0%), dog 0/14 (0%), cat 0/14 (0%)
+- missed bears and pandas: 22.6% (24/106 (23%)); by class and size: bear, large 14/50 (28%), bear, medium 1/3 (33%), panda, medium 5/15 (33%), panda, large 4/38 (11%)
+- mixed up: panda as bear 0, bear as panda 0
+- **D_val** (numbers only; decide on these): AP 56.7, false alarms 15.5% (31/200 (16%)), missed 21.1%
+
+
+# The failure sheets (show_failures), in the order of the images
+
+t02: 8 false alarms, the first 8 shown. Captions: 1. red panda; 2. other; 3. skunk; 4. red panda; 5. raccoon; 6. skunk; 7. red panda; 8. other
+
+t02: 24 missed, the first 12 shown. Captions: 1. bear (large); 2. bear (large); 3. panda (large); 4. bear (large); 5. panda (large); 6. bear (large); 7. bear (large); 8. bear (large); 9. bear (large); 10. bear (large); 11. bear (large); 12. bear (large)
+
+t02: no confused.

@@ -1,0 +1,103 @@
+{
+ "run": "rounds/b5",
+ "experiment": "B workflow mode, in rounds, image check v2, blind discovery",
+ "started_utc": "2026-11-28T05:58:08Z",
+ "task_opened_utc": "2026-11-28T05:58:08Z",
+ "ended_utc": "2026-11-28T06:28:31Z",
+ "hours": 0.51,
+ "working_hours": 0.51,
+ "tool_calls": 15,
+ "tool_errors": 0,
+ "tools": {
+  "show_failures": 5,
+  "wait": 4,
+  "generate_images": 2,
+  "get_task": 1,
+  "evaluate": 1,
+  "train": 1,
+  "submit_final": 1
+ },
+ "agent": "workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B 4-bit writes each round's image sets, same Mac",
+ "planner": {
+  "model": "Qwen3.5-9B 4-bit (mlx-vlm), thinking on",
+  "rounds_planned": 1,
+  "answers": 1,
+  "answers_sent_back": 0,
+  "model_hours": 0.08,
+  "photos_named": 26
+ },
+ "files": {
+  "rounds/b5/calls.jsonl": {
+   "bytes": 12349,
+   "paths_made_relative": 5
+  },
+  "rounds/b5/final.json": {
+   "bytes": 2432,
+   "paths_made_relative": 2
+  },
+  "rounds/b5/report.md": {
+   "bytes": 303,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/g01/spec.json": {
+   "bytes": 667,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/g01/result.json": {
+   "bytes": 587,
+   "paths_made_relative": 5
+  },
+  "rounds/b5/g01/kept.txt": {
+   "bytes": 228,
+   "paths_made_relative": 6
+  },
+  "rounds/b5/g02/spec.json": {
+   "bytes": 661,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/g02/result.json": {
+   "bytes": 226,
+   "paths_made_relative": 1
+  },
+  "rounds/b5/g02/kept.txt": {
+   "bytes": 380,
+   "paths_made_relative": 10
+  },
+  "rounds/b5/t01/spec.json": {
+   "bytes": 349,
+   "paths_made_relative": 2
+  },
+  "rounds/b5/t01/result.json": {
+   "bytes": 2062,
+   "paths_made_relative": 1
+  },
+  "rounds/b5/workflow/rounds.json": {
+   "bytes": 3033,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/workflow/submitted.txt": {
+   "bytes": 48,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/workflow/r1/prompt.txt": {
+   "bytes": 11231,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/workflow/r1/planner_raw_0.txt": {
+   "bytes": 30487,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/workflow/r1/plan.json": {
+   "bytes": 1400,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/workflow/r1/jobs.json": {
+   "bytes": 181,
+   "paths_made_relative": 0
+  },
+  "rounds/b5/blind/naming_r1.json": {
+   "bytes": 6292,
+   "paths_made_relative": 26
+  }
+ }
+}

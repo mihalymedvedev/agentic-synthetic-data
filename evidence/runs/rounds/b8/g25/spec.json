@@ -1,0 +1,36 @@
+{
+ "kind": "generate",
+ "arm": "b8",
+ "job_id": "g25",
+ "charged": true,
+ "started": 1795961374.286645,
+ "subject": "animal",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch.",
+  "A red panda is walking on a path.",
+  "A skunk is standing in the grass.",
+  "A skunk is standing on a rock.",
+  "A wolverine is standing on snow.",
+  "A civet cat is perched on a tree branch.",
+  "A raccoon is in a wooded area.",
+  "A black dog is standing on a grassy area.",
+  "A yak is standing on a rocky hill.",
+  "A ruffed lemur is sitting on a log."
+ ],
+ "animals": [
+  "red panda",
+  "red panda",
+  "skunk",
+  "skunk",
+  "wolverine",
+  "civet cat",
+  "raccoon",
+  "black dog",
+  "yak",
+  "ruffed lemur"
+ ],
+ "note": "workflow round 5",
+ "seed": 3124
+}

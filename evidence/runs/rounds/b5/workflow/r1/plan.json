@@ -1,0 +1,39 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A large brown bear standing in the snow with black fur.",
+    "A polar bear walking on ice with white fur.",
+    "A black bear swimming in the water.",
+    "A grizzly bear eating honey in a tree.",
+    "A coyote howling in the woods.",
+    "A wolf running in the snow.",
+    "A raccoon on a log with a mask on its face.",
+    "A skunk spraying in the grass.",
+    "A lemur sitting on a branch with a ringed tail.",
+    "A teddy bear sitting on a couch."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A giant panda with black and white fur and black eye patches.",
+    "A red panda with reddish fur and a ringed tail on a tree branch.",
+    "A baby panda climbing a tree.",
+    "A baby panda sleeping in a cave.",
+    "A panda sleeping on the ground.",
+    "A panda eating bamboo in the forest.",
+    "A panda walking on a zoo platform.",
+    "A panda walking in the woods.",
+    "A panda swimming in the water.",
+    "A panda sitting on a rock."
+   ]
+  }
+ ],
+ "reason": "The current model confuses red pandas and lemurs with bears/pandas, and misses polar bears. I will generate 20 images (10 bear, 10 panda) with varied scenes to emphasize the differences between the classes (e.g. brown vs red fur, black and white patterns) and cover the missed polar bear cases."
+}

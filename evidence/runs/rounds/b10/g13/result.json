@@ -1,0 +1,11 @@
+{
+ "n_generated": 5,
+ "n_kept": 5,
+ "dropped": {},
+ "dropped_images": [],
+ "kept_list": "runs/rounds/b10/g13/kept.txt",
+ "check": "v2",
+ "gen_minutes": 2.2876666666666665,
+ "state": "finished",
+ "minutes": 2.399551781018575
+}

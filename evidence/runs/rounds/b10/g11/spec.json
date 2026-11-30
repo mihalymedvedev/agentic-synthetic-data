@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1795986205.213124,
+ "subject": "raccoon",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is sitting on a log.",
+  "A raccoon is in the grass.",
+  "A raccoon is near a trash can.",
+  "A raccoon is looking at the camera.",
+  "A raccoon is climbing a tree.",
+  "A raccoon is walking on the ground.",
+  "A raccoon is near a rock.",
+  "A raccoon is in a forest.",
+  "A raccoon is sleeping on a branch.",
+  "A raccoon is eating food."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 4",
+ "seed": 3610
+}

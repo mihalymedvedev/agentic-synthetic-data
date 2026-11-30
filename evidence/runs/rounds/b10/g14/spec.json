@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b10",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1795988172.837248,
+ "subject": "other",
+ "n": 10,
+ "mode": "free",
+ "scenes": [
+  "A red panda is sleeping on a mossy tree branch.",
+  "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "A red panda is curled up and sleeping on a mossy tree branch.",
+  "A red panda is perched on a tree branch, looking towards the camera.",
+  "A red panda is standing on a hay-filled wire cage.",
+  "A red panda is standing on the ground in front of a large rock.",
+  "A red panda is in the forest.",
+  "A red panda is in the zoo.",
+  "A red panda is in the grass.",
+  "A red panda is in the snow."
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 5",
+ "seed": 3613
+}

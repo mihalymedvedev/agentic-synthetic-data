@@ -1,12 +1,13 @@
-"""OWLv2 open-vocabulary detector on MPS (transformers)."""
+"""OWLv2 open-vocabulary detector (transformers), on config.DEVICE: MPS on a Mac."""
 
 from __future__ import annotations
 
 import gc
 from pathlib import Path
 
+from agentic_synth import config
 from agentic_synth.boxes import Box
-from agentic_synth.config import load_registry
+from agentic_synth.config import hub_pin, load_registry
 
 
 class Owlv2:
@@ -15,9 +16,13 @@ class Owlv2:
         from transformers import Owlv2ForObjectDetection, Owlv2Processor
 
         self.repo = repo or load_registry()["labeler"]["owlv2"]["hf_repo"]
-        self.device = "mps" if torch.backends.mps.is_available() else "cpu"
-        self.processor = Owlv2Processor.from_pretrained(self.repo)
-        self.model = Owlv2ForObjectDetection.from_pretrained(self.repo).to(self.device).eval()
+        pin = hub_pin(self.repo)
+        self.device = config.DEVICE
+        if self.device == "mps" and not torch.backends.mps.is_available():
+            self.device = "cpu"  # no MPS on this Mac
+        self.processor = Owlv2Processor.from_pretrained(self.repo, **pin)
+        model = Owlv2ForObjectDetection.from_pretrained(self.repo, **pin)
+        self.model = model.to(self.device).eval()
 
     def detect(
         self, image: str | Path, label: str, threshold: float = 0.1
@@ -89,5 +94,7 @@ class Owlv2:
 
         del self.model, self.processor
         gc.collect()
-        if torch.backends.mps.is_available():
+        if self.device == "mps":
             torch.mps.empty_cache()
+        elif self.device.startswith("cuda"):
+            torch.cuda.empty_cache()

@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "w7",
+ "job_id": "g20",
+ "charged": true,
+ "started": 1795926568.322214,
+ "subject": "panda",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A large black and white panda eating bamboo",
+  "A large black and white panda climbing a tree",
+  "A large black and white panda lying down",
+  "A large black and white panda in a zoo exhibit",
+  "A large black and white panda walking",
+  "A large black and white panda sleeping in a cave",
+  "A large black and white panda looking at camera",
+  "A large black and white panda in a tree",
+  "A large black and white panda running",
+  "A large black and white panda in a bush"
+ ],
+ "animals": [],
+ "note": "workflow round 5",
+ "seed": 3419
+}

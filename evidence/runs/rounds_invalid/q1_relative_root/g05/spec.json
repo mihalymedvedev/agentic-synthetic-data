@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "q1",
+ "job_id": "g05",
+ "charged": true,
+ "started": 1794911461.2672389,
+ "subject": "dog",
+ "n": 30,
+ "mode": "free",
+ "scenes": [
+  "a dog running in a field",
+  "a dog sitting on grass",
+  "a dog playing with a ball",
+  "a dog in a park",
+  "a dog near a house",
+  "a dog on a leash",
+  "a dog in the rain",
+  "a dog on a beach",
+  "a dog in a car",
+  "a dog at a vet clinic",
+  "a dog looking at camera",
+  "a dog jumping"
+ ],
+ "note": "Round 2: Generate 30 dog images (other class) to help reduce false alarms.",
+ "seed": 1304
+}

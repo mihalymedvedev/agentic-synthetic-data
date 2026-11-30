@@ -1,0 +1,46 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A raccoon on a fence",
+    "A skunk in the woods",
+    "A red panda sleeping",
+    "A raccoon on a log",
+    "A skunk on a rock",
+    "A red panda in a bush",
+    "A raccoon on a ground",
+    "A skunk walking",
+    "A red panda climbing"
+   ],
+   "animals": [
+    "red panda",
+    "raccoon",
+    "skunk",
+    "red panda",
+    "raccoon",
+    "skunk",
+    "red panda",
+    "raccoon",
+    "skunk",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "free",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": []
+  }
+ ],
+ "reason": "The model has high false alarms on red pandas, raccoons, and skunks, and misses many bears and pandas. I generate negative examples of these look-alike animals to reduce false positives and positive examples of bears and pandas to improve detection."
+}

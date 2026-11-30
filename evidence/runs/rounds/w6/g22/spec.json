@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "w6",
+ "job_id": "g22",
+ "charged": true,
+ "started": 1795948432.666476,
+ "subject": "other",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "a teddy bear lying on the floor",
+  "a teddy bear in a box",
+  "a teddy bear in a zoo enclosure",
+  "a teddy bear in a forest",
+  "a teddy bear with a baby",
+  "a teddy bear in a snowy area",
+  "a teddy bear in a cave",
+  "a teddy bear looking at the camera",
+  "a teddy bear in a water enclosure",
+  "a teddy bear in a house"
+ ],
+ "animals": [
+  "teddy bear"
+ ],
+ "note": "workflow round 5",
+ "seed": 3321
+}

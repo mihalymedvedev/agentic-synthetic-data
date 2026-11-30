@@ -1,0 +1,39 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is in a snowy landscape.",
+    "A brown bear is in a forest with pine trees.",
+    "A black bear is in a dense forest.",
+    "A sun bear is in a tropical forest.",
+    "A polar bear is swimming in the ice.",
+    "A sloth is hanging from a tree branch.",
+    "A polar bear is sleeping on the ice.",
+    "A brown bear is eating fish in a river.",
+    "A black bear is walking in the woods.",
+    "A sun bear is climbing a tree."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo in a zoo enclosure.",
+    "A red panda is sleeping on a tree branch.",
+    "A giant panda is walking on the ground.",
+    "A red panda is eating bamboo leaves.",
+    "A giant panda is sitting on a rock.",
+    "A red panda is playing in the snow.",
+    "A giant panda is climbing a tree.",
+    "A red panda is looking at the camera.",
+    "A giant panda is lying down.",
+    "A red panda is climbing a bamboo pole."
+   ]
+  }
+ ],
+ "reason": "The current model confuses red pandas with bears and pandas, and misses polar bears and pandas. I generate bear images (polar, brown, black, sun bear) and panda images (giant, red) to cover the variety of species and improve detection. Red panda is included in the panda set to help the model distinguish between giant and red pandas, as they are visually similar. I avoid generating images of animals known to cause false alarms (lemur, raccoon, skunk, wolf) to prevent reinforcing those errors."
+}
