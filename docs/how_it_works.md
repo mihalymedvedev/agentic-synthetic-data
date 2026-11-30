@@ -111,7 +111,7 @@ scored on D_test: the README's [Result](../README.md#result).
 
 **The check's second version, v2,** gives each look-alike the animal its caption shows. It drops
 the image only if OWLv2 does not find that animal, or if OWLv2 and a local vision-language model
-both see a bear or giant panda in it, so it keeps the red panda above. Qwen's seven later runs
+both see a bear or giant panda in it, so it keeps the red panda above. Qwen's 22 later runs
 used it ([improve/check.py](../src/agentic_synth/improve/check.py),
 [reports/check.md](../reports/check.md)). With it they also got a reworded task, which speaks
 of "a look-alike animal" and gives a raccoon caption as its example, and one more argument of

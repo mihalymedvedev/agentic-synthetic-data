@@ -481,8 +481,9 @@ def report() -> list[str]:
         "fewest D_val false alarms among the start model and the earlier rounds' models "
         f"whose D_val AP is at most {BEST_AP:g} point below the start model's.",
         "- **Stop rule v2 was written after the results of b1 to b5 were known,** on "
-        "2026-11-28: b3 and b5 had ended after one round. It was not fixed before the runs "
-        "as the first rule was, and the same D_test scored the runs before and after it.",
+        "2026-11-28: b3 and b5 had ended after one round. It was fixed before the ten runs "
+        "that use it, which have fresh generation seeds, but the same D_test scored the runs "
+        "before and after it.",
         "- **The same in every run:** the budget (at most 5 rounds of at most 30 images), "
         "the submit rule (the round with the fewest D_val false alarms among the rounds "
         f"whose D_val AP is at most {BEST_AP:g} point below the start model's) and the "

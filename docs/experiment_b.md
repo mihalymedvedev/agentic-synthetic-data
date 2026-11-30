@@ -118,7 +118,7 @@ D_val has 10 skunks because the pool had no more.
   - By that estimate the start model has 13.4% false alarms (9.6 to 16.3 over the three data
     seeds) and the control 13.5% (10.7 to 18.6). The 136 look-alikes chosen by hand have 8.1%
     (7.6 to 8.4): about 40% fewer than the control, and fewer on every data seed.
-  - The agents' 13 runs with image sets of their own have 7.8 to 15.3%. 11 are below the
+  - The 13 runs with image sets of their own have 7.8 to 15.3%. 11 are below the
     control's mean, and 2 are below the control on every data seed: Opus 5.5's free run 1
     (8.8%) and workflow run 1 (7.8%).
   - The estimate is coarse. D_test's 43 dog and 42 cat photos carry 88% of its weight: one
@@ -740,9 +740,9 @@ points. Both had generated only sets with a box in that round. Both rules are in
 - the run ends after two weak rounds in a row, or after round 5;
 - the submit rule is the one of workflow runs 1 to 4: the round with the fewest D_val false
   alarms among the rounds within 1 AP of the start model.
-- **v2 was written on 2026-11-28, after b1 to b5 had been scored on D_test.** It was not fixed
-  before the results, as the first rule was. The ten runs with v2 are a second try, with a
-  rule chosen in the light of the first.
+- **v2 was written on 2026-11-28, after b1 to b5 had been scored on D_test.** It was chosen in
+  the light of the first rule's results, and then fixed before the ten runs that use it, which
+  have generation seeds no earlier run had. They test v2; they do not test the choice of it.
 
 | D_test, mean of 3 data seeds | runs | met the success rule | false alarms at 0.25: mean of the runs (lowest to highest run) | AP | rounds | images in the submitted sets |
 |---|---|---|---|---|---|---|
@@ -782,7 +782,10 @@ points. Both had generated only sets with a box in that round. Both rules are in
 - **Blind against named, under the first stop rule,** the one fixed before the runs: 27.7%
   false alarms (23.5 to 34.3 over the runs) against 20.9% (18.8 to 22.7), and 3 of 5 against
   4 of 4 on the success rule. Every blind run had more false alarms than every named run.
-  With 5 and 4 runs that order would come up 1 time in 126 if blind made no difference. On
+  With 5 and 4 runs that order would come up 1 time in 126 if blind made no difference, but
+  it leans on data seed 0, which scores the model each run submitted, picked on D_dev and
+  D_val. On seeds 1 and 2 alone, retrained, the means are 28.1% against 21.5%, and b4 (23.2%)
+  is below w3 and w4 (23.9% and 24.8%). On
   the success rule alone the groups are too small to tell apart: both misses would fall in
   the blind group about 5 times in 18 (Fisher's exact test, one-sided). b3 missed on false
   alarms and AP, b5 on AP alone.
@@ -860,7 +863,8 @@ The README lists the main ones briefly.
   look-alike kinds ([tools/prompts.py](../src/agentic_synth/tools/prompts.py)) to the image
   check ([improve/check.py](../src/agentic_synth/improve/check.py)) and the agent's task
   ([improve/server.py](../src/agentic_synth/improve/server.py)).
-- **Few runs, and noise.** Two to five runs per agent and mode, each on one data seed. A
+- **Few runs, and noise.** Two to five runs per group (agent or mode, image check, stop rule),
+  each on one data seed. A
   run's submitted image sets were then trained on two more data seeds, three in all.
   Comparisons use one training seed. D_dev is small (53 bears and 53 pandas), and training on
   Apple's GPU does not repeat exactly.
@@ -877,9 +881,10 @@ The README lists the main ones briefly.
   ([above](#blind-discovery-and-stop-rule-v2)). They are workflow mode only, and D_dev and
   D_test still hold the same seven kinds.
 - **Stop rule v2 was chosen after results.** It was written on 2026-11-28, after blind runs b1
-  to b5 had been scored on D_test, because two of them had ended after one round. The ten runs
-  with v2 are not a test fixed in advance. They also run longer and submit more images than
-  the runs with the first rule, so the two rules are not compared like with like.
+  to b5 had been scored on D_test, because two of them had ended after one round. It was fixed
+  before the ten runs that use it, with fresh generation seeds, but the same D_test scored the
+  runs before and after it. Those runs also run longer and submit more images than the runs
+  with the first rule, so the two rules are not compared like with like.
 - **The 15 later runs are small groups, scored at 0.25 only.** Five runs per group. Their
   models were not run again on D_test at a low threshold, so they have no false alarms at
   equal recall, and they are not in [matched_recall.md](../reports/matched_recall.md),
@@ -964,9 +969,9 @@ The README lists the main ones briefly.
 ### Next
 
 The blind runs answer part of what was planned next. In workflow mode the local model named
-most false-alarm photos' kinds from the photos alone. Under the first stop rule, every run
-planned from those names ended with more false alarms than every run planned from the tools'
-kinds, and three of five met the success rule against four of four. Under stop rule v2, chosen
+most false-alarm photos' kinds from the photos alone. Under the first stop rule, the runs
+planned from those names ended with more false alarms than the runs planned from the tools'
+kinds (27.7% against 20.9%), and three of five met the success rule against four of four. Under stop rule v2, chosen
 after that result, the blind runs came close in false alarms (22.4% against 21.1%), and three
 of five met the rule against five of five. Still open:
 - a blind run with an agent that runs the loop itself, Qwen3.5-9B or Opus 5.5, in place of

@@ -1,5 +1,5 @@
-"""How well the look-alike check works: v1 (the first eight runs) and v2 (the seven later runs,
-and the code now), on stored images.
+"""How well the look-alike check works: v1 (the first eight runs) and v2 (every later run, and the
+code now), on stored images.
 
   score   OWLv2's score for every word in VOCAB on every box, and the VLM's P(yes) for
           check.VLM_QUESTION, on every study image -> runs/checkv2/scores.json, vlm.json (about
@@ -483,8 +483,9 @@ to ignore one. If it does not show its animal, it adds little. The rules are in
   or the job's subject, whichever scores highest. The image is dropped if a box is labelled
   bear or giant panda at 0.3 or more (for a red panda only bear counts), and kept only if a
   box is labelled the subject at 0.2 or more.
-- **v2, in the code now, used by the seven later runs:** each image names its animal, and its
-  caption must name it too. OWLv2 must find the animal (some box scores it 0.2 or more). The
+- **v2, in the code now, used by every later run (q3 to q5, w1 to w9, b1 to b10):** each
+  image names its animal, and its caption must name it too. OWLv2 must find the animal (some
+  box scores it 0.2 or more). The
   image is dropped as a bear or giant panda only if OWLv2 scores a box as one at 0.3 or more
   and above the animal, and the local VLM (Qwen3.5-9B) also answers yes to “{question}”.
 

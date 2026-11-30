@@ -33,7 +33,7 @@ page come from Open Images' image metadata.
   `ft_curve_adamw1e-3_wb0.png` and `tune_replay.gif`.
 - **Generated images** (Z-Image-Turbo and FLUX 3 Image Klein; licences in
   [THIRD_PARTY.md](../THIRD_PARTY.md)): `figures/bears_examples.jpg`, `figures/extra_boxes.jpg`,
-  `figures/modes.jpg`, `figures/pm_fix.jpg` and `figures/small.jpg`, and the tiles of steps 2
-  and 3 in `figures/loop/` (`2_*.jpg`, `3_*.jpg`).
+  `figures/modes.jpg`, `figures/pm_fix.jpg` and `figures/small.jpg`, the tiles in
+  `figures/bearning/`, and the tiles of steps 2 and 3 in `figures/loop/` (`2_*.jpg`, `3_*.jpg`).
 
 Figures that edit COCO photos under a NoDerivatives licence are not published.

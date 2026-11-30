@@ -584,6 +584,65 @@ def figure_examples() -> Path:
     return out
 
 
+# The README's tiles, picked by eye from S (with their OWLv2 boxes) and from the 136
+# look-alikes (no box): one image per tile, so that a Markdown table lays them out.
+TILES = (
+    ("bear", "bear_layout_s0_0021"),
+    ("bear", "bear_layout_s0_0004"),
+    ("panda", "panda_layout_s0_0011"),
+    ("panda", "panda_layout_s0_0003"),
+    ("red_panda", "red_panda_free_s2_0009"),
+    ("raccoon", "raccoon_free_s2_0012"),
+    ("skunk", "skunk_free_s2_0017"),
+    ("dog", "dog_free_s2_0007"),
+)
+
+
+def figure_tiles() -> list[Path]:
+    """reports/figures/bearning/<name>.jpg: the TILES, each cut to 4:3 around its boxes (or the
+    middle) and scaled to 400 x 300, with S's boxes drawn in."""
+    from PIL import Image, ImageDraw
+
+    images = {
+        Path(p).stem: Path(p)
+        for name in ("synth.txt", "synth_neg.txt")
+        for p in (BEARS_DIR / name).read_text().split()
+    }
+    out_dir = REPORTS_DIR / "figures" / "bearning"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    outs = []
+    for i, (kind, stem) in enumerate(TILES):
+        path = images[stem]
+        im = Image.open(path).convert("RGB")
+        W, H = im.size
+        boxes = [
+            (x1 * W, y1 * H, x2 * W, y2 * H)
+            for _, (x1, y1, x2, y2) in gen.read_yolo(gen.label_path(path))
+        ] if kind in ("bear", "panda") else []  # fmt: skip
+        w = min(W, H * 4 / 3)
+        h = w * 3 / 4
+        if boxes:
+            cx = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
+            cy = (min(b[1] for b in boxes) + max(b[3] for b in boxes)) / 2
+        else:
+            cx, cy = W / 2, H / 2
+        left = min(max(cx - w / 2, 0), W - w)
+        top = min(max(cy - h / 2, 0), H - h)
+        tile = im.crop((round(left), round(top), round(left + w), round(top + h)))
+        scale = 400 / tile.width
+        tile = tile.resize((400, 300), Image.LANCZOS)
+        draw = ImageDraw.Draw(tile)
+        for x1, y1, x2, y2 in boxes:
+            xy = [(x1 - left) * scale, (y1 - top) * scale, (x2 - left) * scale, (y2 - top) * scale]
+            draw.rectangle(xy, outline="#ffd400", width=3)
+        n = sum(k == kind for k, _ in TILES[:i]) + 1
+        name = f"{kind}_{n}" if sum(k == kind for k, _ in TILES) > 1 else kind
+        out = out_dir / f"{name}.jpg"
+        tile.save(out, quality=85)
+        outs.append(out)
+    return outs
+
+
 def figure_tradeoff() -> Path:
     """AP against look-alike false alarms per arm (D_test, mean of data seeds 0-2)."""
     import matplotlib
@@ -673,10 +732,15 @@ def step_figures() -> None:
         print(f"wrote {out}")
 
 
+def step_tiles() -> None:
+    for out in figure_tiles():
+        print(f"wrote {out}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("step", choices=["gen", "label", "train", "report", "all", "gen2", "label2",
-                                    "lookalike", "report2", "figures"])  # fmt: skip
+                                    "lookalike", "report2", "figures", "tiles"])  # fmt: skip
     p.add_argument("--seed", type=int, default=0, help="data seed (D_real and negatives)")
     p.add_argument("--arms", nargs="+", choices=list(ARMS), default=list(FIRST_ARMS))
     args = p.parse_args()
@@ -694,6 +758,7 @@ def main() -> None:
         "lookalike": step_lookalike,
         "report2": step_report2,
         "figures": step_figures,
+        "tiles": step_tiles,
     }
     if args.step in extra:
         extra[args.step]()
