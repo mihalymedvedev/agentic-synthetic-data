@@ -21,6 +21,12 @@
 #            look-alikes with none. evidence/ has the same counts (tests/test_config.py)
 # scored     the models that stand for the run in the reports' tables: its submitted sets
 #            trained on data seeds k = 0, 1, 2. Without it the run is in no table
+# seed0      the model that stands for it on data seed 0 in place of scored's k = 0: its
+#            submitted sets trained again at another training seed than the submitted model's,
+#            1, or 0 for a1 and a2, whose models are of training seed 1. The run picked that
+#            model on D_dev and D_val, and a training at the same seeds gives it again
+#            (scripts/seed_queue.sh). The tables compare it with the hand-made arms at the
+#            same training seed (config.arm_model). Left out for a run with no image set
 # note       added to its row in the detection-metrics table (reports/val_metrics.md)
 # blind      true: a blind-discovery run. The server's tools do not say what is in the photos
 #            behind the false alarms: evaluate has no breakdown by kind, show_failures no kind
@@ -58,6 +64,7 @@ seed_base = 100
 boxed = 70
 no_box = 28
 scored = "improve/final/a1_t0_d{k}"
+seed0 = "improve/final/a1_t0_d0"
 
 [[run]]
 arm = "a2"
@@ -68,6 +75,7 @@ seed_base = 200
 boxed = 96
 no_box = 18
 scored = "improve/final/a2_t0_d{k}"
+seed0 = "improve/final/a2_t0_d0"
 
 [[run]]
 arm = "c1"
@@ -78,6 +86,7 @@ seed_base = 500
 boxed = 44
 no_box = 32
 scored = "rounds/final/c1_d{k}"
+seed0 = "rounds/final/c1_t1_d0"
 
 [[run]]
 arm = "c2"
@@ -88,6 +97,7 @@ seed_base = 600
 boxed = 0
 no_box = 19
 scored = "rounds/final/c2_d{k}"
+seed0 = "rounds/final/c2_t1_d0"
 
 # --- Qwen3.5-9B as the agent ------------------------------------------------------------------
 # Both q1 runs submitted the start model at training seed 1: no image set of their own. The
@@ -112,6 +122,7 @@ seed_base = 400
 boxed = 120
 no_box = 28
 scored = "improve/final/q2_t0_d{k}"
+seed0 = "improve/final/q2_t1_d0"
 note = "sets trained again"
 
 [[run]]
@@ -134,6 +145,7 @@ seed_base = 400
 boxed = 0
 no_box = 14
 scored = "rounds/final/q2_d{k}"
+seed0 = "rounds/final/q2_t1_d0"
 
 [[run]]
 arm = "q3"
@@ -144,6 +156,7 @@ seed_base = 900   # it was given none: 900 was the server's default then, and w1
 boxed = 15
 no_box = 10
 scored = "rounds/final/q3_d{k}"
+seed0 = "rounds/final/q3_t1_d0"
 
 [[run]]
 arm = "q4"
@@ -154,6 +167,7 @@ seed_base = 1100  # as w3
 boxed = 0
 no_box = 30
 scored = "rounds/final/q4_d{k}"
+seed0 = "rounds/final/q4_t1_d0"
 
 [[run]]
 arm = "q5"
@@ -164,6 +178,7 @@ seed_base = 1200  # as w4
 boxed = 30
 no_box = 0
 scored = "rounds/final/q5_d{k}"
+seed0 = "rounds/final/q5_t1_d0"
 
 # --- Workflow mode, Qwen3.5-9B writes the image sets -----------------------------------------
 
@@ -176,6 +191,7 @@ seed_base = 900   # it was given none: the server's default then, as q3
 boxed = 20
 no_box = 39
 scored = "rounds/final/w1_d{k}"
+seed0 = "rounds/final/w1_t1_d0"
 
 [[run]]
 arm = "w2"
@@ -186,6 +202,7 @@ seed_base = 700
 boxed = 10
 no_box = 20
 scored = "rounds/final/w2_d{k}"
+seed0 = "rounds/final/w2_t1_d0"
 
 [[run]]
 arm = "w3"
@@ -196,6 +213,7 @@ seed_base = 1100  # as q4
 boxed = 25
 no_box = 30
 scored = "rounds/final/w3_d{k}"
+seed0 = "rounds/final/w3_t1_d0"
 
 [[run]]
 arm = "w4"
@@ -206,6 +224,7 @@ seed_base = 1200  # as q5
 boxed = 20
 no_box = 40
 scored = "rounds/final/w4_d{k}"
+seed0 = "rounds/final/w4_t1_d0"
 
 # --- Blind discovery: workflow mode, Qwen3.5-9B names the false alarms and writes the sets ----
 # As w1-w4, but nothing tells the run which look-alikes the detector fires on: the workflow asks
@@ -223,6 +242,7 @@ boxed = 46
 no_box = 10
 blind = true
 scored = "rounds/final/b1_d{k}"
+seed0 = "rounds/final/b1_t1_d0"
 
 [[run]]
 arm = "b2"
@@ -234,6 +254,7 @@ boxed = 34
 no_box = 26
 blind = true
 scored = "rounds/final/b2_d{k}"
+seed0 = "rounds/final/b2_t1_d0"
 
 [[run]]
 arm = "b3"
@@ -245,6 +266,7 @@ boxed = 30
 no_box = 0
 blind = true
 scored = "rounds/final/b3_d{k}"
+seed0 = "rounds/final/b3_t1_d0"
 
 [[run]]
 arm = "b4"
@@ -256,6 +278,7 @@ boxed = 29
 no_box = 30
 blind = true
 scored = "rounds/final/b4_d{k}"
+seed0 = "rounds/final/b4_t1_d0"
 
 [[run]]
 arm = "b5"
@@ -267,6 +290,7 @@ boxed = 16
 no_box = 0
 blind = true
 scored = "rounds/final/b5_d{k}"
+seed0 = "rounds/final/b5_t1_d0"
 
 # --- Stop rule v2: workflow mode, two weak rounds in a row end the run -------------------------
 # b3 and b5 ended after one round: one weak round was enough, and the rule's 3 points of false
@@ -286,6 +310,7 @@ no_box = 43
 blind = true
 stop = 2
 scored = "rounds/final/b6_d{k}"
+seed0 = "rounds/final/b6_t1_d0"
 
 [[run]]
 arm = "b7"
@@ -298,6 +323,7 @@ no_box = 13
 blind = true
 stop = 2
 scored = "rounds/final/b7_d{k}"
+seed0 = "rounds/final/b7_t1_d0"
 
 [[run]]
 arm = "w5"
@@ -310,6 +336,7 @@ no_box = 35
 stop = 2
 listed = false
 scored = "rounds/final/w5_d{k}"
+seed0 = "rounds/final/w5_t1_d0"
 
 [[run]]
 arm = "b8"
@@ -322,6 +349,7 @@ no_box = 20
 blind = true
 stop = 2
 scored = "rounds/final/b8_d{k}"
+seed0 = "rounds/final/b8_t1_d0"
 
 [[run]]
 arm = "b9"
@@ -334,6 +362,7 @@ no_box = 38
 blind = true
 stop = 2
 scored = "rounds/final/b9_d{k}"
+seed0 = "rounds/final/b9_t1_d0"
 
 [[run]]
 arm = "w6"
@@ -346,6 +375,7 @@ no_box = 84
 stop = 2
 listed = false
 scored = "rounds/final/w6_d{k}"
+seed0 = "rounds/final/w6_t1_d0"
 
 [[run]]
 arm = "w7"
@@ -358,6 +388,7 @@ no_box = 53
 stop = 2
 listed = false
 scored = "rounds/final/w7_d{k}"
+seed0 = "rounds/final/w7_t1_d0"
 
 [[run]]
 arm = "w8"
@@ -370,6 +401,7 @@ no_box = 55
 stop = 2
 listed = false
 scored = "rounds/final/w8_d{k}"
+seed0 = "rounds/final/w8_t1_d0"
 
 [[run]]
 arm = "b10"
@@ -382,6 +414,7 @@ no_box = 66
 blind = true
 stop = 2
 scored = "rounds/final/b10_d{k}"
+seed0 = "rounds/final/b10_t1_d0"
 
 [[run]]
 arm = "w9"
@@ -394,3 +427,4 @@ no_box = 40
 stop = 2
 listed = false
 scored = "rounds/final/w9_d{k}"
+seed0 = "rounds/final/w9_t1_d0"

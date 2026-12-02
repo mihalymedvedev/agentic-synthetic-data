@@ -1,0 +1,23 @@
+{
+ "kind": "train",
+ "arm": "final",
+ "job_id": "b5_t1_d0",
+ "charged": false,
+ "started": 1796102766.028311,
+ "sets": [
+  "runs/rounds/b5/g01/kept.txt",
+  "runs/rounds/b5/g02/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02"
+ ],
+ "data_seed": 0,
+ "train_seed": 1,
+ "eval_splits": [
+  "dev",
+  "val",
+  "test"
+ ],
+ "iters": 1000
+}

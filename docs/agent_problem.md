@@ -41,13 +41,15 @@ order.
 **How it is handled.**
 
 - **The result that counts is not the agent's.**
-  - Outside its tools, the submitted model is scored on the test set, and its image sets are
-    trained again on two more data seeds, two more draws of the real training photos
+  - Outside its tools, the submitted model's image sets are trained again on two more data
+    seeds, two more draws of the real training photos, and scored on the test set
     ([scripts/improve_run.py](../scripts/improve_run.py),
-    [scripts/rounds_run.py](../scripts/rounds_run.py)). Opus 5.5's two free runs submitted
-    models at training seed 1, so their sets were also trained again on all three data seeds
-    at training seed 0, the control's training seed (the control: the start set plus 136 more
-    generated bears and pandas).
+    [scripts/rounds_run.py](../scripts/rounds_run.py)). On the run's own data seed the
+    submitted model is not scored: the agent picked it on the dev splits, so the sets are
+    trained again there at another training seed, and the control at the same seed. Opus
+    5.5's two free runs submitted models at training seed 1, so their sets were also trained
+    again on all three data seeds at training seed 0, the control's training seed (the
+    control: the start set plus 136 more generated bears and pandas).
   - A run that submits the start model at another seed gets no credit for it. The README table
     leaves those runs out; [reports/val_metrics.md](../reports/val_metrics.md) keeps Qwen's run
     in rounds that did so, marked "start model, seed 1": its gain over the start model comes

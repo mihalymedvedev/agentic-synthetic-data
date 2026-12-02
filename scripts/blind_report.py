@@ -336,7 +336,7 @@ def boxed_section(runs: list[AgentRun]) -> list[str]:
     return [*lines, ""]
 
 
-def run_section(r: AgentRun, start: dict, ctrl: dict[int, dict]) -> list[str]:
+def run_section(r: AgentRun, start: dict, ctrl: dict[str, dict[int, dict]]) -> list[str]:
     """One run: its rounds on D_dev and D_val with the stop rule's verdicts, what it submitted,
     its image sets, the planner's answers and the run's time."""
     d = ROOT / r.arm
@@ -425,7 +425,7 @@ def run_section(r: AgentRun, start: dict, ctrl: dict[int, dict]) -> list[str]:
     lines += [rr.sets_line(Arm(r.arm, ROOT)), ""]
     by = rr.held_out(ROOT, r.arm)
     if len(by) == 3:
-        a = against(by, ctrl)
+        a = against(by, ctrl[r.arm])
         lines += [
             f"D_test: AP {span([v['mean'] for v in by.values()])}, false alarms "
             f"{span([v['fa'] for v in by.values()], unit='%')}. Against the control: false alarms "
@@ -440,19 +440,16 @@ def run_section(r: AgentRun, start: dict, ctrl: dict[int, dict]) -> list[str]:
 def report() -> list[str]:
     start = load(ROOT / "reference" / "start0" / "result.json")
     ref = {
-        "the start set": {ds: ir.experiment_b("real50_synth", ds) for ds in ir.SEEDS},
-        "+ 136 more bears and pandas (the control)": {
-            ds: ir.experiment_b("real50_pos", ds) for ds in ir.SEEDS
-        },
-        "+ 136 look-alikes chosen by hand": {
-            ds: ir.experiment_b("real50_neg", ds) for ds in ir.SEEDS
-        },
+        "the start set": ir.hand_made("real50_synth", 0),
+        "+ 136 more bears and pandas (the control)": ir.hand_made("real50_pos"),
+        "+ 136 look-alikes chosen by hand": ir.hand_made("real50_neg"),
     }
-    ctrl = ref["+ 136 more bears and pandas (the control)"]
     runs = [*FIRST, *LATER]
+    # each run against the control at the training seed of its own model on data seed 0
+    ctrl = {r.arm: ir.hand_made("real50_pos", ir.seed0(ROOT, r.arm)[1]) for r in runs}
     scored = {r.arm: rr.held_out(ROOT, r.arm) for r in runs}
     scored = {arm: by for arm, by in scored.items() if len(by) == 3}
-    res = {arm: against(by, ctrl) for arm, by in scored.items()}
+    res = {arm: against(by, ctrl[arm]) for arm, by in scored.items()}
     fa = {arm: mean([v["fa"] for v in by.values()]) for arm, by in scored.items()}
     ap = {arm: mean([v["mean"] for v in by.values()]) for arm, by in scored.items()}
     blind = [r.arm for r in LATER if r.blind]
@@ -489,6 +486,12 @@ def report() -> list[str]:
         f"whose D_val AP is at most {BEST_AP:g} point below the start model's) and the "
         "scoring (the submitted image sets trained again on data seeds 1 and 2, the three "
         "models scored on D_test). Each run has generation seeds of its own.",
+        "- **Data seed 0 scores a model the run did not pick:** the submitted image sets "
+        f"trained again at training seed {ir.SEED0_TS}, against the control and the "
+        "look-alikes chosen by hand at that training seed. The run picked its submitted "
+        "model on D_dev and D_val, and a training at the same seeds can repeat that model "
+        "to the last digit, as b6's did. "
+        "The start set is at training seed 0 on every data seed.",
         "- **False alarms are at confidence 0.25,** the success rule's measure. These runs' "
         "models were not scored at equal recall, so the numbers here do not compare with "
         "the equal-recall column of the README's table.",

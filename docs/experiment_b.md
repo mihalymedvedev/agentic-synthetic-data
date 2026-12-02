@@ -116,17 +116,17 @@ D_val has 10 skunks because the pool had no more.
   cats. [reports/matched_recall.md](../reports/matched_recall.md#at-the-training-pools-mix-of-look-alikes)
   weights each kind's false alarms at 0.25 on D_test by the kind's share of the pool.
   - By that estimate the start model has 13.4% false alarms (9.6 to 16.3 over the three data
-    seeds) and the control 13.5% (10.7 to 18.6). The 136 look-alikes chosen by hand have 8.1%
-    (7.6 to 8.4): about 40% fewer than the control, and fewer on every data seed.
-  - The 13 runs with image sets of their own have 7.8 to 15.3%. 11 are below the
+    seeds) and the control 15.2% (11.2 to 18.6). The 136 look-alikes chosen by hand have 8.2%
+    (7.6 to 8.5): about 45% fewer than the control, and fewer on every data seed.
+  - The 13 runs with image sets of their own have 8.8 to 17.5%. 12 are below the
     control's mean, and 2 are below the control on every data seed: Opus 5.5's free run 1
-    (8.8%) and workflow run 1 (7.8%).
+    (8.8%) and workflow run 1 (9.0%).
   - The estimate is coarse. D_test's 43 dog and 42 cat photos carry 88% of its weight: one
     dog photo is 1.3 points of it. The training seed alone moves it by 2.8 points on average
     and by up to 4.5. It is at the fixed threshold 0.25, not at equal recall, because the
     false alarms by kind were stored at 0.25 only.
   - Most of what the look-alikes gain on D_test is on the rare kinds, such as red pandas
-    (from 64% for the control to 33% with the 136 chosen by hand), which the pool's mix
+    (from 65% for the control to 35% with the 136 chosen by hand), which the pool's mix
     hardly counts.
 
 ## Generated images and look-alikes
@@ -163,7 +163,10 @@ Reports: [reports/bears.md](../reports/bears.md) (the start set against real pho
 | + S + the control's 136 bears and pandas | 56.0 (55.2 to 57.1) | 31% | 21% |
 | S only (1 data seed) | 30.0 | 9% | 61% |
 
-D_test. Mean (range) over three data seeds, one training each; S alone has one data seed.
+D_test. Mean (range) over three data seeds, one training each; S alone has one data seed. Every
+row is at training seed 0. The agents' sections below score data seed 0 at training seed 1, a
+model no run picked, and the control and the 136 look-alikes at that training seed too: there
+they have 32% and 21% false alarms, at AP 56.0 and 56.2.
 
 ![Generated training images. Top: the start set S, drawn by FLUX 3 Klein at a given box, with OWLv2's boxes in yellow. Bottom: look-alikes with no box, drawn by Z-Image-Turbo: red panda, raccoon, skunk, teddy bear toy, cow, dog, cat](../reports/figures/bears_examples.jpg)
 
@@ -214,7 +217,8 @@ five of them both ([below](#blind-discovery-and-stop-rule-v2)).
 
 The chart shows the first 15 runs' false alarms on D_test at equal recall: the share of photos
 without a bear or panda that still get a box, with each detector's threshold set so that it
-finds as many bears and pandas as the control finds at 0.25, 79% of them. "(retrained)" is
+finds as many bears and pandas as the control, at the same training seed, finds at 0.25: 78 to
+83% of them. Data seed 0 is scored with a model the run did not pick (Scoring, below). "(retrained)" is
 Qwen's free run 2, whose image sets were trained again ([below](#qwen35-9b-free-mode)).
 "(check v2)" marks the seven runs with the image check's second version
 ([below](#in-rounds-workflow-mode)). The 15 later runs were scored at 0.25 only and are not in
@@ -224,12 +228,12 @@ the chart.
 %%{init: {"xyChart": {"height": 810, "yAxis": {"showLabel": false, "showTick": false, "showAxisLine": false}}, "themeVariables": {"xyChart": {"plotColorPalette": "#868e96, #d55e00, #009e73, #0072b2"}}}}%%
 xychart-beta horizontal
     title "False alarms on D_test, at equal recall"
-    x-axis ["start model: 32%", "control, 136 more bears and pandas: 30%", "Qwen, run 1 (start model): 32%", "Qwen, run 2 (retrained): 18%", "Qwen in rounds, run 1 (start model): 32%", "Qwen in rounds, run 2: 24%", "Qwen in rounds, run 3 (check v2): 24%", "Qwen in rounds, run 4 (check v2): 21%", "Qwen in rounds, run 5 (check v2): 29%", "Qwen in workflow mode, run 1 (check v2): 18%", "Qwen in workflow mode, run 2 (check v2): 20%", "Qwen in workflow mode, run 3 (check v2): 21%", "Qwen in workflow mode, run 4 (check v2): 22%", "Opus 5.5, run 1: 20%", "Opus 5.5, run 2: 19%", "Opus 5.5 in rounds, run 1: 17%", "Opus 5.5 in rounds, run 2: 20%", "136 look-alikes chosen by hand: 20%"]
+    x-axis ["start model: 32%", "control, 136 more bears and pandas: 31%", "Qwen, run 1 (start model): 32%", "Qwen, run 2 (retrained): 25%", "Qwen in rounds, run 1 (start model): 32%", "Qwen in rounds, run 2: 27%", "Qwen in rounds, run 3 (check v2): 28%", "Qwen in rounds, run 4 (check v2): 25%", "Qwen in rounds, run 5 (check v2): 32%", "Qwen in workflow mode, run 1 (check v2): 21%", "Qwen in workflow mode, run 2 (check v2): 23%", "Qwen in workflow mode, run 3 (check v2): 25%", "Qwen in workflow mode, run 4 (check v2): 22%", "Opus 5.5, run 1: 20%", "Opus 5.5, run 2: 19%", "Opus 5.5 in rounds, run 1: 20%", "Opus 5.5 in rounds, run 2: 25%", "136 look-alikes chosen by hand: 22%"]
     y-axis "share of photos without a bear or panda that get a box" 0 --> 35
-    bar [31.7, 30.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20.1]
-    bar [0, 0, 31.7, 18.4, 31.7, 24.1, 24.2, 20.6, 28.9, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 18.0, 19.7, 21.3, 22.3, 0, 0, 0, 0, 0]
-    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20.3, 19.5, 17.2, 20.2, 0]
+    bar [31.7, 31.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22.2]
+    bar [0, 0, 31.7, 24.7, 31.7, 27.4, 28.0, 24.6, 31.6, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 20.8, 23.3, 24.7, 21.9, 0, 0, 0, 0, 0]
+    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20.3, 19.5, 19.8, 25.0, 0]
 ```
 
 ### The task and the tools
@@ -273,7 +277,11 @@ and none saw another's work.
   Claude Code did not block its own tools. The Opus 5.5 transcripts show only the `asd-improve`
   tools, plus one call each to Claude Code's tool for loading their definitions (`ToolSearch`).
 - **Scoring:** outside the agent's tools. The image sets behind the submitted model were trained
-  again on data seeds 1 and 2, and the three models were scored on D_test.
+  again on data seeds 1 and 2, and on data seed 0 at another training seed, and the three models
+  were scored on D_test. The run picked its submitted model on D_dev (and D_val, in rounds), so
+  on data seed 0 the model it submitted is not scored: a training at its own seeds can repeat it
+  to the last digit. The control and the look-alikes chosen by hand are scored at the same
+  training seeds: 1 on data seed 0, 0 on seeds 1 and 2 (`configs/runs.toml`: `seed0`).
 - **Success, fixed before the runs:** fewer false alarms than the control, on average and on at
   least 2 of 3 data seeds, with mean AP at most 1 point below the control's. The false alarms
   are the ones at confidence 0.25, not at equal recall. The git history cannot show that the
@@ -291,7 +299,7 @@ flowchart TD
     nCheck --> nTrain["train<br/>real photos + start set + chosen sets, fixed recipe"]
     nTrain -- "the new model's failures" --> nFail
     nTrain -- "budget spent" --> nSub["submit_final<br/>one model and a written report"]
-    nSub --> nOut["Outside the agent: its sets trained again on data seeds 1 and 2, scored on D_test"]
+    nSub --> nOut["Outside the agent: its sets trained again on data seeds 0, 1 and 2, scored on D_test"]
 ```
 
 ### Opus 5.5, free mode
@@ -310,8 +318,9 @@ follows run 1, with images from its logs.
 Every row is trained at training seed 0. Both runs submitted models trained at training seed 1:
 run 1 58.2 (56.7 to 58.9), run 2 59.6 (59.4 to 59.8). The table shows their image sets trained
 again at seed 0, so that they differ from the control only in the data. The success verdicts
-listed in [reports/improve.md](../reports/improve.md) are for the submitted seed-1 models: false
-alarms -9.6 and -5.2 points against the control, AP +2.1 and +3.6. Its training-seed check has
+listed in [reports/improve.md](../reports/improve.md) use the submitted seed-1 models on data
+seeds 1 and 2, and on data seed 0 the image sets at seed 0, a model the run did not pick: false
+alarms -8.3 and -5.6 points against the control, AP +2.4 and +3.9. Its training-seed check has
 the seed-0 numbers, which the text below uses: by them both runs meet the rule too.
 
 Report: [reports/improve.md](../reports/improve.md), with each run's own report
@@ -390,28 +399,32 @@ run. Two runs, run 1 and run 2, one after the other: 1.1 and 2.1 hours, 19 and 3
 
 | D_test, mean of 3 data seeds | AP | false alarms at 0.25 | missed |
 |---|---|---|---|
-| + the control's 136 bears and pandas | 56.0 (55.2 to 57.1) | 31% | 21% |
+| + the control's 136 bears and pandas | 56.0 (55.3 to 57.1) | 32% | 20% |
 | run 1: none of its 150 images passed the check | 54.1 (51.9 to 55.4) * | 30% | 21% |
-| + run 2's 148 images: 60 bears, 60 pandas, 28 red pandas | 58.0 (57.0 to 58.6) | 23% | 22% |
+| + run 2's 148 images: 60 bears, 60 pandas, 28 red pandas | 57.0 (55.5 to 58.6) | 23% | 21% |
 
 \* Run 1 submitted the start model, trained at training seed 1. At seed 0 the start model
 gives 52.2.
 
+On data seed 0, run 2's row is its sets trained again at training seed 1, a model the run did
+not pick, and the control's is at training seed 1 too.
+
 The Qwen runs in rounds later saved their models under the same file names and overwrote these.
-Run 2's image sets were then trained again with the same recipe and seeds, for the README's
-Result: AP 57.4, 20% false alarms at 0.25 and 18% at equal recall, with each detector's
-threshold set to find as many bears and pandas as the control does at 0.25. On data seeds 1 and
+Run 2's image sets were then trained again with the same recipe and seeds. On data seeds 1 and
 2 the retrain repeated the original to the last digit; on data seed 0 it has 15% false alarms,
-the original model 23%. Over the three data seeds, the original models averaged AP 58.0, mAP50
+the original model 23%. The README's Result has the retrains on data seeds 1 and 2 and the sets
+at training seed 1 on data seed 0: AP 57.0, 23% false alarms at 0.25 and 25% at equal recall,
+with each detector's threshold set to find as many bears and pandas as the control does at
+0.25. Over the three data seeds, the original models averaged AP 58.0, mAP50
 76.5 and 23% false alarms at 0.25 ([stored results](../evidence/runs/improve/final/)).
 
-- **Run 2 passed the success rule** with its original models: 8.8 points fewer false alarms
-  than the control (lower on all 3 data seeds), AP +2.0, at the control's training seed. The
-  retrain passes too: AP +1.3, false alarms lower on all 3 data seeds. Run 1 did not pass.
+- **Run 2 passed the success rule:** 9.0 points fewer false alarms than the control (lower on
+  all 3 data seeds), AP +1.0. With its original model on data seed 0 too, against the control at
+  training seed 0, it passes as well: 8.8 points fewer, AP +2.0. Run 1 did not pass.
 - **Both runs found the red pandas.** Each opened the false-alarm sheet on its third call and
   named red pandas as the main problem. Run 2 asked for "red panda" by name, with captions such
   as "a red panda in a tree", and the check kept 28 of 30. Red-panda false alarms on D_test fell
-  to 30%: control 64%, the look-alikes chosen by hand 33%, Opus 5.5's runs 42% and 48%.
+  to 30% with its original models, all at training seed 0: control 64%, the look-alikes chosen by hand 33%, Opus 5.5's runs 42% and 48%.
 - **Run 2's bears and pandas were generic.** It looked at the large and medium misses, then
   asked for 60 bears and 60 pandas with the tool's built-in captions. Misses stayed near the
   control's level (22% against 21%); Opus 5.5's close-ups brought them down to 20% and 18%.
@@ -459,7 +472,8 @@ git history cannot show that, since the repo's first commit came after all four.
   the decision is the agent's.
 - **Budget:** at most 5 rounds, 150 images in all, as in free mode.
 - **Scoring and success:** as in free mode. The submitted image sets were trained again on data
-  seeds 1 and 2 and scored on D_test, against the control.
+  seeds 1 and 2, and at training seed 1 on data seed 0, and scored on D_test, against the
+  control at the same training seeds.
 
 | run, round | generated images in the training | D_val AP | D_val false alarms | stop rule |
 |---|---|---|---|---|
@@ -481,23 +495,23 @@ the task lists next to the seed-0 start model to show the training noise.
 
 | D_test, mean of 3 data seeds | AP | false alarms at 0.25 | missed |
 |---|---|---|---|
-| + the control's 136 bears and pandas | 56.0 (55.2 to 57.1) | 31% | 21% |
-| + the 136 look-alikes chosen by hand | 56.1 (54.7 to 56.9) | **20%** | 21% |
-| + Opus 5.5 run 1's 76 images | **59.2** (58.8 to 59.5) | 22% | **19%** |
-| + Opus 5.5 run 2's 19 images | 55.6 (54.2 to 58.0) | 22% | 20% |
+| + the control's 136 bears and pandas | 56.0 (55.3 to 57.1) | 32% | 20% |
+| + the 136 look-alikes chosen by hand | 56.2 (54.7 to 57.4) | **21%** | 20% |
+| + Opus 5.5 run 1's 76 images | **58.9** (58.6 to 59.4) | 22% | **18%** |
+| + Opus 5.5 run 2's 19 images | 55.6 (54.2 to 58.0) | 21% | 20% |
 | Qwen run 1: the start model, training seed 1 | 53.9 (51.8 to 55.1) | 31% | 21% |
-| + Qwen run 2's 14 red pandas | 55.5 (54.3 to 56.6) | 27% | 21% |
+| + Qwen run 2's 14 red pandas | 55.1 (53.1 to 56.6) | 28% | 20% |
 
-- **Both Opus 5.5 runs passed the success rule.** Run 1 cut false alarms by 9.6 points against
-  the control and run 2 by 9.7, lower on all 3 data seeds for both. Run 1 gained 3.2 AP; run 2
-  was 0.5 below the control, within the rule's 1-point margin.
+- **Both Opus 5.5 runs passed the success rule.** Run 1 cut false alarms by 10.4 points
+  against the control and run 2 by 10.9, lower on all 3 data seeds for both. Run 1 gained 2.9
+  AP; run 2 was 0.4 below the control, within the rule's 1-point margin.
 - **Both Opus 5.5 runs followed the stop rule.** Run 1's fourth round added 0.4 AP on D_val and
   raised its false alarms by 2 points; run 2's second round lost 0.4 AP and also raised them by
   2. Each stopped there, and submitted the round with the fewest D_val false alarms rather than
   the last one.
-- **Qwen passed once.** Run 2 cut false alarms by 4.6 points against the control, lower on all
-  3 data seeds, at 0.5 AP below it: a success by the rule. Run 1 did not (false alarms -0.2, AP
-  -2.1).
+- **Qwen passed once.** Run 2 cut false alarms by 4.2 points against the control, lower on all
+  3 data seeds, at 0.95 AP below it: a success by the rule, with 0.05 to spare. Run 1 did not
+  (false alarms -1.1, AP -2.1).
 - **Qwen followed the stop rule too,** after 2 and 3 rounds, and run 2 submitted its best D_val
   round. Run 1 submitted the start model at training seed 1, because it had the highest D_val AP
   of all its models; on D_test its result is the training seed alone (53.9, against 52.2 at
@@ -509,11 +523,11 @@ the task lists next to the seed-0 start model to show the training noise.
   set: 14 red pandas.
 - **19 images did most of the work.** Opus 5.5's run 2 submitted the model of its first round: 6
   red pandas, 7 raccoons, 5 skunks and a wolf, all with no box. It cut false alarms nearly as
-  far as the 136 look-alikes chosen by hand (22% against 20%), with no added bears or pandas.
+  far as the 136 look-alikes chosen by hand (21.4% against 21.3%), with no added bears or pandas.
 - **Red pandas by name.** Both Opus 5.5 runs asked for "red panda", "raccoon" and "skunk" as
   separate subjects from their first round, and the check kept most red pandas (11 of 14, 6 of
   10). Qwen's run 2 asked for red pandas in its second round (14 of 15 kept). Red-panda false
-  alarms on D_test: 31% and 30% (Opus 5.5's runs 1 and 2) and 37% (Qwen's run 2), against 64%
+  alarms on D_test: 28% and 29% (Opus 5.5's runs 1 and 2) and 39% (Qwen's run 2), against 65%
   for the control and 42 to 48% for Opus 5.5's free runs. Qwen's run 1 generated only bears and
   pandas. It wanted red pandas in its first round when that round's 30 images were already used,
   and did not come back to them; its red-panda false alarms stayed at 61%.
@@ -525,8 +539,9 @@ the task lists next to the seed-0 start model to show the training noise.
   the same sign on both; the four that did not were smaller. The largest disagreement was Opus
   5.5 run 2's second round: -0.4 AP on D_val, +4.1 on D_test, with more false alarms on both.
   Opus 5.5's run 1 and Qwen's run 2 submitted the round that was also best on D_test.
-- **The comparison is at one training seed.** Every training in rounds runs at seed 0, the
-  control's seed.
+- **Run and control share the training seed.** Every training in rounds runs at seed 0. The
+  scoring trains the run's sets and the control at seed 1 on data seed 0, and at seed 0 on data
+  seeds 1 and 2.
 - **Caveats.** Two runs per agent. D_val is small (180 photos with a bear or panda, 200
   without): for changes below the stop rule's thresholds, its direction matched D_test's in only
   4 of 8.
@@ -605,35 +620,35 @@ used the image check v2 ([reports/check.md](../reports/check.md)); the runs abov
 
 | D_test, mean of 3 data seeds | AP | false alarms at 0.25 | missed |
 |---|---|---|---|
-| + the control's 136 bears and pandas | 56.0 (55.2 to 57.1) | 31% | 21% |
-| + the 136 look-alikes chosen by hand | 56.1 (54.7 to 56.9) | 20% | 21% |
-| + workflow run 1's 59 images | 56.4 (55.5 to 57.5) | 19% | 21% |
-| + workflow run 2's 30 images | 56.3 (55.0 to 58.3) | 20% | 21% |
-| + workflow run 3's 55 images | 55.0 (53.4 to 57.9) | 22% | 21% |
-| + workflow run 4's 60 images | 55.8 (55.3 to 56.7) | 23% | 22% |
-| + Qwen run 3's 25 images | 54.4 (52.7 to 55.6) | 25% | 21% |
-| + Qwen run 4's 30 images | 56.4 (55.2 to 57.3) | 22% | 21% |
-| + Qwen run 5's 30 images | 53.6 (50.7 to 56.4) | 29% | 21% |
+| + the control's 136 bears and pandas | 56.0 (55.3 to 57.1) | 32% | 20% |
+| + the 136 look-alikes chosen by hand | 56.2 (54.7 to 57.4) | 21% | 20% |
+| + workflow run 1's 59 images | 55.6 (54.9 to 56.3) | 18% | 22% |
+| + workflow run 2's 30 images | 55.2 (52.5 to 58.3) | 20% | 22% |
+| + workflow run 3's 55 images | 55.6 (53.9 to 57.9) | 24% | 20% |
+| + workflow run 4's 60 images | 56.4 (55.3 to 57.1) | 22% | 21% |
+| + Qwen run 3's 25 images | 53.5 (52.1 to 55.6) | 24% | 22% |
+| + Qwen run 4's 30 images | 56.1 (54.0 to 57.3) | 22% | 21% |
+| + Qwen run 5's 30 images | 53.2 (49.6 to 56.4) | 29% | 21% |
 
 - **Workflow mode met the success rule in all four runs.** Against the control, false alarms
-  fell by 12.7, 11.4, 9.3 and 8.8 points, lower on all 3 data seeds in every run, at +0.4,
-  +0.3, -1.0 and -0.2 AP. Run 3 passed only just: its AP was 0.98 below the control's, inside
-  the rule's 1-point margin by 0.02. The training seed alone moves AP by 0.6 on average and
+  fell by 14.1, 12.1, 8.3 and 10.8 points, lower on all 3 data seeds in every run, at -0.5,
+  -0.8, -0.5 and +0.3 AP. Run 2 came closest to the AP limit: 0.81 below the control's, inside
+  the rule's 1-point margin by 0.19. The training seed alone moves AP by 0.6 on average and
   by up to 1.6, so another training seed could have put it on either side. At equal recall the
-  four have 18%, 20%, 21% and 22% false alarms, against the control's 30%
+  four have 21%, 23%, 25% and 22% false alarms, against the control's 31%
   ([matched_recall.md](../reports/matched_recall.md)).
 - **Qwen as the agent, with the same check, met it once in three runs.**
-  - q4 cut false alarms by 9.7 points, lower on all 3 data seeds, at 0.4 AP above the control:
-    a success.
-  - q3 cut them by 6.9 points, lower on all 3 data seeds, but its AP was 1.7 below the
+  - q4 cut false alarms by 10.3 points, lower on all 3 data seeds, at the control's AP: a
+    success.
+  - q3 cut them by 7.9 points, lower on all 3 data seeds, but its AP was 2.6 below the
     control's, past the rule's 1-point margin. Most of that gap is data seed 1: 52.7 against
     57.1.
-  - q5 cut them by 2.3 points, lower on 2 of 3 data seeds, at 2.5 AP below the control.
+  - q5 cut them by 2.9 points, lower on 2 of 3 data seeds, at 2.9 AP below the control.
   - In the three pairs with the same seed numbers, the workflow run met the rule every time,
     the agent run once: q4, whose pair, workflow run 3, met it too. The pairs share little but
     the numbers (Seeds, above), so this is not a paired comparison of like with like.
-  - At equal recall the two groups overlap: q3, q4 and q5 have 24.2%, 20.6% and 28.9% false
-    alarms, the workflow runs 18.0%, 19.7%, 21.3% and 22.3%. q4 is below workflow runs 3 and 4.
+  - At equal recall the two groups overlap: q3, q4 and q5 have 28.0%, 24.6% and 31.6% false
+    alarms, the workflow runs 20.8%, 23.3%, 24.7% and 21.9%. q4 is just below workflow run 3.
 - **The check's version is an unlikely cause of the difference.** Both groups used v2, and it
   dropped 1 image in these seven runs, one of workflow run 3's 113. In Qwen's runs above, v1
   had dropped almost nothing either: none of run 1's 60 images and 1 of run 2's 75.
@@ -658,8 +673,8 @@ used the image check v2 ([reports/check.md](../reports/check.md)); the runs abov
     already used; the server refused them. The stop rule was met after that round, and q5
     stopped. Its own report calls the red pandas "the most critical issue" and lists red pandas
     with no box as the next thing to try ([its report](../reports/rounds_q5_report.md)).
-  - Red-panda false alarms on D_test: 27%, 27%, 34% and 32% for the four workflow runs, 45%,
-    24% and 53% for q3, q4 and q5, and 64% for the control.
+  - Red-panda false alarms on D_test: 24%, 26%, 37% and 27% for the four workflow runs, 50%,
+    26% and 55% for q3, q4 and q5, and 65% for the control.
 - **A planning error that no check caught.** In workflow run 2's second round, Qwen asked for red
   pandas twice: 7 as look-alikes with no box, and 7 as pandas, with captions such as "A red panda
   in a forest". The plan check tests a look-alike's captions for its animal's name, not a bear's
@@ -668,18 +683,18 @@ used the image check v2 ([reports/check.md](../reports/check.md)); the runs abov
   false alarms rose from 14.5% to 17.0%, though not on red pandas (11 of 32 in both rounds), and
   the stop rule ended the run. Round 1 was submitted, so the D_test results above do not include
   these images.
-- **Against Opus 5.5 in rounds:** at 0.25 the workflow runs have about as many false alarms (19
-  to 23%, against 22% for both Opus 5.5 runs), at equal recall about as many or a little more
-  (18 to 22%, against 17% and 20%), and less AP than Opus 5.5's run 1 (55.0 to 56.4, against
-  59.2 and 55.6). Opus 5.5's runs used v1, which dropped some of their look-alikes, and their
+- **Against Opus 5.5 in rounds:** at 0.25 the workflow runs have about as many false alarms (18
+  to 24%, against 22% and 21% for the Opus 5.5 runs), at equal recall about as many (21 to 25%,
+  against 20% and 25%), and less AP than Opus 5.5's run 1 (55.2 to 56.4, against 58.9 and
+  55.6). Opus 5.5's runs used v1, which dropped some of their look-alikes, and their
   task text named no animal (above). Trained again with the look-alikes v2 keeps, they reach
   17.9% and 19.6% false alarms at 0.25, at 59.9 and 56.3 AP
   ([check.md](../reports/check.md#retrained-with-the-look-alikes-v2-keeps)). That retrain
   re-checks Opus 5.5's own images; it is not a new run.
 - **Caveats.** Four workflow runs and three agent runs with v2. If the mode made no difference,
   a split at least as uneven as 4 of 4 against 1 of 3 would come up about 1 time in 7 (Fisher's
-  exact test, one-sided). One of the four passes was by 0.02 points of AP, within the noise of
-  one training seed. Whether the difference comes from the narrower planning task (one prompt
+  exact test, one-sided). Three of the four passes were closer to the AP limit than the noise
+  of one training seed, by 0.19 to 0.52 points. Whether the difference comes from the narrower planning task (one prompt
   with the round's numbers and sheets, and only the image sets to decide), from the plan
   check, or from chance, these runs cannot tell apart.
 
@@ -746,56 +761,55 @@ points. Both had generated only sets with a box in that round. Both rules are in
 
 | D_test, mean of 3 data seeds | runs | met the success rule | false alarms at 0.25: mean of the runs (lowest to highest run) | AP | rounds | images in the submitted sets |
 |---|---|---|---|---|---|---|
-| + the control's 136 bears and pandas | | | 31.5% | 56.0 | | 136 |
-| kinds named, first stop rule: workflow runs 1 to 4, from above | 4 | 4 | 20.9% (18.8 to 22.7) | 55.9 (55.0 to 56.4) | 2 to 4 | 30 to 60 |
-| kinds named, stop rule v2: w5 to w9 | 5 | 5 | 21.1% (18.6 to 22.5) | 57.0 (55.5 to 58.2) | 5 | 90 to 150 |
-| blind, first stop rule: b1 to b5 | 5 | 3 | 27.7% (23.5 to 34.3) | 55.3 (53.4 to 56.7) | 1 to 3 | 16 to 60 |
-| blind, stop rule v2: b6 to b10 | 5 | 3 | 22.4% (19.5 to 25.9) | 55.6 (54.7 to 56.7) | 3 to 5 | 21 to 137 |
+| + the control's 136 bears and pandas | | | 32.4% | 56.0 | | 136 |
+| kinds named, first stop rule: workflow runs 1 to 4, from above | 4 | 4 | 21.0% (18.3 to 24.1) | 55.7 (55.2 to 56.4) | 2 to 4 | 30 to 60 |
+| kinds named, stop rule v2: w5 to w9 | 5 | 5 | 21.0% (18.1 to 22.6) | 57.0 (55.2 to 58.5) | 5 | 90 to 150 |
+| blind, first stop rule: b1 to b5 | 5 | 3 | 27.1% (20.6 to 35.0) | 55.3 (53.3 to 57.1) | 1 to 3 | 16 to 60 |
+| blind, stop rule v2: b6 to b10 | 5 | 5 | 23.7% (20.2 to 26.4) | 56.4 (55.3 to 57.8) | 3 to 5 | 21 to 137 |
 
 | blind run | rounds | images in the submitted sets: with a box + with none | AP | false alarms at 0.25 | against the control: false alarms, AP | success rule |
 |---|---|---|---|---|---|---|
-| b1, first stop rule | 3 | 46 + 10 | 56.7 | 26.4% | -5.1, +0.6 | met |
-| b2 | 3 | 34 + 26 | 55.8 | 24.3% | -7.2, -0.2 | met |
-| b3 | 1 | 30 + 0 | 53.4 | 34.3% | +2.9, -2.6 | not met: false alarms and AP |
-| b4 | 2 | 29 + 30 | 56.0 | 23.5% | -8.0, 0.0 | met |
-| b5 | 1 | 16 + 0 | 54.4 | 30.1% | -1.4, -1.6 | not met: AP |
-| b6, stop rule v2 | 5 | 39 + 43 | 55.5 | 20.3% | -11.2, -0.5 | met |
-| b7 | 3 | 8 + 13 | 54.7 | 22.9% | -8.6, -1.4 | not met: AP |
-| b8 | 5 | 40 + 20 | 54.7 | 19.5% | -12.0, -1.3 | not met: AP |
-| b9 | 5 | 67 + 38 | 56.7 | 25.9% | -5.6, +0.7 | met |
-| b10 | 5 | 71 + 66 | 56.5 | 23.4% | -8.1, +0.5 | met |
+| b1, first stop rule | 3 | 46 + 10 | 57.1 | 26.6% | -5.7, +1.1 | met |
+| b2 | 3 | 34 + 26 | 55.6 | 22.9% | -9.4, -0.5 | met |
+| b3 | 1 | 30 + 0 | 53.3 | 35.0% | +2.7, -2.8 | not met: false alarms and AP |
+| b4 | 2 | 29 + 30 | 55.4 | 20.6% | -11.7, -0.7 | met |
+| b5 | 1 | 16 + 0 | 54.9 | 30.1% | -2.3, -1.1 | not met: AP |
+| b6, stop rule v2 | 5 | 39 + 43 | 56.6 | 22.7% | -9.6, +0.6 | met |
+| b7 | 3 | 8 + 13 | 55.7 | 24.4% | -8.0, -0.4 | met |
+| b8 | 5 | 40 + 20 | 55.3 | 20.2% | -12.2, -0.7 | met |
+| b9 | 5 | 67 + 38 | 57.8 | 26.4% | -6.0, +1.7 | met |
+| b10 | 5 | 71 + 66 | 56.7 | 24.9% | -7.5, +0.6 | met |
 
 - **With the kinds named and stop rule v2, all five runs met the rule.** False alarms fell
-  by 8.9 to 12.9 points against the control, on all 3 data seeds in every run, at AP from
-  0.5 below the control to 2.1 above. Their false alarms, 18.6% to 22.5%, are those of
-  workflow runs 1 to 4 (18.8% to 22.7%). Their AP is 57.0 on average, against 55.9.
-- **Blind runs met the rule in 3 of 5 runs under each stop rule,** and missed it for
-  different reasons.
+  by 9.7 to 14.3 points against the control, on all 3 data seeds in every run, at AP from
+  0.9 below the control to 2.4 above. Their false alarms, 18.1% to 22.6%, are those of
+  workflow runs 1 to 4 (18.3% to 24.1%). Their AP is 57.0 on average, against 55.7.
+- **Blind runs met the rule in 3 of 5 runs under the first stop rule, and 5 of 5 under v2.**
   - Under the first rule, b3 and b5 ended after one round and submitted no set without a box.
-    b3 had more false alarms than the control (34.3% against 31.5%). b5 had 30.1%, fewer on
-    2 of the 3 data seeds, at 1.6 AP below the control.
-  - Under v2, all five cut false alarms on all three data seeds, by 5.6 to 12.0 points. b7
-    and b8 missed the rule on AP alone: 1.4 and 1.3 below the control, where the rule allows
-    1. The training seed alone moves AP by 0.6 on average and by up to 1.6
-    ([matched_recall.md](../reports/matched_recall.md)), so another training seed could
-    have put either of them on the other side, as it could have for workflow run 3 above.
-- **Blind against named, under the first stop rule,** the one fixed before the runs: 27.7%
-  false alarms (23.5 to 34.3 over the runs) against 20.9% (18.8 to 22.7), and 3 of 5 against
-  4 of 4 on the success rule. Every blind run had more false alarms than every named run.
-  With 5 and 4 runs that order would come up 1 time in 126 if blind made no difference, but
-  it leans on data seed 0, which scores the model each run submitted, picked on D_dev and
-  D_val. On seeds 1 and 2 alone, retrained, the means are 28.1% against 21.5%, and b4 (23.2%)
-  is below w3 and w4 (23.9% and 24.8%). On
-  the success rule alone the groups are too small to tell apart: both misses would fall in
-  the blind group about 5 times in 18 (Fisher's exact test, one-sided). b3 missed on false
-  alarms and AP, b5 on AP alone.
-- **Blind against named, both with v2,** the rule chosen after those results: 22.4% false
-  alarms (19.5 to 25.9 over the runs) against 21.1% (18.6 to 22.5), and 3 of 5 against 5 of
-  5 on the success rule. If blind made no difference, both misses would fall in the blind
-  group about 2 times in 9 (the same test). Both are on AP alone and within the training
-  seed's noise of the limit. This comparison was not planned before the first blind runs'
-  results, so it is weaker evidence than the one under the first rule, and the two are not
-  added up here.
+    b3 had more false alarms than the control (35.0% against 32.4%). b5 had 30.1%, fewer on
+    2 of the 3 data seeds, at 1.1 AP below the control.
+  - Under v2, all five cut false alarms on all three data seeds, by 6.0 to 12.2 points. b7
+    and b8 met the rule with 0.65 and 0.27 points of AP to spare. Their submitted models on
+    data seed 0 had 3.1 and 1.8 points less AP there than their sets trained again at
+    training seed 1; scored with those, they were 1.4 and 1.3 below the control, where the
+    rule allows 1. The training seed alone moves AP by 0.6 on average and by up to 1.6
+    ([matched_recall.md](../reports/matched_recall.md)), so verdicts this close to the limit
+    can go either way, as for workflow run 2 above.
+- **Blind against named, under the first stop rule,** the one fixed before the runs: 27.1%
+  false alarms (20.6 to 35.0 over the runs) against 21.0% (18.3 to 24.1), and 3 of 5 against
+  4 of 4 on the success rule. The runs overlap: b4 (20.6%) is below workflow runs 3 and 4
+  (24.1% and 21.5%), and b2 (22.9%) below run 3. If blind made no difference, an order of the
+  nine runs at least this one-sided would come up about 1 time in 18 (rank-sum test,
+  one-sided). On the success rule alone the groups are too small to tell apart: both misses
+  would fall in the blind group about 5 times in 18 (Fisher's exact test, one-sided). b3
+  missed on false alarms and AP, b5 on AP alone.
+- **Blind against named, both with v2,** the rule chosen after those results: 23.7% false
+  alarms (20.2 to 26.4 over the runs) against 21.0% (18.1 to 22.6), and 5 of 5 against 5 of
+  5 on the success rule. One blind run, b8 (20.2%), is below four of the five named runs. If
+  blind made no difference, an order of the ten runs at least this one-sided would come up
+  about 1 time in 21 (the same rank-sum test). This comparison was not planned before the
+  first blind runs' results, so it is weaker evidence than the one under the first rule, and
+  the two are not added up here.
 - **Runs with v2 are longer, so the two rules' rows differ in more than the rule.** Nine of
   the ten v2 runs went to round 5, and b7 ended after round 3. Their submitted sets have 21
   to 150 images. Under the first rule the blind runs had 1 to 3 rounds and submitted 16 to 60
@@ -971,9 +985,9 @@ The README lists the main ones briefly.
 The blind runs answer part of what was planned next. In workflow mode the local model named
 most false-alarm photos' kinds from the photos alone. Under the first stop rule, the runs
 planned from those names ended with more false alarms than the runs planned from the tools'
-kinds (27.7% against 20.9%), and three of five met the success rule against four of four. Under stop rule v2, chosen
-after that result, the blind runs came close in false alarms (22.4% against 21.1%), and three
-of five met the rule against five of five. Still open:
+kinds (27.1% against 21.0%), and three of five met the success rule against four of four. Under stop rule v2, chosen
+after that result, the blind runs came closer in false alarms (23.7% against 21.0%), and all
+five met the rule, as did the five with the kinds named. Still open:
 - a blind run with an agent that runs the loop itself, Qwen3.5-9B or Opus 5.5, in place of
   the fixed workflow;
 - two fixed sets to compare a blind run with, animals picked at random and the species the

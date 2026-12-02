@@ -6,6 +6,7 @@
 - **Stop rule v2 (w5, w6, w7, w8, w9, b6, b7, b8, b9, b10).** Under the first rule a round that adds less than +1.5 AP on D_val and cuts its false alarms by less than 3 points, against the previous round's model, is the last. Under v2 such a round, against the best D_val model so far, is a weak round, and the run ends after 2 weak rounds in a row or after round 5. The best model so far: the fewest D_val false alarms among the start model and the earlier rounds' models whose D_val AP is at most 1 point below the start model's.
 - **Stop rule v2 was written after the results of b1 to b5 were known,** on 2026-11-28: b3 and b5 had ended after one round. It was fixed before the ten runs that use it, which have fresh generation seeds, but the same D_test scored the runs before and after it.
 - **The same in every run:** the budget (at most 5 rounds of at most 30 images), the submit rule (the round with the fewest D_val false alarms among the rounds whose D_val AP is at most 1 point below the start model's) and the scoring (the submitted image sets trained again on data seeds 1 and 2, the three models scored on D_test). Each run has generation seeds of its own.
+- **Data seed 0 scores a model the run did not pick:** the submitted image sets trained again at training seed 1, against the control and the look-alikes chosen by hand at that training seed. The run picked its submitted model on D_dev and D_val, and a training at the same seeds can repeat that model to the last digit, as b6's did. The start set is at training seed 0 on every data seed.
 - **False alarms are at confidence 0.25,** the success rule's measure. These runs' models were not scored at equal recall, so the numbers here do not compare with the equal-recall column of the README's table.
 - **Starts:** a run that stopped on a round for which the planner gave no usable plan was started again with the same command and went on from that round. Where a run had more than one start, its section says so. Its hours leave out the time between the starts.
 
@@ -15,12 +16,12 @@ D_test, mean of three data seeds per run. A group's number is the mean of its ru
 
 | group | runs | met the success rule | false alarms at 0.25 | AP | rounds | images in the submitted sets |
 |---|---|---|---|---|---|---|
-| w1 to w4: kinds named, stop rule v1 | 4 | 4 | 20.9% (18.8 to 22.7) | 55.9 (55.0 to 56.4) | 2 to 4 | 30 to 60 |
-| w5 to w9: kinds named, stop rule v2 | 5 | 5 | 21.1% (18.6 to 22.5) | 57.0 (55.5 to 58.2) | 5 | 90 to 150 |
-| b1 to b5: blind, stop rule v1 | 5 | 3 | 27.7% (23.5 to 34.3) | 55.3 (53.4 to 56.7) | 1 to 3 | 16 to 60 |
-| b6 to b10: blind, stop rule v2 | 5 | 3 | 22.4% (19.5 to 25.9) | 55.6 (54.7 to 56.7) | 3 to 5 | 21 to 137 |
+| w1 to w4: kinds named, stop rule v1 | 4 | 4 | 21.0% (18.3 to 24.1) | 55.7 (55.2 to 56.4) | 2 to 4 | 30 to 60 |
+| w5 to w9: kinds named, stop rule v2 | 5 | 5 | 21.0% (18.1 to 22.6) | 57.0 (55.2 to 58.5) | 5 | 90 to 150 |
+| b1 to b5: blind, stop rule v1 | 5 | 3 | 27.1% (20.6 to 35.0) | 55.3 (53.3 to 57.1) | 1 to 3 | 16 to 60 |
+| b6 to b10: blind, stop rule v2 | 5 | 5 | 23.7% (20.2 to 26.4) | 56.4 (55.3 to 57.8) | 3 to 5 | 21 to 137 |
 
-For comparison, with the range over the three data seeds: the start set: 30.8% (23.3 to 34.8) false alarms, AP 52.2 (50.9 to 54.6); + 136 more bears and pandas (the control): 31.5% (30.7 to 31.9) false alarms, AP 56.0 (55.2 to 57.1); + 136 look-alikes chosen by hand: 20.4% (19.2 to 21.8) false alarms, AP 56.1 (54.7 to 56.9).
+For comparison, with the range over the three data seeds: the start set: 30.8% (23.3 to 34.8) false alarms, AP 52.2 (50.9 to 54.6); + 136 more bears and pandas (the control): 32.4% (30.7 to 34.5) false alarms, AP 56.0 (55.3 to 57.1); + 136 look-alikes chosen by hand: 21.3% (19.2 to 23.0) false alarms, AP 56.2 (54.7 to 57.4).
 
 ## Every run on D_test
 
@@ -28,25 +29,25 @@ The success rule, as in [rounds.md](rounds.md): against the control, fewer false
 
 | run | group | rounds | submitted | its images: with a box + with none | AP | false alarms at 0.25 | against the control: false alarms | data seeds with fewer | AP | success rule |
 |---|---|---|---|---|---|---|---|---|---|---|
-| w1 | kinds named, stop rule v1 | 3 | t02 | 20 + 39 | 56.4 (55.5 to 57.5) | 18.8% (14.2 to 21.2) | -12.7 (-17.7 to -9.4) | 3 of 3 | +0.41 | met |
-| w2 | kinds named, stop rule v1 | 2 | t01 | 10 + 20 | 56.3 (55.0 to 58.3) | 20.1% (17.4 to 21.8) | -11.4 (-14.5 to -8.8) | 3 of 3 | +0.27 | met |
-| w3 | kinds named, stop rule v1 | 4 | t02 | 25 + 30 | 55.0 (53.4 to 57.9) | 22.1% (18.6 to 23.9) | -9.3 (-13.3 to -6.8) | 3 of 3 | -0.98 | met |
-| w4 | kinds named, stop rule v1 | 2 | t02 | 20 + 40 | 55.8 (55.3 to 56.7) | 22.7% (18.6 to 27.7) | -8.8 (-13.3 to -2.9) | 3 of 3 | -0.22 | met |
-| w5 | kinds named, stop rule v2 | 5 | t03 | 55 + 35 | 57.6 (56.5 to 59.1) | 18.6% (16.2 to 21.2) | -12.9 (-15.6 to -9.4) | 3 of 3 | +1.56 | met |
-| w6 | kinds named, stop rule v2 | 5 | t05 | 66 + 84 | 57.8 (56.4 to 59.7) | 20.1% (16.5 to 24.8) | -11.4 (-15.3 to -5.9) | 3 of 3 | +1.79 | met |
-| w7 | kinds named, stop rule v2 | 5 | t05 | 72 + 53 | 55.5 (53.8 to 56.9) | 22.2% (20.9 to 24.5) | -9.2 (-10.6 to -7.4) | 3 of 3 | -0.51 | met |
-| w8 | kinds named, stop rule v2 | 5 | t04 | 65 + 55 | 55.9 (55.1 to 56.8) | 22.5% (19.8 to 25.7) | -8.9 (-12.1 to -5.0) | 3 of 3 | -0.17 | met |
-| w9 | kinds named, stop rule v2 | 5 | t04 | 80 + 40 | 58.2 (57.1 to 59.3) | 22.1% (20.1 to 24.5) | -9.3 (-11.8 to -6.2) | 3 of 3 | +2.15 | met |
-| b1 | blind, stop rule v1 | 3 | t02 | 46 + 10 | 56.7 (55.2 to 58.8) | 26.4% (23.6 to 30.1) | -5.1 (-8.3 to -0.6) | 3 of 3 | +0.64 | met |
-| b2 | blind, stop rule v1 | 3 | t02 | 34 + 26 | 55.8 (54.8 to 57.4) | 24.3% (22.7 to 27.1) | -7.2 (-9.1 to -4.7) | 3 of 3 | -0.20 | met |
-| b3 | blind, stop rule v1 | 1 | t01 | 30 + 0 | 53.4 (51.6 to 54.5) | 34.3% (31.0 to 38.3) | +2.9 (-0.9 to +7.7) | 1 of 3 | -2.60 | not met: false alarms and AP |
-| b4 | blind, stop rule v1 | 2 | t02 | 29 + 30 | 56.0 (53.4 to 58.1) | 23.5% (19.8 to 26.5) | -8.0 (-12.1 to -4.1) | 3 of 3 | -0.00 | met |
-| b5 | blind, stop rule v1 | 1 | t01 | 16 + 0 | 54.4 (53.1 to 56.9) | 30.1% (26.3 to 33.3) | -1.4 (-5.6 to +2.7) | 2 of 3 | -1.62 | not met: AP |
-| b6 | blind, stop rule v2 | 5 | t03 | 39 + 43 | 55.5 (54.0 to 57.4) | 20.3% (15.9 to 22.7) | -11.2 (-15.9 to -8.0) | 3 of 3 | -0.52 | met |
-| b7 | blind, stop rule v2 | 3 | t01 | 8 + 13 | 54.7 (51.2 to 58.6) | 22.9% (18.9 to 26.3) | -8.6 (-13.0 to -4.4) | 3 of 3 | -1.36 | not met: AP |
-| b8 | blind, stop rule v2 | 5 | t02 | 40 + 20 | 54.7 (52.8 to 56.0) | 19.5% (15.9 to 24.5) | -12.0 (-15.9 to -6.2) | 3 of 3 | -1.30 | not met: AP |
-| b9 | blind, stop rule v2 | 5 | t04 | 67 + 38 | 56.7 (55.4 to 58.1) | 25.9% (23.6 to 30.4) | -5.6 (-8.3 to -0.3) | 3 of 3 | +0.65 | met |
-| b10 | blind, stop rule v2 | 5 | t05 | 71 + 66 | 56.5 (55.6 to 58.1) | 23.4% (22.4 to 24.2) | -8.1 (-9.4 to -7.1) | 3 of 3 | +0.46 | met |
+| w1 | kinds named, stop rule v1 | 3 | t02 | 20 + 39 | 55.6 (54.9 to 56.3) | 18.3% (14.2 to 21.2) | -14.1 (-17.7 to -9.4) | 3 of 3 | -0.48 | met |
+| w2 | kinds named, stop rule v1 | 2 | t01 | 10 + 20 | 55.2 (52.5 to 58.3) | 20.3% (17.4 to 21.8) | -12.1 (-14.5 to -8.8) | 3 of 3 | -0.81 | met |
+| w3 | kinds named, stop rule v1 | 4 | t02 | 25 + 30 | 55.6 (53.9 to 57.9) | 24.1% (23.9 to 24.5) | -8.3 (-10.0 to -6.8) | 3 of 3 | -0.48 | met |
+| w4 | kinds named, stop rule v1 | 2 | t02 | 20 + 40 | 56.4 (55.3 to 57.1) | 21.5% (15.0 to 27.7) | -10.8 (-19.5 to -2.9) | 3 of 3 | +0.33 | met |
+| w5 | kinds named, stop rule v2 | 5 | t03 | 55 + 35 | 57.2 (55.9 to 59.1) | 18.1% (16.2 to 21.2) | -14.3 (-17.7 to -9.4) | 3 of 3 | +1.13 | met |
+| w6 | kinds named, stop rule v2 | 5 | t05 | 66 + 84 | 57.8 (56.3 to 59.7) | 21.0% (18.9 to 24.8) | -11.3 (-15.0 to -5.9) | 3 of 3 | +1.74 | met |
+| w7 | kinds named, stop rule v2 | 5 | t05 | 72 + 53 | 55.2 (52.8 to 56.9) | 21.3% (18.6 to 24.5) | -11.0 (-15.9 to -7.4) | 3 of 3 | -0.86 | met |
+| w8 | kinds named, stop rule v2 | 5 | t04 | 65 + 55 | 56.4 (55.1 to 57.3) | 22.6% (20.1 to 25.7) | -9.7 (-14.5 to -5.0) | 3 of 3 | +0.35 | met |
+| w9 | kinds named, stop rule v2 | 5 | t04 | 80 + 40 | 58.5 (57.1 to 59.3) | 21.8% (20.1 to 24.5) | -10.5 (-13.6 to -6.2) | 3 of 3 | +2.42 | met |
+| b1 | blind, stop rule v1 | 3 | t02 | 46 + 10 | 57.1 (55.2 to 58.8) | 26.6% (24.5 to 30.1) | -5.7 (-10.0 to -0.6) | 3 of 3 | +1.09 | met |
+| b2 | blind, stop rule v1 | 3 | t02 | 34 + 26 | 55.6 (54.4 to 57.4) | 22.9% (18.6 to 27.1) | -9.4 (-15.9 to -4.7) | 3 of 3 | -0.48 | met |
+| b3 | blind, stop rule v1 | 1 | t01 | 30 + 0 | 53.3 (51.1 to 54.5) | 35.0% (31.0 to 38.3) | +2.7 (-0.9 to +7.7) | 1 of 3 | -2.78 | not met: false alarms and AP |
+| b4 | blind, stop rule v1 | 2 | t02 | 29 + 30 | 55.4 (53.4 to 58.1) | 20.6% (15.6 to 26.5) | -11.7 (-18.9 to -4.1) | 3 of 3 | -0.65 | met |
+| b5 | blind, stop rule v1 | 1 | t01 | 16 + 0 | 54.9 (53.2 to 56.9) | 30.1% (26.3 to 33.3) | -2.3 (-5.6 to +2.7) | 2 of 3 | -1.12 | not met: AP |
+| b6 | blind, stop rule v2 | 5 | t03 | 39 + 43 | 56.6 (55.1 to 57.4) | 22.7% (22.1 to 23.3) | -9.6 (-11.2 to -8.0) | 3 of 3 | +0.60 | met |
+| b7 | blind, stop rule v2 | 3 | t01 | 8 + 13 | 55.7 (54.2 to 58.6) | 24.4% (23.3 to 26.3) | -8.0 (-11.2 to -4.4) | 3 of 3 | -0.35 | met |
+| b8 | blind, stop rule v2 | 5 | t02 | 40 + 20 | 55.3 (54.6 to 56.0) | 20.2% (15.9 to 24.5) | -12.2 (-15.9 to -6.2) | 3 of 3 | -0.73 | met |
+| b9 | blind, stop rule v2 | 5 | t04 | 67 + 38 | 57.8 (56.6 to 58.6) | 26.4% (23.6 to 30.4) | -6.0 (-9.4 to -0.3) | 3 of 3 | +1.73 | met |
+| b10 | blind, stop rule v2 | 5 | t05 | 71 + 66 | 56.7 (55.8 to 58.1) | 24.9% (22.4 to 28.6) | -7.5 (-9.4 to -5.9) | 3 of 3 | +0.65 | met |
 
 ## What the look step called the false-alarm photos
 
@@ -117,7 +118,7 @@ Planner answers: 6 for 5 rounds (1 sent back by the plan check). The run took 2.
 
 Image sets (kept of asked for): g01 red panda, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 skunk, no box 10/10; g05 bear 5/5; g06 panda 5/5; g07 bear 5/5; g08 raccoon, no box 5/5; g09 raccoon/red panda/teddy bear/skunk/dog/cat/cow/horse/sheep/bird, no box 10/10; g10 bear 10/10; g11 panda 10/10; g12 cow/dog/cat/squirrel/monkey/bird/rabbit/deer/horse/turtle, no box 10/10; g13 panda 10/10; g14 bear 10/10; g15 bear 10/10; g16 panda 10/10; g17 red panda, no box 10/10.
 
-D_test: AP 57.6 (56.5 to 59.1), false alarms 18.6% (16.2 to 21.2). Against the control: false alarms -12.9 (-15.6 to -9.4), fewer on 3 of 3 data seeds; AP +1.6. **Success** by the rule.
+D_test: AP 57.2 (55.9 to 59.1), false alarms 18.1% (16.2 to 21.2). Against the control: false alarms -14.3 (-17.7 to -9.4), fewer on 3 of 3 data seeds; AP +1.1. **Success** by the rule.
 
 ### w6 (kinds named, stop rule v2)
 
@@ -138,7 +139,7 @@ Planner answers on file: 10 for 5 rounds. More were given: the later start's ans
 
 Image sets (kept of asked for): g01 red panda, no box 12/12; g02 raccoon, no box 6/6; g03 bear 6/6; g04 panda 6/6; g05 skunk, no box 6/6; g06 raccoon, no box 6/6; g07 cattle, no box 6/6; g08 bear 6/6; g09 panda 6/6; g10 bear 8/8; g11 panda 8/8; g12 red panda, no box 5/5; g13 skunk, no box 5/5; g14 raccoon, no box 4/4; g15 raccoon/skunk, no box 14/14; g16 bear 8/8; g17 panda 8/8; g18 bear 5/5; g19 panda 5/5; g20 skunk, no box 5/5; g21 raccoon, no box 5/5; g22 teddy bear, no box 5/5; g23 red panda, no box 5/5.
 
-D_test: AP 57.8 (56.4 to 59.7), false alarms 20.1% (16.5 to 24.8). Against the control: false alarms -11.4 (-15.3 to -5.9), fewer on 3 of 3 data seeds; AP +1.8. **Success** by the rule.
+D_test: AP 57.8 (56.3 to 59.7), false alarms 21.0% (18.9 to 24.8). Against the control: false alarms -11.3 (-15.0 to -5.9), fewer on 3 of 3 data seeds; AP +1.7. **Success** by the rule.
 
 ### w7 (kinds named, stop rule v2)
 
@@ -159,7 +160,7 @@ Planner answers: 7 for 5 rounds (2 sent back by the plan check). The run took 2.
 
 Image sets (kept of asked for): g01 red panda/raccoon/skunk, no box 3/3; g02 dog/teddy bear/civet, no box 3/3; g03 bear 3/3; g04 panda 3/3; g05 raccoon, no box 5/5; g06 red panda, no box 5/5; g07 skunk, no box 5/5; g08 bear 5/5; g09 panda 5/5; g10 bear 10/10; g11 panda 10/10; g12 raccoon/skunk/lemur/teddy bear/red panda/dog/cat/cattle/squirrel/monkey, no box 10/10; g13 bear 8/8; g14 panda 8/8; g15 raccoon, no box 4/4; g16 skunk, no box 4/4; g17 red panda, no box 4/4; g18 teddy bear/red panda/skunk, no box 10/10; g19 bear 10/10; g20 panda 10/10.
 
-D_test: AP 55.5 (53.8 to 56.9), false alarms 22.2% (20.9 to 24.5). Against the control: false alarms -9.2 (-10.6 to -7.4), fewer on 3 of 3 data seeds; AP -0.5. **Success** by the rule.
+D_test: AP 55.2 (52.8 to 56.9), false alarms 21.3% (18.6 to 24.5). Against the control: false alarms -11.0 (-15.9 to -7.4), fewer on 3 of 3 data seeds; AP -0.9. **Success** by the rule.
 
 ### w8 (kinds named, stop rule v2)
 
@@ -180,7 +181,7 @@ Planner answers on file: 10 for 5 rounds. More were given: the later start's ans
 
 Image sets (kept of asked for): g01 red panda/raccoon/skunk, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 skunk, no box 10/10; g05 raccoon, no box 5/5; g06 bear 10/10; g07 panda 5/5; g08 red panda/skunk/raccoon/dog/cat/wolf/fox/coyote/otter/beaver, no box 10/10; g09 bear 10/10; g10 panda 10/10; g11 skunk, no box 5/5; g12 red panda, no box 5/5; g13 raccoon, no box 5/5; g14 lemur, no box 5/5; g15 bear 5/5; g16 panda 5/5; g17 bear 15/15; g18 red panda, no box 10/10; g19 panda 5/5.
 
-D_test: AP 55.9 (55.1 to 56.8), false alarms 22.5% (19.8 to 25.7). Against the control: false alarms -8.9 (-12.1 to -5.0), fewer on 3 of 3 data seeds; AP -0.2. **Success** by the rule.
+D_test: AP 56.4 (55.1 to 57.3), false alarms 22.6% (20.1 to 25.7). Against the control: false alarms -9.7 (-14.5 to -5.0), fewer on 3 of 3 data seeds; AP +0.4. **Success** by the rule.
 
 ### w9 (kinds named, stop rule v2)
 
@@ -201,7 +202,7 @@ Planner answers: 7 for 5 rounds (2 sent back by the plan check). The run took 3.
 
 Image sets (kept of asked for): g01 red panda/raccoon/skunk, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 red panda/skunk/raccoon/teddy bear/lemur, no box 10/10; g05 bear 10/10; g06 panda 10/10; g07 skunk/raccoon/cat/dog/cow/red panda/teddy bear/monkey, no box 10/10; g08 bear 10/10; g09 panda 10/10; g10 red panda/skunk/raccoon, no box 10/10; g11 panda 10/10; g12 bear 10/10; g13 bear 10/10; g14 panda 10/10; g15 red panda, no box 9/10.
 
-D_test: AP 58.2 (57.1 to 59.3), false alarms 22.1% (20.1 to 24.5). Against the control: false alarms -9.3 (-11.8 to -6.2), fewer on 3 of 3 data seeds; AP +2.1. **Success** by the rule.
+D_test: AP 58.5 (57.1 to 59.3), false alarms 21.8% (20.1 to 24.5). Against the control: false alarms -10.5 (-13.6 to -6.2), fewer on 3 of 3 data seeds; AP +2.4. **Success** by the rule.
 
 ### b1 (blind, stop rule v1)
 
@@ -222,7 +223,7 @@ Round 1 was started once before: 3 answers, all sent back by the plan check, and
 
 Image sets (kept of asked for): g01 red panda/raccoon/civet cat/ring-tailed lemur/skunk/wolf/sloth/otter/teddy bear/coati, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 panda 6/6; g05 bear 4/6; g06 panda 6/6; g07 bear 4/6; g08 panda 6/6; g09 red panda, no box 5/5; g10 skunk, no box 5/5; g11 raccoon, no box 5/5; g12 lemur, no box 5/5; g13 bear 5/5; g14 panda 5/5.
 
-D_test: AP 56.7 (55.2 to 58.8), false alarms 26.4% (23.6 to 30.1). Against the control: false alarms -5.1 (-8.3 to -0.6), fewer on 3 of 3 data seeds; AP +0.6. **Success** by the rule.
+D_test: AP 57.1 (55.2 to 58.8), false alarms 26.6% (24.5 to 30.1). Against the control: false alarms -5.7 (-10.0 to -0.6), fewer on 3 of 3 data seeds; AP +1.1. **Success** by the rule.
 
 ### b2 (blind, stop rule v1)
 
@@ -241,7 +242,7 @@ Planner answers: 4 for 3 rounds (1 sent back by the plan check). The run took 1.
 
 Image sets (kept of asked for): g01 red panda/raccoon/lemur/skunk/wolf/civet cat/teddy bear, no box 16/16; g02 bear 10/10; g03 panda 4/4; g04 red panda, no box 10/10; g05 bear 10/10; g06 panda 10/10; g07 skunk, no box 10/10; g08 red panda, no box 10/10; g09 raccoon, no box 5/5; g10 lemur, no box 5/5.
 
-D_test: AP 55.8 (54.8 to 57.4), false alarms 24.3% (22.7 to 27.1). Against the control: false alarms -7.2 (-9.1 to -4.7), fewer on 3 of 3 data seeds; AP -0.2. **Success** by the rule.
+D_test: AP 55.6 (54.4 to 57.4), false alarms 22.9% (18.6 to 27.1). Against the control: false alarms -9.4 (-15.9 to -4.7), fewer on 3 of 3 data seeds; AP -0.5. **Success** by the rule.
 
 ### b3 (blind, stop rule v1)
 
@@ -258,7 +259,7 @@ Planner answers: 1 for 1 round (0 sent back by the plan check). The run took 0.6
 
 Image sets (kept of asked for): g01 panda 10/10; g02 bear 10/10; g03 bear 10/10.
 
-D_test: AP 53.4 (51.6 to 54.5), false alarms 34.3% (31.0 to 38.3). Against the control: false alarms +2.9 (-0.9 to +7.7), fewer on 1 of 3 data seeds; AP -2.6. **No success** by the rule: false alarms and AP.
+D_test: AP 53.3 (51.1 to 54.5), false alarms 35.0% (31.0 to 38.3). Against the control: false alarms +2.7 (-0.9 to +7.7), fewer on 1 of 3 data seeds; AP -2.8. **No success** by the rule: false alarms and AP.
 
 ### b4 (blind, stop rule v1)
 
@@ -276,7 +277,7 @@ Planner answers: 3 for 2 rounds (1 sent back by the plan check). The run took 1.
 
 Image sets (kept of asked for): g01 bear 9/10; g02 panda 10/10; g03 red panda/lemur/skunk/raccoon/wolf/civet cat/wolverine/black and white lemur/ring-tailed lemur/teddy bear, no box 10/10; g04 red panda, no box 10/10; g05 skunk, no box 5/5; g06 ring-tailed lemur/black and white lemur, no box 5/5; g07 bear 5/5; g08 panda 5/5.
 
-D_test: AP 56.0 (53.4 to 58.1), false alarms 23.5% (19.8 to 26.5). Against the control: false alarms -8.0 (-12.1 to -4.1), fewer on 3 of 3 data seeds; AP -0.0. **Success** by the rule.
+D_test: AP 55.4 (53.4 to 58.1), false alarms 20.6% (15.6 to 26.5). Against the control: false alarms -11.7 (-18.9 to -4.1), fewer on 3 of 3 data seeds; AP -0.7. **Success** by the rule.
 
 ### b5 (blind, stop rule v1)
 
@@ -293,7 +294,7 @@ Planner answers: 1 for 1 round (0 sent back by the plan check). The run took 0.5
 
 Image sets (kept of asked for): g01 bear 6/10; g02 panda 10/10.
 
-D_test: AP 54.4 (53.1 to 56.9), false alarms 30.1% (26.3 to 33.3). Against the control: false alarms -1.4 (-5.6 to +2.7), fewer on 2 of 3 data seeds; AP -1.6. **No success** by the rule: AP.
+D_test: AP 54.9 (53.2 to 56.9), false alarms 30.1% (26.3 to 33.3). Against the control: false alarms -2.3 (-5.6 to +2.7), fewer on 2 of 3 data seeds; AP -1.1. **No success** by the rule: AP.
 
 ### b6 (blind, stop rule v2)
 
@@ -314,7 +315,7 @@ Planner answers: 9 for 5 rounds (4 sent back by the plan check). The run took 3.
 
 Image sets (kept of asked for): g01 raccoon, no box 2/2; g02 wolf, no box 2/2; g03 skunk, no box 2/2; g04 lemur, no box 2/2; g05 civet cat, no box 2/2; g06 wolverine, no box 2/2; g07 tasmanian devil, no box 2/2; g08 teddy bear, no box 2/2; g09 panda 2/2; g10 bear 2/2; g11 red panda, no box 2/2; g12 red panda, no box 10/10; g13 bear 10/10; g14 panda 10/10; g15 red panda, no box 10/10; g16 skunk, no box 5/5; g17 bear 10/10; g18 panda 5/5; g19 wolverine, no box 5/5; g20 tasmanian devil, no box 5/5; g21 raccoon, no box 5/5; g22 civet cat, no box 5/5; g23 teddy bear, no box 5/5; g24 black and white ruffed lemur, no box 5/5; g25 bear 3/3; g26 bear 3/3; g27 panda 3/3; g28 panda 3/3; g29 red panda, no box 3/3; g30 teddy bear, no box 3/3; g31 wolverine, no box 3/3; g32 raccoon, no box 3/3; g33 skunk, no box 3/3.
 
-D_test: AP 55.5 (54.0 to 57.4), false alarms 20.3% (15.9 to 22.7). Against the control: false alarms -11.2 (-15.9 to -8.0), fewer on 3 of 3 data seeds; AP -0.5. **Success** by the rule.
+D_test: AP 56.6 (55.1 to 57.4), false alarms 22.7% (22.1 to 23.3). Against the control: false alarms -9.6 (-11.2 to -8.0), fewer on 3 of 3 data seeds; AP +0.6. **Success** by the rule.
 
 ### b7 (blind, stop rule v2)
 
@@ -333,7 +334,7 @@ Planner answers: 5 for 3 rounds (2 sent back by the plan check). The run took 1.
 
 Image sets (kept of asked for): g01 red panda, no box 8/8; g02 lemur, no box 5/5; g03 bear 4/4; g04 panda 4/4; g05 bear 4/4; g06 bear 3/3; g07 bear 3/3; g08 bear 3/3; g09 bear 3/3; g10 panda 3/3; g11 panda 3/3; g12 panda 3/3; g13 red panda, no box 5/5; g14 skunk, no box 5/5; g15 lemur, no box 5/5; g16 raccoon, no box 5/5; g17 bear 5/5; g18 panda 5/5.
 
-D_test: AP 54.7 (51.2 to 58.6), false alarms 22.9% (18.9 to 26.3). Against the control: false alarms -8.6 (-13.0 to -4.4), fewer on 3 of 3 data seeds; AP -1.4. **No success** by the rule: AP.
+D_test: AP 55.7 (54.2 to 58.6), false alarms 24.4% (23.3 to 26.3). Against the control: false alarms -8.0 (-11.2 to -4.4), fewer on 3 of 3 data seeds; AP -0.4. **Success** by the rule.
 
 ### b8 (blind, stop rule v2)
 
@@ -354,7 +355,7 @@ Planner answers on file: 8 for 5 rounds. More were given: the later start's answ
 
 Image sets (kept of asked for): g01 red panda, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 red panda, no box 5/5; g05 skunk, no box 5/5; g06 bear 10/10; g07 panda 10/10; g08 bear 10/10; g09 panda 10/10; g10 red panda, no box 10/10; g11 bear 5/5; g12 panda 5/5; g13 skunk, no box 5/5; g14 red panda, no box 5/5; g15 civet, no box 1/1; g16 raccoon, no box 1/1; g17 wolverine, no box 1/1; g18 stuffed animals, no box 1/1; g19 human hand, no box 1/1; g20 tree trunk, no box 1/1; g21 teddy bear, no box 1/1; g22 ring-tailed lemur, no box 1/1; g23 tasmanian devil, no box 1/1; g24 metal bars, no box 1/1; g25 red panda/skunk/wolverine/civet cat/raccoon/black dog/yak/ruffed lemur, no box 9/10; g26 bear 10/10; g27 panda 10/10.
 
-D_test: AP 54.7 (52.8 to 56.0), false alarms 19.5% (15.9 to 24.5). Against the control: false alarms -12.0 (-15.9 to -6.2), fewer on 3 of 3 data seeds; AP -1.3. **No success** by the rule: AP.
+D_test: AP 55.3 (54.6 to 56.0), false alarms 20.2% (15.9 to 24.5). Against the control: false alarms -12.2 (-15.9 to -6.2), fewer on 3 of 3 data seeds; AP -0.7. **Success** by the rule.
 
 ### b9 (blind, stop rule v2)
 
@@ -375,7 +376,7 @@ Planner answers: 5 for 5 rounds (0 sent back by the plan check). The run took 2.
 
 Image sets (kept of asked for): g01 bear 10/10; g02 panda 10/10; g03 red panda, no box 8/8; g04 skunk, no box 4/4; g05 raccoon, no box 4/4; g06 bear 3/4; g07 bear 4/4; g08 panda 4/4; g09 red panda/skunk/lemur/teddy bear/yak/fox, no box 10/10; g10 bear 10/10; g11 panda 10/10; g12 panda 8/8; g13 bear 8/8; g14 red panda, no box 4/4; g15 skunk, no box 4/4; g16 ring-tailed lemur/black and white ruffed lemur/blue-eyed black lemur/vervet monkey/collared lemur, no box 4/4; g17 bear 5/5; g18 panda 5/5; g19 skunk, no box 5/5; g20 lemur, no box 5/5; g21 cow, no box 5/5.
 
-D_test: AP 56.7 (55.4 to 58.1), false alarms 25.9% (23.6 to 30.4). Against the control: false alarms -5.6 (-8.3 to -0.3), fewer on 3 of 3 data seeds; AP +0.7. **Success** by the rule.
+D_test: AP 57.8 (56.6 to 58.6), false alarms 26.4% (23.6 to 30.4). Against the control: false alarms -6.0 (-9.4 to -0.3), fewer on 3 of 3 data seeds; AP +1.7. **Success** by the rule.
 
 ### b10 (blind, stop rule v2)
 
@@ -396,5 +397,5 @@ Planner answers: 6 for 5 rounds (1 sent back by the plan check). The run took 3.
 
 Image sets (kept of asked for): g01 red panda/ring-tailed lemur/raccoon/skunk/wolf/wolverine/black and white lemur/teddy bear, no box 10/10; g02 bear 10/10; g03 panda 10/10; g04 bear 4/10; g05 bear 10/10; g06 panda 7/10; g07 bear 10/10; g08 panda 10/10; g09 raccoon/red panda/civet cat/wolverine/ring-tailed lemur/cat/stuffed animals/striped skunk/black and white ruffed lemur/tiger, no box 10/10; g10 red panda, no box 10/10; g11 raccoon, no box 10/10; g12 bear 5/5; g13 panda 5/5; g14 red panda, no box 10/10; g15 raccoon, no box 3/3; g16 ring-tailed lemur, no box 3/3; g17 civet cat, no box 1/2; g18 tasmanian devil, no box 1/1; g19 wolverine, no box 0/1; g20 teddy bear, no box 1/1; g21 two dogs, no box 1/1; g22 sheep, no box 1/1; g23 cat, no box 1/1; g24 donkey, no box 1/1; g25 water buffalo, no box 1/1; g26 black and white ruffed lemur, no box 1/1; g27 stuffed animals, no box 1/1.
 
-D_test: AP 56.5 (55.6 to 58.1), false alarms 23.4% (22.4 to 24.2). Against the control: false alarms -8.1 (-9.4 to -7.1), fewer on 3 of 3 data seeds; AP +0.5. **Success** by the rule.
+D_test: AP 56.7 (55.8 to 58.1), false alarms 24.9% (22.4 to 28.6). Against the control: false alarms -7.5 (-9.4 to -5.9), fewer on 3 of 3 data seeds; AP +0.6. **Success** by the rule.
 

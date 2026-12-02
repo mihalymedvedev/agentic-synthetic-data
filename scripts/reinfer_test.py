@@ -39,7 +39,7 @@ TOL = 0.2  # percentage points: one image of D_test's negatives is about 0.3
 def models() -> list[tuple[str, Path, dict | None]]:
     """(name, weights, stored {'fa', 'missed'} at 0.25 or None)."""
     out = []
-    for f in sorted((RUNS_DIR / "bears").glob("bears_*_s[0-9].json")):
+    for f in sorted((RUNS_DIR / "bears").glob("bears_*_s[0-9]*.json")):  # _t<k>: training seed
         r = json.loads(f.read_text())
         w = RUNS_DIR / "yolo" / f.stem / "weights" / "last.pt"
         stored = rates(r["test_confusion"]) if "test_confusion" in r else None

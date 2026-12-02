@@ -31,19 +31,27 @@ import re
 import time
 from pathlib import Path
 
-from agentic_synth.config import RUNS_DIR, run_registry
-from agentic_synth.data.bears import BEARS_DIR, NAMES
+from agentic_synth.config import RUNS_DIR, arm_model, run_registry
+from agentic_synth.data.bears import BEARS_DIR, NAMES, SEEDS
 from agentic_synth.detector.yolo import common
 
 OUT = RUNS_DIR / "val_metrics"
 # The hand-made arms, then every agent run that is in the tables (configs/runs.toml): the free
-# runs, then the runs in rounds. summary.json keeps this order.
-PATTERNS = [
-    "bears/real50_s{k}",
-    "bears/real50_synth_s{k}",
-    "bears/real50_pos_s{k}",
-    "bears/real50_neg_s{k}",
-    *(r.scored for r in sorted(run_registry().runs, key=lambda r: r.folder) if r.scored),
+# runs, then the runs in rounds, on data seeds 0 to 2. On data seed 0 a run's model is one it
+# did not pick (seed0), and the control's and the hand-chosen look-alikes' are at the same
+# training seed (config.arm_model). summary.json keeps this order.
+MODELS = [
+    *(
+        arm_model(a, k)
+        for a in ("real50", "real50_synth", "real50_pos", "real50_neg")
+        for k in SEEDS
+    ),
+    *(
+        r.model_on(k)
+        for r in sorted(run_registry().runs, key=lambda r: r.folder)
+        if r.scored
+        for k in SEEDS
+    ),
 ]
 
 
@@ -105,8 +113,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--only", help="regex on the model name")
     args = ap.parse_args()
-    names = [p.format(k=k) for p in PATTERNS for k in range(3)]
-    names = [n for n in names if not args.only or re.search(args.only, n)]
+    names = [n for n in MODELS if not args.only or re.search(args.only, n)]
     summary, problems = {}, []
     for name in names:
         w, stored = weights_and_stored(name)

@@ -132,17 +132,27 @@ def test_the_report_on_stored_results(ur, tmp_path, monkeypatch):
         AgentRun("b6", "workflow", "qwen", 2, 1800, blind=True, stop=2),  # alone in its group
     )
     monkeypatch.setattr(ur, "REG", RunRegistry(start_set=396, by_hand=136, runs=runs, blind=blind))
+    monkeypatch.setattr(ur.ir, "REG", ur.REG)  # no seed0: data seed 0 is the run's own model
     counts = {f"{t}_as_{p}": 0 for t in ("bear", "panda") for p in ("bear", "panda", "missed")}
     counts |= {"bear_as_bear": 8, "panda_as_missed": 2, "neg_images": 400}
+
+    def bears(name: str, fired: int) -> None:
+        write(
+            root / "bears" / f"bears_{name}.json",
+            {
+                "test": {"bear": 0.56, "panda": 0.56},
+                "test_confusion": counts | {"neg_images_with_detection": fired},
+            },
+        )
+
     for arm, fired in (("real50_pos", 120), ("real50_neg", 80)):
+        # at training seeds 0 and 1 on every data seed; the hand-chosen set's row is at
+        # training seed 1 on data seed 0
         for ds in range(3):
-            write(
-                root / "bears" / f"bears_{arm}_s{ds}.json",
-                {
-                    "test": {"bear": 0.56, "panda": 0.56},
-                    "test_confusion": counts | {"neg_images_with_detection": fired},
-                },
-            )
+            bears(f"{arm}_s{ds}", fired)
+            bears(f"{arm}_s{ds}_t1", fired)
+    for ds in range(3):  # the control at training seed 2 fires on 150: its mean is 32.5%
+        bears(f"real50_pos_s{ds}_t2", 150)
     make_scores(root, "w1", [(56.5, 80), (56.5, 88), (56.5, 72)])  # -10, -8, -12 points
     make_scores(root, "w2", [(55.5, 116), (55.5, 108), (55.5, 122)])  # -1, -3, +0.5
     make_scores(root, "b1", [(54.7, 80)] * 3)  # 10 points fewer, but 1.3 AP below the control
@@ -204,6 +214,32 @@ def test_the_report_on_stored_results(ur, tmp_path, monkeypatch):
     )
     assert any(x.startswith(f"| {blind1} | b1, b2 | 0 of 2 | 1 of 2 | -5.3 (") for x in lines)
     assert not any(x.startswith("| workflow mode, blind, stop rule v2 |") for x in lines)  # one run
+    # against the mean of the control's three models on each data seed: 32.5% and AP 56
+    part = lines[lines.index("## Against the control's mean over its training seeds") :]
+    for ds in range(3):
+        assert f"| {ds} | 30.0%, 30.0%, 37.5% | 32.5% | 56.0, 56.0, 56.0 | 56.0 |" in part
+    assert (
+        "Over the 9 models the control's false alarms are 32.5% on average (30.0 to 37.5%). "
+        "Within a data seed the training seeds differ by a standard deviation of 4.3 points "
+        "(pooled over the data seeds), so the mean of 3 models has a standard error of about "
+        "2.5 points, and one model of about 4.3." in part
+    )
+    # w1 at -12.5 and w2 at -3.7 against the mean; b2 at -1.5, -0.5 and -7.5
+    named_row = (
+        f"| {named} | w1, w2 | 2 of 2 | 2 of 2 | -8.1 (-12.5 to -3.7) | 0.0 (-0.5 to +0.5) |"
+    )
+    assert named_row in part
+    blind_row = f"| {blind1} | b1, b2 | 0 of 2 | 1 of 2 | -7.8 (-12.5 to -3.2) |"
+    assert any(x.startswith(blind_row) for x in part)
+    assert (
+        "- 4 of the 5 runs meet the rule against the control's mean, 3 against its one model."
+        in part
+    )
+    assert (
+        "- The verdict changes for: b2, met (-3.2 points of false alarms, fewer on 3 of 3 data "
+        "seeds; AP 0.00) against the mean, not met (-0.7 points of false alarms, fewer on 1 of "
+        "3 data seeds; AP 0.00) against the control's model." in part
+    )
 
 
 @no_evidence
@@ -238,7 +274,20 @@ def test_the_verdicts_are_the_other_reports(from_evidence):
     for x in others[1:]:
         assert x["ok"] is said[x["name"]] and x["verdict"]
     assert not others[0]["verdict"]  # the look-alikes chosen by hand: no verdict in the reports
-    assert sum(x["ok"] for x in runs) == 22
+    assert sum(x["ok"] for x in runs) == 24
+
+
+@no_evidence
+def test_against_the_control_mean_one_verdict_changes(from_evidence):
+    """On the stored results, against the mean of the control's models at training seeds 0, 1
+    and 2 on each data seed: 25 runs meet the rule, and the one that changes is b5."""
+    ur = from_evidence
+    runs, _, _ = ur.rows()
+    models = ur.control_models()
+    assert [len(ms) for ms in models.values()] == [3, 3, 3]
+    vs = {x["name"]: ur.against_mean(x, models) for x in runs}
+    assert [x["name"] for x in runs if vs[x["name"]]["ok"] != x["ok"]] == ["b5"]
+    assert sum(v["ok"] for v in vs.values()) == 25
 
 
 @no_evidence

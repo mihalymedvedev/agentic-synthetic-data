@@ -5,6 +5,11 @@ in runs/rounds, with D_val:
              scored on D_dev and D_val
   final A    agent A's submitted model on D_test (data seed 0); its image sets added to the start
              set of data seeds 1 and 2, trained with training seed 0, scored on D_test
+  retrain A  agent A's image sets trained again on one data seed at one training seed
+             (final/A_t<train seed>_d<data seed>; --data-seed, --train-seed). final/A_d0 scores
+             the submitted model itself, which the run picked on D_dev and D_val; a training at
+             the same seeds gives the same model again, so a fresh model on data seed 0 needs
+             another training seed
   roundtest  every round's model (data seed 0) scored on D_test, after the runs ended, to see
              whether D_val ranked the rounds as D_test does; the agents never saw these scores
   report     reports/rounds.md: each agent's rounds (D_dev, D_val, the stop rule), and the D_test
@@ -16,6 +21,7 @@ fewer look-alike false alarms than the control on average and on at least 2 of 3
 mean AP at most 1 point below the control's.
 
 Usage: uv run python scripts/rounds_run.py reference | final c1 | roundtest | report
+       uv run python scripts/rounds_run.py retrain c1 --data-seed 0 --train-seed 1
 """
 
 from __future__ import annotations
@@ -83,19 +89,31 @@ def step_final(name: str) -> None:
         model_of=src,
     )
     for ds in ir.SEEDS[1:]:
-        ir.ensure(
-            out,
-            f"{name}_d{ds}",
-            "train",
-            {
-                "sets": fin["sets"],
-                "set_ids": fin["set_ids"],
-                "data_seed": ds,
-                "train_seed": fin["train_seed"],
-                "eval_splits": ["dev", "val", "test"],
-                "iters": ITERS,
-            },
-        )
+        ir.ensure(out, f"{name}_d{ds}", "train", retrain(fin, ds))
+
+
+def retrain(fin: dict, ds: int, ts: int | None = None) -> dict:
+    """A run's submitted image sets, added to the start set of data seed ds and trained at
+    training seed ts (the run's own when None)."""
+    return {
+        "sets": fin["sets"],
+        "set_ids": fin["set_ids"],
+        "data_seed": ds,
+        "train_seed": fin["train_seed"] if ts is None else ts,
+        "eval_splits": ["dev", "val", "test"],
+        "iters": ITERS,
+    }
+
+
+def step_retrain(name: str, ds: int, ts: int) -> None:
+    """The run's image sets trained again on data seed ds at training seed ts
+    (final/<run>_t<ts>_d<ds>)."""
+    f = ROOT / name / "final.json"
+    if not f.exists():
+        ir.log(f"{name}: no final.json, skipped")
+        return
+    fin = json.loads(f.read_text())
+    ir.ensure(Arm("final", ROOT), f"{name}_t{ts}_d{ds}", "train", retrain(fin, ds, ts))
 
 
 def step_roundtest() -> None:
@@ -191,14 +209,8 @@ def val_vs_test() -> list[str]:
 
 
 def held_out(root: Path, name: str) -> dict[int, dict]:
-    by = {}
-    for ds in ir.SEEDS:
-        rf = root / "final" / f"{name}_d{ds}" / "result.json"
-        if rf.exists():
-            res = json.loads(rf.read_text())
-            if res.get("state") == "finished":
-                by[ds] = res["test"]
-    return by
+    """improve_run.held_out: data seed 0 from a model the run did not pick."""
+    return ir.held_out(root, name)
 
 
 def sets_line(a: Arm) -> str:
@@ -235,11 +247,9 @@ def workflow_lines(d: Path) -> list[str]:
 
 def step_report() -> None:
     rows = {
-        "start set (real50 + S)": {ds: ir.experiment_b("real50_synth", ds) for ds in ir.SEEDS},
-        "+ 136 more bears and pandas (control)": {
-            ds: ir.experiment_b("real50_pos", ds) for ds in ir.SEEDS
-        },
-        "+ 136 hand-made look-alikes": {ds: ir.experiment_b("real50_neg", ds) for ds in ir.SEEDS},
+        "start set (real50 + S)": ir.hand_made("real50_synth", 0),
+        "+ 136 more bears and pandas (control)": ir.hand_made("real50_pos"),
+        "+ 136 hand-made look-alikes": ir.hand_made("real50_neg"),
     }
     for name in ir.AGENTS:  # the 150-image runs
         by = held_out(IMPROVE_DIR, name)
@@ -263,6 +273,13 @@ def step_report() -> None:
         "the default seed base, 900. The submitted image "
         "sets were retrained on data seeds 1 and 2 and scored on D_test, as in "
         "[improve.md](improve.md).",
+        "",
+        "Data seed 0 scores a model the run did not pick: its submitted image sets trained "
+        f"again at training seed {ir.SEED0_TS}, against the control and the hand-made "
+        "look-alikes at that training seed. A training at the submitted model's own seeds "
+        "can repeat that model to the last digit, as b6's did. q1 submitted no image set, and "
+        "its model is the start set's at training seed 1. The start set's row is at training "
+        "seed 0 on every data seed.",
         "",
     ]
     verdicts = []
@@ -327,7 +344,7 @@ def step_report() -> None:
         by = held_out(ROOT, name)
         v2 = ", check v2" if name in CHECK_V2 else ""
         rows[f"in rounds: {name} ({MODEL[name[0]]}{v2})"] = by
-        ctrl = rows["+ 136 more bears and pandas (control)"]
+        ctrl = ir.hand_made("real50_pos", ir.seed0(ROOT, name)[1])
         if len(by) == 3:
             dfa = [by[ds]["fa"] - ctrl[ds]["fa"] for ds in ir.SEEDS]
             dap = sum(by[ds]["mean"] - ctrl[ds]["mean"] for ds in ir.SEEDS) / 3
@@ -357,13 +374,17 @@ def step_report() -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("step", choices=["reference", "final", "roundtest", "report"])
+    p.add_argument("step", choices=["reference", "final", "retrain", "roundtest", "report"])
     p.add_argument("arm", nargs="?", default="c1")
+    p.add_argument("--data-seed", type=int, choices=ir.SEEDS, default=0, help="retrain")
+    p.add_argument("--train-seed", type=int, default=0, help="retrain")
     args = p.parse_args()
     if args.step == "reference":
         step_reference()
     elif args.step == "final":
         step_final(args.arm)
+    elif args.step == "retrain":
+        step_retrain(args.arm, args.data_seed, args.train_seed)
     elif args.step == "roundtest":
         step_roundtest()
     else:

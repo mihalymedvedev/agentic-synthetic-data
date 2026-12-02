@@ -2,6 +2,8 @@
 
 Each agent (a1, a2: fresh Claude Code sessions; q1, q2: Qwen3.5-9B running locally with the same task, prompt and tools) improved the start model (50 real images per class + the synthetic set S) through the asd-improve MCP tools. It saw D_dev only and had 150 generated images and 4 trainings. Its submitted image sets were then added to the start set of data seeds 1 and 2 and trained again. D_test, AP50-95 x 100; look-alikes: the share of D_test images without a bear or panda that get a detection at confidence 0.25.
 
+Data seed 0 scores a model the agent did not pick: its submitted image sets trained again at training seed 1 (a1 and a2, whose submitted models are of training seed 1: at seed 0), against the control and the hand-made look-alikes at the same training seed. A training at the submitted model's own seeds can repeat that model to the last digit, as b6's did in rounds. q1 submitted no image set: its model is the start set's at training seed 1. The start set's row is at training seed 0 on every data seed.
+
 ## a1 (Claude Code, Opus 5.5)
 
 | job | what | result | note |
@@ -64,23 +66,23 @@ Model steps: 38 (0.4 h of the model's own time, 20315 output tokens); the run to
 | training set | seeds | AP | look-alikes with a detection, % | missed, % |
 |---|---|---|---|---|
 | start set (real50 + S) | 3 | 52.2 (50.9 to 54.6) | 30.8 (23.3 to 34.8) | 22.2 (21.0 to 23.7) |
-| + 136 more bears and pandas (control) | 3 | 56.0 (55.2 to 57.1) | 31.5 (30.7 to 31.9) | 21.3 (20.3 to 22.0) |
-| + 136 hand-made look-alikes | 3 | 56.1 (54.7 to 56.9) | 20.4 (19.2 to 21.8) | 20.5 (18.9 to 21.6) |
-| agent a1 (Claude Code, Opus 5.5) | 3 | 58.2 (56.7 to 58.9) | 21.8 (19.5 to 26.0) | 19.2 (16.5 to 21.3) |
-| agent a2 (Claude Code, Opus 5.5) | 3 | 59.6 (59.4 to 59.8) | 26.3 (22.4 to 28.3) | 17.4 (16.2 to 19.2) |
+| + 136 more bears and pandas (control) | 3 | 56.0 (55.3 to 57.1) | 32.4 (30.7 to 34.5) | 19.8 (17.5 to 21.6) |
+| + 136 hand-made look-alikes | 3 | 56.2 (54.7 to 57.4) | 21.3 (19.2 to 23.0) | 20.0 (18.9 to 21.6) |
+| agent a1 (Claude Code, Opus 5.5) | 3 | 58.4 (57.5 to 58.9) | 23.2 (20.1 to 26.0) | 18.7 (16.5 to 19.9) |
+| agent a2 (Claude Code, Opus 5.5) | 3 | 60.0 (59.7 to 60.4) | 25.9 (22.4 to 28.0) | 17.8 (16.8 to 19.2) |
 | agent q1 (Qwen3.5-9B, local) | 3 | 54.1 (51.9 to 55.4) | 29.6 (26.8 to 33.0) | 21.3 (18.6 to 23.7) |
-| agent q2 (Qwen3.5-9B, local) | 3 | 58.0 (57.0 to 58.6) | 22.7 (19.2 to 25.7) | 21.6 (19.6 to 24.1) |
+| agent q2 (Qwen3.5-9B, local) | 3 | 57.0 (55.5 to 58.6) | 23.3 (19.2 to 25.7) | 20.7 (19.6 to 21.3) |
 
 Pre-registered success: fewer look-alike false alarms than the control on average and on at least 2 of 3 data seeds, with mean AP at most 1 point below the control's.
 
-- **a1: success** by the rule fixed before the runs. Against the control: false alarms -9.6 (-12.4 to -4.7), AP +2.1.
-- **a2: success** by the rule fixed before the runs. Against the control: false alarms -5.2 (-9.4 to -2.7), AP +3.6.
-- **q1: no success** by the rule fixed before the runs. Against the control: false alarms -1.9 (-5.0 to +2.4), AP -2.0.
-- **q2: success** by the rule fixed before the runs. Against the control: false alarms -8.8 (-12.7 to -5.0), AP +2.0.
+- **a1: success** by the rule fixed before the runs. Against the control: false alarms -8.3 (-11.8 to -4.7), AP +2.4.
+- **a2: success** by the rule fixed before the runs. Against the control: false alarms -5.6 (-9.4 to -2.7), AP +3.9.
+- **q1: no success** by the rule fixed before the runs. Against the control: false alarms -2.8 (-5.6 to +2.4), AP -2.0.
+- **q2: success** by the rule fixed before the runs. Against the control: false alarms -9.0 (-12.7 to -5.0), AP +1.0.
 
 ## Training seed check
 
-The start set and the control were trained at training seed 0. An agent's D_test result uses the training seed of the model it submitted, and so do the verdicts above: a1 and a2 submitted models trained at seed 1. Their sets at seed 0 follow, with the same rule.
+On data seeds 1 and 2 the start set and the control were trained at training seed 0, and an agent's sets at the training seed of the model it submitted, and so are the verdicts above: a1 and a2 submitted models trained at seed 1. Their sets at seed 0 on all three data seeds follow, against the control at seed 0, with the same rule.
 
 - The start set alone at training seed 1 (q1 submitted start1, no sets): AP 54.1 (51.9 to 55.4), against 52.2 (50.9 to 54.6) at seed 0: +1.8 (+0.2 to +4.1) from the training seed alone.
 - a1's sets at training seed 0, against the control (seed 0): false alarms -9.4 (-13.9 to -6.2), AP +1.9 (+0.2 to +3.1): success by the rule.

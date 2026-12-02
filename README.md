@@ -11,18 +11,18 @@ real photos, or none. One task is measured, a detector for bears and giant panda
 
 **In short**, on the test set's photos of look-alikes, at confidence 0.25:
 - **Look-alikes with no box work.** 136 generated look-alike images, chosen by hand, cut false
-  alarms to 20.4%, against 31.5% for the control, which gets 136 more generated bears and pandas
-  instead. mAP50-95 stayed the same (56.1 and 56.0). No photo was collected or labelled for them.
+  alarms to 21.3%, against 32.4% for the control, which gets 136 more generated bears and pandas
+  instead. mAP50-95 stayed the same (56.2 and 56.0). No photo was collected or labelled for them.
 - **The loop finds them blind.** With Qwen3.5-9B naming the false alarms from the photos itself, in
-  a fixed workflow on one Mac, five runs averaged 22.4%, and five earlier ones, under a first stop
-  rule that ends a run sooner, 27.7%. With the kinds named from Open Images' labels, five runs
-  averaged 21.1%.
+  a fixed workflow on one Mac, five runs averaged 23.7%, and five earlier ones, under a first stop
+  rule that ends a run sooner, 27.1%. With the kinds named from Open Images' labels, five runs
+  averaged 21.0%.
 - **Who runs the loop matters.** With the kinds named, Opus 5.5 as the agent met the success rule
   (fewer false alarms than the control, with mAP50-95 at most 1 point lower) in 4 of 4 runs,
   Qwen3.5-9B as the agent in 3 of 7, and Qwen3.5-9B in workflow mode in 9 of 9.
 - **At the natural mix it is smaller.** The test set weighs the rare kinds up on purpose. At the
-  training pool's mix the control has 13.5% false alarms, the 136 chosen by hand 8.1%, and the 13
-  earlier runs that submitted images, with the kinds named, 7.8 to 15.3%.
+  training pool's mix the control has 15.2% false alarms, the 136 chosen by hand 8.2%, and the 13
+  earlier runs that submitted images, with the kinds named, 8.8 to 17.5%.
 - **Caveats:** one task, 3 to 5 runs per group, one test set that also informed later design
   choices, and no open-loop or real-photo baseline yet ([TODO](TODO.md)).
 
@@ -95,34 +95,36 @@ run had ([blind discovery](#blind-discovery-and-stop-rule-v2)).
 **Reading the table.** The runs are named as in [evidence/](evidence/README.md): b1 to b10 are the
 blind runs, and w1 to w9 the same workflow with the kinds named ([all 30 runs](#setup)). All of them
 used image check v2; the v2 in the stop rule column is the stop rule's second version. A run takes
-place on data seed 0, one draw of the real training photos, and its submitted images are trained
-again with the real photos of data seeds 1 and 2; every number is the mean over the three. The
-control gets 136 more generated bears and pandas in place of look-alikes. A run meets the success
+place on data seed 0, one draw of the real training photos. Its submitted images are trained again
+with the real photos of data seeds 1 and 2, and on data seed 0 at another training seed, so that no
+score comes from the model the run picked on the dev and validation sets. Every number is the mean
+over the three data seeds. The control gets 136 more generated bears and pandas in place of
+look-alikes, and it and the 136 chosen by hand are trained at the same seeds. A run meets the success
 rule, fixed before the runs, if against the control it has fewer false alarms at 0.25, on average
 and on at least 2 of the 3 data seeds, with mAP50-95 at most 1 point lower. Scored on the test set,
 at confidence 0.25, the mean of the runs (lowest to highest run):
 
 | added to the start model's training set | who names the false alarms | stop rule | runs | met the success rule | false alarms at 0.25 | mAP50-95 |
 |---|---|---|---|---|---|---|
-| control: 136 more generated bears and pandas | - | - | - | - | 31.5% | 56.0 |
-| Qwen3.5-9B's images, blind: b1 to b5 | Qwen3.5-9B, from the photos | first | 5 | 3 | 27.7% (23.5 to 34.3) | 55.3 (53.4 to 56.7) |
-| reference: Qwen3.5-9B's images, kinds named: w1 to w4 | the tools, from Open Images' labels | first | 4 | 4 | 20.9% (18.8 to 22.7) | 55.9 (55.0 to 56.4) |
-| **Qwen3.5-9B's images, blind: b6 to b10** | **Qwen3.5-9B, from the photos** | v2 | 5 | **3** | **22.4%** (19.5 to 25.9) | 55.6 (54.7 to 56.7) |
-| reference: Qwen3.5-9B's images, kinds named: w5 to w9 | the tools, from Open Images' labels | v2 | 5 | 5 | 21.1% (18.6 to 22.5) | 57.0 (55.5 to 58.2) |
-| reference: 136 look-alikes chosen by hand, about 20 of each kind | a person, from the test set's list of kinds | - | - | - | 20.4% | 56.1 |
+| control: 136 more generated bears and pandas | - | - | - | - | 32.4% | 56.0 |
+| Qwen3.5-9B's images, blind: b1 to b5 | Qwen3.5-9B, from the photos | first | 5 | 3 | 27.1% (20.6 to 35.0) | 55.3 (53.3 to 57.1) |
+| reference: Qwen3.5-9B's images, kinds named: w1 to w4 | the tools, from Open Images' labels | first | 4 | 4 | 21.0% (18.3 to 24.1) | 55.7 (55.2 to 56.4) |
+| **Qwen3.5-9B's images, blind: b6 to b10** | **Qwen3.5-9B, from the photos** | v2 | 5 | **5** | **23.7%** (20.2 to 26.4) | 56.4 (55.3 to 57.8) |
+| reference: Qwen3.5-9B's images, kinds named: w5 to w9 | the tools, from Open Images' labels | v2 | 5 | 5 | 21.0% (18.1 to 22.6) | 57.0 (55.2 to 58.5) |
+| reference: 136 look-alikes chosen by hand, about 20 of each kind | a person, from the test set's list of kinds | - | - | - | 21.3% | 56.2 |
 
 **What this shows.** Under the first stop rule, fixed before any run, the blind runs fell short:
-**27.7%** against **20.9%** with the kinds named. Under stop rule v2, which lets a run go on through
-one weak round, they got nearly as far: **22.4%** against **21.1%**, from the control's **31.5%**.
-That is the weaker evidence: v2 was chosen after the first results, and its runs also ran longer
-and submitted more images. Data seed 0 scores the very model each run submitted, picked on the dev
-and validation sets, so it comes out lower than seeds 1 and 2, which are retrained, in every group,
-by 1.1 to 3.4 points. On seeds 1 and 2 alone the gaps hold: 28.1% against 21.5% under the first
-rule, 23.5% against 21.9% under v2. Every blind
-run with v2 cut false alarms, by 5.6 to 12.0 points. The two that missed the success rule, b7 and
-b8, missed it on mAP50-95 alone: 1.4 and 1.3 points below the control, where the rule allows 1.
-Neither of their submitted models was trained on a look-alike asked for as a bear or panda. Five
-other blind runs' submitted models were, with 32 such images in all ([Limitations](#limitations)).
+**27.1%** against **21.0%** with the kinds named. Under stop rule v2, which lets a run go on through
+one weak round, they came closer: **23.7%** against **21.0%**, from the control's **32.4%**, and
+all five met the success rule. That is the weaker evidence: v2 was chosen after the first results,
+and its runs also ran longer and submitted more images. If blind made no difference, the runs'
+false alarms would be ordered at least as one-sidedly about 1 time in 18 under the first rule and
+1 time in 21 under v2 (rank-sum test, one-sided). Every blind run with v2 cut false alarms, by 6.0
+to 12.2 points. Two of them, b7 and b8, meet the success rule only with the models they did not
+pick: the models they submitted on data seed 0 had 3.1 and 1.8 points less mAP50-95 and missed the
+rule's limit. Neither of their submitted models was trained on a look-alike asked for as a bear or
+panda. Five other blind runs' submitted models were, with 32 such images in all
+([Limitations](#limitations)).
 
 **What it does not show.**
 - No run was tested on a new kind of look-alike. Apart from 2 dev photos and 13 test photos of
@@ -180,7 +182,7 @@ red pandas than the others ([Result](#result)).
 | term | meaning |
 |---|---|
 | look-alikes | Hard negatives: images of look-alike animals or toys, trained on with no label (an empty label file). The docs and reports call this "no box". |
-| data seed, training seed | The data seed is the draw of real training photos. There are three: 0, 1 and 2. The training seed is the training's own randomness, such as batch order and augmentation. Every number here is the mean over the three data seeds, at training seed 0. |
+| data seed, training seed | The data seed is the draw of real training photos. There are three: 0, 1 and 2. The training seed is the training's own randomness, such as batch order and augmentation. Every number here is the mean over the three data seeds, at training seed 0 on data seeds 1 and 2, and at training seed 1 on data seed 0, where a run's own training seed would repeat the model it picked (a1 and a2, whose models are of training seed 1, the other way round). |
 | success rule | Fixed before the runs. Against the control: fewer false alarms at 0.25, on average and on at least 2 of the 3 data seeds, with mAP50-95 at most 1 point lower ([reports/improve.md](reports/improve.md), [reports/rounds.md](reports/rounds.md)). |
 | free mode | The agent has 150 images and 4 trainings, to use in any order. |
 | rounds | A run has at most 5 rounds, each of at most 30 images and one training. After a round the agent sees the new model's numbers on D_val and the stop rule's verdict, and decides whether to stop. |
@@ -226,36 +228,37 @@ run as a chart and in detail.
 | detector | runs | met the success rule | false alarms at equal recall | mAP50-95 |
 |---|---|---|---|---|
 | start model | - | - | 32% | 52.2 |
-| control | - | - | 30% | 56.0 |
-| 136 look-alikes chosen by hand | - | - | 20% | 56.1 |
-| + Opus 5.5's images | a1, a2, c1, c2 | 4 of 4 | 17 to 20% | 55.6 to 60.1 |
-| + Qwen3.5-9B's images, as the agent, check v1 | free q1, free q2, rounds q1, rounds q2 | 2 of 4 | 18% and 24%; both q1 runs submitted the start model | 57.4 and 55.5 |
-| + Qwen3.5-9B's images, as the agent, check v2 | q3, q4, q5 | 1 of 3 | 21 to 29% | 53.6 to 56.4 |
-| + Qwen3.5-9B's images, in workflow mode, check v2 | w1 to w4 | 4 of 4 | 18 to 22% | 55.0 to 56.4 |
+| control | - | - | 31% | 56.0 |
+| 136 look-alikes chosen by hand | - | - | 22% | 56.2 |
+| + Opus 5.5's images | a1, a2, c1, c2 | 4 of 4 | 19 to 25% | 55.6 to 60.1 |
+| + Qwen3.5-9B's images, as the agent, check v1 | free q1, free q2, rounds q1, rounds q2 | 2 of 4 | 25% and 27%; both q1 runs submitted the start model | 57.0 and 55.1 |
+| + Qwen3.5-9B's images, as the agent, check v2 | q3, q4, q5 | 1 of 3 | 25 to 32% | 53.2 to 56.1 |
+| + Qwen3.5-9B's images, in workflow mode, check v2 | w1 to w4 | 4 of 4 | 21 to 25% | 55.2 to 56.4 |
 
 - False alarms are the image-level false positive rate: the share of the test set's 339 photos
   without a bear or panda that get a detection. One point is 3.4 photos.
 - Equal recall is matched recall. Each detector's threshold is set so that it finds as many bears
-  and pandas as the control finds at 0.25, which is 79% of them. At a fixed threshold a detector can
+  and pandas as the control, at the same training seed, finds at 0.25: 78 to 83% of them. At a fixed threshold a detector can
   show fewer false alarms just by detecting less. The measure was added after the first eight runs
   had been scored at 0.25, and the 15 later runs, w5 to w9 and the blind ones, have only 0.25 (the
   table in [Active bearning](#active-bearning)).
 - Changing only the training seed moves false alarms at equal recall by 2.6 points on average, and
   by up to 8.3.
-- Look-alike images, not more bears and pandas, cut the false alarms: 136 of each give **20%** and
-  **30%**, at the same mAP50-95. Opus 5.5 reached the same level with no images chosen by hand,
-  with **17 to 20%** in four runs of 1.0 to 2.2 hours, though its tools named each false alarm's
+- Look-alike images, not more bears and pandas, cut the false alarms: 136 of each give **22%** and
+  **31%**, at the same mAP50-95. Opus 5.5 reached about the same level with no images chosen by
+  hand, with **19 to 25%** in four runs of 1.0 to 2.2 hours, though its tools named each false alarm's
   kind. Its submitted sets had 19 to 114 images, 18 to 32
   of them look-alikes.
 - Opus 5.5's images met the success rule in all four runs. Qwen3.5-9B was less reliable as the
   agent: three of its seven runs met the rule, and two submitted the start model.
 - With the same image check, v2, one of three agent runs met the rule and all four workflow runs
-  did. That does not rule out chance. Run w3 passed by 0.02 points of mAP50-95, where the training
-  seed alone moves mAP50-95 by 0.6 on average. At equal recall the two groups overlap: q4 (20.6%) is
-  below w3 and w4 (21.3% and 22.3%) ([details](docs/experiment_b.md#in-rounds-workflow-mode)).
+  did. That does not rule out chance. Run w2 passed with 0.19 points of mAP50-95 to spare, where
+  the training seed alone moves mAP50-95 by 0.6 on average. At equal recall the two groups overlap:
+  q3, q4 and q5 have 28.0, 24.6 and 31.6%, the workflow runs 20.8 to 24.7%
+  ([details](docs/experiment_b.md#in-rounds-workflow-mode)).
 - D_test weighs the rare kinds up on purpose. Weighted by the training pool's mix instead, false
-  alarms at 0.25 are 13.5% for the control and 8.1% for the 136 chosen by hand. The 13 of the first
-  15 runs that submitted image sets of their own have 7.8 to 15.3%, and 11 of them are below the
+  alarms at 0.25 are 15.2% for the control and 8.2% for the 136 chosen by hand. The 13 of the first
+  15 runs that submitted image sets of their own have 8.8 to 17.5%, and 12 of them are below the
   control. The estimate is coarse
   ([reports/matched_recall.md](reports/matched_recall.md#at-the-training-pools-mix-of-look-alikes)).
 
@@ -266,27 +269,28 @@ run as a chart and in detail.
 |---|---|---|---|---|---|---|---|---|---|
 | - | nothing generated | 0 | 0 | 47.9 | 71.6 | 74.3 | 67.5 | 23% | 29% |
 | - | the start set (start model) | 396 | 0 | 52.2 | 71.8 | 69.6 | 71.7 | 31% | 32% |
-| - | the start set + 136 more bears and pandas (control) | 532 | 0 | 56.0 | 74.6 | 73.5 | 68.3 | 31% | 30% |
-| - | the start set + the 136 look-alikes chosen by hand | 396 | 136 | 56.1 | 76.9 | 77.6 | 71.9 | 20% | 20% |
+| - | the start set + 136 more bears and pandas (control) | 532 | 0 | 56.0 | 74.7 | 72.7 | 70.6 | 32% | 31% |
+| - | the start set + the 136 look-alikes chosen by hand | 396 | 136 | 56.2 | 76.8 | 76.3 | 72.7 | 21% | 22% |
 | a1 | the start set + Opus 5.5's images, free | 466 | 28 | 57.9 | 77.7 | 75.3 | 75.6 | 22% | 20% |
 | a2 | the same | 492 | 18 | 60.1 | 79.0 | 76.5 | 75.1 | 27% | 19% |
-| c1 | the start set + Opus 5.5's images, rounds | 440 | 32 | 59.2 | 79.4 | 75.9 | 75.0 | 22% | 17% |
-| c2 | the same | 396 | 19 | 55.6 | 75.6 | 74.5 | 73.1 | 22% | 20% |
-| free q2 | the start set + Qwen3.5-9B's images, free (retrained) | 516 | 28 | 57.4 | 76.3 | 78.1 | 71.1 | 20% | 18% |
-| rounds q2 | the start set + Qwen3.5-9B's images, rounds | 396 | 14 | 55.5 | 75.2 | 74.2 | 72.6 | 27% | 24% |
-| q3 | the same, check v2 | 411 | 10 | 54.4 | 74.4 | 71.7 | 72.1 | 25% | 24% |
-| q4 | the same, check v2 | 396 | 30 | 56.4 | 77.2 | 75.2 | 72.1 | 22% | 21% |
-| q5 | the same, check v2 | 426 | 0 | 53.6 | 73.6 | 72.0 | 72.3 | 29% | 29% |
-| w1 | the start set + Qwen3.5-9B's images, workflow mode, check v2 | 416 | 39 | 56.4 | 77.3 | 77.2 | 71.3 | 19% | 18% |
-| w2 | the same | 406 | 20 | 56.3 | 76.7 | 74.9 | 72.0 | 20% | 20% |
-| w3 | the same | 421 | 30 | 55.0 | 75.2 | 72.4 | 73.4 | 22% | 21% |
-| w4 | the same | 416 | 40 | 55.8 | 75.8 | 78.0 | 71.0 | 23% | 22% |
+| c1 | the start set + Opus 5.5's images, rounds | 440 | 32 | 58.9 | 79.6 | 75.6 | 76.4 | 22% | 20% |
+| c2 | the same | 396 | 19 | 55.6 | 75.5 | 76.5 | 70.8 | 21% | 25% |
+| free q2 | the start set + Qwen3.5-9B's images, free (retrained) | 516 | 28 | 57.0 | 75.7 | 76.9 | 72.8 | 23% | 25% |
+| rounds q2 | the start set + Qwen3.5-9B's images, rounds | 396 | 14 | 55.1 | 75.4 | 75.3 | 71.6 | 28% | 27% |
+| q3 | the same, check v2 | 411 | 10 | 53.5 | 73.6 | 74.2 | 69.5 | 24% | 28% |
+| q4 | the same, check v2 | 396 | 30 | 56.1 | 76.7 | 73.3 | 74.8 | 22% | 25% |
+| q5 | the same, check v2 | 426 | 0 | 53.2 | 73.4 | 73.3 | 71.0 | 29% | 32% |
+| w1 | the start set + Qwen3.5-9B's images, workflow mode, check v2 | 416 | 39 | 55.6 | 76.3 | 77.2 | 71.2 | 18% | 21% |
+| w2 | the same | 406 | 20 | 55.2 | 75.9 | 73.7 | 72.0 | 20% | 23% |
+| w3 | the same | 421 | 30 | 55.6 | 76.3 | 74.8 | 71.2 | 24% | 25% |
+| w4 | the same | 416 | 40 | 56.4 | 76.8 | 77.7 | 73.1 | 22% | 22% |
 
 - mAP50-95, mAP50, P (precision) and R (recall) are Ultralytics' validation, x 100. P and R are
   taken at the confidence that maximizes F1, so R is not the 79% of the equal-recall column
   ([reports/val_metrics.md](reports/val_metrics.md)).
-- Runs a1 and a2 submitted models trained at training seed 1, and the reports' success verdicts are
-  for those. By the seed-0 numbers here, both meet the rule too.
+- Runs a1 and a2 submitted models trained at training seed 1. The reports' success verdicts use
+  those on data seeds 1 and 2, and on data seed 0 the image sets trained again at seed 0. The rows
+  here are at seed 0 on all three data seeds, and by them both meet the rule too.
 - Free q2 (retrained) is the run's image sets trained again with the same recipe and seeds, because
   a later run overwrote its models ([details](docs/experiment_b.md#qwen35-9b-free-mode)).
 
@@ -299,24 +303,25 @@ each false-alarm photo to Qwen3.5-9B and asks what the detector's box holds, and
 from its own names. Stop rule v2 was written after b1 to b5 had been scored, because two of them had
 ended after one round. It was then fixed, and ten new runs with fresh generation seeds tested it:
 b6 to b10 blind, and w5 to w9 with the kinds named. All 15 were scored at 0.25 only, where the
-control has 31.5%, so they do not compare with the equal-recall column above.
+control has 32.4%, so they do not compare with the equal-recall column above.
 
 | workflow mode, Qwen3.5-9B plans | runs | met the success rule | run by run | false alarms at 0.25: mean (lowest to highest run) | mAP50-95 |
 |---|---|---|---|---|---|
-| kinds named, first stop rule | w1 to w4 | 4 of 4 | ✅ ✅ ✅ ✅ | 20.9% (18.8 to 22.7) | 55.0 to 56.4 |
-| kinds named, stop rule v2 | w5 to w9 | 5 of 5 | ✅ ✅ ✅ ✅ ✅ | 21.1% (18.6 to 22.5) | 55.5 to 58.2 |
-| blind, first stop rule | b1 to b5 | 3 of 5 | ✅ ✅ ❌ ✅ ❌ | 27.7% (23.5 to 34.3) | 53.4 to 56.7 |
-| blind, stop rule v2 | b6 to b10 | 3 of 5 | ✅ ❌ ❌ ✅ ✅ | 22.4% (19.5 to 25.9) | 54.7 to 56.7 |
+| kinds named, first stop rule | w1 to w4 | 4 of 4 | ✅ ✅ ✅ ✅ | 21.0% (18.3 to 24.1) | 55.2 to 56.4 |
+| kinds named, stop rule v2 | w5 to w9 | 5 of 5 | ✅ ✅ ✅ ✅ ✅ | 21.0% (18.1 to 22.6) | 55.2 to 58.5 |
+| blind, first stop rule | b1 to b5 | 3 of 5 | ✅ ✅ ❌ ✅ ❌ | 27.1% (20.6 to 35.0) | 53.3 to 57.1 |
+| blind, stop rule v2 | b6 to b10 | 5 of 5 | ✅ ✅ ✅ ✅ ✅ | 23.7% (20.2 to 26.4) | 55.3 to 57.8 |
 
-- Under the first stop rule (b1 to b5), three runs cut false alarms by 5.1 to 8.0 points against the
-  control. Run b5 cut them by 1.4 points, where the training seed alone moves them by 2.0 on
-  average. Run b3 had 2.9 points more. It submitted no look-alikes, and its ten red pandas were
+- Under the first stop rule (b1 to b5), three runs cut false alarms by 5.7 to 11.7 points against
+  the control. Run b5 cut them by 2.3 points, about the 2.0 that the training seed alone moves them
+  on average. Run b3 had 2.7 points more. It submitted no look-alikes, and its ten red pandas were
   asked for as pandas and trained on with a panda label; which of the two cost it was not tested.
   Runs b3 and b5 missed the success rule, b5 on mAP50-95 alone.
-- Under stop rule v2 (b6 to b10), fixed before these runs, all five cut false alarms, by 5.6
-  to 12.0 points. Runs b7 and b8 missed the success rule on mAP50-95 alone: they cut false alarms by
-  8.6 and 12.0 points, but were 1.4 and 1.3 points of mAP50-95 below the control, where the rule
-  allows 1.
+- Under stop rule v2 (b6 to b10), fixed before these runs, all five cut false alarms, by 6.0
+  to 12.2 points, and all five met the success rule. Runs b7 and b8 met it by 0.65 and 0.27 points
+  of mAP50-95. Scored with the models they submitted on data seed 0, which had 3.1 and 1.8 points
+  less mAP50-95 there than their sets trained again, they were 1.4 and 1.3 points below the control,
+  where the rule allows 1.
 - Of the model's names for photos of the seven kinds, 72% (453 of 625) are the kind Open Images
   gives the photo. Most of the others fit what the box holds, as judged by eye by Claude, a coding
   assistant, and not by a person.
@@ -364,11 +369,12 @@ each photo and hands the planner its names.
 - There are few runs: two to five per group (agent or mode, image check, stop rule), each on one
   data seed. A run's submitted image
   sets were then trained on two more data seeds, three in all, at one training seed.
-- A verdict is a yes or no on those three data seeds.
-  [reports/uncertainty.md](reports/uncertainty.md) has the intervals the stored results allow. All
-  22 runs that met the success rule keep its false-alarm part with a margin of 2.0 points, the
-  training seed's noise. Five of them are closer to the rule's mAP50-95 limit than the 0.6 points
-  the training seed moves mAP50-95 on average, and so are two runs that missed it. The report has
+- A verdict is a yes or no on those three data seeds, against one model of the control on each.
+  The control's false alarms alone have a standard deviation of 2.2 points from one training seed
+  to another. [reports/uncertainty.md](reports/uncertainty.md) has the intervals the stored results
+  allow. All 24 runs that met the success rule keep its false-alarm part with a margin of 2.0
+  points, the training seed's noise. Nine of them are closer to the rule's mAP50-95 limit than the
+  0.6 points the training seed moves mAP50-95 on average, and so is one run that missed it. The report has
   no paired interval over the test photos: [evidence/](evidence/README.md) stores each model's
   counts, not its detections per photo.
 - Equal recall and stop rule v2 were both chosen after earlier results were known. Stop rule v2 was

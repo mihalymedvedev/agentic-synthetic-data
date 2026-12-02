@@ -16,7 +16,9 @@ stay as they are. For each scored run this adds, on D_test against the control:
                         (reports/matched_recall.md; scripts/matched_recall.py: seed_diffs)
   the AP limit          how far the mean AP difference is from the rule's limit of -1
 
-and the same per group of runs, with a 95% interval over the group's runs.
+and the same per group of runs, with a 95% interval over the group's runs. Last, a check of how
+much the verdicts hang on the control's draw: the rule read against the mean of the control's
+models at training seeds 0, 1 and 2 on each data seed, in place of one model.
 
 Not possible from the stored results: a paired bootstrap over D_test's photos. evidence/ has,
 per model, the number of photos with a detection, not which photos (evidence/README.md:
@@ -44,6 +46,7 @@ from agentic_synth.improve import analysis  # noqa: E402
 ROOT = rr.ROOT  # runs/rounds
 REG = run_registry()
 CONTROL, BY_HAND = "real50_pos", "real50_neg"  # Experiment B's hand-made arms (bears_run.py)
+CONTROL_SEEDS = (0, 1, 2)  # the control's training seeds on every data seed (seed_queue.sh)
 AP_LIMIT = -1.0  # the success rule's AP clause: a mean AP at most 1 point below the control's
 Z975 = 1.960  # the normal distribution's 97.5% point
 # Student's t, 97.5% point, by degrees of freedom: a 95% interval from n values has n - 1.
@@ -115,12 +118,14 @@ def seed_noise(metric: str) -> dict:
     return {"mean": round(st.mean(diffs), 1), "max": max(diffs), "pairs": len(diffs)}
 
 
-def control_counts(arm: str) -> dict[int, list[int]]:
+def control_counts(arm: str, ts0: int = ir.SEED0_TS) -> dict[int, list[int]]:
     """A hand-made arm's D_test photos without a bear or panda, per data seed: [those with a
-    detection, all], the counts behind improve_run.experiment_b's false-alarm rate."""
+    detection, all], the counts behind improve_run.experiment_b's false-alarm rate. Data seed 0
+    at training seed ts0, the others at 0, as improve_run.hand_made."""
     out = {}
     for ds in ir.SEEDS:
-        c = json.loads((ir.RUNS_DIR / "bears" / f"bears_{arm}_s{ds}.json").read_text())
+        stem = f"bears_{arm}_s{ds}" + (f"_t{ts0}" if ds == 0 and ts0 else "")
+        c = json.loads((ir.RUNS_DIR / "bears" / f"{stem}.json").read_text())
         out[ds] = [
             c["test_confusion"]["neg_images_with_detection"],
             c["test_confusion"]["neg_images"],
@@ -143,6 +148,7 @@ def against(
     return {
         "name": name,
         "group": group,
+        "by": by,
         "d_fa": d_fa,
         "d_ap": d_ap,
         "lower": sum(x < 0 for x in d_fa),
@@ -160,22 +166,24 @@ def rows() -> tuple[list[dict], list[dict], dict]:
     """The scored runs, in the groups' order; the other models the reports compare with the
     control (the look-alikes chosen by hand, which have no verdict, and a1's and a2's sets at
     training seed 0, which have one); and the control's results per data seed, with its counts."""
-    ctrl = {ds: ir.experiment_b(CONTROL, ds) for ds in ir.SEEDS}
-    counts = control_counts(CONTROL)
+    ctrl, counts = ir.hand_made(CONTROL), control_counts(CONTROL)
     runs = []
     for r in sorted(REG.every, key=lambda r: GROUPS.index(group_of(r))):
         root = ir.IMPROVE_DIR if r.folder == "improve" else ROOT
         by = rr.held_out(root, r.arm)
+        ts0 = ir.seed0(root, r.arm)[1]  # the control at the training seed of the run's model
         if len(by) == len(ir.SEEDS):
-            runs.append(against(name_of(r), group_of(r), by, ctrl, counts) | {"run": r})
+            vs = ir.hand_made(CONTROL, ts0), control_counts(CONTROL, ts0)
+            runs.append(against(name_of(r), group_of(r), by, *vs) | {"run": r})
     hand_n = control_counts(BY_HAND)
-    hand = {ds: ir.experiment_b(BY_HAND, ds) | {"fa_n": hand_n[ds]} for ds in ir.SEEDS}
+    hand = {ds: v | {"fa_n": hand_n[ds]} for ds, v in ir.hand_made(BY_HAND).items()}
     others = [against("look-alikes chosen by hand, no agent", "-", hand, ctrl, counts, False)]
-    for arm in ir.SEED_CHECK:  # submitted at training seed 1; the control is at seed 0
+    ctrl0, counts0 = ir.hand_made(CONTROL, 0), control_counts(CONTROL, 0)
+    for arm in ir.SEED_CHECK:  # submitted at training seed 1: all three at seed 0
         by = ir.finished_test([f"{arm}_t0_d{ds}" for ds in ir.SEEDS])
         if len(by) == len(ir.SEEDS):
             name = f"{arm}'s image sets at training seed 0"
-            others.append(against(name, "-", by, ctrl, counts))
+            others.append(against(name, "-", by, ctrl0, counts0))
     return runs, others, {ds: ctrl[ds] | {"fa_n": counts[ds]} for ds in ir.SEEDS}
 
 
@@ -234,6 +242,105 @@ def group_rows(runs: list[dict], margin: float) -> list[str]:
     return out
 
 
+def control_models() -> dict[int, list[dict]]:
+    """The control's D_test results per data seed, one per training seed in CONTROL_SEEDS."""
+    return {ds: [ir.experiment_b(CONTROL, ds, ts) for ts in CONTROL_SEEDS] for ds in ir.SEEDS}
+
+
+def against_mean(x: dict, models: dict[int, list[dict]]) -> dict:
+    """A scored run's differences and the success rule's verdict against the mean of the
+    control's models on each data seed, in place of one model. The run's own models are the
+    same."""
+    ctrl = {ds: {k: st.mean(m[k] for m in ms) for k in ("mean", "fa")} for ds, ms in models.items()}
+    d_fa = [x["by"][ds]["fa"] - ctrl[ds]["fa"] for ds in ir.SEEDS]
+    d_ap = [x["by"][ds]["mean"] - ctrl[ds]["mean"] for ds in ir.SEEDS]
+    return {"d_fa": d_fa, "d_ap": d_ap, "ok": analysis.success(d_fa, st.mean(d_ap))}
+
+
+def figures(v: list[float], unit: str = "") -> str:
+    return ", ".join(f"{x:.1f}{unit}" for x in v)
+
+
+def verdict_text(ok: bool, d_fa: list[float], d_ap: list[float]) -> str:
+    lower = sum(x < 0 for x in d_fa)
+    return (
+        f"{'met' if ok else 'not met'} ({signed(st.mean(d_fa))} points of false alarms, fewer "
+        f"on {lower} of 3 data seeds; AP {signed(st.mean(d_ap), 2)})"
+    )
+
+
+def mean_section(runs: list[dict]) -> list[str]:
+    """The rule read against the mean of the control's models at its training seeds."""
+    models = control_models()
+    *head, last = (str(t) for t in CONTROL_SEEDS)
+    seeds = f"{', '.join(head)} and {last}"
+    vs = {x["name"]: against_mean(x, models) for x in runs}
+    fa = [m["fa"] for ms in models.values() for m in ms]
+    pooled = math.sqrt(st.mean(st.variance([m["fa"] for m in ms]) for ms in models.values()))
+    changed = [x for x in runs if vs[x["name"]]["ok"] != x["ok"]]
+    lines = [
+        "## Against the control's mean over its training seeds",
+        "",
+        "The rule compares a run with one model of the control on each data seed: at the "
+        "training seed of the run's model there. The control was trained at training seeds "
+        f"{seeds} on every data seed ([seed_queue.sh](../scripts/seed_queue.sh)), so here "
+        "each run is compared with the mean of the control's models on that data seed "
+        "instead. The runs' own models are the ones above. This shows how much a verdict "
+        "hangs on the control's draw; the reports' verdicts stay the rule's, against one "
+        "model.",
+        "",
+        f"| data seed | the control's false alarms at training seeds {seeds} | mean | its AP "
+        f"at training seeds {seeds} | mean |",
+        "|---|---|---|---|---|",
+        *(
+            f"| {ds} | {figures([m['fa'] for m in ms], '%')} | "
+            f"{st.mean(m['fa'] for m in ms):.1f}% | {figures([m['mean'] for m in ms])} | "
+            f"{st.mean(m['mean'] for m in ms):.1f} |"
+            for ds, ms in models.items()
+        ),
+        "",
+        f"Over the {len(fa)} models the control's false alarms are {st.mean(fa):.1f}% on "
+        f"average ({min(fa):.1f} to {max(fa):.1f}%). Within a data seed the training seeds "
+        f"differ by a standard deviation of {pooled:.1f} points (pooled over the data seeds), "
+        f"so the mean of {len(CONTROL_SEEDS)} models has a standard error of about "
+        f"{pooled / math.sqrt(len(CONTROL_SEEDS)):.1f} points, and one model of about "
+        f"{pooled:.1f}.",
+        "",
+        "| group | runs | met the success rule | met against the control's mean | false alarms "
+        "against the control's mean: mean (lowest to highest run) | AP against the control's "
+        "mean: mean (lowest to highest run) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for g in GROUPS:
+        of = [x for x in runs if x["group"] == g]
+        if len(of) < 2:
+            continue
+        lines.append(
+            f"| {g} | {listed([x['name'] for x in of])} | {sum(x['ok'] for x in of)} of "
+            f"{len(of)} | {sum(vs[x['name']]['ok'] for x in of)} of {len(of)} | "
+            f"{mean_range([st.mean(vs[x['name']]['d_fa']) for x in of])} | "
+            f"{mean_range([st.mean(vs[x['name']]['d_ap']) for x in of])} |"
+        )
+    lines += [
+        "",
+        f"- {sum(v['ok'] for v in vs.values())} of the {len(runs)} runs meet the rule against "
+        f"the control's mean, {sum(x['ok'] for x in runs)} against its one model.",
+        "- The verdict changes for: "
+        + (
+            "; ".join(
+                f"{x['name']}, {verdict_text(**vs[x['name']])} against the mean, "
+                f"{verdict_text(x['ok'], x['d_fa'], x['d_ap'])} against the control's model"
+                for x in changed
+            )
+            if changed
+            else "none"
+        )
+        + ".",
+        "",
+    ]
+    return lines
+
+
 def report() -> list[str]:
     runs, others, ctrl = rows()
     fa_noise, ap_noise = seed_noise("false alarms at 0.25"), seed_noise("AP")
@@ -280,8 +387,10 @@ def report() -> list[str]:
         "deviation / sqrt(3): Student's t with 2 degrees of freedom. It covers the draw of "
         "real training photos and one training on each. It does not cover another sample of "
         "test photos, and with three values it is wide. A run's images were chosen on data "
-        "seed 0 and trained again on seeds 1 and 2; the interval takes the three as "
-        "exchangeable.",
+        "seed 0 and trained again on all three: on seed 0 at training seed "
+        f"{ir.SEED0_TS}, a model the run did not pick, against the control at that training "
+        "seed (a1 and a2 at seed 0, their submitted models being of seed 1). The interval "
+        "takes the three as exchangeable.",
         "- **From the photo counts.** On one data seed, the run's and the control's numbers "
         f"of photos with a detection, each out of {n}, taken as two independent binomial "
         "samples: the difference has the standard error sqrt(p1 (1 - p1) / n + p2 (1 - p2) "
@@ -347,9 +456,9 @@ def report() -> list[str]:
         "",
         "Not agent runs of their own. The look-alikes chosen by hand have no verdict in the "
         f"reports: the rule is for the agents' runs. {' and '.join(ir.SEED_CHECK)} submitted "
-        "models trained at training seed 1, which their rows above are for; here their "
-        "image sets are trained again at seed 0, the control's "
-        "([improve.md](improve.md#training-seed-check)).",
+        "models trained at training seed 1, which their rows above are for on data seeds 1 "
+        "and 2; here their image sets are trained again at seed 0 on all three data seeds, "
+        "against the control at seed 0 ([improve.md](improve.md#training-seed-check)).",
         "",
         head.format("model"),
         "|---|---|---|---|---|---|---|---|---|---|---|",
@@ -374,6 +483,7 @@ def report() -> list[str]:
         "same D_test ([README](../README.md#limitations), [blind.md](blind.md)), and these "
         "intervals do not correct for that.",
         "",
+        *mean_section(runs),
     ]
     return lines
 

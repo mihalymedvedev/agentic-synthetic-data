@@ -17,10 +17,10 @@ with this repo's absolute path replaced by a relative one. The layout is the sam
 | `runs/tune/agent` | B training supervisor: Claude Code |
 | `runs/tune/random` | the random search with the same step budget |
 | `runs/*/reference` | the start models and the default recipe, scored on the dev splits |
-| `runs/*/final`, `runs/rounds/roundtest` | the submitted models and their retrains, outside the agent, scored on D_test |
+| `runs/*/final`, `runs/rounds/roundtest` | the submitted models and their retrains, outside the agent, scored on D_test; on data seed 0 the tables use the retrain at another training seed (`<run>_t<k>_d0`, configs/runs.toml `seed0`) |
 | `runs/reinfer` | the README table's models on D_test again at conf 0.01: the curves behind the equal-recall numbers |
 | `runs/val_metrics` | the same models' Ultralytics P, R, mAP and confusion matrices |
-| `runs/bears` | the hand-made arms of experiment B (start set and controls) |
+| `runs/bears` | the hand-made arms of experiment B (start set and controls); `_t<k>`: trained again at training seed k (`scripts/seed_queue.sh`) |
 | `runs/agent` | experiment A: the local planner's logs and both planners' reports |
 | `runs/rounds_invalid/q1_relative_root` | a discarded attempt, in no report: Qwen3.5-9B's first try at its run 1 in rounds |
 

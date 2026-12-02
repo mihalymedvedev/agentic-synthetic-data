@@ -9,6 +9,8 @@
   seed0 A    agent A's image sets trained again at training seed 0 on data seeds 0-2, so they
              compare with the control at the same seed (a1 and a2 submitted seed-1 models).
              q2's sets too: the rounds-mode q2, with the same run names, overwrote its models
+  retrain A  agent A's image sets trained again on one data seed at one training seed
+             (final/A_t<train seed>_d<data seed>; --data-seed, --train-seed), as in rounds_run.py
   report     reports/improve.md: what each agent did, and its D_test result against the start
              set, the control (+136 more bears and pandas) and the hand-made look-alikes (+136)
 
@@ -21,6 +23,7 @@ a1, a2: Claude Code sessions; q1, q2: the local Qwen agent
 (src/agentic_synth/improve/qwen_agent.py).
 
 Usage: uv run python scripts/improve_run.py reference | final a1 | seed0 a1 | report
+       uv run python scripts/improve_run.py retrain q2 --data-seed 0 --train-seed 1
 """
 
 from __future__ import annotations
@@ -29,14 +32,16 @@ import argparse
 import contextlib
 import json
 import shutil
+from pathlib import Path
 
-from agentic_synth.config import REPORTS_DIR, RUNS_DIR, run_registry
+from agentic_synth.config import REPORTS_DIR, RUNS_DIR, SEED0_TS, run_registry
 from agentic_synth.detector.bears_eval import rates
 from agentic_synth.detector.yolo import PROJECT
 from agentic_synth.improve import analysis
 from agentic_synth.improve.jobs import BUSY, IMPROVE_DIR, ITERS, Arm, Run, model_overwritten
 
-AGENTS = tuple(r.arm for r in run_registry().runs if r.folder == "improve")  # a1, a2, q1, q2
+REG = run_registry()
+AGENTS = tuple(r.arm for r in REG.runs if r.folder == "improve")  # a1, a2, q1, q2
 MODEL = {"a": "Claude Code, Opus 5.5", "q": "Qwen3.5-9B, local"}
 SEEDS = (0, 1, 2)
 SEED_CHECK = ("a1", "a2")  # submitted models trained at seed 1, the control at seed 0
@@ -139,21 +144,28 @@ def step_seed0(name: str) -> None:
     """The agent's image sets trained again at training seed 0 on data seeds 0-2: the control
     and the start set were trained at seed 0, and a1 and a2 submitted seed-1 models."""
     fin = json.loads((IMPROVE_DIR / name / "final.json").read_text())
-    out = Arm("final")
     for ds in SEEDS:
-        ensure(
-            out,
-            f"{name}_t0_d{ds}",
-            "train",
-            {
-                "sets": fin["sets"],
-                "set_ids": fin["set_ids"],
-                "data_seed": ds,
-                "train_seed": 0,
-                "eval_splits": ["dev", "test"],
-                "iters": ITERS,
-            },
-        )
+        ensure(Arm("final"), f"{name}_t0_d{ds}", "train", retrain(fin, ds, 0))
+
+
+def retrain(fin: dict, ds: int, ts: int) -> dict:
+    """An agent's submitted image sets, added to the start set of data seed ds and trained at
+    training seed ts."""
+    return {
+        "sets": fin["sets"],
+        "set_ids": fin["set_ids"],
+        "data_seed": ds,
+        "train_seed": ts,
+        "eval_splits": ["dev", "test"],
+        "iters": ITERS,
+    }
+
+
+def step_retrain(name: str, ds: int, ts: int) -> None:
+    """The agent's image sets trained again on data seed ds at training seed ts
+    (final/<run>_t<ts>_d<ds>)."""
+    fin = json.loads((IMPROVE_DIR / name / "final.json").read_text())
+    ensure(Arm("final"), f"{name}_t{ts}_d{ds}", "train", retrain(fin, ds, ts))
 
 
 def finished_test(job_ids: list[str]) -> dict[int, dict]:
@@ -184,10 +196,44 @@ def repeats(arm: Arm) -> list[str]:
     ]
 
 
-def experiment_b(arm: str, ds: int) -> dict:
-    r = json.loads((RUNS_DIR / "bears" / f"bears_{arm}_s{ds}.json").read_text())
+def experiment_b(arm: str, ds: int, ts: int = 0) -> dict:
+    """A hand-made arm of Experiment B (bears_run.py) on D_test: data seed ds, training seed ts."""
+    stem = f"bears_{arm}_s{ds}" + (f"_t{ts}" if ts else "")
+    r = json.loads((RUNS_DIR / "bears" / f"{stem}.json").read_text())
     t = r["test"]
     return {"mean": 50 * (t["bear"] + t["panda"])} | rates(r["test_confusion"])
+
+
+def hand_made(arm: str, ts0: int = SEED0_TS) -> dict[int, dict]:
+    """A hand-made arm on data seeds 0 to 2 as a run is compared with it: on data seed 0 at the
+    training seed of the run's model there (seed0), on data seeds 1 and 2 at training seed 0."""
+    return {ds: experiment_b(arm, ds, ts0 if ds == 0 else 0) for ds in SEEDS}
+
+
+def seed0(root: Path, name: str) -> tuple[str, int]:
+    """The job that scores a run on data seed 0, and its training seed: the run's seed0 in
+    configs/runs.toml, a training it did not pick (config.AgentRun). A run with none keeps its
+    own model on data seed 0 (q1: the start set's, at the training seed it submitted)."""
+    run = next((r for r in REG.every if r.folder == root.name and r.arm == name), None)
+    if run is not None and run.seed0:
+        job = run.seed0.rsplit("/", 1)[1]
+        return job, int(job.removeprefix(f"{name}_t").removesuffix("_d0"))
+    f = root / name / "final.json"
+    return f"{name}_d0", json.loads(f.read_text()).get("train_seed", 0) if f.exists() else 0
+
+
+def held_out(root: Path, name: str) -> dict[int, dict]:
+    """A run's finished D_test results by data seed: seed0's job on seed 0, and the run's sets
+    trained again on seeds 1 and 2 (final/<run>_d1, _d2)."""
+    jobs = [seed0(root, name)[0], *(f"{name}_d{ds}" for ds in SEEDS[1:])]
+    by = {}
+    for ds, j in zip(SEEDS, jobs, strict=True):
+        rf = root / "final" / j / "result.json"
+        if rf.exists():
+            res = json.loads(rf.read_text())
+            if res.get("state") == "finished":
+                by[ds] = res["test"]
+    return by
 
 
 def agg(v: list[float], signed: bool = False) -> str:
@@ -200,11 +246,9 @@ def agg(v: list[float], signed: bool = False) -> str:
 
 def step_report() -> None:
     rows = {
-        "start set (real50 + S)": {ds: experiment_b("real50_synth", ds) for ds in SEEDS},
-        "+ 136 more bears and pandas (control)": {
-            ds: experiment_b("real50_pos", ds) for ds in SEEDS
-        },
-        "+ 136 hand-made look-alikes": {ds: experiment_b("real50_neg", ds) for ds in SEEDS},
+        "start set (real50 + S)": hand_made("real50_synth", 0),
+        "+ 136 more bears and pandas (control)": hand_made("real50_pos"),
+        "+ 136 hand-made look-alikes": hand_made("real50_neg"),
     }
     lines = [
         "# The data agent on Experiment B",
@@ -216,6 +260,14 @@ def step_report() -> None:
         "were then added to the start set of data seeds 1 and 2 and trained again. D_test, "
         "AP50-95 x 100; look-alikes: the share of D_test images without a bear or panda "
         "that get a detection at confidence 0.25.",
+        "",
+        "Data seed 0 scores a model the agent did not pick: its submitted image sets trained "
+        f"again at training seed {SEED0_TS} (a1 and a2, whose submitted models are of training "
+        f"seed {SEED0_TS}: at seed 0), against the control and the hand-made look-alikes at "
+        "the same training seed. A training at the submitted model's own seeds can repeat "
+        "that model to the last digit, as b6's did in rounds. q1 submitted no image set: its "
+        "model is the start set's at training seed 1. The start set's row is at training "
+        "seed 0 on every data seed.",
         "",
     ]
     verdicts = []
@@ -282,15 +334,9 @@ def step_report() -> None:
             ]
         if (a.dir / "report.md").exists():
             shutil.copy(a.dir / "report.md", REPORTS_DIR / f"improve_{name}_report.md")
-        by = {}
-        for ds in SEEDS:
-            rf = IMPROVE_DIR / "final" / f"{name}_d{ds}" / "result.json"
-            if rf.exists():
-                res = json.loads(rf.read_text())
-                if res.get("state") == "finished":
-                    by[ds] = res["test"]
+        by = held_out(IMPROVE_DIR, name)
         rows[f"agent {name} ({MODEL[name[0]]})"] = by
-        ctrl = rows["+ 136 more bears and pandas (control)"]
+        ctrl = hand_made("real50_pos", seed0(IMPROVE_DIR, name)[1])
         both = [ds for ds in by if ds in ctrl]
         if len(both) == 3:
             dfa = [by[ds]["fa"] - ctrl[ds]["fa"] for ds in both]
@@ -329,15 +375,16 @@ def step_report() -> None:
 def seed_check(rows: dict[str, dict]) -> list[str]:
     """The training-seed check: the start set at both seeds, a1/a2's sets at seed 0 against the
     control (seed 0), and repeated trainings with the same inputs."""
-    start, ctrl = rows["start set (real50 + S)"], rows["+ 136 more bears and pandas (control)"]
+    start, ctrl = rows["start set (real50 + S)"], hand_made("real50_pos", 0)
     out = [
         "",
         "## Training seed check",
         "",
-        "The start set and the control were trained at training seed 0. An agent's D_test "
-        "result uses the training seed of the model it submitted, and so do the verdicts "
-        f"above: {' and '.join(SEED_CHECK)} submitted models trained at seed 1. Their sets at "
-        "seed 0 follow, with the same rule.",
+        "On data seeds 1 and 2 the start set and the control were trained at training seed "
+        "0, and an agent's sets at the training seed of the model it submitted, and so are "
+        f"the verdicts above: {' and '.join(SEED_CHECK)} submitted models trained at seed 1. "
+        "Their sets at seed 0 on all three data seeds follow, against the control at seed 0, "
+        "with the same rule.",
         "",
     ]
     fin1 = IMPROVE_DIR / "q1" / "final.json"
@@ -385,8 +432,10 @@ def seed_check(rows: dict[str, dict]) -> list[str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("step", choices=["reference", "final", "seed0", "report"])
+    p.add_argument("step", choices=["reference", "final", "seed0", "retrain", "report"])
     p.add_argument("arm", nargs="?", default="a1")
+    p.add_argument("--data-seed", type=int, choices=SEEDS, default=0, help="retrain")
+    p.add_argument("--train-seed", type=int, default=0, help="retrain")
     args = p.parse_args()
     if args.step == "reference":
         step_reference()
@@ -394,6 +443,8 @@ def main() -> None:
         step_final(args.arm)
     elif args.step == "seed0":
         step_seed0(args.arm)
+    elif args.step == "retrain":
+        step_retrain(args.arm, args.data_seed, args.train_seed)
     else:
         step_report()
 

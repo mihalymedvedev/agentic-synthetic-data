@@ -50,21 +50,28 @@ Each arm is compared with the stored runs with stop rule v2.
   - (b) Real photos of the same kinds, in the same counts, as the 136 look-alikes chosen by hand.
 - **A blind run with an agent that runs the loop itself,** Qwen3.5-9B, in place of the fixed
   workflow.
-- **Control replicates:** the control trained at three training seeds on each data seed, so that
-  the reference's own noise is known.
+- **Replicates of the 136 chosen by hand** at training seed 2, as the control already has
+  (`scripts/seed_queue.sh`).
 
 ## Scoring and statistics, no training
 
 - **Equal recall for the 15 later runs,** with `scripts/reinfer_test.py`, about 5 s per model.
 - **Per-photo predictions in `evidence/`,** for a paired bootstrap over the test photos and a group
   comparison that accounts for the data seeds.
-- **Data seed 0.**
-  - Now: seed 0 scores each run's submitted model, picked on D_dev and D_val, so in every group
-    its false alarms are lower than on the retrained seeds 1 and 2, by 1.1 to 3.4 points.
-  - Change: retrain seed 0 too, or make seeds 1 and 2 the main number.
 - **A minimum effect for the success rule,** fixed before the next runs.
-  - Now: any drop in false alarms counts, while the training seed alone moves them by about 2
-    points.
+  - Now: any drop in false alarms counts, against one control model per data seed. At training
+    seeds 0, 1 and 2 the control's false alarms have an sd of 2.2 points per model (26.0 to 35.4%;
+    31.0% over the nine). So a verdict can turn on one model's draw: with their submitted
+    models on data seed 0, w1 to w4 met the rule 4 of 4 times against the control's
+    training-seed-0 model there, and 3 of 4 against its training-seed-1 model. Against the mean
+    of the control's three models on each data seed, 25 of the 30 runs meet the rule, not 24:
+    b5 too
+    ([reports/uncertainty.md](reports/uncertainty.md#against-the-controls-mean-over-its-training-seeds)).
+  - Change: compare with the control's mean over its three training seeds, and fix a minimum
+    effect.
+- **More training-seed pairs for the noise estimate.** The 2.0 points in `reports/uncertainty.md`
+  come from 8 pairs (`scripts/matched_recall.py`: `PAIRS`). The control's and the hand-chosen
+  look-alikes' trainings at seeds 1 and 2 (`scripts/seed_queue.sh`) would add 9.
 - **Fresh test sets, scored by inference only on every stored model:**
   - unused pool photos, at a balanced mix and at the pool's own mix;
   - look-alikes of kinds no run has seen, from other Open Images animal classes.

@@ -128,6 +128,19 @@ AGENT_OF = {"opus": "claude", "qwen": "qwen"}  # who ran the loop, outside workf
 NAME_OF = {"opus": "Claude Code", "qwen": "Qwen3.5-9B"}
 
 
+SEED0_TS = 1  # the training seed of the runs' models on data seed 0 in the tables (seed0)
+# The hand-made arms the runs are compared with, also trained at SEED0_TS on data seed 0
+# (scripts/seed_queue.sh). The start set and the other arms are at training seed 0 throughout.
+SEED0_ARMS = ("real50_pos", "real50_neg")
+
+
+def arm_model(arm: str, k: int) -> str:
+    """A hand-made arm's model on data seed k in the tables (bears/<arm>_s<k>): on data seed 0
+    at SEED0_TS for SEED0_ARMS, as the runs' seed0 models; a1's and a2's, of training seed 0,
+    are compared with the arms' seed-0 models by the scripts that compare (improve_run.py)."""
+    return f"bears/{arm}_s{k}" + (f"_t{SEED0_TS}" if k == 0 and arm in SEED0_ARMS else "")
+
+
 @dataclass(frozen=True)
 class AgentRun:
     """One agent run of Experiment B, as configs/runs.toml lists it. The file says what each
@@ -141,6 +154,7 @@ class AgentRun:
     boxed: int = 0
     no_box: int = 0
     scored: str = ""
+    seed0: str = ""  # its model on data seed 0 in place of scored's, one it did not pick
     note: str = ""
     blind: bool = False  # the tools do not say what is in the photos behind the false alarms
     stop: int = 1  # the stop rule's version in a round-based run: 2 is the rule with patience
@@ -160,6 +174,11 @@ class AgentRun:
     def agent(self) -> str:
         """Who ran the loop: claude, qwen, or workflow for the fixed code."""
         return "workflow" if self.mode == "workflow" else AGENT_OF[self.model]
+
+    def model_on(self, k: int) -> str:
+        """The model that stands for the run on data seed k in the tables: seed0 on data seed
+        0 when the run has one, else scored's."""
+        return self.seed0 if k == 0 and self.seed0 else self.scored.format(k=k)
 
     @property
     def images(self) -> int:

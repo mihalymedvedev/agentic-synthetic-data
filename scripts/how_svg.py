@@ -355,7 +355,7 @@ def workflow_figure() -> str:
             aft[0] + 16,
             aft[1] + 44,
             "the submitted round's image sets are trained again on "
-            "data seeds 1 and 2, and scored on D_test,",
+            "data seeds 0, 1 and 2, and scored on D_test,",
             "sn l",
         ),
         text(aft[0] + 16, aft[1] + 60, "which the run never sees", "sn l"),

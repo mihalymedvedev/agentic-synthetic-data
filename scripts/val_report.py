@@ -14,7 +14,7 @@ import json
 import statistics as st
 
 from agentic_synth.config import EVIDENCE_DIR as EVIDENCE
-from agentic_synth.config import REPORTS_DIR, run_registry, stored_runs_dir
+from agentic_synth.config import REPORTS_DIR, arm_model, run_registry, stored_runs_dir
 
 # runs/ on the machine that ran the experiments; the exported copy in evidence/ on a clone, or
 # the folder ASD_RUNS_DIR names (make verify).
@@ -24,15 +24,29 @@ OUT = REPORTS_DIR / "val_metrics.md"
 REG = run_registry()  # configs/runs.toml: the agents' runs and the counts of generated images
 START = REG.start_set  # generated bears and pandas, boxed, in every arm from the start set on
 HAND = REG.by_hand
-# (label, model pattern, run whose submitted sets are added, extra boxed, extra no-box): the
-# hand-made arms, then every agent run that is in the tables.
+
+
+def arm(name: str) -> tuple[str, ...]:
+    """A hand-made arm's models on data seeds 0 to 2 (config.arm_model)."""
+    return tuple(arm_model(name, k) for k in range(3))
+
+
+# (label, the models on data seeds 0, 1, 2, run whose submitted sets are added, extra boxed,
+# extra no-box): the hand-made arms, then every agent run that is in the tables, on data seed
+# 0 with a model it did not pick (configs/runs.toml: seed0).
 ARMS = [
-    ("real photos only", "bears/real50_s{k}", None, -START, 0),
-    (f"start: + {START} generated bears and pandas", "bears/real50_synth_s{k}", None, 0, 0),
-    (f"control: + {HAND} more generated bears and pandas", "bears/real50_pos_s{k}", None, HAND, 0),
-    (f"+ {HAND} look-alikes chosen by hand", "bears/real50_neg_s{k}", None, 0, HAND),
+    ("real photos only", arm("real50"), None, -START, 0),
+    (f"start: + {START} generated bears and pandas", arm("real50_synth"), None, 0, 0),
+    (f"control: + {HAND} more generated bears and pandas", arm("real50_pos"), None, HAND, 0),
+    (f"+ {HAND} look-alikes chosen by hand", arm("real50_neg"), None, 0, HAND),
     *(
-        (f"+ {r.label}{f' ({r.note})' if r.note else ''}", r.scored, r.path, 0, 0)
+        (
+            f"+ {r.label}{f' ({r.note})' if r.note else ''}",
+            tuple(r.model_on(k) for k in range(3)),
+            r.path,
+            0,
+            0,
+        )
         for r in REG.runs
         if r.scored
     ),
@@ -70,6 +84,10 @@ def main() -> None:
         "  153 pandas, 339 photos without either). P and R are its summary values, the mean over",
         "  bear and panda at the confidence that maximizes F1. Each value is the mean over data",
         "  seeds 0 to 2, with the range, x 100.",
+        "- **Data seed 0:** an agent run's model there is its submitted image sets trained again",
+        "  at training seed 1 (a1 and a2: 0, as their submitted models are of seed 1), a model the",
+        "  run did not pick. The control and the look-alikes chosen by hand are at training seed 1",
+        "  there too; every other model is at training seed 0.",
         "- **Training set:** every arm has the real photos of its data seed: 92 to 96 photos with",
         "  a bear or panda (50 to 64 boxes per class) and 200 photos with neither. The generated",
         "  images below come on top.",
@@ -83,7 +101,7 @@ def main() -> None:
         "|---|---|---|---|---|---|---|",
     ]
     for label, pat, run, extra_pos, extra_neg in ARMS:
-        recs = [s[pat.format(k=k)] for k in range(3)]
+        recs = [s[pat[k]] for k in range(3)]
         pos, neg = submitted(run) if run else (0, 0)
         boxed = START + extra_pos + pos
         nobox = extra_neg + neg
@@ -100,7 +118,7 @@ def main() -> None:
         "|---|---|---|---|---|---|---|",
     ]
     for label, pat, *_ in ARMS:
-        recs = [s[pat.format(k=k)] for k in range(3)]
+        recs = [s[pat[k]] for k in range(3)]
 
         def m(c: str, key: str, recs: list[dict] = recs) -> str:
             return f"{100 * st.mean(r['per_class'][c][key] for r in recs):.1f}"
@@ -125,7 +143,7 @@ def main() -> None:
     for label, pat, *_ in ARMS:
         tot = [[0] * 3 for _ in range(3)]
         for k in range(3):
-            c = s[pat.format(k=k)]["confusion_at_0.25"]
+            c = s[pat[k]]["confusion_at_0.25"]
             for i in range(3):
                 for j in range(3):
                     tot[i][j] += c[i][j]

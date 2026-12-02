@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from agentic_synth.config import AgentRun, run_registry
+from agentic_synth.config import AgentRun, RunRegistry, run_registry
 
 REPO = Path(__file__).parents[1]
 EVIDENCE = REPO / "evidence" / "runs" / "rounds"
@@ -128,12 +128,16 @@ def test_the_report_on_stored_results(br, tmp_path, monkeypatch):
     b6 = AgentRun("b6", "workflow", "qwen", 2, 1800, blind=True, stop=2)
     monkeypatch.setattr(br, "FIRST", (w1,))
     monkeypatch.setattr(br, "LATER", (w5, b1, b6))
+    # none has a seed0: each keeps its own model on data seed 0, at training seed 0
+    reg = RunRegistry(start_set=396, by_hand=136, runs=(w1,), blind=(b1, b6), unlisted=(w5,))
+    monkeypatch.setattr(br.ir, "REG", reg)
     counts = {f"{t}_as_{p}": 0 for t in ("bear", "panda") for p in ("bear", "panda", "missed")}
     counts |= {"bear_as_bear": 8, "panda_as_missed": 2, "neg_images": 10}
     for arm, fired in (("real50_synth", 3), ("real50_pos", 3), ("real50_neg", 2)):
-        for ds in range(3):
+        # the reference rows: the control and the hand-chosen set at training seed 1 on data seed 0
+        for name in (*(f"s{ds}" for ds in range(3)), "s0_t1"):
             write(
-                root / "bears" / f"bears_{arm}_s{ds}.json",
+                root / "bears" / f"bears_{arm}_{name}.json",
                 {
                     "test": {"bear": 0.56, "panda": 0.56},
                     "test_confusion": counts | {"neg_images_with_detection": fired},

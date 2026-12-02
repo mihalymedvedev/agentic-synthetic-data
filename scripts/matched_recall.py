@@ -4,7 +4,8 @@ At the fixed threshold 0.25, a model that fires more often both finds more bears
 raises more false alarms, so its false-alarm rate is not comparable with the control's. This
 reads the curves from scripts/reinfer_test.py and, on each data seed, moves every model's
 threshold to the highest one at which it finds at least as many bears and pandas as the control
-does at 0.25 (improve/analysis.py: at_recall). The false alarms there are compared.
+does at 0.25 (improve/analysis.py: at_recall), the control at the model's own training seed
+(control_for). The false alarms there are compared.
 
 It also weights each model's false alarms at 0.25 by the mix of look-alike kinds in the pool
 the training sets' photos without a bear or panda are sampled from (at_mix). D_test has about
@@ -24,9 +25,10 @@ Usage: uv run python scripts/matched_recall.py
 from __future__ import annotations
 
 import json
+import re
 import statistics as st
 
-from agentic_synth.config import REPORTS_DIR, run_registry, stored_runs_dir
+from agentic_synth.config import REPORTS_DIR, arm_model, run_registry, stored_runs_dir
 from agentic_synth.data.bears import BEARS_DIR, NEG_TRAIN, SEEDS
 from agentic_synth.improve.analysis import at_recall, at_threshold
 
@@ -37,17 +39,40 @@ OUT = REPORTS_DIR / "matched_recall.md"
 
 REG = run_registry()  # configs/runs.toml: the agents' runs and the counts of generated images
 START, HAND = REG.start_set, REG.by_hand
-# (row label, added images, model name pattern with {k} for the data seed): the hand-made arms,
-# then every agent run whose submitted sets added images. Qwen's free run 2 is there with its
-# sets trained again, see OVERWRITTEN.
+
+
+def arm(name: str) -> tuple[str, ...]:
+    """A hand-made arm's models on data seeds 0 to 2 (config.arm_model)."""
+    return tuple(arm_model(name, k) for k in SEEDS)
+
+
+# (row label, added images, the models on data seeds 0, 1, 2): the hand-made arms, then every
+# agent run whose submitted sets added images, on data seed 0 with a model it did not pick
+# (configs/runs.toml: seed0). Qwen's free run 2 is there with its sets trained again, see
+# OVERWRITTEN.
 ARMS = [
-    ("real photos only: 50 per class + 200 look-alike photos", "-", "bears/real50_s{k}"),
-    (f"start: 50 real photos per class + {START} generated", "-", "bears/real50_synth_s{k}"),
-    (f"+ {HAND} more generated bears and pandas (control)", str(HAND), "bears/real50_pos_s{k}"),
-    (f"+ {HAND} look-alike animals, chosen by hand", str(HAND), "bears/real50_neg_s{k}"),
-    *((f"{r.label} ({r.arm})", str(r.images), r.scored) for r in REG.runs if r.scored and r.images),
+    ("real photos only: 50 per class + 200 look-alike photos", "-", arm("real50")),
+    (f"start: 50 real photos per class + {START} generated", "-", arm("real50_synth")),
+    (f"+ {HAND} more generated bears and pandas (control)", str(HAND), arm("real50_pos")),
+    (f"+ {HAND} look-alike animals, chosen by hand", str(HAND), arm("real50_neg")),
+    *(
+        (f"{r.label} ({r.arm})", str(r.images), tuple(r.model_on(k) for k in SEEDS))
+        for r in REG.runs
+        if r.scored and r.images
+    ),
 ]
-CONTROL = "bears/real50_pos_s{k}"
+CONTROL = arm("real50_pos")
+
+
+def control_for(pat: tuple[str, ...]) -> tuple[str, ...]:
+    """The control a row is compared with: on data seed 0, the control's model at the training
+    seed of the row's model there (`_t<k>` in its name, else 0); on data seeds 1 and 2 every
+    model is at training seed 0, as the control is."""
+    m = re.search(r"_t(\d+)(?:_d0)?$", pat[0])
+    ts = int(m.group(1)) if m else 0
+    return ("bears/real50_pos_s0" + (f"_t{ts}" if ts else ""), *CONTROL[1:])
+
+
 # Same data, training seed 1 against training seed 0.
 PAIRS = [
     # improve/reference/start1's model file holds rounds/reference/start1's model: the rounds
@@ -107,9 +132,9 @@ def at_mix(kinds: dict[str, list[int]], mix: dict[str, float]) -> float:
     return 100 * sum(share * kinds[k][0] / kinds[k][1] for k, share in mix.items())
 
 
-def pool_section(rows: list[tuple], control: str) -> tuple[list[str], dict[str, float]]:
+def pool_section(rows: list[tuple], control: tuple) -> tuple[list[str], dict[str, float]]:
     """The report's section on the training pool's mix of look-alike kinds, and that mix
-    ({kind: its share of the pool}). rows: the main table's (label, model name pattern, false
+    ({kind: its share of the pool}). rows: the main table's (label, models by data seed, false
     alarms at 0.25 on each data seed). The kinds' counts are the build's, from the sets'
     manifest (data/bears.py: by_kind)."""
     manifest = json.loads((BEARS_DIR / "manifest.json").read_text())
@@ -120,20 +145,23 @@ def pool_section(rows: list[tuple], control: str) -> tuple[list[str], dict[str, 
     }
     test, n_pool, n_test = by_set["test"], sum(pool.values()), sum(by_set["test"].values())
     mix = {k: n / n_pool for k, n in pool.items()}
-    weighted, ctrl = [], {}
-    for label, pat, fa25 in rows:
-        per_seed = []
-        for k in SEEDS:
-            kinds = stored_kinds(pat.format(k=k))
-            if kinds is None or {kind: of for kind, (_, of) in kinds.items()} != test:
-                raise SystemExit(
-                    f"[matched] {pat.format(k=k)} has no stored false alarms by kind, or they "
-                    f"are not counted on D_test as {BEARS_DIR / 'manifest.json'} has it"
-                )
-            per_seed.append(at_mix(kinds, mix))
-        if pat == control:
-            ctrl = dict(enumerate(per_seed))
-        weighted.append((label, pat, fa25, per_seed))
+    per: dict[tuple, list[float]] = {}
+
+    def mixed(pat: tuple[str, ...]) -> list[float]:
+        """The models' false alarms at the pool's mix, on data seeds 0 to 2."""
+        if pat not in per:
+            per[pat] = []
+            for k in SEEDS:
+                kinds = stored_kinds(pat[k])
+                if kinds is None or {kind: of for kind, (_, of) in kinds.items()} != test:
+                    raise SystemExit(
+                        f"[matched] {pat[k]} has no stored false alarms by kind, or they "
+                        f"are not counted on D_test as {BEARS_DIR / 'manifest.json'} has it"
+                    )
+                per[pat].append(at_mix(kinds, mix))
+        return per[pat]
+
+    weighted = [(label, pat, fa25, mixed(pat)) for label, pat, fa25 in rows]
     other = n_test - sum(test[k] for k in pool)
     a, b = sorted(pool, key=lambda k: -pool[k])[:2]  # the two kinds with the most weight
     lines = [
@@ -182,6 +210,7 @@ def pool_section(rows: list[tuple], control: str) -> tuple[list[str], dict[str, 
         "|---|---|---|---|",
     ]
     for label, pat, fa25, per_seed in weighted:
+        ctrl = mixed(control_for(pat))
         wins = sum(1 for k, v in enumerate(per_seed) if v < ctrl[k])
         win = "-" if pat == control else f"{wins} of 3 seeds"
         lines.append(f"| {label} | {fmt(fa25)} | {fmt(per_seed)} | {win} |")
@@ -267,26 +296,37 @@ def main() -> None:
     }
     ok = sum(all(abs(a - b) <= 0.2 for a, b in ch.values()) for ch in checks.values())
     off = {n: ch for n, ch in checks.items() if any(abs(a - b) > 0.2 for a, b in ch.values())}
-    control = {k: curves[CONTROL.format(k=k)]["curve"] for k in range(3)}
-    target = {k: 100 - at_threshold(c, 0.25)["missed"] for k, c in control.items()}
+    targets: dict[tuple, dict[int, float]] = {}  # a control: its recall at 0.25, by data seed
+    ctrl_fa: dict[tuple, dict[int, float]] = {}  # a control: its false alarms there
 
-    rows, ctrl_fa = [], {}
+    def target_of(ctrl: tuple[str, ...]) -> dict[int, float]:
+        if ctrl not in targets:
+            c = {k: curves[ctrl[k]]["curve"] for k in range(3)}
+            targets[ctrl] = {k: 100 - at_threshold(c[k], 0.25)["missed"] for k in range(3)}
+            ms = {k: at_recall(c[k], targets[ctrl][k]) for k in range(3)}
+            ctrl_fa[ctrl] = {k: m["fa"] for k, m in ms.items() if m}
+        return targets[ctrl]
+
+    target = target_of(CONTROL)
+    t0 = control_for(("",))  # the control at training seed 0 on every data seed
+    target0 = target_of(t0)
+    rows = []
     for label, added, pat in ARMS:
         fa25, rec25, fam, ap, ts = [], [], [], [], []
+        target = target_of(control_for(pat))
         for k in range(3):
-            c = curves[pat.format(k=k)]["curve"]
+            c = curves[pat[k]]["curve"]
             p = at_threshold(c, 0.25)
             fa25.append(p["fa"])
             rec25.append(100 - p["missed"])
             m = at_recall(c, target[k])
             fam.append(m["fa"] if m else float("nan"))
             ts.append(m["t"] if m else float("nan"))
-            a = stored_ap(pat.format(k=k))
+            a = stored_ap(pat[k])
             if a is not None:
                 ap.append(a)
-        if pat == CONTROL:
-            ctrl_fa = dict(enumerate(fam))
         rows.append((label, added, ap, fa25, rec25, fam, ts, pat))
+    target = target_of(CONTROL)
     own = [f"improve/final/q2_d{k}" for k in range(3)]  # q2's own models, stored scores
     own_ap = fmt([a for a in map(stored_ap, own) if a is not None])
     own_fa = fmt([stored_test(n)["fa"] for n in own])
@@ -312,14 +352,22 @@ def main() -> None:
         "(the control's recall on data seeds 0, 1, 2: "
         + ", ".join(f"{target[k]:.1f}%" for k in range(3))
         + "). False alarms: the share of D_test's 339 images without a bear or panda that get",
-        "any detection. Mean over data seeds 0 to 2, with the range.",
+        "any detection. Mean over data seeds 0 to 2, with the range. On data seed 0 an agent",
+        "run's model is its submitted image sets trained again at training seed 1 (a1 and a2: 0),",
+        "a model the run did not pick, and the look-alikes chosen by hand are at training seed 1",
+        "too; the other models are at training seed 0 throughout. Each model is matched to the",
+        "control at its own training seed. The control's row is at training seed 1 on data seed",
+        "0. At training seed 0 the control finds"
+        f" {target0[0]:.1f}% of the bears and pandas there at 0.25, with {ctrl_fa[t0][0]:.1f}%",
+        "false alarms at that recall, and the rows at training seed 0 are matched to it.",
         "",
         "| training data | added images | AP | false alarms at 0.25 | recall at 0.25"
         " | false alarms at the control's recall | fewer than the control on |",
         "|---|---|---|---|---|---|---|",
     ]
     for label, added, ap, fa25, rec25, fam, _ts, pat in rows:
-        wins = sum(1 for k, v in enumerate(fam) if v < ctrl_fa.get(k, float("inf")))
+        cf = ctrl_fa[control_for(pat)]
+        wins = sum(1 for k, v in enumerate(fam) if v < cf.get(k, float("inf")))
         win = "-" if pat == CONTROL or not fam else f"{wins} of 3 seeds"
         lines.append(
             f"| {label} | {added} | {fmt(ap)} | {fmt(fa25)} | {fmt(rec25)} | {fmt(fam)} | {win} |"
@@ -334,13 +382,14 @@ def main() -> None:
         "## How much a training seed alone moves each metric",
         "",
         "Eight pairs of models trained on the same data at training seeds 0 and 1. The smaller the",
-        "difference, the better a metric separates image sets that differ by a few points.",
+        "difference, the better a metric separates image sets that differ by a few points. The",
+        "false alarms at the control's recall are at the recall of the control at training seed 0.",
         "",
         "| metric | mean absolute difference | largest | pairs |",
         "|---|---|---|---|",
     ]
     for metric in SEED_METRICS:
-        diffs = seed_diffs(metric, curves, target, mix)
+        diffs = seed_diffs(metric, curves, target0, mix)
         if diffs:
             lines.append(f"| {metric} | {st.mean(diffs):.1f} | {max(diffs):.1f} | {len(diffs)} |")
     lines += [

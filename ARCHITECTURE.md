@@ -68,8 +68,9 @@ without images, predictions, worker logs and weights.
 | `blind/shown.jsonl`, `blind/naming_r<k>.json` | The blind server (what `show_failures` showed, with Open Images' kinds; local only) and `workflow.py` (the model's name for each photo next to the kind). | `workflow.py` reads `shown.jsonl` to know which photos to name; `blind_report.py` reads the names. No tool reads either out. |
 
 Job ids: `gNN` is an image set, `tNN` a training. The folders `reference/` (start0, start1),
-`final/` (`<run>_d0`, `_d1`, `_d2`: the submitted model, and its sets on data seeds 1 and 2) and
-`roundtest/` hold the jobs that scripts start outside the agent. A tuning run, in
+`final/` (`<run>_d0`, `_d1`, `_d2`: the submitted model, and its sets on data seeds 1 and 2;
+`<run>_t<k>_d0`: its sets on data seed 0 at training seed k, the model the tables use there,
+configs/runs.toml `seed0`) and `roundtest/` hold the jobs that scripts start outside the agent. A tuning run, in
 `runs/tune/<arm>/<run>/`, has `spec.json`, `progress.jsonl`, `result.json` and a `stop` file.
 
 ## The run registry, and adding a run

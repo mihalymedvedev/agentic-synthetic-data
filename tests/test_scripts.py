@@ -211,7 +211,8 @@ def test_false_alarms_at_the_training_pools_mix(tmp_path, monkeypatch):
         tmp_path / "manifest.json",
         {"pool_neg_by_kind": pool, "negatives_by_kind": train | {"test": test}},
     )
-    control, run = "bears/real50_pos_s{k}", "rounds/final/c1_d{k}"
+    control = tuple(f"bears/real50_pos_s{k}" for k in range(3))
+    run = tuple(f"rounds/final/c1_d{k}" for k in range(3))
     # the control fires on 16 of the 20 red pandas, 2 of the 20 dogs and the 5 others
     fired = {f"bears_real50_pos_s{k}": {"Red panda": 16, "Dog": 2, "other": 5} for k in range(3)}
     write(runs / "bears" / "lookalike.json", {"images": test, "fired": fired})
@@ -241,7 +242,8 @@ def test_false_alarms_at_the_training_pools_mix(tmp_path, monkeypatch):
 
     assert mr.stored_kinds("bears/real50_neg_s0") is None  # an arm the look-alike step never ran
     with pytest.raises(SystemExit, match="real50_neg_s0 has no stored false alarms by kind"):
-        mr.pool_section([("by hand", "bears/real50_neg_s{k}", [20.0] * 3)], control)
+        hand = tuple(f"bears/real50_neg_s{k}" for k in range(3))
+        mr.pool_section([("by hand", hand, [20.0] * 3)], control)
     by_kind = {"red panda": [0, 19], "dog": [2, 20], "other": [5, 5]}  # another D_test
     write(runs / "rounds" / "final" / "c1_d1" / "result.json", {"test": {"fa_by_kind": by_kind}})
     with pytest.raises(SystemExit, match="c1_d1 has no stored .* or they are not counted on"):

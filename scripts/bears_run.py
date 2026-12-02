@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -39,6 +40,7 @@ NMS_IOU = 0.5
 BASE = PROJECT / "base" / "weights" / "last.pt"
 ITERS = 1000
 SEED = 0
+TRAIN_SEED = 0  # train: the training's own seed (--train-seed); every stored arm used 0
 ARMS = {  # name: (real N or None, synthetic lists in data/yolo_bears)
     "real10": (10, ()),
     "real50": (50, ()),
@@ -280,7 +282,8 @@ def arm_list(arm: str) -> Path:
 def step_train(arms: tuple[str, ...] = FIRST_ARMS) -> None:
     con = db.connect()
     for arm in arms:
-        name = f"bears_{arm}_s{SEED}"
+        # another training seed gets a name of its own, which the reports' globs leave out
+        name = f"bears_{arm}_s{SEED}" + (f"_t{TRAIN_SEED}" if TRAIN_SEED else "")
         result = RUNS_DIR / "bears" / f"{name}.json"
         if result.exists():
             print(f"[bears] {name}: done, skipped", flush=True)
@@ -291,14 +294,27 @@ def step_train(arms: tuple[str, ...] = FIRST_ARMS) -> None:
         run_id = db.new_run(
             con,
             "det_bears",
-            {"arm": arm, "seed": SEED, "epochs": epochs, "n_train": n_train, "iters": ITERS},
+            {
+                "arm": arm,
+                "seed": SEED,
+                "train_seed": TRAIN_SEED,
+                "epochs": epochs,
+                "n_train": n_train,
+                "iters": ITERS,
+            },
         )
-        weights, secs = train(name, yaml, epochs, start=BASE, val=False)
+        weights, secs = train(name, yaml, epochs, start=BASE, val=False, seed=TRAIN_SEED)
         n, _ = ARMS[arm]
         db.insert_det_run(
             con, run_id, name, "bears", n, SEED, epochs, n_train, str(BASE), str(weights), secs
         )
-        row = {"arm": arm, "epochs": epochs, "n_train": n_train, "train_min": secs / 60}
+        row = {
+            "arm": arm,
+            "train_seed": TRAIN_SEED,
+            "epochs": epochs,
+            "n_train": n_train,
+            "train_min": secs / 60,
+        }
         for split in ("dev", "test"):
             ap = evaluate(weights, BEARS_DIR / f"{split}.yaml", f"{name}_{split}")
             for cls_name, (ap50, ap5095) in ap.items():
@@ -388,7 +404,8 @@ def neg_kinds() -> dict[str, str]:
 
 def step_lookalike() -> None:
     """Which look-alikes the false alarms are on: D_test negatives with any detection, by kind,
-    for every trained arm and seed -> runs/bears/lookalike.json."""
+    for every trained arm, data seed and training seed -> runs/bears/lookalike.json. A model
+    already in the file is kept as it is."""
     from collections import Counter
 
     from ultralytics import YOLO
@@ -396,7 +413,12 @@ def step_lookalike() -> None:
     kinds = neg_kinds()
     paths = list(kinds)
     out: dict = {"images": dict(Counter(kinds.values())), "fired": {}}
-    for f in sorted((RUNS_DIR / "bears").glob("bears_*_s?.json")):
+    stored = RUNS_DIR / "bears" / "lookalike.json"
+    if stored.exists() and json.loads(stored.read_text())["images"] == out["images"]:
+        out["fired"] = json.loads(stored.read_text())["fired"]
+    for f in sorted((RUNS_DIR / "bears").glob("bears_*_s?*.json")):
+        if f.stem in out["fired"] or f.stem == "lookalike":
+            continue
         model = YOLO(str(PROJECT / f.stem / "weights" / "last.pt"))
         fired: Counter = Counter()
         for k in range(0, len(paths), 32):
@@ -502,7 +524,9 @@ def step_report2() -> None:
             "|---|" + "---|" * len(kinds),
         ]
         for a in ("real10", *NEW_ARMS[:3], "real50", *NEW_ARMS[3:]):
-            fired = [v for n, v in la["fired"].items() if n.rsplit("_s", 1)[0] == f"bears_{a}"]
+            fired = [  # training seed 0 only: the models of the other seeds end in _t<k>
+                v for n, v in la["fired"].items() if re.fullmatch(rf"bears_{a}_s\d", n)
+            ]
             cells = [
                 f"{100 * sum(f.get(k, 0) for f in fired) / len(fired) / la['images'][k]:.0f}"
                 for k in kinds
@@ -743,9 +767,15 @@ def main() -> None:
                                     "lookalike", "report2", "figures", "tiles"])  # fmt: skip
     p.add_argument("--seed", type=int, default=0, help="data seed (D_real and negatives)")
     p.add_argument("--arms", nargs="+", choices=list(ARMS), default=list(FIRST_ARMS))
+    p.add_argument(
+        "--train-seed",
+        type=int,
+        default=0,
+        help="train: the training's own seed; not 0 adds _t<seed> to the run's name",
+    )
     args = p.parse_args()
-    global SEED
-    SEED = args.seed
+    global SEED, TRAIN_SEED
+    SEED, TRAIN_SEED = args.seed, args.train_seed
     steps = {
         "gen": step_gen,
         "label": step_label,

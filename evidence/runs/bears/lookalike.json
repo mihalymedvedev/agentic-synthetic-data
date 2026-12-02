@@ -240,6 +240,95 @@
    "Cattle": 5,
    "Teddy bear": 1,
    "Skunk": 5
+  },
+  "bears_real50_neg_s0_t1": {
+   "Red panda": 26,
+   "other": 10,
+   "Raccoon": 14,
+   "Cat": 1,
+   "Cattle": 10,
+   "Skunk": 9,
+   "Teddy bear": 4,
+   "Dog": 4
+  },
+  "bears_real50_neg_s1_t1": {
+   "other": 8,
+   "Red panda": 21,
+   "Raccoon": 8,
+   "Cattle": 12,
+   "Skunk": 8,
+   "Teddy bear": 4,
+   "Dog": 2
+  },
+  "bears_real50_neg_s2_t1": {
+   "Red panda": 18,
+   "other": 11,
+   "Raccoon": 12,
+   "Teddy bear": 6,
+   "Dog": 6,
+   "Cattle": 15,
+   "Skunk": 6,
+   "Cat": 2
+  },
+  "bears_real50_pos_s0_t1": {
+   "Red panda": 47,
+   "other": 11,
+   "Raccoon": 16,
+   "Cat": 2,
+   "Cattle": 9,
+   "Skunk": 17,
+   "Dog": 9,
+   "Teddy bear": 6
+  },
+  "bears_real50_pos_s0_t2": {
+   "Red panda": 49,
+   "other": 10,
+   "Raccoon": 14,
+   "Skunk": 21,
+   "Cat": 3,
+   "Cattle": 12,
+   "Dog": 4,
+   "Teddy bear": 7
+  },
+  "bears_real50_pos_s1_t1": {
+   "other": 9,
+   "Red panda": 44,
+   "Raccoon": 7,
+   "Cattle": 10,
+   "Dog": 5,
+   "Skunk": 14,
+   "Teddy bear": 8,
+   "Cat": 1
+  },
+  "bears_real50_pos_s1_t2": {
+   "Red panda": 40,
+   "other": 11,
+   "Raccoon": 10,
+   "Skunk": 14,
+   "Cattle": 10,
+   "Dog": 5,
+   "Teddy bear": 6,
+   "Cat": 1
+  },
+  "bears_real50_pos_s2_t1": {
+   "Red panda": 34,
+   "other": 9,
+   "Raccoon": 18,
+   "Dog": 7,
+   "Cattle": 12,
+   "Skunk": 16,
+   "Teddy bear": 8,
+   "Cat": 1
+  },
+  "bears_real50_pos_s2_t2": {
+   "Red panda": 31,
+   "other": 11,
+   "Raccoon": 12,
+   "Cattle": 10,
+   "Skunk": 14,
+   "Teddy bear": 6,
+   "Dog": 3,
+   "Cat": 1
   }
  }
 }
