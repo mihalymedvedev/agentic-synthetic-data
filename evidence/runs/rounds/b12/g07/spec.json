@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1796201387.637568,
+ "subject": "raccoon",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A raccoon is in the red bounding box.",
+  "A raccoon is sitting on the ground near some rocks.",
+  "A raccoon is climbing a tree.",
+  "A raccoon is eating food.",
+  "A raccoon is walking on the ground."
+ ],
+ "animals": [
+  "raccoon"
+ ],
+ "note": "workflow round 1",
+ "seed": 4606,
+ "check": 3
+}

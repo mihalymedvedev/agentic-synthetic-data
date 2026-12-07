@@ -1,0 +1,134 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is in the center of the image.",
+    "A red panda is standing on a wire cage filled with hay.",
+    "A red panda is partially visible on the left side of the image.",
+    "A red panda is perched on a tree branch, surrounded by green leaves.",
+    "A red panda is climbing a rock in a forest.",
+    "A red panda is eating bamboo on a log.",
+    "A red panda is sleeping on a nest in a tree.",
+    "A red panda is walking on a path in the woods.",
+    "A red panda is looking at the camera from a bush."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing on the grass outside the porch.",
+    "A skunk is standing in the grass.",
+    "A striped skunk is in the foreground of the image.",
+    "A skunk is in the grass.",
+    "A skunk is standing on a rock in a snowy area.",
+    "A skunk is digging in the dirt.",
+    "A skunk is walking on a wooden deck.",
+    "A skunk is hiding in the bushes.",
+    "A skunk is playing in the snow.",
+    "A skunk is walking on a path near a pond."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A lemur is sitting on the grass.",
+    "A lemur is resting on a wooden log.",
+    "A group of lemurs is sitting on a stone ledge.",
+    "A lemur is looking through the branches of a tree.",
+    "A lemur is climbing a tree trunk.",
+    "A lemur is eating fruit from a tree.",
+    "A lemur is playing with another lemur.",
+    "A lemur is sleeping on a branch.",
+    "A lemur is walking on a rock.",
+    "A lemur is looking at the camera from a distance."
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on the ground.",
+    "A raccoon is climbing a tree.",
+    "A raccoon is in the water.",
+    "A raccoon is eating a bag of trash.",
+    "A raccoon is walking on a path.",
+    "A raccoon is sleeping on a log.",
+    "A raccoon is playing with a ball.",
+    "A raccoon is looking at the camera.",
+    "A raccoon is hiding in the bushes.",
+    "A raccoon is walking on a rock."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A tasmanian devil is standing in a grassy area with tall grass in the background.",
+    "A tasmanian devil is in a cage with a metal bar.",
+    "A tasmanian devil is sleeping on a log.",
+    "A tasmanian devil is running in the snow.",
+    "A tasmanian devil is perched on a tree branch."
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "civet cat",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch, partially obscured by the tree trunk.",
+    "A civet cat is walking in the grass.",
+    "A civet cat is in a water tank.",
+    "A civet cat is sleeping on a rock.",
+    "A civet cat is standing near a fence."
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "stuffed animals",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A blue bin filled with stuffed animals, including a large white teddy bear and a smaller white plush toy, sits on a concrete surface.",
+    "A pile of stuffed animals on a blanket.",
+    "A shelf of stuffed animals in a toy store.",
+    "A teddy bear sitting on a chair.",
+    "A collection of stuffed animals in a box."
+   ],
+   "animals": [
+    "stuffed animals",
+    "stuffed animals",
+    "stuffed animals",
+    "teddy bear",
+    "stuffed animals"
+   ]
+  }
+ ],
+ "reason": "The current model t01 has 15.5% false alarms on D_val, which is still higher than the start0 model's 22.5% on D_val (wait, t01 is better, 15.5% vs 22.5%). The goal is to improve AP on D_val (currently 55.4) while keeping false alarms low. The top false alarms on D_dev are red panda (detected as bear 0.92), skunk (detected as panda 0.91), and lemur (detected as panda 0.84). By generating negative samples for these look-alike animals, we can teach the model to distinguish them from bears and pandas, thereby reducing false alarms on D_val."
+}

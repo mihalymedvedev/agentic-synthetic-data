@@ -211,9 +211,11 @@ def test_a_refused_or_failed_set_is_on_record_and_in_the_next_prompt(tmp_path, m
 EVIDENCE = Path(__file__).parents[1] / "evidence" / "runs" / "rounds"
 
 
-def _answers_that_give(rd: Path, plan: dict, blind: bool) -> int:
+def _answers_that_give(rd: Path, plan: dict, run) -> int:
     """How many of a round's stored answers the plan check turns into the round's plan, for the
-    later workflow runs (reports/blind.md): exactly one has to. Their sent-back answers are not
+    later workflow runs and the open loop (reports/blind.md): exactly one has to. The check is
+    the run's: an open-loop run's as a blind run's, with its one round's budget, and check v3's
+    for a run with check 3. Their sent-back answers are not
     checked as w1-w4's are, for two reasons. The check's way with an answer it would refuse was
     extended while these runs ran (it matches a set's animals to its captions, and asks the
     planner which words of a caption name the animal; namer.jsonl has what it said), so an
@@ -225,12 +227,16 @@ def _answers_that_give(rd: Path, plan: dict, blind: bool) -> int:
         for line in (rd / "namer.jsonl").read_text().splitlines():
             x = json.loads(line)
             said[(x["caption"], tuple(x["animals"]))] = x["said"]
+    opened = run.mode == "open"
+    blind = run.blind or opened
     example = check.BLIND_EXAMPLE if blind else check.EXAMPLE
+    budget = workflow.OPEN_IMAGES if opened else workflow.ROUND_IMAGES
     n = 0
     for f in sorted(rd.glob("planner_raw_*.txt")):
         answer = f.read_text().split("</think>")[-1]
         try:  # KeyError: a question the planner was not asked in the run, so not its plan
-            got = parse_plan(answer, example, blind, lambda c, a: said[(c, tuple(a))])
+            namer = lambda c, a: said[(c, tuple(a))]  # noqa: E731
+            got = parse_plan(answer, example, blind, namer, run.check >= 3, budget)
         except (ValueError, TypeError, KeyError):
             continue
         n += got == plan
@@ -263,7 +269,7 @@ def test_the_stored_runs_decisions_come_out_again():
         for rd in sorted((run_dir / "workflow").glob("r[0-9]*")):
             plan = json.loads((rd / "plan.json").read_text())
             if run_dir.name in later:
-                assert _answers_that_give(rd, plan, later[run_dir.name].blind) == 1, rd
+                assert _answers_that_give(rd, plan, later[run_dir.name]) == 1, rd
                 plans += 1
                 continue
             *sent_back, accepted = sorted(rd.glob("planner_raw_*.txt"))
@@ -274,8 +280,10 @@ def test_the_stored_runs_decisions_come_out_again():
             assert got == plan, rd
             plans += 1
         rounds = json.loads((run_dir / "workflow" / "rounds.json").read_text())
+        opened = run_dir.name in later and later[run_dir.name].mode == "open"
+        last = 1 if opened else workflow.ROUNDS  # an open-loop run has one round
         for h in rounds:
-            stop = round_verdict(a, a.job(h["model"]))["stop"] or h["round"] == workflow.ROUNDS
+            stop = round_verdict(a, a.job(h["model"]))["stop"] or h["round"] == last
             assert h["stop"] == stop, (run_dir.name, h["round"])
         start = jobs.Arm("reference", EVIDENCE).job("start0").result["val"]
         pick = workflow.pick_round(rounds, start)
@@ -313,7 +321,7 @@ else:
 """
 
 
-def _loop(tmp_path, monkeypatch, arm="w99"):
+def _loop(tmp_path, monkeypatch, arm="w99", rounds=5, round_images=30):
     """workflow.run(arm) on a jobs folder in tmp_path: (run, root, plans, cmds). `plans` are the
     planner's answers, one per round, as the plan check would store them; `cmds` the commands
     of the subprocesses the loop started, where the runs load Qwen3.5-9B."""
@@ -370,7 +378,7 @@ def _loop(tmp_path, monkeypatch, arm="w99"):
         if "look" in cmd:  # a blind run: the VLM's answer for each photo, here always the same
             said = {"raw": "", "name": "Wolverine", "description": "A wolverine on snow."}
             asked = json.loads((rd / "look.json").read_text())
-            looked = [{"case": c["case"], "image": c["image"]} | said for c in asked]
+            looked = [{"case": c["case"]} | said for c in asked]
             (rd / "looked.json").write_text(json.dumps(looked))
             return
         (rd / "plan.json").write_text(json.dumps({"sets": plans.pop(0), "reason": "r"}))
@@ -378,7 +386,7 @@ def _loop(tmp_path, monkeypatch, arm="w99"):
     class Session:
         def __init__(self):
             self.server = build_server(
-                root=root, python=str(worker), arms=(arm,), rounds=5, round_images=30
+                root=root, python=str(worker), arms=(arm,), rounds=rounds, round_images=round_images
             )
 
         async def __aenter__(self):
@@ -423,13 +431,25 @@ def loop(tmp_path, monkeypatch):
 
 @pytest.fixture
 def blind_loop(tmp_path, monkeypatch):
-    """The loop of the arm b99, a blind-discovery arm like b1: (run, root, plans, cmds). Its one
-    false-alarm photo is a red panda by Open Images; the VLM calls it a wolverine."""
+    """The loop of the arm b99, a blind-discovery arm like b11: (run, root, plans, cmds), with
+    show_photo. Its one false-alarm photo is a red panda by Open Images; the VLM calls it a
+    wolverine."""
     from agentic_synth.improve import server
 
     monkeypatch.setattr(server, "BLIND_ARMS", {"b99"})
+    monkeypatch.setattr(server, "PHOTO_ARMS", {"b99"})
     monkeypatch.setattr(workflow, "BLIND_ARMS", server.BLIND_ARMS)
     return _loop(tmp_path, monkeypatch, "b99")
+
+
+@pytest.fixture
+def open_loop(tmp_path, monkeypatch):
+    """The loop of the arm o99, an open-loop arm like o1: (run, root, plans, cmds)."""
+    from agentic_synth.improve import server
+
+    monkeypatch.setattr(server, "OPEN_ARMS", {"o99"})
+    monkeypatch.setattr(workflow, "OPEN_ARMS", server.OPEN_ARMS)
+    return _loop(tmp_path, monkeypatch, "o99", rounds=1, round_images=workflow.OPEN_IMAGES)
 
 
 @pytest.fixture
@@ -671,7 +691,7 @@ def test_a_blind_run_with_stop_rule_v2_ends_after_two_weak_rounds(blind_loop, mo
 # --- blind discovery: the tools name no kind, the VLM names the photos, the log has both ---------
 
 
-def test_a_blind_round_plans_from_the_vlms_names_and_logs_them_next_to_the_kinds(blind_loop):
+def test_a_blind_round_plans_from_the_vlms_names_and_logs_them_without_the_kinds(blind_loop):
     run, root, plans, cmds = blind_loop
     wolverine = {
         "subject": "wolverine",
@@ -686,7 +706,6 @@ def test_a_blind_round_plans_from_the_vlms_names_and_logs_them_next_to_the_kinds
     (root / "vals.json").write_text(json.dumps(vals))
     run()
     d = root / "b99"
-    photo = str(root.parent / "photo.png")
     for r, model in ((1, "start0"), (2, "t01")):
         prompt = (d / "workflow" / f"r{r}" / "prompt.txt").read_text()
         assert "This is a blind run: no tool says what is in the photos" in prompt
@@ -702,27 +721,32 @@ def test_a_blind_round_plans_from_the_vlms_names_and_logs_them_next_to_the_kinds
             "shows cases 1-1):\n\n1. Wolverine: A wolverine on snow. (detected as bear 0.80)"
             "\n\nThe names counted: wolverine 1."
         ) in prompt
-        # the log for scoring the names: what the VLM said, and what Open Images says
+        # the log for scoring the names: what the VLM said of which case; no photo, no kind
         assert json.loads((d / "blind" / f"naming_r{r}.json").read_text()) == [
             {
                 "round": r,
                 "model": model,
                 "case": 1,
-                "image": photo,
+                "detected": "bear 0.80",
                 "vlm_name": "Wolverine",
                 "vlm_description": "A wolverine on snow.",
-                "true_kind": "red panda",
             }
         ]
-    # The photo's kind is in the server's and the workflow's logs under blind/ (and in the
-    # stored results, as for every run). No tool's answer has it, and nothing the two model
-    # steps are given: the planner's prompt and the look step's list of photos. "raccoon", the
-    # example the other runs' texts give, is not there either.
+        # the look step's photo is the one show_photo gave
+        png = (d / "workflow" / f"r{r}" / "look" / "case_01.png").read_bytes()
+        assert png.startswith(b"\x89PNG")
+    # The photo's kind is in the server's log under blind/ (and in the stored results, as for
+    # every run), for the scorer. No tool's answer has it, and nothing the two model steps are
+    # given: the planner's prompt and the look step's list of photos. "raccoon", the example
+    # the other runs' texts give, is not there either.
     shown = [json.loads(x) for x in (d / "blind" / "shown.jsonl").read_text().splitlines()]
     kinds = [c["kind"] for row in shown if row["what"] == "false_alarms" for c in row["cases"]]
     assert kinds == ["red panda", "red panda"]
+    assert [x["kind"] for x in shown if x["what"] == "photo"] == ["red panda", "red panda"]
     calls = [json.loads(x) for x in (d / "calls.jsonl").read_text().splitlines()]
-    assert [c["tool"] for c in calls][:5] == ["get_task", "evaluate"] + ["show_failures"] * 3
+    assert [c["tool"] for c in calls][:6] == ["get_task", "evaluate"] + ["show_failures"] * 3 + [
+        "show_photo"
+    ]
     seen = [c["result"] for c in calls] + [json.dumps(c["args"]) for c in calls]
     given = [*(d / "workflow").rglob("*.txt"), *(d / "workflow").rglob("look.json")]
     assert len(given) == 6  # task.txt, submitted.txt, and each round's prompt.txt and look.json
@@ -777,8 +801,8 @@ def test_the_vlms_answer_about_a_photo_is_read_as_a_name_and_a_description():
 
 def test_the_planner_reads_every_named_photo_and_the_names_counted():
     cases = [
-        {"case": k, "image": f"{k}.jpg", "dets": [[c, conf, [0, 0, 1, 1]]], "kind": "skunk"}
-        for k, (c, conf) in enumerate([(0, 0.9), (1, 0.8), (0, 0.3)], 1)
+        {"case": k, "detected": said}
+        for k, said in enumerate(["bear 0.90", "panda 0.80", "bear 0.30"], 1)
     ]
     looked = [
         {"name": "Red Panda", "description": "A red panda on a branch."},
@@ -794,7 +818,6 @@ def test_the_planner_reads_every_named_photo_and_the_names_counted():
         "3. (no name): Something dark in the grass. (detected as bear 0.30)\n\n"
         "The names counted: red panda 2, (no name) 1."
     )
-    assert "skunk" not in text  # the record's kind is for the naming log alone
     assert workflow.seen_text([], [], 0).startswith("The current model has no false alarms")
 
 
@@ -852,3 +875,87 @@ def test_animals_not_one_per_caption_are_matched_to_the_captions_by_name():
     assert got == ["raccoon", "red panda", "cow"]
     with pytest.raises(ValueError):  # a caption that names none of them is still refused
         workflow.parse_plan(ans.replace("A cow by a fence.", "A rock in a field."))
+
+
+# --- the next queue: check v3 in the plan check, and the open loop -----------------------------
+
+
+def test_check_v3_refuses_a_bear_or_panda_caption_that_names_another_animal():
+    red = [{"subject": "panda", "n": 5, "mode": "free", "scenes": ["A red panda on a branch"]}]
+    assert parse_plan(_answer(red))["sets"][0]["n"] == 5  # check v2: OWLv2 alone, later
+    with pytest.raises(ValueError, match=r"set 1 \(panda\), caption 1: the caption names 'red pa"):
+        parse_plan(_answer(red), check3=True)
+    mixed = [{"subject": "bear", "n": 5, "scenes": ["A brown bear", "A giant panda eating"]}]
+    with pytest.raises(ValueError, match=r"caption 2: the caption names a giant panda, not a bear"):
+        parse_plan(_answer(mixed), check3=True)
+    ok = [{"subject": "panda", "n": 5, "scenes": ["A panda bear in the snow"]}]
+    ok += [{"subject": "bear", "n": 5, "scenes": ["A sloth bear on a rock"]}]
+    assert len(parse_plan(_answer(ok), check3=True)["sets"]) == 2
+    assert workflow.PLAN_HINT_V3.startswith(workflow.PLAN_HINT.removesuffix("."))
+
+
+def test_an_open_loop_plan_has_the_budget_of_its_one_round():
+    sets = [
+        {"subject": "bear", "n": 60},
+        {"subject": "panda", "n": 60},
+        {"subject": "panda", "n": 60},
+    ]
+    assert [s["n"] for s in parse_plan(_answer(sets))["sets"]] == [10, 10, 10]  # a round of 30
+    got = parse_plan(_answer(sets), budget=workflow.OPEN_IMAGES)["sets"]
+    assert [s["n"] for s in got] == [50, 50, 50] and workflow.OPEN_IMAGES == 150
+
+
+def test_an_open_loop_run_plans_once_without_any_models_results(open_loop):
+    run, root, plans, cmds = open_loop
+    wolf = {"subject": "wolf", "n": 50, "mode": "free", "animals": ["wolf"]}
+    wolf["scenes"] = ["A wolf in a forest"]
+    plans += [
+        [wolf] + [{"subject": c, "n": 50, "mode": "free", "scenes": []} for c in ("bear", "panda")]
+    ]
+    val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    (root / "vals.json").write_text(json.dumps([val | {"mean": 49.5, "fa": 25.0}]))
+    run()
+    d = root / "o99"
+    calls = [json.loads(x)["tool"] for x in (d / "calls.jsonl").read_text().splitlines()]
+    assert "evaluate" not in calls and "show_failures" not in calls and "show_photo" not in calls
+    assert calls.count("generate_images") == 3 and calls.count("train") == 1
+    prompt = (d / "workflow" / "r1" / "prompt.txt").read_text()
+    assert prompt.startswith(workflow.OPEN_FIRST) and "**This run plans once.**" in prompt
+    assert "all sets together at most 150." in prompt and "What sets off" not in prompt
+    assert json.loads((d / "workflow" / "r1" / "sheets.json").read_text()) == []
+    assert [c[0] for c in cmds] == ["plan"]
+    assert cmds[0][-3:] == ["--blind", "--budget", "150"]
+    rounds = json.loads((d / "workflow" / "rounds.json").read_text())
+    assert [(h["round"], h["model"], h["stop"]) for h in rounds] == [(1, "t01", True)]
+    assert json.loads((d / "final.json").read_text())["model"] == "t01"  # within 1 AP of start0
+    assert (d / "report.md").read_text().startswith("Open loop: a fixed loop of one round")
+
+
+def test_the_scorer_adds_the_kinds_to_the_naming_log_after_the_run(blind_loop):
+    """scripts/blind_kinds.py: the kinds go from the server's shown.jsonl into the naming log,
+    after the run, as b1-b10's logs have them."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "blind_kinds", Path(__file__).parents[1] / "scripts" / "blind_kinds.py"
+    )
+    bk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bk)
+    run, root, plans, cmds = blind_loop
+    plans += [[{"subject": "bear", "n": 5, "mode": "free", "scenes": []}]]
+    val = {"mean": 50.0, "fa": 30.0, "fa_n": [60, 200], "missed": 20.0}
+    (root / "vals.json").write_text(json.dumps([val | {"mean": 50.5, "fa": 29.0}]))
+    run()
+    log = root / "b99" / "blind" / "naming_r1.json"
+    assert "true_kind" not in log.read_text()
+    assert bk.add_kinds("b99", root) == 1
+    (row,) = json.loads(log.read_text())
+    assert (row["case"], row["true_kind"], row["image"]) == (
+        1,
+        "red panda",
+        str(root.parent / "photo.png"),
+    )
+    assert bk.add_kinds("b99", root) == 0  # a row that has its kind is left as it is
+    log.write_text(json.dumps([{"round": 1, "model": "t07", "case": 1}]))
+    with pytest.raises(RuntimeError, match=r"\('t07', 1\) is in no show_photo row"):
+        bk.add_kinds("b99", root)

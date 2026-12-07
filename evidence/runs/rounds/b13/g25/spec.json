@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g25",
+ "charged": true,
+ "started": 1796226791.4893079,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A skunk is in the foreground of the image.",
+  "A skunk is walking on a rock.",
+  "A skunk is hiding under a bush.",
+  "A skunk is sniffing the ground.",
+  "A skunk is standing near a tree."
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 3",
+ "seed": 4724,
+ "check": 3
+}

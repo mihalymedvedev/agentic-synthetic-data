@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g24",
+ "charged": true,
+ "started": 1796208426.05679,
+ "subject": "wolverine",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A wolverine is standing on snow.",
+  "A wolverine is looking at a person.",
+  "A wolverine is walking in the forest.",
+  "A wolverine is sleeping on a rock.",
+  "A wolverine is being fed by a person."
+ ],
+ "animals": [
+  "wolverine"
+ ],
+ "note": "workflow round 4",
+ "seed": 4623,
+ "check": 3
+}

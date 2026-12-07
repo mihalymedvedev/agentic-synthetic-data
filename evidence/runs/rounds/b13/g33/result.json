@@ -1,0 +1,18 @@
+{
+ "n_generated": 5,
+ "n_kept": 5,
+ "dropped": {},
+ "dropped_images": [],
+ "kept_list": "runs/rounds/b13/g33/kept.txt",
+ "check": "v3",
+ "vlm_p_yes": {
+  "g33_000.png": 0.9916661522316192,
+  "g33_001.png": 0.9929078014184397,
+  "g33_002.png": 0.9973584404468515,
+  "g33_003.png": 0.9726325986921773,
+  "g33_004.png": 0.9835514467523112
+ },
+ "gen_minutes": 2.353333333333333,
+ "state": "finished",
+ "minutes": 2.528060452143351
+}

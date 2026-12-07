@@ -1,0 +1,134 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A brown bear is walking in the forest.",
+    "A polar bear is swimming in the ice.",
+    "A black bear is eating a fish.",
+    "A brown bear is climbing a tree.",
+    "A polar bear is sleeping on the ice.",
+    "A black bear is looking at the camera.",
+    "A brown bear is playing in the mud.",
+    "A polar bear is hunting for food.",
+    "A black bear is walking in the woods.",
+    "A brown bear is resting by a river."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo.",
+    "A giant panda is climbing a tree.",
+    "A giant panda is sleeping on a rock.",
+    "A giant panda is walking in the forest.",
+    "A giant panda is playing in the water.",
+    "A giant panda is looking at the camera.",
+    "A giant panda is eating a leaf.",
+    "A giant panda is resting on the ground.",
+    "A giant panda is walking on a path.",
+    "A giant panda is climbing a pole."
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is sleeping on a tree branch.",
+    "A red panda is eating bamboo.",
+    "A red panda is perched on a tree branch.",
+    "A red panda is walking on the ground.",
+    "A red panda is sitting on a rock.",
+    "A red panda is climbing a tree.",
+    "A red panda is playing in the leaves.",
+    "A red panda is resting on a log.",
+    "A red panda is looking around.",
+    "A red panda is eating a piece of food."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in a tree.",
+    "A raccoon is on the ground.",
+    "A raccoon is near a trash can.",
+    "A raccoon is sitting by a river.",
+    "A raccoon is climbing a pole."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing in the snow.",
+    "A wolverine is eating a carcass.",
+    "A wolverine is walking in the forest.",
+    "A wolverine is looking at the camera.",
+    "A wolverine is resting on a rock."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "wolf",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolf is howling in the forest.",
+    "A wolf is running in the snow.",
+    "A wolf is standing on a hill.",
+    "A wolf is looking at the camera.",
+    "A wolf is resting near a tree."
+   ],
+   "animals": [
+    "wolf"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass.",
+    "A skunk is walking on a path.",
+    "A skunk is climbing a tree.",
+    "A skunk is near a rock.",
+    "A skunk is looking around."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A lemur is perched on a tree branch.",
+    "A lemur is sitting on the ground.",
+    "A lemur is jumping from a tree.",
+    "A lemur is eating a fruit.",
+    "A lemur is looking at the camera."
+   ],
+   "animals": [
+    "lemur"
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas with bears and pandas, and raccoons, wolverines, wolves, and lemurs with bears. I am generating a mix of positive bear/panda images and negative images of these look-alike animals to improve discrimination and reduce false alarms."
+}

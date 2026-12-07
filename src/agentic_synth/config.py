@@ -123,7 +123,7 @@ def hub_pin(repo: str, path: Path | None = None) -> dict[str, str]:
     return {}
 
 
-MODES = ("free", "rounds", "workflow")
+MODES = ("free", "rounds", "workflow", "open")
 AGENT_OF = {"opus": "claude", "qwen": "qwen"}  # who ran the loop, outside workflow mode
 NAME_OF = {"opus": "Claude Code", "qwen": "Qwen3.5-9B"}
 
@@ -159,6 +159,7 @@ class AgentRun:
     blind: bool = False  # the tools do not say what is in the photos behind the false alarms
     stop: int = 1  # the stop rule's version in a round-based run: 2 is the rule with patience
     listed: bool = True  # False: not in the first reports' tables; reports/blind.md has it
+    queued: bool = False  # True: a run of the next queue, in no report yet (RunRegistry.queued)
 
     @property
     def folder(self) -> str:
@@ -172,8 +173,8 @@ class AgentRun:
 
     @property
     def agent(self) -> str:
-        """Who ran the loop: claude, qwen, or workflow for the fixed code."""
-        return "workflow" if self.mode == "workflow" else AGENT_OF[self.model]
+        """Who ran the loop: claude, qwen, or workflow for the fixed code (the open loop too)."""
+        return "workflow" if self.mode in ("workflow", "open") else AGENT_OF[self.model]
 
     def model_on(self, k: int) -> str:
         """The model that stands for the run on data seed k in the tables: seed0 on data seed
@@ -192,6 +193,8 @@ class AgentRun:
         who = NAME_OF[self.model] + (" in rounds" if self.mode == "rounds" else "")
         if self.mode == "workflow":
             who = "workflow mode"
+        if self.mode == "open":
+            who = "open loop"
         if self.blind:
             who = f"blind {who}"
         label = f"{who}, run {self.arm[1:]}" + (f", check v{self.check}" if self.check > 1 else "")
@@ -209,21 +212,41 @@ class RunRegistry:
     # The other runs kept out of the first reports (listed = false): also apart from `runs`,
     # and also in reports/blind.md and in evidence/.
     unlisted: tuple[AgentRun, ...] = ()
+    # The runs of the next queue (queued = true): in no report, and not in `every`, until they
+    # are scored and moved. The server and the workflow know them (`known`).
+    queued: tuple[AgentRun, ...] = ()
 
     @property
     def every(self) -> tuple[AgentRun, ...]:
-        """All the runs of the file: `runs`, then the blind ones, then the unlisted ones."""
+        """All the runs of the reports: `runs`, then the blind ones, then the unlisted ones."""
         return (*self.runs, *self.blind, *self.unlisted)
 
+    @property
+    def known(self) -> tuple[AgentRun, ...]:
+        """Every run of the file, the queued ones too: what the server may start."""
+        return (*self.every, *self.queued)
+
     def seed_bases(self) -> dict[str, int]:
-        """Each arm's seed base, the blind and the unlisted runs' too. An arm that is a run in
-        both folders (q1, q2) has one."""
-        return {r.arm: r.seed_base for r in self.every}
+        """Each arm's seed base, the blind, unlisted and queued runs' too. An arm that is a run
+        in both folders (q1, q2) has one."""
+        return {r.arm: r.seed_base for r in self.known}
 
     def stop2_arms(self) -> set[str]:
         """The arms whose round-based run ends by stop rule v2 (stop = 2; improve/rules.py).
         An arm has at most one run in rounds/, so the arm names it."""
-        return {r.arm for r in self.every if r.folder == "rounds" and r.stop == 2}
+        return {r.arm for r in self.known if r.folder == "rounds" and r.stop == 2}
+
+    def blind_arms(self) -> set[str]:
+        """The arms whose server tools do not say what is in the false-alarm photos."""
+        return {r.arm for r in self.known if r.blind}
+
+    def open_arms(self) -> set[str]:
+        """The open-loop arms (mode "open"): one round, planned without the model's results."""
+        return {r.arm for r in self.known if r.mode == "open"}
+
+    def check_of(self, arm: str) -> int:
+        """The image check an arm's sets go through (improve/check.py): its run's `check`."""
+        return max((r.check for r in self.known if r.arm == arm), default=2)
 
 
 def run_registry(path: Path | None = None) -> RunRegistry:
@@ -233,7 +256,8 @@ def run_registry(path: Path | None = None) -> RunRegistry:
     fields (a misspelt one), its mode or model is not known, the run is listed twice, or the
     same arm's other run has another seed base. A run with blind = true goes to the registry's
     `blind`, not to its `runs`; it cannot be a free-mode run, and its arm is no other run's.
-    A run with listed = false that is not blind goes to `unlisted`. stop is 1 or 2, and 2 only
+    A run with queued = true goes to `queued`, whatever else it is. A run with listed = false
+    that is not blind goes to `unlisted`; an open-loop run must have it. stop is 1 or 2, and 2 only
     in rounds or workflow mode: a free run has no rounds to stop."""
     path = path or CONFIG_DIR / "runs.toml"
     with open(path, "rb") as f:
@@ -260,6 +284,15 @@ def run_registry(path: Path | None = None) -> RunRegistry:
             raise ValueError(f"{name}: stop is 1 or 2, and 2 only in rounds or workflow")
         if not isinstance(r.listed, bool):
             raise ValueError(f"{name}: listed is true or false")
+        if not isinstance(r.queued, bool):
+            raise ValueError(f"{name}: queued is true or false")
+        if r.mode == "open" and (r.blind or r.stop != 1):
+            raise ValueError(f"{name}: an open-loop run has one round: no blind, no stop")
+        if r.mode == "open" and r.listed:
+            # the first reports' tables need each model run again at a low threshold
+            raise ValueError(f"{name}: an open-loop run is not in the first reports: listed false")
+        if r.check not in (1, 2, 3) or (r.check == 3 and r.mode == "free"):
+            raise ValueError(f"{name}: check is 1, 2 or 3, and 3 only in rounds, workflow, open")
         for other in runs:
             if other.path == r.path:
                 raise ValueError(f"{name} is listed twice in {r.folder}/")
@@ -272,9 +305,11 @@ def run_registry(path: Path | None = None) -> RunRegistry:
     counts = reg["generated"]
     if sorted(counts) != ["by_hand", "start_set"]:
         raise ValueError(f"{path.name}: [generated] has {sorted(counts)}, not by_hand, start_set")
+    done = [r for r in runs if not r.queued]
     return RunRegistry(
-        runs=tuple(r for r in runs if not r.blind and r.listed),
-        blind=tuple(r for r in runs if r.blind),
-        unlisted=tuple(r for r in runs if not r.blind and not r.listed),
+        runs=tuple(r for r in done if not r.blind and r.listed),
+        blind=tuple(r for r in done if r.blind),
+        unlisted=tuple(r for r in done if not r.blind and not r.listed),
+        queued=tuple(r for r in runs if r.queued),
         **counts,
     )

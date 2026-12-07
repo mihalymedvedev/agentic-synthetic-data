@@ -1,0 +1,239 @@
+{
+ "sets": [
+  {
+   "subject": "panda",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda with reddish fur sitting on a rock",
+    "A giant panda with reddish fur standing on a bamboo stalk",
+    "A giant panda with reddish fur walking on a tree branch",
+    "A giant panda with reddish fur lying on the ground",
+    "A giant panda with reddish fur climbing a tree",
+    "A giant panda with reddish fur eating bamboo",
+    "A giant panda with reddish fur sleeping in a cave",
+    "A giant panda with reddish fur playing in the snow",
+    "A giant panda with reddish fur in a zoo enclosure",
+    "A giant panda with reddish fur looking at the camera"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 4,
+   "mode": "layout",
+   "scenes": [
+    "A bear with reddish fur and a white face standing on a log",
+    "A bear with reddish fur and a white face walking on the ground",
+    "A bear with reddish fur and a white face lying down",
+    "A bear with reddish fur and a white face climbing a tree",
+    "A bear with reddish fur and a white face swimming in a river",
+    "A bear with reddish fur and a white face in a forest",
+    "A bear with reddish fur and a white face in a zoo enclosure",
+    "A bear with reddish fur and a white face eating honey",
+    "A bear with reddish fur and a white face playing with a ball",
+    "A bear with reddish fur and a white face looking at the camera"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 4,
+   "mode": "free",
+   "scenes": [
+    "A red panda perched on a tree branch",
+    "A red panda walking on a bamboo platform",
+    "A red panda sitting on the ground",
+    "A red panda climbing a tree",
+    "A red panda eating bamboo",
+    "A red panda sleeping in a cave",
+    "A red panda playing in the snow",
+    "A red panda in a zoo enclosure",
+    "A red panda looking at the camera",
+    "A red panda running"
+   ],
+   "animals": [
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda",
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A collection of stuffed animals including a teddy bear and a panda in a bin",
+    "A collection of stuffed animals including a teddy bear and a panda on a blanket",
+    "A collection of stuffed animals including a teddy bear and a panda on a shelf",
+    "A collection of stuffed animals including a teddy bear and a panda in a box",
+    "A collection of stuffed animals including a teddy bear and a panda on a table"
+   ],
+   "animals": [
+    "stuffed animals",
+    "stuffed animals",
+    "stuffed animals",
+    "stuffed animals",
+    "stuffed animals"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A black and white soccer ball held by a dog",
+    "A black and white soccer ball on the grass",
+    "A black and white soccer ball in a net",
+    "A black and white soccer ball on a field",
+    "A black and white soccer ball in a stadium"
+   ],
+   "animals": [
+    "soccer ball",
+    "soccer ball",
+    "soccer ball",
+    "soccer ball",
+    "soccer ball"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A black and white lemur sitting on a tree branch",
+    "A black and white lemur walking on the ground",
+    "A black and white lemur in a zoo enclosure",
+    "A black and white lemur eating fruit",
+    "A black and white lemur looking at the camera"
+   ],
+   "animals": [
+    "black and white lemur",
+    "black and white lemur",
+    "black and white lemur",
+    "black and white lemur",
+    "black and white lemur"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A civet cat perched on a tree branch",
+    "A civet cat walking on the ground",
+    "A civet cat in a zoo enclosure",
+    "A civet cat eating",
+    "A civet cat looking at the camera"
+   ],
+   "animals": [
+    "civet cat",
+    "civet cat",
+    "civet cat",
+    "civet cat",
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A raccoon sitting on the ground",
+    "A raccoon walking on the ground",
+    "A raccoon in a zoo enclosure",
+    "A raccoon eating",
+    "A raccoon looking at the camera"
+   ],
+   "animals": [
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon",
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A skunk walking on the ground",
+    "A skunk in a zoo enclosure",
+    "A skunk spraying its spray",
+    "A skunk eating",
+    "A skunk looking at the camera"
+   ],
+   "animals": [
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk",
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A group of ring-tailed lemurs resting on the grass",
+    "A ring-tailed lemur sitting on a tree branch",
+    "A ring-tailed lemur walking on the ground",
+    "A ring-tailed lemur in a zoo enclosure",
+    "A ring-tailed lemur eating fruit"
+   ],
+   "animals": [
+    "ring-tailed lemur",
+    "ring-tailed lemur",
+    "ring-tailed lemur",
+    "ring-tailed lemur",
+    "ring-tailed lemur"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A metal cage with a grid pattern visible in the background",
+    "A metal cage on the ground",
+    "A metal cage in a zoo enclosure",
+    "A metal cage with a door",
+    "A metal cage with bars"
+   ],
+   "animals": [
+    "metal cage",
+    "metal cage",
+    "metal cage",
+    "metal cage",
+    "metal cage"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A Tasmanian Devil standing in a grassy area",
+    "A Tasmanian Devil walking on the ground",
+    "A Tasmanian Devil in a zoo enclosure",
+    "A Tasmanian Devil eating",
+    "A Tasmanian Devil looking at the camera"
+   ],
+   "animals": [
+    "tasmanian devil",
+    "tasmanian devil",
+    "tasmanian devil",
+    "tasmanian devil",
+    "tasmanian devil"
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas with bears and other animals like civets and raccoons with bears. I am generating panda images of giant pandas with reddish fur to teach the model that red fur can be a panda, and bear images of bears with reddish fur and white faces to teach the model that red fur and white faces can be a bear. I am also generating other images of the false alarm animals like red pandas, stuffed animals, soccer balls, lemurs, civets, raccoons, skunks, ring-tailed lemurs, metal cages, and tasmanian devils to teach the model that these are not bears or pandas."
+}

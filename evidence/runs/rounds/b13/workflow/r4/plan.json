@@ -1,0 +1,73 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 15,
+   "mode": "free",
+   "scenes": [
+    "A skunk is in a kitchen.",
+    "A red panda is in a pet shop.",
+    "A raccoon is in a dumpster.",
+    "A ring-tailed lemur is in a zoo enclosure.",
+    "A tasmanian devil is in a cage.",
+    "A donkey is in a stable.",
+    "Two dogs are in a living room.",
+    "A black and white ruffed lemur is on a table.",
+    "A skunk is walking in the woods.",
+    "A red panda is climbing a tree.",
+    "A raccoon is in a park.",
+    "A ring-tailed lemur is in the forest.",
+    "A tasmanian devil is in a cave.",
+    "A donkey is grazing in a field.",
+    "Two dogs are running in the park."
+   ],
+   "animals": [
+    "skunk",
+    "red panda",
+    "raccoon",
+    "ring-tailed lemur",
+    "tasmanian devil",
+    "donkey",
+    "dogs",
+    "black and white ruffed lemur",
+    "skunk",
+    "red panda",
+    "raccoon",
+    "ring-tailed lemur",
+    "tasmanian devil",
+    "donkey",
+    "dogs"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is walking in the snow.",
+    "A polar bear is resting on the ice.",
+    "A polar bear is swimming in the water.",
+    "A brown bear is standing in the forest.",
+    "A brown bear is swimming in a river.",
+    "A brown bear is eating fish.",
+    "A spectacled bear is climbing a tree.",
+    "A spectacled bear is walking on the ground.",
+    "A polar bear is playing with a cub.",
+    "A spectacled bear is looking at the camera."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo.",
+    "A giant panda is lying on the snow.",
+    "A giant panda is climbing a rock.",
+    "A giant panda is walking in the forest.",
+    "A giant panda is playing with a cub."
+   ]
+  }
+ ],
+ "reason": "The current model t03 has high false alarms (10.5%) and missed instances (24.5%). The false alarms are caused by look-alike animals (skunk, red panda, raccoon, lemurs, tasmanian devil, donkey, dogs). The missed instances are mostly polar bears, giant pandas, and spectacled bears. This round generates negative examples ('other') for the look-alikes to reduce false alarms, and positive examples ('bear', 'panda') for the missed bear and panda types to improve recall."
+}

@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g26",
+ "charged": true,
+ "started": 1796226861.7361238,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A ring-tailed lemur is sitting on the grass, nestled against a large rock.",
+  "A ring-tailed lemur is climbing a tree.",
+  "A ring-tailed lemur is jumping between branches.",
+  "A ring-tailed lemur is sleeping on a branch.",
+  "A ring-tailed lemur is eating fruit."
+ ],
+ "animals": [
+  "ring-tailed lemur"
+ ],
+ "note": "workflow round 3",
+ "seed": 4725,
+ "check": 3
+}

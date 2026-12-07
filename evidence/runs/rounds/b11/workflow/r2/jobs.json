@@ -1,0 +1,47 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "job": "g09",
+   "kept": 5
+  },
+  {
+   "subject": "skunk",
+   "n": 5,
+   "job": "g10",
+   "kept": 5
+  },
+  {
+   "subject": "lemur",
+   "n": 5,
+   "job": "g11",
+   "kept": 5
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "job": "g12",
+   "kept": 5
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 2,
+   "job": "g13",
+   "kept": 2
+  },
+  {
+   "subject": "civet cat",
+   "n": 2,
+   "job": "g14",
+   "kept": 1
+  },
+  {
+   "subject": "stuffed animals",
+   "n": 2,
+   "job": "g15",
+   "kept": 2
+  }
+ ],
+ "train": "t02"
+}

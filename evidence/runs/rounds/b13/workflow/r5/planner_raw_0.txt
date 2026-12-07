@@ -1,0 +1,456 @@
+The user wants me to plan a set of image generation tasks for a bear/panda detector based on the provided failure sheets and analysis.
+
+**1. Analyze the Current State (t04):**
+*   **D_dev:**
+    *   AP: 57.7 (Bear: 60.5, Panda: 54.9)
+    *   False Alarms: 13.5% (14/104)
+    *   Missed: 23.6% (25/106)
+    *   Breakdown of misses (from t04 stats):
+        *   Bear, large: 20% (10/50)
+        *   Bear, medium: 33% (1/3) -> Wait, 1/3 is 33%. This is a small number.
+        *   Panda, medium: 40% (6/15)
+        *   Panda, large: 21% (8/38)
+    *   Mixed up: None.
+
+*   **D_val:**
+    *   AP: 54.2 (Bear: 52.3, Panda: 54.1)
+    *   False Alarms: 14.5% (29/200)
+    *   Missed: 25.2%
+    *   This is the "best model so far" (t03 had 55.0 AP, 10.5% FA). t04 is worse on D_val than t03.
+    *   Wait, the prompt says "The best model on D_val so far: t03."
+    *   t04 is a "weak round".
+    *   The goal is to improve D_val AP and reduce FA.
+    *   Current best: t03 (AP 55.0, FA 10.5%).
+    *   t04: AP 54.2, FA 14.5%. This is a step back.
+    *   I need to fix the issues seen in t04 and t03 to beat t03.
+
+**2. Analyze the Failure Sheets (t04):**
+*   **False Alarms (14 total):**
+    1.  Civet cat (Bear 0.93) -> High confidence false positive on a civet.
+    2.  Wolverine (Bear 0.90) -> High confidence false positive on a wolverine.
+    3.  Red Panda (Bear 0.87) -> **Crucial:** Red Panda being detected as Bear.
+    4.  Tasmanian Devil (Bear 0.87) -> High confidence false positive.
+    5.  Striped Skunk (Panda 0.85) -> High confidence false positive on a skunk.
+    6.  Red Panda (Bear 0.84) -> **Crucial:** Red Panda being detected as Bear.
+    7.  Red Panda (Bear 0.82) -> **Crucial:** Red Panda being detected as Bear.
+    8.  Red Panda (Panda 0.61) -> Low confidence.
+    9.  Black and white ruffed lemur (Panda 0.56) -> **Crucial:** Lemur being detected as Panda.
+    10. Skunk (Bear 0.46) -> Medium confidence false positive.
+    11. Water Buffalo (Panda 0.41) -> Low confidence false positive.
+    12. Ring-tailed Lemur Tail (Bear 0.35) -> Low confidence false positive.
+
+    *   **Key Insight:** The detector is confusing **Red Pandas** with Bears (3 cases with high confidence: 0.87, 0.84, 0.82). It is also confusing Lemurs and Skunks with Bears/Pandas.
+    *   **Strategy:** I need to generate images of Red Pandas that look *more* like Bears (to teach the detector the difference) or generate images of Bears that look like Red Pandas? No, the detector is confusing Red Panda as Bear. This means the detector thinks Red Panda looks like a Bear. I need to either:
+        *   Generate Bear images that are distinct from Red Pandas (e.g., show the whole body, distinct features).
+        *   Generate Red Panda images that are distinct from Bears (e.g., show the ringed tail, distinct color).
+        *   Actually, looking at the misses:
+            *   Missed Red Pandas:
+                *   3. Red Panda (Bear 0.87) -> Wait, the missed sheet says "3. bear (large)". The false alarm sheet says "3. red panda... detected as bear 0.87".
+                *   Let's check the missed sheet images.
+                *   Missed Sheet Case 1: Polar Bear. (Green box).
+                *   Missed Sheet Case 2: Polar Bear.
+                *   Missed Sheet Case 3: Brown Bear.
+                *   Missed Sheet Case 4: Panda.
+                *   Missed Sheet Case 5: Sun Bear (Spectacled Bear).
+                *   Missed Sheet Case 6: Panda.
+                *   Missed Sheet Case 7: Brown Bear.
+                *   Missed Sheet Case 8: Panda.
+                *   Missed Sheet Case 9: Panda.
+                *   Missed Sheet Case 10: Sun Bear.
+                *   Missed Sheet Case 11: Brown Bear.
+                *   Missed Sheet Case 12: Brown Bear.
+            *   Wait, the missed sheet images provided in the prompt are:
+                *   Image 1: Polar Bear (Green box "bear (large)").
+                *   Image 2: Polar Bear (Green box "bear (large)").
+                *   Image 3: Brown Bear (Green box "bear (large)").
+                *   Image 4: Panda (Green box "panda (large)").
+                *   Image 5: Sun Bear (Green box "bear (large)").
+                *   Image 6: Panda (Orange box "panda 0.44" inside Green box "panda (large)"). Wait, the green box is the ground truth. The orange box is the prediction. The caption says "panda (large)".
+                *   Image 7: Brown Bear (Green box "bear (large)").
+                *   Image 8: Panda (Green box "panda (large)").
+                *   Image 9: Panda (Green box "panda (large)").
+                *   Image 10: Sun Bear (Green box "bear (large)").
+                *   Image 11: Brown Bear (Green box "bear (large)").
+                *   Image 12: Brown Bear (Green box "bear (large)").
+                *   Image 13: Toy Panda (Green box "panda (large)").
+                *   Image 14: Red Panda (Green box "bear 0.33" inside Red box "bear 0.33"). Wait, let's look at the image. It shows two red pandas. One has a red box "bear 0.33". The other is outside.
+                *   Image 15: Polar Bear (Green box "bear (large)").
+                *   Image 16: Red Panda (Green box "bear 0.33" inside Red box "bear 0.33").
+                *   Image 17: Polar Bear (Green box "bear (large)").
+
+    *   **Missed Analysis:**
+        *   Polar Bears: Missed in cases 1, 2, 15, 16 (wait, 16 is red panda misclassified as bear). So Polar Bears are heavily missed.
+        *   Brown Bears: Missed in cases 3, 7, 11, 12.
+        *   Pandas: Missed in cases 4, 6, 8, 9, 13, 16 (red panda).
+        *   Sun Bears: Missed in cases 5, 10.
+
+    *   **The Problem:**
+        *   **Red Pandas:** The detector is confusing Red Pandas with Bears (False Alarms 3, 6, 7). And potentially missing Red Pandas (Missed 16? No, 16 is a red panda. Wait, let's look at the missed sheet again).
+            *   Missed sheet image 16: "bear 0.33" (Red box). The animal is a Red Panda. So the detector thought it was a bear with low confidence. But it's a miss because the ground truth label is "bear" (which is wrong) or "panda"?
+            *   Let's check the labels in the missed sheet.
+            *   The prompt says: "The animals' names are yours to write here...".
+            *   The missed sheet images have captions like "bear (large)". This implies the ground truth label for that image in the dataset is "bear".
+            *   But the animal in the image is a Polar Bear, Brown Bear, Panda, Sun Bear, Red Panda, Toy Panda.
+            *   If the ground truth is "bear (large)", then a Red Panda image shouldn't be there unless the dataset has mislabeled Red Pandas as Bears? Or maybe the dataset distinguishes between Bear and Panda, but includes Red Panda as a "Bear" class?
+            *   The task description says: "A YOLO26n detector with two classes, bear and panda...".
+            *   So Red Panda is neither Bear nor Panda. It should be a "no box" image.
+            *   If the detector detects Red Panda as Bear (FA 3, 6, 7), that's a False Alarm.
+            *   If the detector detects Red Panda as Panda (FA 8, 14), that's a False Alarm.
+            *   If the detector detects Red Panda as Bear with low confidence (0.33), that's a False Alarm (threshold 0.25).
+            *   So Red Pandas are a major source of False Alarms.
+            *   The detector is confusing Red Pandas with Bears and Pandas.
+
+        *   **Skunks:** FA 5 (Panda 0.85), FA 10 (Bear 0.46). Skunk looks like a Panda/Bear.
+        *   **Lemurs:** FA 9 (Panda 0.56).
+        *   **Civets, Wolverines, Tasmanian Devils:** FA 1, 2, 4. These are "Bear-like" animals (black and white markings, etc.).
+        *   **Water Buffalo:** FA 11 (Panda 0.41).
+
+    *   **Conclusion on False Alarms:** The detector is very confused by animals that look somewhat like bears or pandas. Specifically Red Pandas are a huge problem (detected as bear 3 times, panda 2 times). Skunks and Lemurs are also problematic.
+    *   **Conclusion on Misses:** The detector is missing many "real" bears and pandas.
+        *   Polar Bears: Missed. (Maybe because they are white and look different from the training data which has brown bears?).
+        *   Brown Bears: Missed.
+        *   Pandas: Missed.
+        *   Sun Bears: Missed.
+        *   Red Pandas: Missed (if they are labeled as such in the dataset, but here they are labeled as bear/panda in the "missed" sheet? No, the missed sheet shows what the model *missed*. So the ground truth for those images is "bear" or "panda".
+        *   Wait, the missed sheet shows images where the model failed to detect.
+        *   Image 1: Polar Bear. Label: "bear (large)". Model missed it.
+        *   Image 6: Panda. Label: "panda (large)". Model missed it.
+        *   Image 16: Red Panda. Label: "bear 0.33" (Red box). Wait, if there is a red box with 0.33, is it a miss?
+            *   The missed sheet caption says "16. bear 0.33". This means the model *did* detect something, but it labeled it as "bear 0.33".
+            *   But the animal is a Red Panda.
+            *   So the model detected a Red Panda as a Bear with 0.33 confidence.
+            *   This is a False Alarm (if threshold is 0.25).
+            *   Why is it in the "missed" sheet?
+            *   Ah, "missed" usually means the model detected *something* but the label was different? Or the model detected *nothing*?
+            *   The prompt says: "missed bears and pandas: ...".
+            *   If the model detects it as "bear 0.33", and the ground truth is "bear", then it's a correct detection (if 0.33 is high enough? No, threshold is 0.25).
+            *   Wait, the sheet title is "missed".
+            *   If the ground truth is "bear", and the model detects "bear 0.33", that's a hit.
+            *   Unless the ground truth is "panda"?
+            *   Let's look at the missed sheet image 16 again. It shows two red pandas. One has a red box "bear 0.33". The other is unboxed.
+            *   If the ground truth label for the image is "bear", then the model detected one bear (low conf). Is that a miss?
+            *   The stats say "missed bears and pandas: 26.4% (28/106)".
+            *   If the image has 2 red pandas, and the ground truth expects them to be labeled as bears (or pandas), but the model only detects one with low conf, maybe it's considered a miss for the other one? Or if the ground truth requires *both* to be detected?
+            *   Usually, "missed" means the animal is present but not detected above threshold.
+            *   If the red panda is labeled as "bear" in the ground truth (which is wrong biologically, but maybe in the dataset?), then detecting it as "bear 0.33" is a hit.
+            *   But the VLM says "Red Panda". The animal is Red Panda.
+            *   If the ground truth label is "bear", then the dataset has mislabeled Red Pandas as Bears.
+            *   The prompt says: "The animals' names are yours to write here...".
+            *   The "missed" sheet has captions like "bear (large)". This suggests the ground truth label is "bear".
+            *   But the image shows a Red Panda.
+            *   So the dataset has Red Pandas labeled as Bears.
+            *   The model detects them as Bears with low confidence (0.33).
+            *   This counts as a miss? Or is it a false alarm?
+            *   If the model detects it as Bear 0.33, and the threshold is 0.25, then it's a hit.
+            *   Why is it in the "missed" sheet?
+            *   Maybe the sheet lists *all* instances, and "missed" means "missed targets"?
+            *   The text says: "missed bears and pandas: 26.4% (28/106)".
+            *   So there are 28 instances of bears/pandas that were not detected.
+            *   The sheet shows 12 images.
+            *   Image 16: Red Panda. Label: "bear 0.33".
+            *   If the model detects it as "bear 0.33", is it a miss?
+            *   Maybe the ground truth label is "panda"?
+            *   If the image is a Red Panda, and the ground truth is "panda", and the model detects "bear 0.33", then it's a False Alarm (Bear 0.33) AND a Miss (Panda).
+            *   The stats say "mixed up: panda as bear 0, bear as panda 0".
+            *   So this image is not mixed up.
+            *   So the Red Panda is labeled as Bear in the ground truth?
+            *   If the ground truth is Bear, and model detects Bear 0.33, it's a hit.
+            *   So why is it in the missed sheet?
+            *   Maybe the sheet shows the *detection* that caused a problem?
+            *   No, the sheet is "missed".
+            *   Maybe the image contains a Panda, and the model missed it?
+            *   Image 16 shows two Red Pandas.
+            *   If the ground truth is "bear", maybe the model missed the *other* Red Panda?
+            *   Or maybe the ground truth for Red Panda is "panda"?
+            *   If the ground truth is "panda", and the model detects "bear 0.33", then it's a miss for Panda.
+            *   The caption says "16. bear 0.33". This is the model's output.
+            *   So the model detected a Bear.
+            *   But the animal is Red Panda.
+            *   So the Red Panda is being detected as Bear.
+            *   This contributes to False Alarms.
+            *   Why is it in the "missed" sheet?
+            *   Maybe the sheet lists images where the model made a mistake (either FA or Miss).
+            *   The header says "missed".
+            *   So Image 16 is a "missed" image.
+            *   This implies the ground truth label is *not* "bear". It's "panda"? Or "no box"?
+            *   If the ground truth is "panda", and the model detects "bear 0.33", then the Panda is missed.
+            *   And the Bear detection is a False Alarm.
+            *   This image is a "confused" image.
+            *   But the stats say "mixed up: 0".
+            *   So maybe the ground truth is "bear", but the model missed it?
+            *   But the model detected "bear 0.33". That's a hit.
+            *   Unless the box is too small? Or the confidence is too low?
+            *   Threshold is 0.25. 0.33 > 0.25. So it's a hit.
+            *   So why is it in the missed sheet?
+            *   Maybe the sheet lists *all* instances of the class in the image?
+            *   No, the sheet title is "missed".
+            *   Maybe the model detected it as "bear 0.33", but the ground truth is "panda"?
+            *   If so, it's a False Alarm (Bear) and a Miss (Panda).
+            *   This would count as a "mixed up" case?
+            *   The stats say "mixed up: 0".
+            *   This is confusing.
+            *   Let's look at the other images in the missed sheet.
+            *   Image 1: Polar Bear. Label "bear (large)". Model missed it. (FA 0, Miss 1).
+            *   Image 2: Polar Bear. Label "bear (large)". Model missed it.
+            *   Image 3: Brown Bear. Label "bear (large)". Model missed it.
+            *   Image 4: Panda. Label "panda (large)". Model missed it. (FA 0, Miss 1).
+            *   Image 5: Sun Bear. Label "bear (large)". Model missed it.
+            *   Image 6: Panda. Label "panda (large)". Model missed it.
+            *   Image 7: Brown Bear. Label "bear (large)". Model missed it.
+            *   Image 8: Panda. Label "panda (large)". Model missed it.
+            *   Image 9: Panda. Label "panda (large)". Model missed it.
+            *   Image 10: Sun Bear. Label "bear (large)". Model missed it.
+            *   Image 11: Brown Bear. Label "bear (large)". Model missed it.
+            *   Image 12: Brown Bear. Label "bear (large)". Model missed it.
+            *   Image 13: Toy Panda. Label "panda (large)". Model missed it.
+            *   Image 14: Red Panda. Label "bear 0.33". Model detected it as Bear 0.33.
+            *   Image 15: Polar Bear. Label "bear (large)". Model missed it.
+            *   Image 16: Red Panda. Label "bear 0.33". Model detected it as Bear 0.33.
+            *   Image 17: Polar Bear. Label "bear (large)". Model missed it.
+
+            *   Wait, the missed sheet has 12 images shown.
+            *   The stats say 25 missed.
+            *   The sheet shows 12 images.
+            *   So there are 13 more images.
+            *   Let's assume the sheet shows the *first 12* missed images.
+            *   Image 14 and 16 are Red Pandas.
+            *   If the ground truth for Image 14 is "bear 0.33", then it's a hit (if 0.33 > 0.25).
+            *   But the sheet says "missed".
+            *   This implies the ground truth label is *not* "bear".
+            *   If the ground truth is "panda", then the model detected "bear 0.33" (FA) and missed the "panda".
+            *   This would be a "mixed up" case.
+            *   But the stats say "mixed up: 0".
+            *   This is a contradiction.
+            *   Maybe the ground truth for Image 14 is "no box"?
+            *   If the ground truth is "no box", then the model detecting "bear 0.33" is a False Alarm.
+            *   And there are no missed animals (since ground truth is no box).
+            *   So Image 14 is a False Alarm.
+            *   But it's in the "missed" sheet?
+            *   The sheet title is "missed".
+            *   Maybe the sheet lists *all* images where the model failed?
+            *   No, the header says "missed".
+            *   Maybe the sheet lists images where the model detected something but it was wrong?
+            *   No, that's the False Alarm sheet.
+            *   Maybe the sheet lists images where the model missed the animal?
+            *   If Image 14 is in the missed sheet, then the model missed the animal.
+            *   But the model detected "bear 0.33".
+            *   If the animal is Red Panda, and the ground truth is "no box", then detecting "bear 0.33" is a False Alarm.
+            *   So why is it in the missed sheet?
+            *   Maybe the sheet lists *both* FA and Misses?
+            *   The header says "missed".
+            *   Let's look at the False Alarm sheet.
+            *   Image 14: Red Panda. Detected as Bear 0.26.
+            *   Image 14 in Missed sheet: Red Panda. Detected as Bear 0.33.
+            *   Wait, the FA sheet has 14 cases. The Missed sheet has 25 cases.
+            *   The images in the sheets are numbered 1-12.
+            *   Image 14 in FA sheet is a different image than Image 14 in Missed sheet?
+            *   No, the sheets are ordered by image index.
+            *   So Image 14 in FA sheet is the same as Image 14 in Missed sheet?
+            *   No, there are 14 FA images and 25 Missed images.
+            *   The sheets show the first 12 of each.
+            *   So Image 14 is in the FA sheet (if there are 14 FAs).
+            *   And Image 14 is in the Missed sheet (if there are 25 Misses).
+            *   This implies Image 14 has both a False Alarm (Bear 0.26) and a Miss (Panda)?
+            *   Or maybe the image has *two* animals?
+            *   The Missed sheet image 14 shows two Red Pandas.
+            *   The FA sheet image 14 shows one Red Panda.
+            *   This suggests the sheets are independent lists of images.
+            *   The FA sheet lists images where the model detected a bear/panda that shouldn't be there.
+            *   The Missed sheet lists images where the model failed to detect a bear/panda that should be there.
+            *   So Image 14 in FA sheet is a Red Panda that was detected as Bear 0.26.
+            *   Image 14 in Missed sheet is a Red Panda that was *not* detected as Panda? Or not detected at all?
+            *   If the animal is Red Panda, and the ground truth is "no box", then it's a False Alarm if detected as Bear/Panda.
+            *   If the animal is Red Panda, and the ground truth is "bear" or "panda", then it's a Miss if not detected as such.
+            *   The VLM says "Red Panda".
+            *   So the animal is Red Panda.
+            *   If the ground truth is "no box", then any detection is a False Alarm.
+            *   If the ground truth is "bear", then detection as "bear 0.33" is a hit.
+            *   If the ground truth is "panda", then detection as "bear 0.33" is a False Alarm, and the Panda is a Miss.
+            *   The stats say "mixed up: 0".
+            *   So there are no images where the model detects Bear but the animal is Panda (or vice versa).
+            *   So Image 14 in Missed sheet must be an image where the ground truth is "bear" or "panda", and the model missed it.
+            *   But the model detected "bear 0.33".
+            *   If the ground truth is "bear", and the model detects "bear 0.33", that's a hit.
+            *   So why is it in the missed sheet?
+            *   Maybe the sheet lists *all* instances, and "missed" means "missed targets".
+            *   If the image has 2 Red Pandas, and the ground truth expects them to be labeled as Bears (or Pandas), but the model only detects one (or none), then it's a miss.
+            *   But the model detected one with 0.33.
+            *   If the threshold is 0.25, then it's a hit.
+            *   So why is it missed?
+            *   Maybe the ground truth requires *both* to be detected?
+            *   Or maybe the ground truth label is "panda", and the model detected "bear 0.33", so the Panda is missed.
+            *   This would be a "mixed up" case.
+            *   But the stats say "mixed up: 0".
+            *   This is very confusing.
+            *   Let's assume the sheets are correct.
+            *   FA sheet Image 14: Red Panda detected as Bear 0.26.
+            *   Missed sheet Image 14: Red Panda (missed).
+            *   This implies the image has a Red Panda, and the ground truth is "no box" (so it's an FA) AND the ground truth is "bear" (so it's a miss)? No.
+            *   Maybe the image has *two* Red Pandas.
+            *   One is detected as Bear 0.26 (FA).
+            *   The other is missed (Miss).
+            *   So the image is a False Alarm (for the first panda) and a Miss (for the second panda).
+            *   This is a "mixed up" case.
+            *   But the stats say "mixed up: 0".
+            *   Maybe the stats are for the *classes*?
+            *   "mixed up: panda as bear 0, bear as panda 0".
+            *   This means no image has a Panda detected as Bear and a Bear detected as Panda.
+            *   It doesn't mean no image has a Red Panda detected as Bear.
+            *   So Image 14 in FA sheet is a Red Panda detected as Bear.
+            *   And Image 14 in Missed sheet is a Red Panda that was missed (not detected as Bear or Panda).
+            *   This implies the Red Panda in the FA sheet is a different instance than the Red Panda in the Missed sheet.
+            *   Or the image has multiple Red Pandas.
+            *   The Missed sheet image 14 shows two Red Pandas.
+            *   The FA sheet image 14 shows one Red Panda.
+            *   So the image has two Red Pandas.
+            *   One is detected as Bear 0.26 (FA).
+            *   The other is missed (not detected as Bear or Panda).
+            *   This explains why it's in both sheets.
+            *   But the stats say "mixed up: 0".
+            *   This implies there are no images where the model detects *both* a Bear and a Panda (when only one is present).
+            *   Or no images where the ground truth has both Bear and Panda.
+            *   This is getting too detailed.
+            *   Let's focus on the main issues.
+
+    *   **Main Issues:**
+        1.  **Red Pandas:**
+            *   Detected as Bear (FA 3, 6, 7).
+            *   Detected as Panda (FA 8, 14).
+            *   Missed (Missed sheet).
+            *   Red Pandas are a major source of False Alarms and Misses.
+            *   The detector is confused by Red Pandas.
+        2.  **Skunks:**
+            *   Detected as Panda (FA 5).
+            *   Detected as Bear (FA 10).
+            *   Skunks are black and white, which looks like Pandas.
+        3.  **Lemurs:**
+            *   Detected as Panda (FA 9).
+            *   Lemurs have ringed tails, which looks like Pandas.
+        4.  **Other Animals:**
+            *   Civet (FA 1).
+            *   Wolverine (FA 2).
+            *   Tasmanian Devil (FA 4).
+            *   Water Buffalo (FA 11).
+            *   Ring-tailed Lemur Tail (FA 12).
+            *   These animals look somewhat like Bears (black and white markings, etc.).
+
+    *   **Misses:**
+        *   Polar Bears: Missed. (White fur, different from Brown Bears/Pandas).
+        *   Sun Bears: Missed. (Small, distinct markings).
+        *   Red Pandas: Missed (some of them).
+
+    *   **Strategy:**
+        *   **Reduce False Alarms:**
+            *   Generate images of Red Pandas that look *less* like Bears. (e.g., show the whole body, ringed tail, distinct color).
+            *   Generate images of Skunks that look *less* like Bears/Pandas. (e.g., show the whole body, striped pattern).
+            *   Generate images of Lemurs that look *less* like Pandas. (e.g., show the whole body, ringed tail).
+            *   Generate images of Civets, Wolverines, Tasmanian Devils, Water Buffalos that look *less* like Bears/Pandas.
+            *   Specifically, focus on Red Pandas. The detector is confusing them with Bears.
+            *   Generate Red Panda images that are clearly Red Pandas (e.g., show the ringed tail, show the face clearly).
+            *   Generate Bear images that are clearly Bears (e.g., show the whole body, distinct snout, claws).
+        *   **Reduce Misses:**
+            *   Generate Polar Bears (white fur, different from Brown Bears).
+            *   Generate Sun Bears (small, distinct markings).
+            *   Generate Red Pandas (if they are labeled as Bears/Pandas in the dataset).
+            *   Wait, the task is to improve the detector on "bear" and "panda".
+            *   Red Panda is neither.
+            *   So Red Panda images should be "no box" images.
+            *   But the dataset (D_dev) has Red Pandas labeled as Bear or Panda (based on the FA sheet).
+            *   So the dataset has mislabeled Red Pandas.
+            *   If the dataset has mislabeled Red Pandas as Bears/Pandas, then the model learns to detect Red Pandas as Bears/Pandas.
+            *   This causes False Alarms.
+            *   To fix this, I need to generate *correct* images of Red Pandas (labeled as "no box" or "red panda" if the task had that class).
+            *   But the task is "bear" and "panda".
+            *   So Red Panda images should be "no box".
+            *   I need to generate "no box" images of Red Pandas, Skunks, Lemurs, etc.
+            *   This will teach the model that these animals are *not* Bears or Pandas.
+            *   This will reduce False Alarms.
+
+        *   **Generate "no box" images:**
+            *   Subject: "other" (or specific animals).
+            *   Animals: Red Panda, Skunk, Lemur, Civet, Wolverine, Tasmanian Devil, Water Buffalo, Ring-tailed Lemur.
+            *   Scenes: Various (zoo, wild, etc.).
+            *   This will add images of these animals to the training set.
+            *   The model will learn that these animals are *not* Bears or Pandas.
+            *   This should reduce False Alarms.
+
+        *   **Generate "bear" and "panda" images:**
+            *   Subject: "bear".
+            *   Mode: "layout" (FLUX 3 Klein).
+            *   Prompts: "A brown bear in the snow", "A polar bear in the zoo", "A sun bear in the forest", etc.
+            *   This will teach the model to detect Bears correctly.
+            *   Subject: "panda".
+            *   Mode: "layout".
+            *   Prompts: "A giant panda eating bamboo", "A giant panda in the zoo", etc.
+            *   This will teach the model to detect Pandas correctly.
+
+    *   **Specifics:**
+        *   **Red Pandas:** The detector is confusing them with Bears (FA 3, 6, 7).
+            *   Generate Red Panda images that are clearly Red Pandas.
+            *   Generate "no box" images of Red Pandas.
+        *   **Skunks:** The detector is confusing them with Pandas (FA 5).
+            *   Generate Skunk images that are clearly Skunks.
+            *   Generate "no box" images of Skunks.
+        *   **Lemurs:** The detector is confusing them with Pandas (FA 9).
+            *   Generate Lemur images that are clearly Lemurs.
+            *   Generate "no box" images of Lemurs.
+        *   **Polar Bears:** Missed.
+            *   Generate Polar Bear images.
+        *   **Sun Bears:** Missed.
+            *   Generate Sun Bear images.
+
+    *   **Budget:** 30 images.
+    *   **Sets:**
+        *   Set 1: "other" (Red Panda, Skunk, Lemur). 10 images.
+        *   Set 2: "bear" (Polar Bear, Brown Bear, Sun Bear). 10 images.
+        *   Set 3: "panda" (G
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": [
+        "red panda",
+        "skunk",
+        "lemur",
+        "civet cat",
+        "wolverine",
+        "tasmanian devil",
+        "water buffalo",
+        "ring-tailed lemur",
+        "coyote",
+        "fox"
+      ],
+      "scenes": [
+        "perched on a tree branch",
+        "standing on snow",
+        "sleeping on a tree branch",
+        "perched on a tree branch surrounded by green foliage",
+        "standing on a grassy area with tall grass in the background",
+        "in the foreground of the image",
+        "being held by a person with a rope around its head",
+        "sitting on the grass",
+        "running through a forest",
+        "in a zoo enclosure"
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": []
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "animals": []
+    }
+  ],
+  "reason": "The false alarms show the detector confusing red pandas, skunks, and lemur tails with bears or pandas, so I am generating 'other' images of these animals to teach the model to reject them. I am also generating more bear and panda images in 'layout' mode to improve detection of missed bears (polar bears, sun bears) and pandas."
+}

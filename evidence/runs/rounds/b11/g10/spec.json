@@ -1,0 +1,28 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1796186026.582471,
+ "subject": "skunk",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A skunk is standing on the grass outside the porch.",
+  "A skunk is standing in the grass.",
+  "A striped skunk is in the foreground of the image.",
+  "A skunk is in the grass.",
+  "A skunk is standing on a rock in a snowy area.",
+  "A skunk is digging in the dirt.",
+  "A skunk is walking on a wooden deck.",
+  "A skunk is hiding in the bushes.",
+  "A skunk is playing in the snow.",
+  "A skunk is walking on a path near a pond."
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 4509,
+ "check": 3
+}

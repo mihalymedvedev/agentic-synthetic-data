@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g19",
+ "charged": true,
+ "started": 1796188207.1586719,
+ "subject": "wolverine",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A wolverine on snow",
+  "A wolverine in a forest",
+  "A wolverine looking for food"
+ ],
+ "animals": [
+  "wolverine"
+ ],
+ "note": "workflow round 3",
+ "seed": 4518,
+ "check": 3
+}

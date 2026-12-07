@@ -76,6 +76,10 @@ uv run python scripts/rounds_run.py report   # -> reports/rounds.md
 # time; each run is scored on D_test as above
 zsh scripts/blind_queue.sh b1 b2 b3 b4 b5
 zsh scripts/stop2_queue.sh b6 b7 w5 w6 b8 w7 b9 w8 b10 w9
+# six more: the open loop (o1-o3, mode "open": one round, planned before any false alarm) and
+# blind runs with the server's photo tool and image check v3 (b11-b13, check = 3), each scored;
+# a blind run's kinds go into its naming log after the run (scripts/blind_kinds.py)
+zsh scripts/next_queue.sh o1 b11 o2 b12 o3 b13
 uv run python scripts/blind_report.py   # -> reports/blind.md
 
 # Experiment B: the training supervisor

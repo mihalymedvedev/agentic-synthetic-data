@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g04",
+ "charged": true,
+ "started": 1796201237.0243578,
+ "subject": "otter",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "An otter is swimming in water.",
+  "An otter is sleeping on a rock.",
+  "Two otters are playing in the water.",
+  "An otter is holding a fish in its mouth.",
+  "An otter is resting on a log."
+ ],
+ "animals": [
+  "otter"
+ ],
+ "note": "workflow round 1",
+ "seed": 4603,
+ "check": 3
+}

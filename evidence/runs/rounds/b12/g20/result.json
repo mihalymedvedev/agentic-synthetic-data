@@ -1,0 +1,19 @@
+{
+ "n_generated": 5,
+ "n_kept": 4,
+ "dropped": {
+  "OWLv2 does not find the civet cat": 1
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/b12/g20/raw/g20_003.png",
+   "OWLv2 does not find the civet cat"
+  ]
+ ],
+ "kept_list": "runs/rounds/b12/g20/kept.txt",
+ "check": "v3",
+ "vlm_p_yes": {},
+ "gen_minutes": 1.7115,
+ "state": "finished",
+ "minutes": 1.9124470988909403
+}

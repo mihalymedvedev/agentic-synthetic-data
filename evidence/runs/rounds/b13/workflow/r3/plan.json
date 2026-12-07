@@ -1,0 +1,125 @@
+{
+ "sets": [
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is standing on a wire cage filled with hay.",
+    "A red panda is in the box.",
+    "A red panda is walking on the ground in front of a large rock.",
+    "A red panda is sitting on a rock."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on the ground near some rocks.",
+    "A raccoon is in the box.",
+    "A raccoon is climbing a tree.",
+    "A raccoon is eating from a bowl.",
+    "A raccoon is walking on a path."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A skunk is in the foreground of the image.",
+    "A skunk is walking on a rock.",
+    "A skunk is hiding under a bush.",
+    "A skunk is sniffing the ground.",
+    "A skunk is standing near a tree."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A ring-tailed lemur is sitting on the grass, nestled against a large rock.",
+    "A ring-tailed lemur is climbing a tree.",
+    "A ring-tailed lemur is jumping between branches.",
+    "A ring-tailed lemur is sleeping on a branch.",
+    "A ring-tailed lemur is eating fruit."
+   ],
+   "animals": [
+    "ring-tailed lemur"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "An orange tabby cat is standing on a snowy ground.",
+    "An orange tabby cat is walking on a path.",
+    "An orange tabby cat is sitting on a fence.",
+    "An orange tabby cat is playing with a toy.",
+    "An orange tabby cat is hunting in the grass."
+   ],
+   "animals": [
+    "orange tabby cat"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is in the center of the image.",
+    "A wolverine is walking through snow.",
+    "A wolverine is climbing a rock.",
+    "A wolverine is hunting in the forest.",
+    "A wolverine is resting near a tree."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A Tasmanian Devil is standing in a grassy area with tall plants in the background.",
+    "A Tasmanian Devil is climbing a tree.",
+    "A Tasmanian Devil is walking on a rock.",
+    "A Tasmanian Devil is hunting in the bush.",
+    "A Tasmanian Devil is resting on the ground."
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A yellow teddy bear with black ears and nose is sitting on a table in front of a row of mailboxes.",
+    "A teddy bear is sitting on a sofa.",
+    "A teddy bear is lying on the floor.",
+    "A teddy bear is in a toy box.",
+    "A teddy bear is being held by a child."
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  }
+ ],
+ "reason": "The model is confusing red pandas, raccoons, skunks, ring-tailed lemurs, orange tabby cats, wolverines, tasmanian devils, and teddy bears with bears or pandas. Generating 'other' images for these animals will help the detector learn to reject them. I also need to cover the missed detections, so I included 5 sets of 5 images for the top false alarm animals."
+}

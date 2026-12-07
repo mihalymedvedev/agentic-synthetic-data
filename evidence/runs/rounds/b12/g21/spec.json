@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1796208075.0581918,
+ "subject": "donkey",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A donkey is standing in a pen.",
+  "A donkey is grazing in a field.",
+  "A donkey is standing next to a fence.",
+  "A donkey is being fed by a person.",
+  "A donkey is walking on a path."
+ ],
+ "animals": [
+  "donkey"
+ ],
+ "note": "workflow round 4",
+ "seed": 4620,
+ "check": 3
+}

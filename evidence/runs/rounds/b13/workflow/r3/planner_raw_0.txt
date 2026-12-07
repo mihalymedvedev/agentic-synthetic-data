@@ -1,0 +1,494 @@
+The user wants me to plan image sets for the next round of a bear/panda detection task.
+The current model is `t02`.
+The provided failure sheets and VLM answers tell me what the model is getting wrong.
+
+**Current State (t02):**
+- AP: 58.3 (mean of bear 60.2, panda 56.4)
+- False alarms: 14.4% (15/104)
+- Missed: 21.7% (23/106)
+- D_val AP: 52.8
+- D_val False alarms: 19.0%
+- D_val Missed: 23.9%
+
+**Analysis of Failures:**
+1.  **False Alarms:** The model is very confidently detecting things as bears (or pandas) that are actually other animals.
+    -   Civet cat -> Bear 0.90
+    -   Raccoon -> Bear 0.85
+    -   Red Panda -> Bear 0.82 (This is a false alarm for *bear* class, but correctly identified as panda? Wait, the caption says "detected as bear 0.82". This means the model thinks it's a bear. The VLM says it's a Red Panda. This is a "mixed up" case potentially, or just a general false alarm.)
+    -   Wolverine -> Bear 0.72
+    -   Tasmanian Devil -> Bear 0.69
+    -   Raccoon -> Bear 0.60
+    -   Red Panda -> Panda 0.60 (Correct class, but low confidence? Or false alarm for panda? The caption says "detected as panda 0.60". This is a true positive for panda class, but maybe low confidence. Wait, 0.60 is high. Is it a false alarm? The task says "false alarms: the share of photos without a bear or panda on which the detector fires". So if it detects as panda 0.60, and it's a red panda, is a red panda considered a panda? Yes. So this is a True Positive for Panda.)
+    -   Ring-tailed Lemur -> Panda 0.56 (False alarm for Panda. VLM says Ring-tailed Lemur.)
+    -   Skunk -> Panda 0.54 (False alarm for Panda. VLM says Skunk.)
+    -   Teddy Bear -> Bear 0.52 (False alarm for Bear. VLM says Teddy Bear.)
+    -   Orange Tabby Cat -> Bear 0.50 (False alarm for Bear. VLM says Orange Tabby Cat.)
+    -   Red Panda -> Panda 0.46 (False alarm for Panda. VLM says Red Panda. Wait, if it's a Red Panda, it should be detected as Panda. If the model detects it as Panda 0.46, it's a TP. Why is it in the false alarm list? Ah, the list says "12. detected as panda 0.46". If the ground truth is a Red Panda, and the model detects Panda 0.46, is that a false alarm?
+    -   Let's check the definition: "false alarms: the share of photos without a bear or panda on which the detector fires".
+    -   If the image contains a Red Panda, does it count as a "photo with a panda"? Yes.
+    -   So items 7 and 12 (Red Panda) are True Positives for Panda.
+    -   Items 1 (Civet cat), 2 (Raccoon), 3 (Red Panda - detected as Bear), 4 (Wolverine), 5 (Tasmanian Devil), 6 (Raccoon), 8 (Ring-tailed Lemur), 9 (Skunk), 10 (Teddy Bear), 11 (Orange Tabby Cat) are False Alarms.
+    -   Item 13 (Black and white ruffed lemur) is False Alarm for Panda (0.40).
+    -   Item 14 (Ring-tailed Lemur Tail) -> Bear 0.34. False Alarm.
+    -   Item 15 (Red Panda) -> Bear 0.26. False Alarm for Bear (since it's a Panda).
+
+    **Key Insight:** The model confuses many non-bear/non-panda animals with bears. Specifically:
+    -   Raccoon (2 cases)
+    -   Red Panda (1 case detected as Bear, 2 cases detected as Panda) -> Red Panda is a problem.
+    -   Wolverine
+    -   Tasmanian Devil
+    -   Skunk
+    -   Lemurs (Ring-tailed, Black and white ruffed)
+    -   Teddy Bear (Toy bear)
+    -   Orange Tabby Cat
+
+2.  **Missed Bears/Pandas:**
+    -   Case 1: Bear (large). VLM says Bear.
+    -   Case 2: Bear (large). VLM says Bear.
+    -   Case 3: Panda (large). VLM says Panda.
+    -   Case 4: Bear (large). VLM says Bear.
+    -   Case 5: Bear (large). VLM says Bear.
+    -   Case 6: Panda (large). VLM says Panda.
+    -   Case 7: Panda (large). VLM says Panda.
+    -   Case 8: Bear (large). VLM says Bear.
+    -   Case 9: Bear (large). VLM says Bear.
+    -   Case 10: Bear (large). VLM says Bear.
+    -   Case 11: Panda (large). VLM says Panda.
+    -   Case 12: Bear (large). VLM says Bear.
+
+    Wait, looking at the "missed" list, it lists 23 missed cases. The sheet shows 12 images. I need to infer the rest.
+    The images shown for missed cases (1-12) are:
+    1. Bear (large) - Green box.
+    2. Bear (large) - Green box.
+    3. Panda (large) - Green box.
+    4. Bear (large) - Green box.
+    5. Bear (large) - Green box.
+    6. Panda (large) - Green box.
+    7. Panda (large) - Green box.
+    8. Bear (large) - Green box.
+    9. Bear (large) - Green box.
+    10. Bear (large) - Green box.
+    11. Panda (large) - Green box.
+    12. Bear (large) - Green box.
+
+    Wait, the image shows green boxes for all of them. Why are they missed?
+    The caption says "1. bear (large)".
+    The image 1 is a Polar Bear.
+    The image 2 is a Polar Bear.
+    The image 3 is a Giant Panda.
+    The image 4 is a Spectacled Bear (Sloth Bear).
+    The image 5 is a Black Bear.
+    The image 6 is a Giant Panda.
+    The image 7 is a Giant Panda (t-shirt image).
+    The image 8 is a Spectacled Bear.
+    The image 9 is Red Pandas (looks like Red Pandas). Wait, caption says "bear (large)". VLM says "bear (large)".
+    The image 10 is Red Pandas (looks like Red Pandas). Caption says "bear (large)".
+    The image 11 is a Giant Panda in a tree. Caption says "panda (large)".
+    The image 12 is a Polar Bear swimming. Caption says "bear (large)".
+
+    The "missed" label means the model did not detect the animal (or box < 0.25).
+    So the model is missing:
+    - Polar Bears
+    - Spectacled Bears / Sloth Bears
+    - Giant Pandas (especially the t-shirt one and the ones in trees/water?)
+    - Red Pandas (if they are labeled as Panda in the task). The task says "bear" and "panda". Giant Panda is "panda". Red Panda is "red panda".
+    The VLM answers for the missed images (1-12):
+    1. Bear (large)
+    2. Bear (large)
+    3. Panda (large)
+    4. Bear (large)
+    5. Bear (large)
+    6. Panda (large)
+    7. Panda (large)
+    8. Bear (large)
+    9. Bear (large)
+    10. Bear (large)
+    11. Panda (large)
+    12. Bear (large)
+
+    This implies the model is missing:
+    - Polar Bears
+    - Sloth Bears / Spectacled Bears
+    - Red Pandas (if present in 9, 10)
+    - Giant Pandas (maybe 11 is detected but missed? No, 11 is Panda (large) in the list. Wait, if 11 is in the missed list, it means the model missed it. But the caption says "11. panda (large)". This means the model *thought* it was a panda but didn't box it? Or the list is just showing the ground truth annotations that were missed.)
+    Actually, "missed bears and pandas: 26.4% (28/106)". The sheet shows 12 cases.
+    The captions for the missed cases tell me what the ground truth is.
+    1, 2, 4, 5, 8, 9, 10, 12 are Bears.
+    3, 6, 7, 11 are Pandas.
+
+    So the model is missing:
+    - Polar Bears (1, 2, 12)
+    - Sloth Bears (4, 8)
+    - Red Pandas (9, 10 - inferred from image content, caption says bear but likely red panda) -> Wait, caption says "bear (large)". If the caption says "bear", then the ground truth annotation is "bear". But the image looks like Red Pandas.
+    Let's look at the images again.
+    Image 9: Two reddish animals. Looks like Red Pandas.
+    Image 10: Two reddish animals. Looks like Red Pandas.
+    Image 11: Panda in a tree.
+    Image 12: Polar Bear in water.
+
+    So the model is missing Red Pandas (9, 10) and Polar Bears (1, 2, 12) and Sloth Bears (4, 8) and maybe Giant Pandas (11, 6, 7).
+    Wait, if the caption says "panda (large)", then the ground truth class is "panda". If the model missed it, it means the model didn't box it.
+    So the model is missing:
+    - Polar Bears
+    - Sloth Bears (Sloth bear is a bear species).
+    - Red Pandas (if labeled as panda).
+    - Giant Pandas.
+
+    Wait, the task is "bear" and "panda". Usually "panda" covers both Giant and Red Panda in these datasets (Open Images often groups them or has separate classes). The task description says "A YOLO26n detector with two classes, bear and panda". And "start model ... learned 77 COCO classes (it knows COCO's "bear", not "panda")".
+    This implies "panda" might refer to Giant Panda primarily, or a generic "panda" class.
+    However, the failure analysis for false alarms shows "Red Panda" being detected as "bear" (case 3) or "panda" (cases 7, 12).
+    If "Red Panda" is a separate class in the ground truth (which it often is in Open Images), but the task only has "bear" and "panda", then a Red Panda should be detected as "panda".
+    Case 3: Red Panda -> detected as bear 0.82. This is a False Alarm for Bear.
+    Case 7: Red Panda -> detected as panda 0.60. This is a True Positive for Panda (if Red Panda counts as Panda).
+    Case 12: Red Panda -> detected as panda 0.46. This is a True Positive for Panda (if Red Panda counts as Panda).
+
+    So, Red Panda is a "panda".
+    The model misses Red Pandas (9, 10).
+    The model misses Polar Bears.
+    The model misses Sloth Bears.
+    The model misses Giant Pandas (maybe).
+
+    **Strategy:**
+    1.  **Fix False Alarms:**
+        -   Raccoon (very similar to Bear/Panda due to mask). Need more raccoon images.
+        -   Red Panda (very similar to Panda/Bear). Need more Red Panda images.
+        -   Wolverine, Tasmanian Devil, Lemurs, Skunk, Teddy Bear, Orange Tabby Cat.
+        -   Need to generate "negative" images (no bear/panda) that look like these animals, to teach the model "this is not a bear/panda".
+        -   Specifically, the high confidence false alarms (Civet cat 0.90, Raccoon 0.85, Red Panda 0.82) are the most urgent.
+        -   Civet cat looks somewhat like a small bear/dog.
+        -   Raccoon looks like a bear (black mask).
+        -   Red Panda looks like a Panda (red fur, white face).
+        -   Wolverine looks like a bear (small bear).
+        -   Lemurs (ring-tailed, ruffed) look like bears/pandas (black and white).
+        -   Skunk (black and white stripes) looks like a Panda.
+        -   Teddy Bear (toy) looks like a bear.
+        -   Orange Tabby Cat (orange fur) looks like a bear (color similarity).
+
+    2.  **Fix Missed Animals:**
+        -   Polar Bears.
+        -   Sloth Bears.
+        -   Red Pandas.
+        -   Giant Pandas.
+        -   Need to generate more images of these specific types to improve recall.
+
+    **Planning Sets:**
+
+    **Set 1: "other" (Negative images)**
+    -   Goal: Reduce false alarms.
+    -   Focus on the animals causing high-confidence false alarms.
+    -   Animals: Raccoon, Red Panda (confused with bear), Wolverine, Lemur, Skunk, Teddy Bear, Orange Tabby Cat, Civet Cat.
+    -   Need to ensure the model learns that these are NOT bears or pandas.
+    -   Mode: "free".
+    -   Captions must name the animal.
+    -   I will generate a set of "other" images with these animals.
+    -   Why "other"? Because the subject is not bear or panda.
+    -   Animals list: ["raccoon", "red panda", "wolverine", "lemur", "skunk", "teddy bear", "orange tabby cat", "civet cat"]. Wait, "red panda" is a panda. If I include "red panda" in "other", it might be confusing.
+    -   Let's check the false alarms again.
+        -   Case 3: Red Panda detected as Bear 0.82.
+        -   Case 7: Red Panda detected as Panda 0.60.
+        -   Case 12: Red Panda detected as Panda 0.46.
+    -   So Red Panda is a Panda. It is NOT a false alarm for Panda (if threshold is 0.25). It IS a false alarm for Bear (case 3).
+    -   Wait, the definition of false alarm: "share of photos without a bear or panda on which the detector fires".
+    -   If the image is a Red Panda, it IS a photo with a panda. So it should NOT be a false alarm.
+    -   Why is Case 3 (Red Panda) in the false alarm list? "detected as bear 0.82".
+    -   If the image has a Red Panda, and the detector finds a Red Panda (which is a Panda) with 0.60 confidence (Case 7), then the image has a Panda. So it's a True Positive.
+    -   But Case 3 says "detected as bear 0.82". This means the detector found a box labeled "bear" with 0.82 confidence.
+    -   If the image has a Panda (0.60) and a Bear (0.82), is it a false alarm?
+    -   The definition says: "photos without a bear or panda".
+    -   If the image has a Red Panda, it has a Panda. So it should not be a false alarm.
+    -   But the list says "15 false alarms". And Case 3 is in it.
+    -   Maybe the VLM says "Red Panda" but the ground truth annotation in D_dev is "Bear"?
+    -   Let's look at the "missed" list.
+    -   Case 3 in "missed" list: "panda (large)".
+    -   So the image in Case 3 (Red Panda on branch) is a Panda.
+    -   So Case 3 in "false alarms" list: "detected as bear 0.82".
+    -   This means the model detected a Bear (0.82) in an image that contains a Panda (Red Panda).
+    -   This is a "mixed up" case? Or just a false positive for Bear class.
+    -   The task says: "A bear image: a bear and no giant panda".
+    -   So if the image has a Panda, it's a Panda image. If the model detects a Bear in a Panda image, is that a false alarm?
+    -   "false alarms: the share of photos without a bear or panda on which the detector fires".
+    -   If the image has a Panda, it's NOT a photo without a bear or panda. So it shouldn't be counted as a false alarm for the whole image.
+    -   But maybe the box for Bear (0.82) is a false alarm box.
+    -   The evaluation counts "false alarms: the share of photos without a bear or panda".
+    -   So if the image has a Panda, the whole image is a TP. The bear box inside it doesn't count as a false alarm for the image score?
+    -   Wait, the table says "false alarms: 14.4% of images without a bear or panda (15/104)".
+    -   So there are 15 images in D_dev that contain NO bear or panda, but the model fired a box on them.
+    -   The failure sheet shows 12 images.
+    -   Case 3: Red Panda. This image HAS a Panda (Red Panda). So it should NOT be in the "false alarms" list of images without bear/panda.
+    -   Unless... "panda" in the task refers ONLY to Giant Panda?
+    -   The start model description: "learned 77 COCO classes (it knows COCO's "bear", not "panda")". COCO has "bear", not "panda".
+    -   But the task says "A YOLO26n detector with two classes, bear and panda".
+    -   In Open Images, there are classes like "panda" (Giant Panda) and "red panda" (Ailurus fulgens).
+    -   If the task maps "red panda" to "panda", then Red Panda images are Panda images.
+    -   If the task maps "red panda" to "bear", then Red Panda images are Bear images.
+    -   Let's look at the false alarm list again.
+    -   Case 3: Red Panda. Detected as Bear 0.82.
+    -   If the task considers Red Panda as Panda, then this image is a Panda image.
+    -   If the model detects Bear (0.82) and Panda (0.60), does it count as a False Alarm?
+    -   The definition says: "share of photos without a bear or panda".
+    -   So if the image has a Panda, it's a TP image.
+    -   So why is Case 3 in the false alarm list?
+    -   Maybe the VLM says "Red Panda" but the ground truth label for that image in D_dev is "Bear"?
+    -   The "missed" list Case 3 says "panda (large)".
+    -   This means the image is a Panda.
+    -   So Case 3 is a TP for Panda (0.60).
+    -   But it's also detected as Bear (0.82). This is a false positive for Bear.
+    -   Does the false alarm count count boxes or images?
+    -   "false alarms: the share of photos without a bear or panda". This implies image-level metric.
+    -   So if the image has a Panda, it's not a false alarm image.
+    -   So Case 3 (Red Panda) should NOT be in the false alarm list.
+    -   But the failure sheet lists it as "1. detected as bear 0.90".
+    -   Wait, the failure sheet lists 15 false alarms.
+    -   Case 1: Civet cat (detected as bear 0.90). This is a false alarm image (no bear/panda).
+    -   Case 2: Raccoon (detected as bear 0.85). False alarm image.
+    -   Case 3: Red Panda (detected as bear 0.82).
+    -   If Red Panda is a Panda, then this image is a TP image. So it shouldn't be in the false alarm list.
+    -   Unless the model is so confident on Bear (0.82) that it counts as a false alarm for the image?
+    -   The definition says: "any box at confidence 0.25".
+    -   So if the model fires a box for Bear (0.82) on an image, that's a false alarm box.
+    -   But the metric is "share of photos".
+    -   So if the image has a Panda (0.60), it's a TP image. The Bear box (0.82) is a false positive box, but the image is not a false alarm image.
+    -   So Case 3 should NOT be in the false alarm image list.
+    -   But the failure sheet says: "1. detected as bear 0.90".
+    -   So Case 3 is NOT in the false alarm list.
+    -   Wait, the failure sheet shows 12 cases.
+    -   Case 1: detected as bear 0.90.
+    -   Case 2: detected as bear 0.85.
+    -   Case 3: detected as bear 0.82.
+    -   ...
+    -   Case 15: detected as bear 0.26.
+    -   The text says: "All 15 false alarms, the most confident first... 12. detected as panda 0.46".
+    -   So Case 3 is in the false alarm list.
+    -   This implies that for Case 3, the image is considered "without a bear or panda".
+    -   So Red Panda is NOT considered a Panda in this task?
+    -   Or maybe the VLM is wrong? "The workflow has shown each of those photos, on its own, to a VLM... Its answers are below; nobody checked them."
+    -   So the VLM might be wrong.
+    -   The VLM says Case 3 is Red Panda.
+    -   But if the image is considered "without a bear or panda" in the false alarm list, then the ground truth is neither Bear nor Panda.
+    -   So maybe Case 3 is a Red Panda that is NOT labeled as Panda in D_dev.
+    -   If so, Red Panda is a "other" animal.
+    -   This is consistent with "Red Panda 4" in the counted names.
+    -   Wait, "The names counted: red panda 4".
+    -   This implies there are 4 Red Panda images in the false alarm list.
+    -   Cases 3, 7, 12, 15?
+    -   Case 3: Red Panda.
+    -   Case 7: Red Panda.
+    -   Case 12: Red Panda.
+    -   Case 15: Red Panda.
+    -   So there are 4 Red Panda images in the false alarm list.
+    -   This means Red Panda is NOT a Panda in D_dev. It's a "other".
+    -   So I should generate "Red Panda" images as "other" to teach the model "Red Panda is not a bear".
+    -   But wait, the task is "bear" and "panda".
+    -   If Red Panda is not a panda, then the model should not detect it as panda.
+    -   But the model detected it as Panda (0.60) in Case 7.
+    -   This is a false alarm for Panda (since Red Panda is not a Panda in D_dev).
+    -   So I need to generate more Red Panda images labeled as "other" to teach the model "Red Panda is not a bear/panda".
+    -   Or generate Red Panda images labeled as "panda" to teach the model "Red Panda is a panda"?
+    -   The task says: "A bear image: a bear and no giant panda".
+    -   This suggests Giant Panda is the target for "panda".
+    -   Red Panda is a different animal.
+    -   So I should generate Red Panda images as "other".
+    -   Similarly for other animals in the false alarm list.
+
+    **Revised Strategy:**
+    1.  **Generate "other" images for animals that are causing false alarms.**
+        -   Animals: Civet cat, Raccoon, Wolverine, Tasmanian Devil, Lemur, Skunk, Teddy Bear, Orange Tabby Cat, Red Panda, Black and white ruffed lemur, Ring-tailed lemur tail.
+        -   Wait, "Red Panda" is a specific animal. "Ring-tailed lemur tail" is a part.
+        -   I should generate images of these animals.
+        -   Subject: "other".
+        -   Mode: "free".
+        -   Animals: ["civet cat", "raccoon", "wolverine", "tasmanian devil", "lemur", "skunk", "teddy bear", "orange tabby cat", "red panda", "black and white ruffed lemur", "ring-tailed lemur tail"].
+        -   Scenes: Vary the scenes to cover different environments.
+        -   Why "other"? Because these are not bears or pandas (based on the false alarm analysis).
+        -   Wait, if I generate them as "other", the model will learn to ignore them.
+        -   But I also need to generate "bear" and "panda" images to improve recall.
+
+    2.  **Generate "bear" images for missed bears.**
+        -   Missed bears: Polar Bears, Sloth Bears, maybe Red Pandas (if they are labeled as bears in some images).
+        -   The missed list shows Polar Bears, Sloth Bears, Red Pandas (9, 10).
+        -   If Red Pandas are labeled as "bear" in 9 and 10, then I should generate Red Panda images as "bear".
+        -   But the false alarm list says Red Panda is not a bear (Case 3, 7, 12, 15 are false alarms for bear/panda).
+        -   Wait, Case 3: Red Panda detected as Bear 0.82.
+        -   This means the model thinks Red Panda is a Bear.
+        -   If Red Panda is labeled as "other" in D_dev, then the model is wrong.
+        -   So I should generate Red Panda images as "other".
+        -   But I also need to generate Polar Bear and Sloth Bear images as "bear".
+        -   Subject: "bear".
+        -   Mode: "free" or "layout".
+        -   Captions must name "bear".
+        -   Animals: ["polar bear", "sloth bear"].
+        -   Wait, the task says "animals" for images with no box. For bear/panda, "Leave it out".
+        -   So for "bear" subject, I don't need "animals" list.
+        -   But I need to specify the animal in the caption? "each caption must name its animal".
+        -   So for "bear" subject, I need to generate images of Polar Bears and Sloth Bears.
+        -   Captions: "A polar bear...", "A sloth bear...".
+        -   Wait, the instruction says: "animals: for images with no box... Leave it out for bear and panda."
+        -   So for "bear" subject, I don't include "animals".
+        -   But I need to ensure the captions name the animal.
+        -   So "A polar bear swimming" is fine.
+
+    3.  **Generate "panda" images for missed pandas.**
+        -   Missed pandas: Giant Pandas.
+        -   Subject: "panda".
+        -   Mode: "free" or "layout".
+        -   Captions: "A giant panda...", "A panda in a tree...".
+        -   Animals: Leave out.
+
+    4.  **Generate "other" images for missed animals?**
+        -   No, I only need to generate images for the classes I want to improve.
+        -   I want to improve "bear" and "panda".
+        -   So I should generate "bear" images and "panda" images.
+        -   And "other" images to reduce false alarms.
+
+    **Refining the Plan:**
+    -   **Set 1: "other" (False Alarm Reduction)**
+        -   Animals: ["civet cat", "raccoon", "wolverine", "tasmanian devil", "lemur", "skunk", "teddy bear", "orange tabby cat", "red panda", "black and white ruffed lemur", "ring-tailed lemur tail"].
+        -   Wait, "red panda" is causing false alarms for both bear and panda.
+        -   If I generate Red Panda images as "other", the model will learn "Red Panda is not a bear/panda".
+        -   This should help reduce the false alarms for Red Panda.
+        -   But what about the other animals?
+        -   Civet cat, Raccoon, Wolverine, etc. are causing false alarms.
+        -   I should generate images of these as "other".
+        -   Number of images: 30 total budget.
+        -   I can generate multiple sets.
+        -   Set 1: "other", 10 images.
+        -   Set 2: "bear", 10 images.
+        -   Set 3: "panda", 10 images.
+        -   Total 30 images.
+
+    -   **Set 2: "bear" (Missed Bears)**
+        -   Focus on Polar Bears and Sloth Bears.
+        -   Subject: "bear".
+        -   Mode: "layout" (to control the box).
+        -   Captions: "A polar bear in snow", "A sloth bear in forest".
+        -   Animals: Leave out.
+
+    -   **Set 3: "panda" (Missed Pandas)**
+        -   Focus on Giant Pandas.
+        -   Subject: "panda".
+        -   Mode: "layout".
+        -   Captions: "A giant panda in a tree", "A panda eating bamboo".
+        -   Animals: Leave out.
+
+    **Wait, I need to check the "animals" field for "other" sets.**
+    -   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+    -   So for "other" sets, I MUST include the "animals" field.
+    -   For "bear" and "panda" sets, I MUST NOT include the "animals" field.
+
+    **Checking the "animals" list for "other" set:**
+    -   "A name is plain words, written the same way in `animals` and in its captions".
+    -   So if I use "civet cat" in the caption, I must use "civet cat" in the `animals` list.
+    -   "red panda" -> "red panda".
+    -   "raccoon" -> "raccoon".
+    -   etc.
+
+    **Checking the Captions:**
+    -   "each caption is a full sentence that has its animal's name in it".
+    -   "A civet cat is perched on a tree branch." -> "civet cat".
+    -   "A raccoon is sitting on the ground near some rocks." -> "raccoon".
+    -   ...
+
+    **Checking the Constraint:**
+    -   "A bear or panda image is kept only if OWLv2 finds the animal and the VLM (Qwen3.5-9B) also sees it (a bear image: a bear and no giant panda)".
+    -   For "bear" and "panda" sets, I need to ensure the images are valid.
+    -   For "other" sets, I need to ensure the images are valid (OWLv2 finds the animal).
+
+    **Specific Plan:**
+    -   **Set 1: "other" (10 images)**
+        -   Animals: ["civet cat", "raccoon", "red panda", "wolverine", "lemur", "skunk", "teddy bear", "orange tabby cat", "black and white ruffed lemur", "ring-tailed lemur tail"].
+        -   Wait, that's 10 animals. I can generate 10 images, one for each animal.
+        -   Or I can generate multiple images for the same animal.
+        -   Let's try to cover the most problematic false alarms.
+        -   Top false alarms: Civet cat (0.90), Raccoon (0.85), Red Panda (0.82 - detected as bear), Wolverine (0.72), Tasmanian Devil (0.69), Raccoon (0.60), Ring-tailed Lemur (0.56), Skunk (0.54), Teddy Bear (0.52), Orange Tabby Cat (0.50).
+        -   I will generate images for these.
+        -   Since I have 30 images budget, I can generate 3 sets of 10.
+        -   Set 1: "other", 10 images.
+        -   Set 2: "bear", 10 images.
+        -   Set 3: "panda", 10 images.
+
+    -   **Set 2: "bear" (10 images)**
+        -   Subject: "bear".
+        -   Mode: "layout".
+        -   Focus on Polar Bears and Sloth Bears.
+        -   Captions: "A polar bear swimming in ice water", "A polar bear standing on snow", "A sloth bear walking in forest", "A sloth bear lying down", "A black bear looking at camera", "A brown bear in river", "A bear cub in tree", "A bear sleeping on log", "A bear eating honey", "A bear in zoo enclosure".
+        -   Wait, I need to ensure "A bear and no giant panda" for bear images.
+        -   So I should avoid "giant panda" in captions.
+        -   Animals: Leave out.
+
+    -   **Set 3: "panda" (10 images)**
+        -   Subject: "panda".
+        -   Mode: "layout".
+        -   Focus on Giant Pandas.
+        -   Captions: "A giant panda in a tree", "A panda eating bamboo", "A panda sleeping on rock", "
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "other",
+      "n": 10,
+      "mode": "free",
+      "animals": [
+        "civet cat",
+        "raccoon",
+        "red panda",
+        "wolverine",
+        "lemur",
+        "skunk",
+        "teddy bear",
+        "orange tabby cat",
+        "black and white ruffed lemur",
+        "ring-tailed lemur tail"
+      ],
+      "scenes": [
+        "A civet cat is perched on a tree branch.",
+        "A raccoon is sitting on the ground near some rocks.",
+        "A red panda is perched on a tree branch, surrounded by green foliage.",
+        "A wolverine is in the center of the image.",
+        "A lemur is sitting on the grass, nestled against a large rock.",
+        "A skunk is in the foreground of the image.",
+        "A teddy bear is sitting on a table in front of a row of mailboxes.",
+        "An orange tabby cat is standing on a snowy ground.",
+        "A black and white ruffed lemur is sitting on the grass.",
+        "A ring-tailed lemur's tail with black and white rings, located on the stone ledge."
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "A polar bear swimming in icy water.",
+        "A polar bear standing on snow.",
+        "A sloth bear walking in a forest.",
+        "A sloth bear lying down on a log.",
+        "A black bear looking at the camera.",
+        "A brown bear standing in a river.",
+        "A bear cub climbing a tree.",
+        "A bear sleeping on a rock.",
+        "A bear eating honey.",
+        "A bear walking on a snowy path."
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "scenes": [
+        "A giant panda in a tree.",
+        "A panda eating bamboo.",
+        "A panda sleeping on a rock.",
+        "A panda walking on snow.",
+        "A panda lying down on grass.",
+        "A panda in a zoo enclosure.",
+        "A panda climbing a wooden pole.",
+        "A panda looking at the camera.",
+        "A panda walking on a path.",
+        "A panda sitting on a bench."
+      ]
+    }
+  ],
+  "reason": "The model is missing polar bears, sloth bears, and giant pandas, and has false alarms for raccoons, red pandas, civet cats, lemur species, skunks, and teddy bears. I will generate a set of 'other' images to teach the model these look-alikes are not bears or pandas, and sets of 'bear' and 'panda' images to improve recall for the missed species (polar bear, sloth bear, giant panda)."
+}

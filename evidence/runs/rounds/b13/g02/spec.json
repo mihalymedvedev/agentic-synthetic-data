@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1796221468.084451,
+ "subject": "bear",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A polar bear is swimming in the Arctic Ocean.",
+  "A polar bear is resting on ice in the snow.",
+  "A brown bear is fishing in a river.",
+  "A brown bear is walking in a forest.",
+  "A polar bear is eating fish in the water.",
+  "A brown bear is sleeping on a log in a forest.",
+  "A polar bear is looking at the camera in a zoo.",
+  "A brown bear is playing with a ball in a zoo enclosure.",
+  "A polar bear is lying on a rock in a zoo.",
+  "A brown bear is eating honey in a tree."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4701,
+ "check": 3
+}

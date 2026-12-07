@@ -1,0 +1,1 @@
+Open loop: a fixed loop of one round; Qwen3.5-9B planned every image set at once, before any model's results. Submitted start0: no round within 1 AP of start0 on D_val.

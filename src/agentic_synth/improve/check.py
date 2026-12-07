@@ -17,10 +17,21 @@ v2  The check of the seven later runs (rounds q3-q5, workflow w1-w4), and the wo
     at >= NEG_DROP and above the animal, and the VLM also answers yes to VLM_QUESTION
     (P(yes) >= VLM_YES). OWLv2 alone called red pandas, wolverines, ruffed lemurs and honey
     badgers bears or giant pandas; the VLM is asked only about the boxes OWLv2 flags.
+v3  The check of the next queue's blind runs (check = 3 in configs/runs.toml): v2 for images with
+    no box, and two rules more for bear and panda sets, which v1 and v2 checked by OWLv2 alone
+    (OWLv2 finds a "giant panda" in a red panda too). Before generation, a caption of such a set
+    must not name another animal (positive_problem): 32 images such as "a red panda in a tree",
+    asked for as pandas, were trained on with a panda's box in five blind runs. After it, an
+    image is kept only if the VLM also answers yes to the set's POSITIVE_QUESTION
+    (P(yes) >= VLM_YES), and, for a bear, no to NOT_QUESTION: the VLM takes a giant panda for a
+    bear. On 233 images that runs kept (scratch study, 2026-12-02), the two questions dropped
+    every giant panda asked for as a bear and every red panda asked for as a panda, and none of
+    150 drawn from the images whose captions named no other animal.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 
 NEG_DROP, NEG_SEEN, VLM_YES = 0.3, 0.2, 0.5
@@ -38,6 +49,62 @@ GROUP_WORDS = frozenset({"animal", "animals", "look-alike", "look-alikes", "look
 # queries and the bear species Open Images files under "bear"; not every name a bear has.
 TARGET_WORDS = frozenset({"bear", "panda", "giant panda", "panda bear", "brown bear",
                           "polar bear", "black bear", "grizzly bear", "grizzly"})  # fmt: skip
+
+# v3: what a bear or panda image must show, for the VLM; and the words a caption of such a set
+# must not have. The words are the animals and the likenesses that the runs asked for as look-
+# alikes, or that are known to pass for a bear or a giant panda, each a whole word, also in the
+# plural. A caption with another animal next to its bear ("a bear chasing a deer") is refused
+# too: the box would be the bear's, but the image is no longer about it.
+POSITIVE_QUESTION = {
+    "bear": "Is there a bear in this picture? A giant panda, a red panda, a koala or a teddy bear "
+    "is not a bear.",
+    "panda": "Is there a giant panda in this picture? A red panda is not a giant panda.",
+}
+NOT_QUESTION = {"bear": "Is there a giant panda in this picture?"}  # yes: not a bear image
+NOT_TARGET = frozenset({
+    "red panda", "lesser panda", "raccoon", "skunk", "lemur", "civet", "binturong", "bearcat",
+    "coati", "kinkajou", "wolverine", "badger", "honey badger", "otter", "beaver", "marten",
+    "weasel", "tasmanian devil", "koala", "wombat", "sloth", "monkey", "ape", "gorilla",
+    "chimpanzee", "orangutan", "dog", "puppy", "cat", "kitten", "wolf", "fox", "coyote",
+    "hyena", "cow", "cattle", "bull", "calf", "yak", "buffalo", "bison", "horse", "pony",
+    "donkey", "sheep", "goat", "pig", "boar", "deer", "moose", "elk", "squirrel", "rabbit",
+    "tiger", "lion", "leopard", "seal", "sea lion", "walrus", "teddy", "toy bear", "toy panda",
+    "plush", "stuffed", "doll", "statue", "sculpture", "figurine", "mascot", "costume",
+    "cartoon",
+})  # fmt: skip
+BEAR_KINDS = ("sloth bear",)  # a bear whose name has a NOT_TARGET word: taken out first
+# The other class's words: a giant panda is not a bear here, and a bear is not a panda.
+OTHER_CLASS = {"bear": ("panda",), "panda": ("bear", "grizzly")}
+PANDA_BEAR = "panda bear"  # a giant panda's other name: a panda caption may have it
+
+
+def _has(text: str, word: str) -> bool:
+    return re.search(rf"\b{re.escape(word)}(s|es)?\b", text) is not None
+
+
+def positive_problem(caption: str, subject: str) -> str | None:
+    """v3: why a caption of a bear or panda set cannot be asked for, or None. It must not name
+    another animal or a likeness (NOT_TARGET), nor the other class: "panda" in a bear's caption,
+    "bear" in a panda's, except "panda bear"."""
+    low = " ".join(caption.lower().replace("-", " ").split())
+    named = low
+    for kind in BEAR_KINDS:
+        named = named.replace(kind, "bear")
+    for w in sorted(NOT_TARGET, key=len, reverse=True):
+        if _has(named, w):
+            return (
+                f"the caption names {w!r}, not only a {subject}: {caption!r}. A {subject} image "
+                f"gets a {subject}'s box, so its caption shows a {subject} and no other animal"
+            )
+    rest = named.replace(PANDA_BEAR, "panda") if subject == "panda" else named
+    for w in OTHER_CLASS[subject]:
+        if _has(rest, w):
+            return (
+                f"the caption names a {'giant panda' if w == 'panda' else 'bear'}, not a "
+                f"{subject}: {caption!r}. Ask for it in a set of its own subject"
+            )
+    return None
+
 
 # The animal a text gives as an example of a look-alike's name: in the task text, and in a
 # refusal's reason. It is one of D_dev's look-alike kinds, so a blind run, which is not told the
@@ -61,6 +128,14 @@ def v1(boxes: Sequence[Scores], animal: str) -> str | None:
     if not any(i == 2 and s[2] >= NEG_SEEN for i, s in best):
         return not_found(animal)
     return None
+
+
+def not_seen(subject: str) -> str:
+    """v3's reason for dropping a bear or panda image that the VLM does not take for one."""
+    return f"the VLM does not see a {'giant panda' if subject == 'panda' else subject}"
+
+
+SEES_PANDA = "the VLM sees a giant panda"  # v3: a bear image that NOT_QUESTION drops
 
 
 def flagged(boxes: Sequence[Scores]) -> bool:

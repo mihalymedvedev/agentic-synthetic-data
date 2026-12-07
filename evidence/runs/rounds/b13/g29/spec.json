@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g29",
+ "charged": true,
+ "started": 1796227072.670093,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A Tasmanian Devil is standing in a grassy area with tall plants in the background.",
+  "A Tasmanian Devil is climbing a tree.",
+  "A Tasmanian Devil is walking on a rock.",
+  "A Tasmanian Devil is hunting in the bush.",
+  "A Tasmanian Devil is resting on the ground."
+ ],
+ "animals": [
+  "tasmanian devil"
+ ],
+ "note": "workflow round 3",
+ "seed": 4728,
+ "check": 3
+}

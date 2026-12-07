@@ -1,0 +1,65 @@
+{
+ "sets": [
+  {
+   "subject": "skunk",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A skunk in the grass",
+    "A skunk on a porch",
+    "A skunk in the snow",
+    "A skunk near a fence",
+    "A skunk in the bushes",
+    "A skunk in the water"
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "red_panda",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A red panda on a tree branch",
+    "A red panda in the forest",
+    "A red panda lying on the ground",
+    "A red panda near a bamboo",
+    "A red panda in the snow",
+    "A red panda in the grass"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 6,
+   "mode": "free",
+   "scenes": [
+    "A black and white lemur on a log",
+    "A ring-tailed lemur in the grass",
+    "A lemur group in the trees",
+    "A lemur near a rock",
+    "A lemur in the bushes",
+    "A lemur in the water"
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 6,
+   "mode": "layout",
+   "scenes": []
+  },
+  {
+   "subject": "panda",
+   "n": 6,
+   "mode": "layout",
+   "scenes": []
+  }
+ ],
+ "reason": "The model confuses skunks with pandas (high confidence) and red pandas with bears (high confidence), and misses many large bears and pandas. I will generate negative samples of skunks, red pandas, and lemurs to reduce false alarms, and positive samples of bears and pandas to reduce missed detections, focusing on diverse poses and environments."
+}

@@ -1,0 +1,159 @@
+{
+ "sets": [
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A giant panda is eating bamboo in a bamboo forest.",
+    "A giant panda is sleeping on a tree branch in a sunny forest.",
+    "A giant panda is walking on the ground in a zoo enclosure.",
+    "A giant panda is swimming in a pool of water.",
+    "A giant panda is sitting on a rock in a forest.",
+    "A giant panda is climbing a tree in a rainforest.",
+    "A giant panda is lying down on a bed of straw.",
+    "A giant panda is looking at the camera in a zoo.",
+    "A giant panda is playing with a toy in a zoo enclosure.",
+    "A giant panda is eating a piece of bamboo in a forest."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A polar bear is swimming in the Arctic Ocean.",
+    "A polar bear is resting on ice in the snow.",
+    "A brown bear is fishing in a river.",
+    "A brown bear is walking in a forest.",
+    "A polar bear is eating fish in the water.",
+    "A brown bear is sleeping on a log in a forest.",
+    "A polar bear is looking at the camera in a zoo.",
+    "A brown bear is playing with a ball in a zoo enclosure.",
+    "A polar bear is lying on a rock in a zoo.",
+    "A brown bear is eating honey in a tree."
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A red panda is sleeping on a tree branch in a sunny forest.",
+    "A red panda is perched on a tree branch, looking towards the camera.",
+    "A red panda is perched on a tree branch, surrounded by green foliage.",
+    "A red panda is eating bamboo.",
+    "A red panda is standing on a bamboo platform, eating a piece of food."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in the red bounding box.",
+    "A raccoon is sitting on the ground near some rocks.",
+    "A raccoon is climbing a tree in a forest.",
+    "A raccoon is eating trash in a city street.",
+    "A raccoon is looking at the camera in a zoo enclosure."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolf is in the center of the image.",
+    "A wolf is howling at the moon in a forest.",
+    "A wolf is running through the snow.",
+    "A wolf is lying down in a den.",
+    "A wolf is eating a piece of meat in a forest."
+   ],
+   "animals": [
+    "wolf"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+    "A skunk is in the grass.",
+    "A skunk is walking on a log in a forest.",
+    "A skunk is spraying its spray at an intruder.",
+    "A skunk is sleeping in a hollow tree."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A black and white lemur is sitting on the grass.",
+    "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+    "A group of ring-tailed lemurs resting on the grass.",
+    "A black and white lemur is looking at the camera in a zoo.",
+    "A ring-tailed lemur is eating fruit in a forest."
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch, partially obscured by the tree trunk.",
+    "A civet cat is walking in a grassy area.",
+    "A civet cat is hunting for food in a forest.",
+    "A civet cat is looking at the camera in a zoo enclosure.",
+    "A civet cat is sleeping on a rock in a forest."
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow.",
+    "A wolverine is digging for food in the snow.",
+    "A wolverine is climbing a tree in a forest.",
+    "A wolverine is looking at the camera in a zoo.",
+    "A wolverine is eating a piece of meat in a forest."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A yellow teddy bear with black ears is sitting on a table in front of a row of mailboxes.",
+    "A brown teddy bear is lying on a bed of toys.",
+    "A black teddy bear is hanging from a tree branch.",
+    "A white teddy bear is in a box in a store.",
+    "A colorful teddy bear is in a display window."
+   ],
+   "animals": [
+    "teddy bear"
+   ]
+  }
+ ],
+ "reason": "The model confuses red pandas, raccoons, wolves, skunks, lemurs, civet cats, wolverines, and teddy bears with bears or pandas. It also misses polar bears and brown bears. I am generating images of these animals labeled as 'other' to reduce false alarms, and images of polar bears and brown bears labeled as 'bear' to reduce missed detections."
+}

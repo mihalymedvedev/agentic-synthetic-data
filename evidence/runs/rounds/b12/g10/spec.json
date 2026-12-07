@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1796201558.29522,
+ "subject": "bear",
+ "n": 2,
+ "mode": "layout",
+ "scenes": [
+  "A brown bear is eating fish.",
+  "A brown bear is standing in the mud.",
+  "A brown bear is swimming in the river.",
+  "A brown bear is climbing a tree.",
+  "A brown bear is resting on a log."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4609,
+ "check": 3
+}

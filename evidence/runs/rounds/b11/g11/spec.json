@@ -1,0 +1,28 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1796186176.911479,
+ "subject": "lemur",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A lemur is sitting on the grass.",
+  "A lemur is resting on a wooden log.",
+  "A group of lemurs is sitting on a stone ledge.",
+  "A lemur is looking through the branches of a tree.",
+  "A lemur is climbing a tree trunk.",
+  "A lemur is eating fruit from a tree.",
+  "A lemur is playing with another lemur.",
+  "A lemur is sleeping on a branch.",
+  "A lemur is walking on a rock.",
+  "A lemur is looking at the camera from a distance."
+ ],
+ "animals": [
+  "lemur"
+ ],
+ "note": "workflow round 2",
+ "seed": 4510,
+ "check": 3
+}

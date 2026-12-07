@@ -1,0 +1,75 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch.",
+    "A red panda is sleeping on a tree branch.",
+    "A red panda is walking on a grassy area.",
+    "A red panda is standing on a rock.",
+    "A red panda is climbing a tree.",
+    "A red panda is eating bamboo.",
+    "A red panda is in the shade of a tree.",
+    "A red panda is looking at the camera.",
+    "A red panda is hiding behind a bush.",
+    "A red panda is running on a path."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A striped skunk is walking on a path.",
+    "A skunk is playing in the snow.",
+    "A skunk is hiding in a hole.",
+    "A skunk is eating from a bowl.",
+    "A skunk is being held by a person.",
+    "A skunk is spraying its scent.",
+    "A skunk is near a fence.",
+    "A skunk is sleeping on a log.",
+    "A skunk is running on a path.",
+    "A skunk is climbing a tree."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "civet cat",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch.",
+    "A civet cat is walking on a path.",
+    "A civet cat is sleeping on a rock.",
+    "A civet cat is playing in the grass.",
+    "A civet cat is looking at the camera."
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow.",
+    "A wolverine is digging in the ground.",
+    "A wolverine is playing with a ball.",
+    "A wolverine is running on a path.",
+    "A wolverine is climbing a tree."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  }
+ ],
+ "reason": "The current model (t04) has high false alarms (13.5%) due to confusion with red pandas, skunks, civet cats, and wolverines. Generating negative examples of these animals without bounding boxes will teach the model that they are not bears or pandas, reducing false alarms. Red pandas are the most frequent false alarm source, so they are prioritized."
+}

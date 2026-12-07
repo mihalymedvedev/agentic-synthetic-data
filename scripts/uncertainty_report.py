@@ -18,7 +18,8 @@ stay as they are. For each scored run this adds, on D_test against the control:
 
 and the same per group of runs, with a 95% interval over the group's runs. Last, a check of how
 much the verdicts hang on the control's draw: the rule read against the mean of the control's
-models at training seeds 0, 1 and 2 on each data seed, in place of one model.
+models at training seeds 0, 1 and 2 on each data seed, in place of one model, and the rule with
+a minimum effect fixed for the runs from b11 and o1 on (improve/analysis.py: MIN_EFFECT).
 
 Not possible from the stored results: a paired bootstrap over D_test's photos. evidence/ has,
 per model, the number of photos with a detection, not which photos (evidence/README.md:
@@ -59,10 +60,16 @@ GROUPS = (  # the README's groups of runs, in its order
     "workflow mode, kinds named, stop rule v2",
     "workflow mode, blind, stop rule v1",
     "workflow mode, blind, stop rule v2",
+    "workflow mode, blind by the server, check v3, stop rule v2",
+    "open loop, Qwen3.5-9B planning once",
 )
 
 
 def group_of(r: AgentRun) -> str:
+    if r.mode == "open":
+        return GROUPS[-1]
+    if r.mode == "workflow" and r.blind and r.check >= 3:
+        return f"workflow mode, blind by the server, check v3, stop rule v{r.stop}"
     if r.mode == "workflow":
         return f"workflow mode, {'blind' if r.blind else 'kinds named'}, stop rule v{r.stop}"
     if r.model == "opus":
@@ -247,14 +254,14 @@ def control_models() -> dict[int, list[dict]]:
     return {ds: [ir.experiment_b(CONTROL, ds, ts) for ts in CONTROL_SEEDS] for ds in ir.SEEDS}
 
 
-def against_mean(x: dict, models: dict[int, list[dict]]) -> dict:
+def against_mean(x: dict, models: dict[int, list[dict]], margin: float = 0.0) -> dict:
     """A scored run's differences and the success rule's verdict against the mean of the
     control's models on each data seed, in place of one model. The run's own models are the
-    same."""
+    same. margin: the rule's minimum effect, analysis.MIN_EFFECT for the rule with one."""
     ctrl = {ds: {k: st.mean(m[k] for m in ms) for k in ("mean", "fa")} for ds, ms in models.items()}
     d_fa = [x["by"][ds]["fa"] - ctrl[ds]["fa"] for ds in ir.SEEDS]
     d_ap = [x["by"][ds]["mean"] - ctrl[ds]["mean"] for ds in ir.SEEDS]
-    return {"d_fa": d_fa, "d_ap": d_ap, "ok": analysis.success(d_fa, st.mean(d_ap))}
+    return {"d_fa": d_fa, "d_ap": d_ap, "ok": analysis.success(d_fa, st.mean(d_ap), margin)}
 
 
 def figures(v: list[float], unit: str = "") -> str:
@@ -275,6 +282,7 @@ def mean_section(runs: list[dict]) -> list[str]:
     *head, last = (str(t) for t in CONTROL_SEEDS)
     seeds = f"{', '.join(head)} and {last}"
     vs = {x["name"]: against_mean(x, models) for x in runs}
+    strict = {x["name"]: against_mean(x, models, analysis.MIN_EFFECT) for x in runs}
     fa = [m["fa"] for ms in models.values() for m in ms]
     pooled = math.sqrt(st.mean(st.variance([m["fa"] for m in ms]) for ms in models.values()))
     changed = [x for x in runs if vs[x["name"]]["ok"] != x["ok"]]
@@ -306,10 +314,10 @@ def mean_section(runs: list[dict]) -> list[str]:
         f"{pooled / math.sqrt(len(CONTROL_SEEDS)):.1f} points, and one model of about "
         f"{pooled:.1f}.",
         "",
-        "| group | runs | met the success rule | met against the control's mean | false alarms "
-        "against the control's mean: mean (lowest to highest run) | AP against the control's "
-        "mean: mean (lowest to highest run) |",
-        "|---|---|---|---|---|---|",
+        "| group | runs | met the success rule | met against the control's mean | met the rule "
+        "with a minimum effect | false alarms against the control's mean: mean (lowest to "
+        "highest run) | AP against the control's mean: mean (lowest to highest run) |",
+        "|---|---|---|---|---|---|---|",
     ]
     for g in GROUPS:
         of = [x for x in runs if x["group"] == g]
@@ -318,6 +326,7 @@ def mean_section(runs: list[dict]) -> list[str]:
         lines.append(
             f"| {g} | {listed([x['name'] for x in of])} | {sum(x['ok'] for x in of)} of "
             f"{len(of)} | {sum(vs[x['name']]['ok'] for x in of)} of {len(of)} | "
+            f"{sum(strict[x['name']]['ok'] for x in of)} of {len(of)} | "
             f"{mean_range([st.mean(vs[x['name']]['d_fa']) for x in of])} | "
             f"{mean_range([st.mean(vs[x['name']]['d_ap']) for x in of])} |"
         )
@@ -335,6 +344,14 @@ def mean_section(runs: list[dict]) -> list[str]:
             if changed
             else "none"
         )
+        + ".",
+        f"- **The rule with a minimum effect,** fixed on 2026-12-02 before the D_test results "
+        "of b11 to b13 and o1 to o3 were read, for those runs and for comparing them with the "
+        f"others: against the control's mean, more than {analysis.MIN_EFFECT:.1f} points "
+        "fewer false alarms on average and on at least 2 of the 3 data seeds, with a mean AP "
+        f"at most 1 point lower. {sum(v['ok'] for v in strict.values())} of the {len(runs)} "
+        "runs meet it. Against the mean, the margin turns these runs' verdicts: "
+        + listed([x["name"] for x in runs if vs[x["name"]]["ok"] != strict[x["name"]]["ok"]])
         + ".",
         "",
     ]
@@ -481,7 +498,9 @@ def report() -> list[str]:
         "The groups are not one planned comparison. Image check v2, workflow mode, the blind "
         "setup and stop rule v2 were each made after earlier runs had been scored on the "
         "same D_test ([README](../README.md#limitations), [blind.md](blind.md)), and these "
-        "intervals do not correct for that.",
+        "intervals do not correct for that. Check v3 and the open loop came after them too; "
+        "for those six runs a rule with a minimum effect was fixed before their results "
+        "(below).",
         "",
         *mean_section(runs),
     ]

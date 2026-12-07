@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1796201437.84738,
+ "subject": "sloth",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A sloth is hanging from a tree.",
+  "A sloth is sleeping on a branch.",
+  "A sloth is climbing a tree.",
+  "A sloth is eating leaves.",
+  "A sloth is resting on a rock."
+ ],
+ "animals": [
+  "sloth"
+ ],
+ "note": "workflow round 1",
+ "seed": 4607,
+ "check": 3
+}

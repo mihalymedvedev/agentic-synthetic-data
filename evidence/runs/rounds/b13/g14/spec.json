@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g14",
+ "charged": true,
+ "started": 1796223989.117046,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A collection of stuffed animals including a teddy bear and a panda in a bin",
+  "A collection of stuffed animals including a teddy bear and a panda on a blanket",
+  "A collection of stuffed animals including a teddy bear and a panda on a shelf",
+  "A collection of stuffed animals including a teddy bear and a panda in a box",
+  "A collection of stuffed animals including a teddy bear and a panda on a table"
+ ],
+ "animals": [
+  "stuffed animals",
+  "stuffed animals",
+  "stuffed animals",
+  "stuffed animals",
+  "stuffed animals"
+ ],
+ "note": "workflow round 2",
+ "seed": 4713,
+ "check": 3
+}

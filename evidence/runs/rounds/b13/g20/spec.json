@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g20",
+ "charged": true,
+ "started": 1796224290.430959,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A group of ring-tailed lemurs resting on the grass",
+  "A ring-tailed lemur sitting on a tree branch",
+  "A ring-tailed lemur walking on the ground",
+  "A ring-tailed lemur in a zoo enclosure",
+  "A ring-tailed lemur eating fruit"
+ ],
+ "animals": [
+  "ring-tailed lemur",
+  "ring-tailed lemur",
+  "ring-tailed lemur",
+  "ring-tailed lemur",
+  "ring-tailed lemur"
+ ],
+ "note": "workflow round 2",
+ "seed": 4719,
+ "check": 3
+}

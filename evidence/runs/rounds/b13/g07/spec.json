@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g07",
+ "charged": true,
+ "started": 1796221809.282082,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A black and white lemur is sitting on the grass.",
+  "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+  "A group of ring-tailed lemurs resting on the grass.",
+  "A black and white lemur is looking at the camera in a zoo.",
+  "A ring-tailed lemur is eating fruit in a forest."
+ ],
+ "animals": [
+  "lemur"
+ ],
+ "note": "workflow round 1",
+ "seed": 4706,
+ "check": 3
+}

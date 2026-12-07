@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g16",
+ "charged": true,
+ "started": 1796224089.555721,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A black and white lemur sitting on a tree branch",
+  "A black and white lemur walking on the ground",
+  "A black and white lemur in a zoo enclosure",
+  "A black and white lemur eating fruit",
+  "A black and white lemur looking at the camera"
+ ],
+ "animals": [
+  "black and white lemur",
+  "black and white lemur",
+  "black and white lemur",
+  "black and white lemur",
+  "black and white lemur"
+ ],
+ "note": "workflow round 2",
+ "seed": 4715,
+ "check": 3
+}

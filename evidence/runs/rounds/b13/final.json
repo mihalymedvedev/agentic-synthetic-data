@@ -1,0 +1,456 @@
+{
+ "arm": "b13",
+ "model": "t03",
+ "sets": [
+  "runs/rounds/b13/g01/kept.txt",
+  "runs/rounds/b13/g02/kept.txt",
+  "runs/rounds/b13/g03/kept.txt",
+  "runs/rounds/b13/g04/kept.txt",
+  "runs/rounds/b13/g05/kept.txt",
+  "runs/rounds/b13/g06/kept.txt",
+  "runs/rounds/b13/g07/kept.txt",
+  "runs/rounds/b13/g08/kept.txt",
+  "runs/rounds/b13/g09/kept.txt",
+  "runs/rounds/b13/g10/kept.txt",
+  "runs/rounds/b13/g11/kept.txt",
+  "runs/rounds/b13/g12/kept.txt",
+  "runs/rounds/b13/g13/kept.txt",
+  "runs/rounds/b13/g14/kept.txt",
+  "runs/rounds/b13/g15/kept.txt",
+  "runs/rounds/b13/g16/kept.txt",
+  "runs/rounds/b13/g17/kept.txt",
+  "runs/rounds/b13/g18/kept.txt",
+  "runs/rounds/b13/g19/kept.txt",
+  "runs/rounds/b13/g20/kept.txt",
+  "runs/rounds/b13/g21/kept.txt",
+  "runs/rounds/b13/g22/kept.txt",
+  "runs/rounds/b13/g23/kept.txt",
+  "runs/rounds/b13/g24/kept.txt",
+  "runs/rounds/b13/g25/kept.txt",
+  "runs/rounds/b13/g26/kept.txt",
+  "runs/rounds/b13/g27/kept.txt",
+  "runs/rounds/b13/g28/kept.txt",
+  "runs/rounds/b13/g29/kept.txt",
+  "runs/rounds/b13/g30/kept.txt"
+ ],
+ "set_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04",
+  "g05",
+  "g06",
+  "g07",
+  "g08",
+  "g09",
+  "g10",
+  "g11",
+  "g12",
+  "g13",
+  "g14",
+  "g15",
+  "g16",
+  "g17",
+  "g18",
+  "g19",
+  "g20",
+  "g21",
+  "g22",
+  "g23",
+  "g24",
+  "g25",
+  "g26",
+  "g27",
+  "g28",
+  "g29",
+  "g30"
+ ],
+ "train_seed": 0,
+ "dev": {
+  "bear": 58.063293885925006,
+  "panda": 58.06843214255999,
+  "mean": 58.065863014242495,
+  "ap50": {
+   "bear": 75.25560868427472,
+   "panda": 87.26646171966235
+  },
+  "fa": 10.576923076923077,
+  "fa_n": [
+   11,
+   104
+  ],
+  "fa_by_kind": {
+   "other": [
+    1,
+    2
+   ],
+   "red panda": [
+    3,
+    17
+   ],
+   "raccoon": [
+    2,
+    14
+   ],
+   "skunk": [
+    2,
+    14
+   ],
+   "dog": [
+    2,
+    14
+   ],
+   "cattle": [
+    1,
+    14
+   ],
+   "teddy bear": [
+    0,
+    15
+   ],
+   "cat": [
+    0,
+    14
+   ]
+  },
+  "missed": 24.528301886792452,
+  "missed_n": [
+   26,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    18,
+    53
+   ],
+   "bear, large": [
+    16,
+    50
+   ],
+   "bear, medium": [
+    2,
+    3
+   ],
+   "panda": [
+    8,
+    53
+   ],
+   "panda, medium": [
+    4,
+    15
+   ],
+   "panda, large": [
+    4,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 1,
+   "bear_as_panda": 0
+  }
+ },
+ "images_used": 140,
+ "trainings_used": 5,
+ "time": 1796233507.188568,
+ "val": {
+  "bear": 58.114516707509466,
+  "panda": 51.90273892471933,
+  "mean": 55.0086278161144,
+  "ap50": {
+   "bear": 72.15842706195157,
+   "panda": 80.62493438440723
+  },
+  "fa": 10.5,
+  "fa_n": [
+   21,
+   200
+  ],
+  "fa_by_kind": {
+   "red panda": [
+    7,
+    32
+   ],
+   "skunk": [
+    2,
+    10
+   ],
+   "raccoon": [
+    6,
+    32
+   ],
+   "cattle": [
+    4,
+    32
+   ],
+   "cat": [
+    1,
+    31
+   ],
+   "teddy bear": [
+    1,
+    32
+   ],
+   "dog": [
+    0,
+    31
+   ]
+  },
+  "missed": 23.853211009174313,
+  "missed_n": [
+   52,
+   218
+  ],
+  "missed_by": {
+   "bear": [
+    29,
+    109
+   ],
+   "bear, large": [
+    10,
+    66
+   ],
+   "bear, medium": [
+    12,
+    34
+   ],
+   "bear, small": [
+    7,
+    9
+   ],
+   "panda": [
+    23,
+    109
+   ],
+   "panda, medium": [
+    7,
+    24
+   ],
+   "panda, large": [
+    16,
+    83
+   ],
+   "panda, small": [
+    0,
+    2
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 2
+  }
+ },
+ "rounds": [
+  {
+   "model": "t01",
+   "round": 1,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10"
+   ],
+   "dev": {
+    "mean": 56.35067063207916,
+    "fa": 12.5,
+    "missed": 26.41509433962264
+   },
+   "val": {
+    "mean": 55.76670397260633,
+    "fa": 14.5,
+    "missed": 23.853211009174313
+   }
+  },
+  {
+   "model": "t02",
+   "round": 2,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g15",
+    "g16",
+    "g17",
+    "g18",
+    "g19",
+    "g20",
+    "g21",
+    "g22"
+   ],
+   "dev": {
+    "mean": 58.31086093253437,
+    "fa": 14.423076923076923,
+    "missed": 21.69811320754717
+   },
+   "val": {
+    "mean": 52.75804102918757,
+    "fa": 19.0,
+    "missed": 23.853211009174313
+   }
+  },
+  {
+   "model": "t03",
+   "round": 3,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g15",
+    "g16",
+    "g17",
+    "g18",
+    "g19",
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30"
+   ],
+   "dev": {
+    "mean": 58.065863014242495,
+    "fa": 10.576923076923077,
+    "missed": 24.528301886792452
+   },
+   "val": {
+    "mean": 55.0086278161144,
+    "fa": 10.5,
+    "missed": 23.853211009174313
+   }
+  },
+  {
+   "model": "t04",
+   "round": 4,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g15",
+    "g16",
+    "g17",
+    "g18",
+    "g19",
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30",
+    "g31",
+    "g32",
+    "g33"
+   ],
+   "dev": {
+    "mean": 57.672686756496596,
+    "fa": 13.461538461538462,
+    "missed": 23.58490566037736
+   },
+   "val": {
+    "mean": 54.22961752476279,
+    "fa": 14.5,
+    "missed": 25.229357798165136
+   }
+  },
+  {
+   "model": "t05",
+   "round": 5,
+   "set_ids": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g15",
+    "g16",
+    "g17",
+    "g18",
+    "g19",
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30",
+    "g31",
+    "g32",
+    "g33",
+    "g34",
+    "g35",
+    "g36",
+    "g37"
+   ],
+   "dev": {
+    "mean": 59.24824485854242,
+    "fa": 11.538461538461538,
+    "missed": 21.69811320754717
+   },
+   "val": {
+    "mean": 54.158593534721874,
+    "fa": 11.0,
+    "missed": 25.229357798165136
+   }
+  }
+ ]
+}

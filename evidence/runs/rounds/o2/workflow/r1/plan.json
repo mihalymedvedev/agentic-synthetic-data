@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "bear",
+   "n": 50,
+   "mode": "free",
+   "scenes": [
+    "A brown bear sleeping in a dense pine forest at dusk.",
+    "A giant bear walking on a snowy slope in winter.",
+    "A brown bear swimming in a deep river in summer.",
+    "A giant bear standing in a zoo enclosure at night.",
+    "A brown bear climbing a rocky cliff in the mountains.",
+    "A giant bear foraging for food in tall grass.",
+    "A brown bear looking through binoculars in the woods.",
+    "A giant bear eating a salmon by the water.",
+    "A brown bear resting under a large tree canopy.",
+    "A giant bear playing in a puddle in the rain."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 50,
+   "mode": "free",
+   "scenes": [
+    "A giant panda eating bamboo in a bamboo forest.",
+    "A giant panda climbing a steep rock face.",
+    "A giant panda walking on a snowy path in winter.",
+    "A giant panda sleeping in a tree branch at night.",
+    "A giant panda swimming in a clear stream.",
+    "A giant panda climbing a tall bamboo stalk.",
+    "A giant panda resting on a grassy hillside.",
+    "A giant panda eating a bamboo shoot near a river.",
+    "A giant panda looking around a dense forest.",
+    "A giant panda playing in the snow with a bamboo."
+   ]
+  },
+  {
+   "subject": "wolf",
+   "n": 50,
+   "mode": "free",
+   "scenes": [
+    "A grey wolf howling at the full moon in the forest.",
+    "A timber wolf hunting a deer in the snow.",
+    "A grey wolf resting in a rocky den at night.",
+    "A timber wolf walking along a river bank in summer.",
+    "A grey wolf playing with a stick in the woods.",
+    "A timber wolf looking through a thick tree.",
+    "A grey wolf sleeping on a frozen lake in winter.",
+    "A timber wolf chasing a rabbit through the brush.",
+    "A grey wolf standing on a hilltop at dusk.",
+    "A timber wolf eating meat near a campfire."
+   ],
+   "animals": [
+    "wolf"
+   ]
+  }
+ ],
+ "reason": "I will generate 50 diverse bear images and 50 diverse panda images in free mode to improve recall on hard-to-detect poses and lighting, plus 50 wolf images (a known bear look-alike) in free mode to reduce false alarms by teaching the detector to distinguish bears from wolves, aiming to balance the AP trade-off observed in the baseline models."
+}

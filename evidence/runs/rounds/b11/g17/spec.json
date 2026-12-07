@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g17",
+ "charged": true,
+ "started": 1796188016.589451,
+ "subject": "civet cat",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A civet cat on a branch",
+  "A civet cat in grass",
+  "A civet cat near a tree trunk"
+ ],
+ "animals": [
+  "civet cat"
+ ],
+ "note": "workflow round 3",
+ "seed": 4516,
+ "check": 3
+}

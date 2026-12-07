@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1796188357.764194,
+ "subject": "black and white cat",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A black and white cat lying on floor",
+  "A black and white cat sitting",
+  "A black and white cat in a room"
+ ],
+ "animals": [
+  "black and white cat"
+ ],
+ "note": "workflow round 3",
+ "seed": 4520,
+ "check": 3
+}

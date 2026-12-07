@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g20",
+ "charged": true,
+ "started": 1796188287.475498,
+ "subject": "donkey",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A donkey in a farm",
+  "A donkey behind a fence",
+  "A donkey eating"
+ ],
+ "animals": [
+  "donkey"
+ ],
+ "note": "workflow round 3",
+ "seed": 4519,
+ "check": 3
+}

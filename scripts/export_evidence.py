@@ -56,13 +56,14 @@ from agentic_synth.config import AgentRun, run_registry
 REPO = Path(__file__).resolve().parents[1]
 RUNS = REPO / "runs"
 OUT = REPO / "evidence" / "runs"
-MAX_BYTES = 9_000_000  # 3 MB until the 15 later workflow runs, which are 5 MB
+MAX_BYTES = 11_000_000  # 3 MB before the 15 later runs (5 MB), 9.6 MB with the six of 2026-12-02
 
 
 MODE_TEXT = {
     "free": "data agent, free",
     "rounds": "data agent, in rounds",
     "workflow": "workflow mode, in rounds",
+    "open": "workflow mode, open loop of one round",
 }
 
 

@@ -45,6 +45,19 @@
 #            the blind runs: config.run_registry().unlisted, not its .runs. Those tables need
 #            each run's models again (false alarms at equal recall), which was not done for
 #            these runs. reports/blind.md and the evidence export have them
+# queued     true: a run of the next queue (TODO.md), in no report: config.run_registry()
+#            .queued, not .every. The server and the workflow know it (seed base, blind, stop,
+#            check). Set to false, with the counts and models above, once a run is scored and
+#            its reports are written
+#
+# Two more values, from the next queue on:
+# mode open  open loop: one round of up to 150 images and one training. The planner sees the
+#            task text only, no model's results, and lists the look-alikes from what it knows
+#            (improve/workflow.py). The server's tools are the blind run's, so no text names a
+#            look-alike. listed = false: reports/blind.md has these runs
+# check 3    check 2, and for bear and panda sets: a caption that names another animal is
+#            refused, and an image is kept only if the VLM also sees the set's animal in it
+#            (improve/check.py, v3)
 
 [generated]
 # Images generated outside the agents' runs (scripts/bears_run.py).
@@ -428,3 +441,125 @@ stop = 2
 listed = false
 scored = "rounds/final/w9_d{k}"
 seed0 = "rounds/final/w9_t1_d0"
+
+# --- The next queue (TODO.md), run on 2026-12-02 -------------------------------------------------
+# Each differs from the stored runs with stop rule v2 in one thing: o1-o3 plan once, without
+# the model's results (open loop, against b6-b10); b11-b13 are blind runs with check 3 and the
+# server's photo tool (against b6-b10). The queue was stopped after these six: o4, o5, b14 and
+# b15, at the end, were not run. o3 submitted the start model: its seed0 is the start set
+# trained at training seed 1, like the other runs' sets.
+
+[[run]]
+arm = "o1"
+mode = "open"
+model = "qwen"
+check = 2
+seed_base = 3000
+boxed = 100
+no_box = 50
+listed = false
+scored = "rounds/final/o1_d{k}"
+seed0 = "rounds/final/o1_t1_d0"
+
+[[run]]
+arm = "o2"
+mode = "open"
+model = "qwen"
+check = 2
+seed_base = 3100
+boxed = 100
+no_box = 50
+listed = false
+scored = "rounds/final/o2_d{k}"
+seed0 = "rounds/final/o2_t1_d0"
+
+[[run]]
+arm = "o3"
+mode = "open"
+model = "qwen"
+check = 2
+seed_base = 3200
+boxed = 0
+no_box = 0
+listed = false
+scored = "rounds/final/o3_d{k}"
+seed0 = "rounds/final/o3_t1_d0"
+
+[[run]]
+arm = "b11"
+mode = "workflow"
+model = "qwen"
+check = 3
+seed_base = 3500
+boxed = 10
+no_box = 15
+blind = true
+stop = 2
+scored = "rounds/final/b11_d{k}"
+seed0 = "rounds/final/b11_t1_d0"
+
+[[run]]
+arm = "b12"
+mode = "workflow"
+model = "qwen"
+check = 3
+seed_base = 3600
+boxed = 38
+no_box = 76
+blind = true
+stop = 2
+scored = "rounds/final/b12_d{k}"
+seed0 = "rounds/final/b12_t1_d0"
+
+[[run]]
+arm = "b13"
+mode = "workflow"
+model = "qwen"
+check = 3
+seed_base = 3700
+boxed = 15
+no_box = 62
+blind = true
+stop = 2
+scored = "rounds/final/b13_d{k}"
+seed0 = "rounds/final/b13_t1_d0"
+
+# Queued and not run.
+
+[[run]]
+arm = "o4"
+mode = "open"
+model = "qwen"
+check = 2
+seed_base = 3300
+listed = false
+queued = true
+
+[[run]]
+arm = "o5"
+mode = "open"
+model = "qwen"
+check = 2
+seed_base = 3400
+listed = false
+queued = true
+
+[[run]]
+arm = "b14"
+mode = "workflow"
+model = "qwen"
+check = 3
+seed_base = 3800
+blind = true
+stop = 2
+queued = true
+
+[[run]]
+arm = "b15"
+mode = "workflow"
+model = "qwen"
+check = 3
+seed_base = 3900
+blind = true
+stop = 2
+queued = true

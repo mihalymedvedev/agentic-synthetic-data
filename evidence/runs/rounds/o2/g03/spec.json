@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "o2",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1796195266.7994611,
+ "subject": "wolf",
+ "n": 50,
+ "mode": "free",
+ "scenes": [
+  "A grey wolf howling at the full moon in the forest.",
+  "A timber wolf hunting a deer in the snow.",
+  "A grey wolf resting in a rocky den at night.",
+  "A timber wolf walking along a river bank in summer.",
+  "A grey wolf playing with a stick in the woods.",
+  "A timber wolf looking through a thick tree.",
+  "A grey wolf sleeping on a frozen lake in winter.",
+  "A timber wolf chasing a rabbit through the brush.",
+  "A grey wolf standing on a hilltop at dusk.",
+  "A timber wolf eating meat near a campfire."
+ ],
+ "animals": [
+  "wolf"
+ ],
+ "note": "workflow round 1",
+ "seed": 4102
+}

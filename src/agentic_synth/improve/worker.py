@@ -7,6 +7,9 @@ generate  Z-Image-Turbo (free) or FLUX 3 Klein (layout) images, then the check:
             (spec["animals"]) with check v2 (improve/check.py): kept if OWLv2 finds the animal,
             dropped if OWLv2 and the VLM both see a bear or giant panda. The first eight runs
             used v1, on the job's subject; the seven later ones used v2 (reports/check.md).
+          With spec["check"] = 3 (check v3, the next queue's blind runs) a bear or panda image
+          that OWLv2 keeps is also shown to the VLM, and kept only if it answers yes to
+          check.POSITIVE_QUESTION for the subject (and, for a bear, no to check.NOT_QUESTION).
 train     the start set (Experiment B's real50_synth list) plus the chosen generated sets, with
           Experiment B's recipe (1000 steps, Ultralytics defaults); then the evaluation. The
           model goes to runs/yolo/<jobs folder>_<arm>_<job id>, e.g. improve_a1_t01 or
@@ -88,12 +91,12 @@ class LazyVlm:
     def __init__(self) -> None:
         self.vlm = None
 
-    def p_yes(self, image: Path) -> float:
+    def p_yes(self, image: Path, question: str = check.VLM_QUESTION) -> float:
         if self.vlm is None:
             from agentic_synth.models.vlm import Vlm
 
             self.vlm = Vlm()
-        return self.vlm.p_yes(image, check.VLM_QUESTION)
+        return self.vlm.p_yes(image, question)
 
     def close(self) -> None:
         if self.vlm is not None:
@@ -118,10 +121,11 @@ def run_generate(d: Path, spec: dict) -> dict:
     raw = d / "raw"
     rows = gen.generate_images(reqs, raw, gen.MfluxBackend())
     subject = spec["subject"]
+    v3 = spec.get("check") == 3
     (d / "images").mkdir(exist_ok=True)
     (d / "labels").mkdir(exist_ok=True)
     owl = Owlv2()
-    kept, dropped, lookalikes = [], [], []
+    kept, dropped, lookalikes, targets = [], [], [], []
     try:
         for r in reqs:
             png = raw / f"{r.image_id}.png"
@@ -146,11 +150,27 @@ def run_generate(d: Path, spec: dict) -> dict:
                     f"{NAMES.index(subject)} {(x0 + x1) / 2:.6f} {(y0 + y1) / 2:.6f} "
                     f"{x1 - x0:.6f} {y1 - y0:.6f}"
                 )
-            kept.append(keep(d, png, lines))
+            if v3:  # decided below by the VLM too, once OWLv2 is closed
+                targets.append((png, lines))
+            else:
+                kept.append(keep(d, png, lines))
     finally:
         owl.close()
     vlm = LazyVlm()
+    vlm_p: dict[str, float] = {}
     try:
+        for png, lines in targets:
+            vlm_p[png.name] = p = vlm.p_yes(png, check.POSITIVE_QUESTION[subject])
+            q = check.NOT_QUESTION.get(subject)
+            p_not = vlm.p_yes(png, q) if q and p >= check.VLM_YES else 0.0
+            if q:
+                vlm_p[f"{png.name} not"] = p_not
+            if p < check.VLM_YES:
+                dropped.append([str(png), check.not_seen(subject)])
+            elif p_not >= check.VLM_YES:
+                dropped.append([str(png), check.SEES_PANDA])
+            else:
+                kept.append(keep(d, png, lines))
         for png, animal, boxes in lookalikes:
             why = check.v2(boxes, animal, lambda png=png: vlm.p_yes(png))
             if why:
@@ -169,7 +189,8 @@ def run_generate(d: Path, spec: dict) -> dict:
         "dropped": reasons,
         "dropped_images": dropped,
         "kept_list": str(d / "kept.txt"),
-        "check": "v2",
+        "check": "v3" if v3 else "v2",
+        **({"vlm_p_yes": vlm_p} if v3 else {}),
         "gen_minutes": sum(r.get("gen_s", 0) for r in rows) / 60,
     }
 

@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1796224189.99524,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A raccoon sitting on the ground",
+  "A raccoon walking on the ground",
+  "A raccoon in a zoo enclosure",
+  "A raccoon eating",
+  "A raccoon looking at the camera"
+ ],
+ "animals": [
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon",
+  "raccoon"
+ ],
+ "note": "workflow round 2",
+ "seed": 4717,
+ "check": 3
+}

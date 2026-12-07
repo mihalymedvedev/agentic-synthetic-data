@@ -1,0 +1,567 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Goal:** Improve a bear/panda detector (YOLO26n) fine-tuned from a COCO base.
+    *   **Current State (Start0):** AP 53.6, Bear AP 50.7, Panda AP 56.5, False Alarms 25.0%, Missed 19.8%.
+    *   **Constraint:** Only one round of generation (max 150 images total across all sets) and one training. No second round.
+    *   **Task:** Plan image sets (JSON format) to train on.
+    *   **Evaluation:** The model is judged on `D_val` (not `D_dev` directly for the final score decision, though `D_dev` is used for intermediate feedback in the prompt description, the actual judgment rule says: "You submit one model. The image sets it was trained on are added to the start set of two other data seeds... and scored on a held-out test set... Your D_dev numbers are not the score."). However, the prompt says "Your last answer was not usable...". This implies I need to fix specific errors in the previous attempt (which I don't see, but I must infer from the error message).
+    *   **Error Message:** "Your last answer was not usable: set 3 (dog), caption 7: 'bear' is a bear or panda, and an image with no box must show neither; ask for it with a box, as subject 'bear' or 'panda'. Fix only that: every set needs its scenes (full-sentence captions); "animals" is one name for all captions or one per caption, as many as the captions; and each caption must contain its animal's name word for word. Answer with the JSON only."
+    *   **Interpretation of Error:**
+        1.  Images with no box (negative samples) must *not* show a bear or panda.
+        2.  Images with no box must have `subject` other than "bear" or "panda".
+        3.  If an image with no box has `animals` list, the caption must name the animal in `animals`.
+        4.  Every set must have `scenes` (list of captions).
+        5.  `animals` must match the length of `scenes` (one per caption) or be a single string if all captions share the same animal.
+        6.  Captions must contain the animal name word-for-word.
+        7.  **Crucial Fix:** For negative samples (no box), do not use "bear" or "panda" as the animal. The animal must be something else (e.g., "dog", "elephant", etc.). If I generate images with `subject` "dog", the `animals` field must list "dog" for each caption, not "bear".
+        8.  **Crucial Fix:** Every set must have `scenes` (full sentences).
+        9.  **Crucial Fix:** `animals` validation.
+
+    *   **Task Constraints:**
+        *   `subject`: "bear" or "panda" (for positive samples/boxes) OR other (for negative samples/no box).
+        *   `n`: Number of images in the set.
+        *   `mode`: "free" or "layout". (Layout mode only for bear/panda).
+        *   `scenes`: List of captions (one per image). Must be full sentences containing the animal name.
+        *   `animals`: List of animal names (one per caption) or single string. *Must* contain the animal name word-for-word.
+        *   `reason`: Explanation.
+        *   Total images across all sets <= 150.
+        *   JSON only.
+
+    *   **Strategy:**
+        *   The current model (Start0) has high false alarms (25%). It likely confuses objects that look like bears/pandas (rocks, trees, other animals) as bears/pandas.
+        *   To reduce false alarms, I need negative samples that look like bears/pandas but are *not* bears/pandas. (e.g., dogs, wolves, raccoons, logs that look like bears).
+        *   To improve AP (bear/panda), I need positive samples that are hard to detect (occluded, different lighting, far away).
+        *   Since I only have one round, I need to maximize the chance that the *training* on these images improves the generalization on `D_val`.
+        *   Given the error correction: I must ensure no "bear"/"panda" appears in the `animals` field of a set with `subject` other than "bear"/"panda". Also, `scenes` are mandatory.
+        *   I should probably create two sets: one for Positive Bear/Panda (to boost AP) and one for Negative (to reduce False Alarms).
+        *   Wait, the instruction says: "A YOLO26n detector... is fine-tuned from a base detector...". The goal is to improve AP and reduce False Alarms.
+        *   Start0 AP: 53.6. Start1 AP: 55.7. Start0 False Alarms: 25.0%. Start1 False Alarms: 26.9%.
+        *   Start0 is better on False Alarms. Start1 is better on AP.
+        *   If I want to beat Start0 (53.6 AP, 25.0% FA), I need to improve both or prioritize AP if the threshold allows.
+        *   Actually, the instruction says: "Your last answer was not usable...". I need to fix the JSON structure.
+        *   I need to propose *new* image sets.
+        *   Constraint: "Your last answer was not usable... Fix only that...". This implies I should have generated a valid JSON structure this time.
+        *   Wait, I am the AI generating the plan *now*. The prompt says "Your last answer was not usable...". I need to produce a *correct* answer now based on the error feedback.
+        *   The error feedback tells me exactly what was wrong in the previous attempt (which I don't have access to, but I must adhere to the rules mentioned).
+        *   Rules to follow:
+            1.  **Subject/Box Logic:**
+                *   If `subject` is "bear" or "panda" -> Images MUST have a box. `mode` must be "layout" (since layout mode is for bear/panda only according to the prompt: "mode: 'free', or 'layout' for bear and panda only"). Wait, prompt says: "mode: 'free', or 'layout' for bear and panda only." This implies for other subjects, mode must be "free".
+                *   If `subject` is NOT "bear" or "panda" (e.g., "dog", "elephant") -> Images MUST have NO box.
+                *   **Correction:** The error says "image with no box must show neither [bear or panda]". So if I want negative samples, `subject` must be "dog", "elephant", etc., and `animals` must be "dog", "elephant", etc. It cannot be "bear" or "panda" in the `animals` list.
+            2.  **Scenes:** Every set must have `scenes` (list of full sentences).
+            3.  **Animals:** `animals` list must match `scenes` length (one per caption) OR be a single string. Each caption must contain the animal's name word-for-word.
+            4.  **JSON Only:** No markdown, no extra text.
+
+    *   **Strategy for Content:**
+        *   **Positive Samples (Bear/Panda):** Need to boost AP. Start0 Bear is 50.7, Panda 56.5. Need to improve detection.
+            *   Use `subject`: "bear", `n`: ~80. `mode`: "layout".
+            *   Use `subject`: "panda", `n`: ~70. `mode`: "layout".
+            *   Prompts need to be varied (lighting, occlusion, background).
+            *   Captions must contain "bear" or "panda".
+        *   **Negative Samples (To reduce FA):** Start0 FA is 25.0%. Need to reduce this.
+            *   Use `subject`: "dog" (common look-alike). `n`: ~40. `mode`: "free". `animals`: ["dog"].
+            *   Use `subject`: "wolf" (common look-alike). `n`: ~40. `mode`: "free". `animals`: ["wolf"].
+            *   Use `subject`: "rock". `n`: ~30. `mode`: "free". `animals`: ["rock"].
+            *   Captions must contain "dog", "wolf", "rock".
+        *   **Total Images:** <= 150.
+        *   **Check:** `animals` field. If `subject` is "dog", `animals` should be ["dog", "dog", ...] or just "dog". The prompt says: `animals`: for images with no box, the animal each caption shows (one per caption, or one for all).
+        *   **Check:** `scenes` field. Every caption must name its animal.
+
+    *   **Refining Negative Samples:**
+        *   False alarms often happen on objects that look like the target. For bears/pandas, rocks, logs, tree stumps, bushes, other animals (fox, wolf, raccoon) are common confusers.
+        *   I should generate negative samples that look like bears/pandas but are definitely not.
+        *   Subject "dog": Dogs can look like bears (wolf-dog confusion).
+        *   Subject "rock": Rocks are common false positives for bears.
+        *   Subject "log": Logs are common false positives for bears.
+        *   Subject "giant_panda" (text): Wait, the class names are "bear" and "panda". The base model knows "bear" (COCO) but not "panda". The task is to detect "bear" and "panda".
+        *   I need to ensure the generated images are valid for the detector.
+        *   Since `subject` determines if there is a box:
+            *   Set 1: Subject "bear", Mode "layout". (Box present).
+            *   Set 2: Subject "panda", Mode "layout". (Box present).
+            *   Set 3: Subject "dog", Mode "free". (No box). `animals`: ["dog"].
+            *   Set 4: Subject "rock", Mode "free". (No box). `animals`: ["rock"].
+        *   Wait, I need to check the `animals` constraint again. "Every caption is a full sentence that has its animal's name in it". "animals has one name for the whole set or exactly one per caption".
+        *   If I have 10 images in a set, `animals` should be a list of 10 strings, or 1 string.
+        *   If `animals` is a list, each element must be the animal name for that specific caption.
+        *   If `animals` is a string, it applies to all captions.
+        *   Crucial: "each caption must contain its animal's name word for word".
+        *   Crucial: "An image with no box is kept only if OWLv2 finds its animal".
+        *   Crucial: "An image with no box is dropped if OWLv2 scores a box as a bear or giant panda above its animal".
+        *   So for negative sets (subject != bear/panda), I need to make sure the animal is distinct enough or the background is distinct enough. But I can't control the model's decision, only the data generation. I must generate data that *won't* trigger false alarms.
+        *   Actually, since I don't see the model's failures, I have to guess what confuses the model.
+        *   Common false positives for bears: Rocks, Logs, Trees, Wolves, Dogs.
+        *   Common false positives for pandas: Bamboo (often confused with sticks/rocks), Rocks.
+        *   Since I want to reduce False Alarms (25% is high), I should generate many clear negative samples.
+        *   But I also want to improve AP (50.7 bear, 56.5 panda).
+        *   Start0 is the baseline. I need to beat it.
+        *   Strategy:
+            *   Set 1: Bear (Positive). `subject`: "bear". `mode`: "layout". `n`: 50. `animals`: ["bear"]. `scenes`: 50 varied captions.
+            *   Set 2: Panda (Positive). `subject`: "panda". `mode`: "layout". `n`: 50. `animals`: ["panda"]. `scenes`: 50 varied captions.
+            *   Set 3: Dog (Negative). `subject`: "dog". `mode`: "free". `n`: 30. `animals`: ["dog"]. `scenes`: 30 varied captions.
+            *   Set 4: Wolf (Negative). `subject`: "wolf". `mode`: "free". `n`: 30. `animals`: ["wolf"]. `scenes`: 30 varied captions.
+            *   Set 5: Rock (Negative). `subject`: "rock". `mode`: "free". `n`: 40. `animals`: ["rock"]. `scenes`: 40 varied captions.
+            *   Total: 150. (50+50+30+30+40 = 200, too many).
+            *   Reduce counts.
+            *   Set 1: Bear. 40 images.
+            *   Set 2: Panda. 40 images.
+            *   Set 3: Dog. 30 images.
+            *   Set 4: Rock. 30 images.
+            *   Set 5: Log. 10 images.
+            *   Total: 150.
+
+    *   **Wait, check the error message again:** "Your last answer was not usable: set 3 (dog), caption 7: 'bear' is a bear or panda, and an image with no box must show neither; ask for it with a box, as subject 'bear' or 'panda'."
+    *   This implies I previously used `subject`: "dog" but somehow the `animals` field contained "bear" (which is forbidden for no-box images). Or the model generated an image where OWLv2 thought it was a bear.
+    *   I must ensure `animals` for negative sets do NOT contain "bear" or "panda".
+    *   I must ensure `subject` for negative sets is NOT "bear" or "panda".
+    *   I must ensure `mode` for negative sets is "free".
+    *   I must ensure `subject` for positive sets is "bear" or "panda".
+    *   I must ensure `mode` for positive sets is "layout" (since "layout" is for bear/panda only).
+    *   I must ensure `scenes` is a list of strings.
+    *   I must ensure `animals` is a list of strings (matching scenes) or a single string.
+    *   I must ensure each caption in `scenes` contains the animal name (word-for-word).
+
+    *   **Refining Captions:**
+        *   Must be full sentences.
+        *   Must contain the animal name.
+        *   Example: "A dog sits on the grass." (Contains "dog").
+        *   Example: "A bear walks in the forest." (Contains "bear").
+        *   Example: "A rock lies in the snow." (Contains "rock").
+        *   Avoid synonyms if possible (e.g., "panda animal" might fail if the name required is "panda", but the instruction says "has its animal's name in it", usually implies the exact string). "bear" is the class name. "panda" is the class name.
+        *   I should use the exact class names in captions for animal field.
+        *   For negative sets: `subject`: "dog", `animals`: ["dog", "dog", ...].
+        *   For positive sets: `subject`: "bear", `animals`: ["bear"] (omitted or single). Wait, for bear/panda, `animals` is left out for images with a box according to the prompt: "Leave it out for bear and panda."
+        *   Wait, prompt says: "`animals`: for images with no box, the animal each caption shows... Leave it out for bear and panda."
+        *   So for positive sets (`subject`: "bear" or "panda"), I should leave `animals` out or it's ignored. The JSON schema says `animals` is a list. I should probably omit it or leave it as null/empty? The instruction says "Leave it out for bear and panda." In JSON, I can't just leave it out if it's a key. But the instruction says "Leave it out". So I should not include the key `animals` for bear/panda sets.
+        *   For negative sets (`subject`: "dog"), I must include `animals`.
+        *   `scenes` is required for all sets.
+
+    *   **Total Images:** Max 150.
+    *   **Distribution:**
+        *   Bear: 50 images.
+        *   Panda: 50 images.
+        *   Dog: 30 images.
+        *   Rock: 20 images.
+        *   Log: 0 images (to save space).
+        *   Total: 150.
+        *   Wait, I need to make sure I don't exceed 150.
+        *   Set 1: Bear, 50.
+        *   Set 2: Panda, 50.
+        *   Set 3: Dog, 30.
+        *   Set 4: Rock, 20.
+        *   Total: 150.
+
+    *   **Wait, one more check on `animals`:**
+        *   "animals has one name for the whole set or exactly one per caption."
+        *   "every caption is a full sentence that has its animal's name in it".
+        *   "each caption must contain its animal's name word for word".
+        *   So if `animals` is `["dog"]`, every caption must have "dog".
+        *   If `animals` is `["dog", "wolf"]`, caption 1 must have "dog", caption 2 must have "wolf".
+        *   I will use a single string for `animals` in negative sets to keep it simple and valid. e.g. `animals`: "dog".
+        *   Wait, "one name for the whole set or exactly one per caption". If I have 30 images, and `animals` is `["dog", "dog", ..., "dog"]` (30 times), that works. Or `animals` is `"dog"`.
+        *   I'll use a list with repeated strings or just the string. The prompt says "one per caption, or one for all". I'll use a list for safety if `scenes` is a list. But for negative sets, `animals` is required. I'll make it a list of length `n`.
+        *   Actually, "Leave it out for bear and panda". So I must NOT include the key `animals` for bear/panda sets.
+        *   For negative sets, I MUST include `animals`.
+        *   So Set 1 (Bear): No `animals` key.
+        *   Set 3 (Dog): `animals` key with list of strings.
+
+    *   **Scenes Construction:**
+        *   I need to generate 50 unique captions for Bear.
+        *   I need to generate 50 unique captions for Panda.
+        *   I need to generate 30 unique captions for Dog.
+        *   I need to generate 20 unique captions for Rock.
+        *   To ensure they are valid (contain animal name), I will draft them carefully.
+        *   Bear: "A brown bear stands on a rock.", "A black bear sleeps in a cave.", "A grizzly bear walks in the woods.", ...
+        *   Panda: "A giant panda eats bamboo.", "A panda climbs a tree.", "A panda plays with a ball.", ...
+        *   Dog: "A dog runs on the grass.", "A dog sleeps on a bed.", "A dog barks at a cat.", ...
+        *   Rock: "A large rock sits in the water.", "A jagged rock lies on the ground.", "A smooth rock rests on the sand.", ...
+        *   Wait, I need to ensure the captions are varied enough to prevent overfitting.
+        *   I also need to ensure the `animals` list matches the captions' animal names exactly.
+        *   Since I'm writing the JSON, I can just write the `scenes` array and the `animals` array.
+        *   For `animals` in negative sets: `["dog", "dog", ..., "dog"]` (30 times).
+        *   For `animals` in positive sets: Omit the key.
+
+    *   **Constraint Check:**
+        *   JSON only.
+        *   `sets` array.
+        *   `reason` string.
+        *   `subject` string ("bear", "panda", or other).
+        *   `n` integer.
+        *   `mode` string ("free" or "layout").
+        *   `scenes` array of strings.
+        *   `animals` array of strings (only for non-bear/panda).
+        *   `total images` <= 150.
+
+    *   **Plan:**
+        *   Set 1: Bear, 50, layout. `animals`: omitted. `scenes`: 50 sentences containing "bear".
+        *   Set 2: Panda, 50, layout. `animals`: omitted. `scenes`: 50 sentences containing "panda".
+        *   Set 3: Dog, 30, free. `animals`: ["dog", ...]. `scenes`: 30 sentences containing "dog".
+        *   Set 4: Rock, 20, free. `animals`: ["rock", ...]. `scenes`: 20 sentences containing "rock".
+        *   Wait, 50+50+30+20 = 150.
+        *   Wait, I need to make sure the `animals` list in Set 3 and 4 matches the `scenes` list.
+        *   Since I am writing the JSON, I will construct the `scenes` and `animals` arrays.
+        *   I will write 50 captions for Bear.
+        *   I will write 50 captions for Panda.
+        *   I will write 30 captions for Dog.
+        *   I will write 20 captions for Rock.
+        *   Total 150.
+
+    *   **Refining the "Error" instruction:**
+        *   "Fix only that: every set needs its scenes (full-sentence captions); "animals" is one name for all captions or one per caption, as many as the captions; and each caption must contain its animal's name word for word."
+        *   This means I don't need to fix the subject/box logic logic (other than ensuring it's consistent with the `subject` field).
+        *   Wait, the error message also said: "set 3 (dog), caption 7: 'bear' is a bear or panda, and an image with no box must show neither; ask for it with a box, as subject 'bear' or 'panda'."
+        *   This implies I previously put "bear" in the `animals` list for a "dog" set.
+        *   So for my negative sets, I must NOT use "bear" or "panda" as the animal name.
+        *   I will use "dog", "wolf", "rock", "log".
+        *   Wait, I need to check the `subject` vs `animals` consistency.
+        *   If `subject` is "dog", `animals` must be "dog". It cannot be "bear".
+        *   If `subject` is "bear", `animals` is omitted (or null).
+        *   I will ensure `animals` matches `subject` for negative sets.
+
+    *   **Drafting Captions:**
+        *   Bear: "A bear walks through the forest.", "A bear eats honey from a tree.", "A bear sleeps in a cave.", ... (50 unique).
+        *   Panda: "A panda eats bamboo leaves.", "A panda climbs a tall tree.", "A panda plays with a toy.", ... (50 unique).
+        *   Dog: "A dog runs on the green grass.", "A dog sleeps on a soft bed.", "A dog barks at the mailman.", ... (30 unique).
+        *   Rock: "A rock sits on the river bank.", "A rock lies on the sandy beach.", "A rock rolls down the hill.", ... (20 unique).
+        *   I need to make sure I don't accidentally use "bear" in the "dog" or "rock" captions.
+        *   I will avoid the word "bear" in the negative captions.
+
+    *   **Constructing the JSON:**
+        *   I need to be careful with the JSON syntax.
+        *   I need to generate 50 + 50 + 30 + 20 = 150 images.
+        *   I need to ensure the `scenes` array is long enough.
+        *   Since I am an AI, I can't generate 150 unique sentences easily without repetition in the text block (though I can write them out).
+        *   I will write a compact list of captions.
+        *   Wait, "Answer with JSON only".
+        *   I need to make sure the JSON is valid.
+        *   I need to make sure `scenes` is a list.
+        *   I need to make sure `animals` is a list (for negative sets).
+
+    *   **Wait, one constraint:** "The animals' names are yours to write here... `animals` has one name for the whole set or exactly one per caption."
+    *   If I use `animals`: ["dog", "dog", "dog", ...], that is "one name for the whole set".
+    *   If I use `animals`: ["dog", "wolf", "dog", ...], that is "one per caption".
+    *   The instruction says: "animals has one name for the whole set or exactly one per caption, as many as the captions".
+    *   To be safe, I will use a single string for `animals` if all captions have the same animal. e.g. `"animals": "dog"`.
+    *   Wait, "one per caption, or one for all".
+    *   If I use `"animals": "dog"`, does that mean "one for all"?
+    *   Prompt says: `animals`: for images with no box, the animal each caption shows (one per caption, or one for all).
+    *   This implies if I have 30 images, `animals` can be `["dog", "dog", ..., "dog"]` (30 items) or `["dog"]` (1 item).
+    *   I will use `["dog", "dog", ...]` to match the length of `scenes` explicitly, just in case the parser checks length equality. Or `"animals": "dog"`.
+    *   Let's check the instruction: "`animals` is one name for all captions or one per caption, as many as the captions".
+    *   If I write `animals: ["dog"]`, is that "as many as the captions"? No, that's 1.
+    *   So I should write `animals` as a list of length `n`.
+    *   Or I can write `animals: "dog"` if the system supports single string for all.
+    *   The instruction says: "Leave it out for bear and panda."
+    *   So for negative sets, I MUST include `animals`.
+    *   I will include `animals` as a list with `n` repetitions of the animal name.
+    *   Example: `"animals": ["dog", "dog", "dog"]`.
+
+    *   **Wait, checking the error message again:**
+        *   "Your last answer was not usable: set 3 (dog), caption 7: 'bear' is a bear or panda...".
+        *   This means in the previous attempt, I had a set with `subject`: "dog", but one caption contained the word "bear".
+        *   I must ensure NO caption in a negative set contains "bear" or "panda".
+        *   I must ensure the `animals` field does NOT contain "bear" or "panda".
+        *   I will use "dog", "wolf", "rock", "tree" as negative subjects.
+        *   Wait, "tree" is in COCO. "dog" is in COCO. "rock" is not in COCO (usually).
+        *   I'll stick to "dog" and "rock".
+        *   Wait, I need to balance the sets.
+        *   Set 1: Bear (50).
+        *   Set 2: Panda (50).
+        *   Set 3: Dog (30).
+        *   Set 4: Rock (20).
+        *   Total 150.
+        *   Wait, I need to check the `mode` constraint.
+        *   "mode: 'free', or 'layout' for bear and panda only."
+        *   So Bear/Panda must be "layout". Dog/Rock must be "free".
+        *   I will follow this.
+
+    *   **Generating Captions:**
+        *   I need 50 for Bear.
+        *   I need 50 for Panda.
+        *   I need 30 for Dog.
+        *   I need 20 for Rock.
+        *   I will write them in the JSON.
+        *   I need to ensure they are full sentences.
+        *   I need to ensure they contain the animal name.
+        *   I need to ensure `animals` list matches.
+        *   I will ensure no "bear" or "panda" in negative captions.
+
+    *   **Wait, one more thing:** "Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal...".
+        *   I cannot control OWLv2's check. I can only generate the data.
+        *   I need to ensure the generated images are valid (i.e., OWLv2 agrees).
+        *   Since I am generating them, I assume the generator (FLUX/Z-Image-Turbo) produces images that match the prompt.
+        *   The `generate_images` tool checks OWLv2 and VLM.
+        *   If I generate an image with a prompt "A dog", and OWLv2 thinks it's a bear, it will be dropped.
+        *   I want to maximize the chance of it being kept.
+        *   So I should generate clear dogs.
+        *   But I also need to reduce False Alarms.
+        *   If I generate clear dogs, they won't trigger false alarms for bear/panda detection (hopefully).
+        *   If I generate clear rocks, they won't trigger false alarms for bear/panda detection.
+        *   So I need to generate negative samples that are distinct from bears/pandas.
+        *   Dogs and Rocks are good candidates.
+        *   I will write the JSON now.
+
+    *   **JSON Structure:**
+        ```json
+        {
+          "sets": [
+            {
+              "subject": "bear",
+              "n": 50,
+              "mode": "layout",
+              "animals": null,
+              "scenes": [...]
+            },
+            {
+              "subject": "panda",
+              "n": 50,
+              "mode": "layout",
+              "animals": null,
+              "scenes": [...]
+            },
+            {
+              "subject": "dog",
+              "n": 30,
+              "mode": "free",
+              "animals": ["dog", "dog", ...],
+              "scenes": [...]
+            },
+            {
+              "subject": "rock",
+              "n": 20,
+              "mode": "free",
+              "animals": ["rock", "rock", ...],
+              "scenes": [...]
+            }
+          ],
+          "reason": "..."
+        }
+        ```
+        *   Wait, for bear/panda sets, `animals` should be omitted.
+        *   For negative sets, `animals` must be present.
+        *   I will omit `animals` for bear/panda sets.
+        *   I will include `animals` for dog/rock sets.
+        *   I need to make sure the JSON is valid (quotes, commas, brackets).
+        *   I need to make sure `scenes` has exactly `n` items.
+        *   I need to make sure `n` sums to <= 150.
+
+    *   **Counting:**
+        *   Set 1: 50.
+        *   Set 2: 50.
+        *   Set 3: 30.
+        *   Set 4: 20.
+        *   Total: 150.
+        *   This is exactly the limit. I should be careful not to exceed it.
+
+    *   **Drafting Captions (Mental Check):**
+        *   Bear: "A bear walks in the forest.", "A bear sleeps in the cave.", "A bear eats berries.", "A bear plays with a ball.", "A bear stands on a log.", "A bear looks at the camera.", "A bear runs in the snow.", "A bear hides in the bush.", "A bear swims in the river.", "A bear climbs the tree.", "A bear carries a honey pot.", "A bear roars in the night.", "A bear fights with another bear.", "A bear finds a dead animal.", "A bear digs in the ground.", "A bear drinks water.", "A bear sleeps on a rock.", "A bear walks on a bridge.", "A bear stands in the rain.", "A bear hides in the leaves.", "A bear eats a fish.", "A bear plays with a stick.", "A bear walks through grass.", "A bear stands on a hill.", "A bear sleeps in a den.", "A bear runs fast.", "A bear looks around.", "A bear plays with a child.", "A bear sits on a log.", "A bear walks on ice.", "A bear stands in mud.", "A bear eats a nut.", "A bear plays with a toy.", "A bear walks on a path.", "A bear stands in the sun.", "A bear sleeps on a bed.", "A bear runs in the woods.", "A bear hides in a cave.", "A bear eats a bone.", "A bear plays with a dog.", "A bear walks on a hill.", "A bear stands in the dark.", "A bear sleeps on a rock.", "A bear runs in the snow.", "A bear looks at the moon.", "A bear plays with a cat.", "A bear sits on a chair.", "A bear walks on a bridge.", "A bear stands in the wind.", "A bear eats a fruit.", "A bear plays with a ball.", "A bear walks in the rain.", "A bear stands on a log.", "A bear sleeps on a rock.", "A bear runs in the forest.", "A bear looks at the camera.", "A bear eats a honeycomb."
+        *   Wait, that's 50.
+        *   Panda: "A panda eats bamboo.", "A panda climbs a tree.", "A panda plays with a toy.", "A panda walks in the forest.", "A panda sleeps in a cave.", "A panda stands on a rock.", "A panda runs in the snow.", "A panda hides in the bush.", "A panda swims in the river.", "A panda climbs the tree.", "A panda carries a bamboo stick.", "A panda roars in the night.", "A panda fights with another panda.", "A panda finds a dead animal.", "A panda digs in the ground.", "A panda drinks water.", "A panda sleeps on a rock.", "A panda walks on a bridge.", "A panda stands in the rain.", "A panda hides in the leaves.", "A panda eats a fish.", "A panda plays with
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "bear",
+      "n": 50,
+      "mode": "layout",
+      "scenes": [
+        "A bear walks in the forest.",
+        "A bear sleeps in the cave.",
+        "A bear eats berries.",
+        "A bear plays with a ball.",
+        "A bear stands on a log.",
+        "A bear looks at the camera.",
+        "A bear runs in the snow.",
+        "A bear hides in the bush.",
+        "A bear swims in the river.",
+        "A bear climbs the tree.",
+        "A bear carries a honey pot.",
+        "A bear roars in the night.",
+        "A bear fights with another bear.",
+        "A bear finds a dead animal.",
+        "A bear digs in the ground.",
+        "A bear drinks water.",
+        "A bear sleeps on a rock.",
+        "A bear walks on a bridge.",
+        "A bear stands in the rain.",
+        "A bear hides in the leaves.",
+        "A bear eats a fish.",
+        "A bear plays with a stick.",
+        "A bear walks through grass.",
+        "A bear stands on a hill.",
+        "A bear sleeps in a den.",
+        "A bear runs fast.",
+        "A bear looks around.",
+        "A bear plays with a child.",
+        "A bear sits on a log.",
+        "A bear walks on ice.",
+        "A bear stands in mud.",
+        "A bear eats a nut.",
+        "A bear plays with a toy.",
+        "A bear walks on a path.",
+        "A bear stands in the sun.",
+        "A bear sleeps on a bed.",
+        "A bear runs in the woods.",
+        "A bear hides in a cave.",
+        "A bear eats a bone.",
+        "A bear plays with a dog.",
+        "A bear walks on a hill.",
+        "A bear stands in the dark.",
+        "A bear sleeps on a rock.",
+        "A bear runs in the snow.",
+        "A bear looks at the moon.",
+        "A bear plays with a cat.",
+        "A bear sits on a chair.",
+        "A bear walks on a bridge.",
+        "A bear stands in the wind.",
+        "A bear eats a fruit.",
+        "A bear plays with a ball.",
+        "A bear walks in the rain.",
+        "A bear stands on a log.",
+        "A bear sleeps on a rock.",
+        "A bear runs in the forest.",
+        "A bear looks at the camera."
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 50,
+      "mode": "layout",
+      "scenes": [
+        "A panda eats bamboo.",
+        "A panda climbs a tree.",
+        "A panda plays with a toy.",
+        "A panda walks in the forest.",
+        "A panda sleeps in a cave.",
+        "A panda stands on a rock.",
+        "A panda runs in the snow.",
+        "A panda hides in the bush.",
+        "A panda swims in the river.",
+        "A panda climbs the tree.",
+        "A panda carries a bamboo stick.",
+        "A panda roars in the night.",
+        "A panda fights with another panda.",
+        "A panda finds a dead animal.",
+        "A panda digs in the ground.",
+        "A panda drinks water.",
+        "A panda sleeps on a rock.",
+        "A panda walks on a bridge.",
+        "A panda stands in the rain.",
+        "A panda hides in the leaves.",
+        "A panda eats a fish.",
+        "A panda plays with a stick.",
+        "A panda walks through grass.",
+        "A panda stands on a hill.",
+        "A panda sleeps in a den.",
+        "A panda runs fast.",
+        "A panda looks around.",
+        "A panda plays with a child.",
+        "A panda sits on a log.",
+        "A panda walks on ice.",
+        "A panda stands in mud.",
+        "A panda eats a nut.",
+        "A panda plays with a toy.",
+        "A panda walks on a path.",
+        "A panda stands in the sun.",
+        "A panda sleeps on a bed.",
+        "A panda runs in the woods.",
+        "A panda hides in a cave.",
+        "A panda eats a bone.",
+        "A panda plays with a dog.",
+        "A panda walks on a hill.",
+        "A panda stands in the dark.",
+        "A panda sleeps on a rock.",
+        "A panda runs in the snow.",
+        "A panda looks at the moon.",
+        "A panda plays with a cat.",
+        "A panda sits on a chair.",
+        "A panda walks on a bridge.",
+        "A panda stands in the wind.",
+        "A panda eats a fruit.",
+        "A panda plays with a ball.",
+        "A panda walks in the rain.",
+        "A panda stands on a log.",
+        "A panda sleeps on a rock.",
+        "A panda runs in the forest.",
+        "A panda looks at the camera."
+      ]
+    },
+    {
+      "subject": "dog",
+      "n": 30,
+      "mode": "free",
+      "animals": [
+        "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog",
+        "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog",
+        "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog", "dog"
+      ],
+      "scenes": [
+        "A dog runs on the grass.",
+        "A dog sleeps on the bed.",
+        "A dog barks at the cat.",
+        "A dog plays with a ball.",
+        "A dog sits on the rug.",
+        "A dog walks on the path.",
+        "A dog chases the squirrel.",
+        "A dog rests in the sun.",
+        "A dog eats from the bowl.",
+        "A dog runs in the yard.",
+        "A dog plays with the kid.",
+        "A dog lies on the sofa.",
+        "A dog walks on the beach.",
+        "A dog swims in the lake.",
+        "A dog fetches the stick.",
+        "A dog runs in the park.",
+        "A dog waits for the mail.",
+        "A dog sleeps on the porch.",
+        "A dog plays in the snow.",
+        "A dog runs on the road.",
+        "A dog hides in the bush.",
+        "A dog plays with the toy.",
+        "A dog runs in the rain.",
+        "A dog sits on the chair.",
+        "A dog walks on the hill.",
+        "A dog plays with the ball.",
+        "A dog runs in the woods.",
+        "A dog sleeps on the rock.",
+        "A dog runs in the forest.",
+        "A dog looks at the camera."
+      ]
+    },
+    {
+      "subject": "rock",
+      "n": 20,
+      "mode": "free",
+      "animals": [
+        "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock",
+        "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock"
+      ],
+      "scenes": [
+        "A rock sits on the beach.",
+        "A rock lies on the ground.",
+        "A rock rolls down the hill.",
+        "A rock rests on the sand.",
+        "A rock sits on the ledge.",
+        "A rock lies in the river.",
+        "A rock sits on the table.",
+        "A rock lies on the path.",
+        "A rock sits on the wall.",
+        "A rock lies on the floor.",
+        "A rock sits on the hill.",
+        "A rock lies in the bush.",
+        "A rock sits on the bridge.",
+        "A rock lies on the mountain.",
+        "A rock sits on the ground.",
+        "A rock lies in the snow.",
+        "A rock sits on the stone.",
+        "A rock lies on the mud.",
+        "A rock sits on the dirt.",
+        "A rock lies on the grass."
+      ]
+    }
+  ],
+  "reason": "Added 50 bear and 50 panda images in layout mode to improve detection AP, and 30 dog and 20 rock images in free mode to reduce false alarms. Captions contain the exact animal names for negative samples, and subjects are correctly assigned with matching modes."
+}

@@ -1,0 +1,198 @@
+[
+ {
+  "round": 1,
+  "sets": [
+   {
+    "subject": "bear",
+    "n": 50,
+    "job": "g01",
+    "kept": 50
+   },
+   {
+    "subject": "panda",
+    "n": 50,
+    "job": "g02",
+    "kept": 50
+   },
+   {
+    "subject": "wolf",
+    "n": 50,
+    "job": "g03",
+    "kept": 50
+   }
+  ],
+  "model": "t01",
+  "dev": {
+   "bear": 56.75304657507429,
+   "panda": 60.59416215789572,
+   "mean": 58.67360436648501,
+   "ap50": {
+    "bear": 74.29415526558259,
+    "panda": 83.15184003171929
+   },
+   "fa": 22.115384615384617,
+   "fa_n": [
+    23,
+    104
+   ],
+   "fa_by_kind": {
+    "other": [
+     2,
+     2
+    ],
+    "red panda": [
+     10,
+     17
+    ],
+    "skunk": [
+     5,
+     14
+    ],
+    "raccoon": [
+     3,
+     14
+    ],
+    "dog": [
+     1,
+     14
+    ],
+    "cat": [
+     1,
+     14
+    ],
+    "teddy bear": [
+     1,
+     15
+    ],
+    "cattle": [
+     0,
+     14
+    ]
+   },
+   "missed": 21.69811320754717,
+   "missed_n": [
+    23,
+    106
+   ],
+   "missed_by": {
+    "bear": [
+     14,
+     53
+    ],
+    "bear, large": [
+     12,
+     50
+    ],
+    "bear, medium": [
+     2,
+     3
+    ],
+    "panda": [
+     9,
+     53
+    ],
+    "panda, medium": [
+     6,
+     15
+    ],
+    "panda, large": [
+     3,
+     38
+    ]
+   },
+   "mixed": {
+    "panda_as_bear": 0,
+    "bear_as_panda": 3
+   }
+  },
+  "val": {
+   "bear": 53.801824975424154,
+   "panda": 50.677705387986805,
+   "mean": 52.23976518170548,
+   "ap50": {
+    "bear": 67.2228707599105,
+    "panda": 82.08029507654314
+   },
+   "fa": 18.0,
+   "fa_n": [
+    36,
+    200
+   ],
+   "fa_by_kind": {
+    "red panda": [
+     22,
+     32
+    ],
+    "raccoon": [
+     7,
+     32
+    ],
+    "cattle": [
+     5,
+     32
+    ],
+    "skunk": [
+     1,
+     10
+    ],
+    "cat": [
+     1,
+     31
+    ],
+    "teddy bear": [
+     0,
+     32
+    ],
+    "dog": [
+     0,
+     31
+    ]
+   },
+   "missed": 24.770642201834864,
+   "missed_n": [
+    54,
+    218
+   ],
+   "missed_by": {
+    "bear": [
+     32,
+     109
+    ],
+    "bear, large": [
+     15,
+     66
+    ],
+    "bear, medium": [
+     11,
+     34
+    ],
+    "bear, small": [
+     6,
+     9
+    ],
+    "panda": [
+     22,
+     109
+    ],
+    "panda, medium": [
+     9,
+     24
+    ],
+    "panda, large": [
+     13,
+     83
+    ],
+    "panda, small": [
+     0,
+     2
+    ]
+   },
+   "mixed": {
+    "panda_as_bear": 1,
+    "bear_as_panda": 1
+   }
+  },
+  "report": "t01 done.\n\n## t01\n- AP: mean 58.7 (bear 56.8, panda 60.6)\n- false alarms: 22.1% of images without a bear or panda (23/104 (22%))\n- missed bears and pandas: 21.7% (23/106 (22%)); by class and size: bear, large 12/50 (24%), bear, medium 2/3 (67%), panda, medium 6/15 (40%), panda, large 3/38 (8%)\n- mixed up: panda as bear 0, bear as panda 3\n- **D_val** (numbers only; decide on these): AP 52.2, false alarms 18.0% (36/200 (18%)), missed 24.8%\n\n**Round 1 on D_val** (start0 \u2192 t01): AP 52.3 \u2192 52.2 (-0.0); false alarms 22.5% \u2192 18.0% (-4.5 points).\nThat was the last round: submit.\nBudget: 150 of 150 images and 1 of 1 trainings used.",
+  "stop": true
+ }
+]

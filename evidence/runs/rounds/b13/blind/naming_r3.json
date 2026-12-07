@@ -1,0 +1,152 @@
+[
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 1,
+  "detected": "bear 0.90",
+  "vlm_name": "Civet cat",
+  "vlm_description": "A civet cat is perched on a tree branch.",
+  "image": "data/oi/images/d108b0e7f41d900c.jpg",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 2,
+  "detected": "bear 0.85",
+  "vlm_name": "Raccoon",
+  "vlm_description": "A raccoon is sitting on the ground near some rocks.",
+  "image": "data/oi/images/48f817aa9d64b0b8.jpg",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 3,
+  "detected": "bear 0.82",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "image": "data/oi/images/6e00fa053d780568.jpg",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 4,
+  "detected": "bear 0.72",
+  "vlm_name": "Wolverine",
+  "vlm_description": "A wolverine is in the center of the image.",
+  "image": "data/oi/images/d3c47da83afb39a6.jpg",
+  "true_kind": "other"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 5,
+  "detected": "bear 0.69",
+  "vlm_name": "Tasmanian Devil",
+  "vlm_description": "A Tasmanian Devil is standing in a grassy area with tall plants in the background.",
+  "image": "data/oi/images/c137232242da09ee.jpg",
+  "true_kind": "other"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 6,
+  "detected": "bear 0.60",
+  "vlm_name": "Raccoon",
+  "vlm_description": "A raccoon is in the box.",
+  "image": "data/oi/images/a3304bb1d2461f92.jpg",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 7,
+  "detected": "panda 0.60",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is standing on a wire cage filled with hay.",
+  "image": "data/oi/images/61b1b69035e76777.jpg",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 8,
+  "detected": "panda 0.56",
+  "vlm_name": "Ring-tailed Lemur",
+  "vlm_description": "A ring-tailed lemur is sitting on the grass, nestled against a large rock.",
+  "image": "data/oi/images/c623b7d474e11437.jpg",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 9,
+  "detected": "panda 0.54",
+  "vlm_name": "skunk",
+  "vlm_description": "A skunk is in the foreground of the image.",
+  "image": "data/oi/images/7e8cce5c8452258a.jpg",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 10,
+  "detected": "bear 0.52",
+  "vlm_name": "teddy bear",
+  "vlm_description": "A yellow teddy bear with black ears and nose is sitting on a table in front of a row of mailboxes.",
+  "image": "data/oi/images/9ca4bdff1a8c8980.jpg",
+  "true_kind": "teddy bear"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 11,
+  "detected": "bear 0.50",
+  "vlm_name": "orange tabby cat",
+  "vlm_description": "An orange tabby cat is standing on a snowy ground.",
+  "image": "data/oi/images/b572a2570265c6fa.jpg",
+  "true_kind": "cat"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 12,
+  "detected": "panda 0.46",
+  "vlm_name": "red panda",
+  "vlm_description": "A red panda is in the box.",
+  "image": "data/oi/images/71db0429c14e2d88.jpg",
+  "true_kind": "red panda"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 13,
+  "detected": "panda 0.40",
+  "vlm_name": "Black and white ruffed lemur",
+  "vlm_description": "A black and white ruffed lemur is sitting on the grass.",
+  "image": "data/oi/images/6d7c83a8cdcd358a.jpg",
+  "true_kind": "skunk"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 14,
+  "detected": "bear 0.34",
+  "vlm_name": "Ring-tailed Lemur Tail",
+  "vlm_description": "A ring-tailed lemur's tail with black and white rings, located on the stone ledge.",
+  "image": "data/oi/images/91ff71a6ecc37cf8.jpg",
+  "true_kind": "raccoon"
+ },
+ {
+  "round": 3,
+  "model": "t02",
+  "case": 15,
+  "detected": "bear 0.26",
+  "vlm_name": "Red Panda",
+  "vlm_description": "A red panda is walking on the ground in front of a large rock.",
+  "image": "data/oi/images/1a815b736f2bcf06.jpg",
+  "true_kind": "red panda"
+ }
+]

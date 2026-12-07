@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1796186487.919081,
+ "subject": "stuffed animals",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A blue bin filled with stuffed animals, including a large white teddy bear and a smaller white plush toy, sits on a concrete surface.",
+  "A pile of stuffed animals on a blanket.",
+  "A shelf of stuffed animals in a toy store.",
+  "A teddy bear sitting on a chair.",
+  "A collection of stuffed animals in a box."
+ ],
+ "animals": [
+  "stuffed animals",
+  "stuffed animals",
+  "stuffed animals",
+  "teddy bear",
+  "stuffed animals"
+ ],
+ "note": "workflow round 2",
+ "seed": 4514,
+ "check": 3
+}

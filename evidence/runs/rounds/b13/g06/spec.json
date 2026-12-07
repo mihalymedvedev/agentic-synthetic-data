@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g06",
+ "charged": true,
+ "started": 1796221759.042203,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+  "A skunk is in the grass.",
+  "A skunk is walking on a log in a forest.",
+  "A skunk is spraying its spray at an intruder.",
+  "A skunk is sleeping in a hollow tree."
+ ],
+ "animals": [
+  "skunk"
+ ],
+ "note": "workflow round 1",
+ "seed": 4705,
+ "check": 3
+}

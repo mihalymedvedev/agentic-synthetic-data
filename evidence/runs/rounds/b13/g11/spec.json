@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g11",
+ "charged": true,
+ "started": 1796223648.245211,
+ "subject": "panda",
+ "n": 4,
+ "mode": "layout",
+ "scenes": [
+  "A giant panda with reddish fur sitting on a rock",
+  "A giant panda with reddish fur standing on a bamboo stalk",
+  "A giant panda with reddish fur walking on a tree branch",
+  "A giant panda with reddish fur lying on the ground",
+  "A giant panda with reddish fur climbing a tree",
+  "A giant panda with reddish fur eating bamboo",
+  "A giant panda with reddish fur sleeping in a cave",
+  "A giant panda with reddish fur playing in the snow",
+  "A giant panda with reddish fur in a zoo enclosure",
+  "A giant panda with reddish fur looking at the camera"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 4710,
+ "check": 3
+}

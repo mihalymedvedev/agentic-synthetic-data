@@ -56,7 +56,12 @@ TRAIN_MIN = 19
 # An arm's image sets get the generation seeds SEED_BASE[arm] + 0, 1, 2, ... An arm that is not
 # in the registry has none, and build_server refuses it.
 SEED_BASE = REGISTRY.seed_bases()
-BLIND_ARMS = {r.arm for r in REGISTRY.blind}  # the blind-discovery runs: BlindSession's tools
+BLIND_ARMS = REGISTRY.blind_arms()  # the blind-discovery runs: BlindSession's tools
+OPEN_ARMS = REGISTRY.open_arms()  # the open-loop runs: OpenSession's
+# The blind runs from b11 on (check 3) also get show_photo: the workflow's photos come from the
+# server, and the client never reads shown.jsonl. b1-b10 had the tools without it.
+PHOTO_ARMS = {r.arm for r in REGISTRY.known if r.blind and r.check >= 3}
+PHOTO_PX = 640  # show_photo's photo, as large as the workflow drew it for b1-b10 (LOOK_PX)
 ROUND_SEED_OFFSET = 1000  # round-based runs: other generation seeds than the 150-image runs
 DATA_SEED = 0  # the real photos the agent's trainings use; the scoring outside it adds 1 and 2
 # The stop rules and their constants (STOP_AP, STOP_FA, PATIENCE, BEST_AP) are improve/rules.py's.
@@ -176,6 +181,25 @@ ones, the higher AP, then the earlier round), and start0 if no round's model is.
 report names it when the run ends.""",
     ),
 )
+
+
+# Check v3 (check = 3 in configs/runs.toml): the task text's sentence on the bear and panda
+# images, as an arm with that check reads it. The other arms' text is not touched.
+CHECK3_FROM = (
+    "- Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal, and "
+    "its\n  boxes become the labels."
+)
+CHECK3_TO = """- Every image is checked. A bear or panda set's captions must show a bear (or a giant
+  panda) and no other animal; a caption that names another animal is refused. A bear or panda
+  image is kept only if OWLv2 finds the animal and the VLM (Qwen3.5-9B) also sees it (a bear
+  image: a bear and no giant panda), and its boxes become the labels."""
+
+
+def check3_text(text: str) -> str:
+    """The task text of an arm with check v3: CHECK3_TO in place of CHECK3_FROM."""
+    if text.count(CHECK3_FROM) != 1:
+        raise RuntimeError("the task text has no sentence on the check for check v3 to replace")
+    return text.replace(CHECK3_FROM, CHECK3_TO)
 
 
 def stop2_text(text: str, rounds: int) -> str:
@@ -447,7 +471,7 @@ training seeds 0 and 1); start0 is round 0:"""
         n, pos, box, neg = photos("dev")
         free_s, layout_s = SEC_PER_IMAGE["free"], SEC_PER_IMAGE["layout"]
         example = self.example
-        return f"""# Task: improve a bear/panda detector with generated training data
+        text = f"""# Task: improve a bear/panda detector with generated training data
 
 A YOLO26n detector with two classes, bear and panda, is fine-tuned from a base detector that
 learned 77 COCO classes (it knows COCO's "bear", not "panda").
@@ -498,6 +522,7 @@ points with the training seed alone.
 
 Only one job (generation or training) runs at a time; `wait` follows it.
 """
+        return check3_text(text) if REGISTRY.check_of(arm) == 3 else text
 
     def evaluate(self, models: list[str]) -> str:
         """D_dev results of one or more models side by side: AP, false alarms (overall and by
@@ -565,6 +590,12 @@ Only one job (generation or training) runs at a time; `wait` follows it.
                 "animals are for images with no box; a bear or panda image is "
                 "checked for its subject"
             )
+        v3 = REGISTRY.check_of(a.name) == 3
+        if subject in NAMES and v3:
+            for k, caption in enumerate(scenes or []):
+                why = check.positive_problem(caption, subject)
+                if why:
+                    raise ToolError(f"caption {k + 1}: {why}")
         if subject not in NAMES:
             if mode != "free":
                 raise ToolError("images without a box are free mode only")
@@ -603,6 +634,8 @@ Only one job (generation or training) runs at a time; `wait` follows it.
             "note": note,
             "seed": SEED_BASE[a.name] + k + (ROUND_SEED_OFFSET if rounds else 0),
         }
+        if v3:
+            payload["check"] = 3
         run = a.start("generate", payload, python=self.python)
         self.unreported = run.run_id
         eta = n * SEC_PER_IMAGE[mode] / 60 + 2
@@ -914,6 +947,62 @@ class BlindSession(Session):
         self.note_shown(row)
         return [text, image]
 
+    def show_photo(self, model: str, case: int) -> list:
+        """One false-alarm photo of a model on D_dev on its own, larger than on a sheet: the
+        photo with the detector's boxes drawn in (red: detected as bear; orange: detected as
+        panda), and what each box was detected as, the most confident first. case: the photo's
+        number on show_failures' false-alarm sheets (1: the most confident). Nothing says what
+        the photo shows."""
+        run, _ = self.get_model(model)
+        preds = json.loads((run.dir / "preds_dev.json").read_text())
+        items = analysis.failures(preds, analysis.kinds("dev"), "false_alarms", "")
+        case = int(case)
+        if not items:
+            raise ToolError(f"{model} has no false alarms")
+        if not 1 <= case <= len(items):
+            raise ToolError(f"case must be 1-{len(items)}: {model} has {len(items)} false alarms")
+        it = items[case - 1]
+        dets = sorted(it["dets"], key=lambda d: d[1], reverse=True)
+        text = f"{model}, false alarm {case} of {len(items)}: " + "; ".join(
+            f"detected as {NAMES[c]} {conf:.2f}" for c, conf, _ in dets
+        )
+        tile = {"image": it["image"], "dets": it["dets"], "why": ""}
+        png = analysis.sheet([tile], "", tile=PHOTO_PX, cols=1)
+        self.note_shown(
+            {"model": model, "what": "photo", "case": case, "total": len(items)}
+            | {"image": it["image"], "kind": it["why"]}
+        )
+        return [text, Image(data=png, format="png")]
+
+
+# Open loop (mode "open" in configs/runs.toml): the task's rounds paragraph, as the open-loop arm
+# reads it in place of the rounds text. One round, and no model's results before the plan.
+OPEN_TEXT = """**This run plans once.** It has one round: generate at most {round_images} images, in
+one or more sets (every generated image counts, kept or not), then train once with every set
+kept. The training seed is fixed at 0. No model's failures are shown before you plan: plan from
+the task and from what you know of what a bear/panda detector mistakes for a bear or a panda.
+
+**What to submit:** the round's model if its D_val AP is at most 1 point below start0's, else
+start0.
+
+**Budget:** one round of {round_images} generated images and one training. The start model was
+trained twice for free (start0, start1: training seeds 0 and 1); start0 is round 0:"""
+
+
+@dataclass
+class OpenSession(BlindSession):
+    """The session of an open-loop run: BlindSession's tools, so that no text names a
+    look-alike, and the task text without the blind run's note, with OPEN_TEXT for its rounds
+    paragraph. The workflow calls neither evaluate nor show_failures for it."""
+
+    def budget_text(self) -> str:
+        return OPEN_TEXT.format(round_images=self.round_images)
+
+    def get_task(self, arm: str) -> str:
+        return Session.get_task(self, arm)
+
+    get_task.__doc__ = Session.get_task.__doc__
+
 
 def build_server(
     budget_images: int = 150,
@@ -945,14 +1034,20 @@ def build_server(
             f"{', '.join(blind)}: a blind run needs a server of its own, with --rounds "
             "(blind = true in configs/runs.toml)"
         )
+    opened = [a for a in arms if a in OPEN_ARMS]
+    if opened and (len(opened) != len(arms) or rounds != 1):
+        raise ValueError(
+            f"{', '.join(opened)}: an open-loop run needs a server of its own, with --rounds 1"
+        )
     budget = (rounds * round_images, rounds) if rounds else (budget_images, budget_trainings)
-    session = BlindSession if blind else Session
+    session = OpenSession if opened else BlindSession if blind else Session
     s = session(*budget, root, python, iters, arms, gate_wait_s, rounds, round_images)
     server = MCPServer("asd-improve", instructions=INSTRUCTIONS)
     # Each call is logged, however it ends (tool_log). A ValueError is a bad argument found
     # deeper down (a failure kind, a busy GPU): the agent gets its text. Anything else, a
     # KeyError too, is a bug or a broken file, and is logged as unexpected.
-    for name in TOOLS:
+    photo = bool(blind) and all(a in PHOTO_ARMS for a in arms)
+    for name in (*TOOLS, "show_photo") if photo else TOOLS:
         server.add_tool(tool_log.logged(getattr(s, name), s.calls_path, extra=s.take_sheet))
     return server
 

@@ -14,6 +14,8 @@ with this repo's absolute path replaced by a relative one. The layout is the sam
 | `runs/rounds/w1` to `w4` | B in rounds, workflow mode: fixed code calls the tools, Qwen3.5-9B writes each round's image sets; image check v2 |
 | `runs/rounds/w5` to `w9` | the same, with stop rule v2 |
 | `runs/rounds/b1` to `b10` | the same as blind discovery: no tool says what is in the false-alarm photos, and Qwen3.5-9B names them from the photos; b6 to b10 with stop rule v2 |
+| `runs/rounds/b11` to `b13` | the same as b6 to b10, with the photos from the server's `show_photo` and image check v3 |
+| `runs/rounds/o1` to `o3` | the open loop: workflow mode with one round of 150 images, planned before any false alarm |
 | `runs/tune/agent` | B training supervisor: Claude Code |
 | `runs/tune/random` | the random search with the same step budget |
 | `runs/*/reference` | the start models and the default recipe, scored on the dev splits |
@@ -26,7 +28,7 @@ with this repo's absolute path replaced by a relative one. The layout is the sam
 
 Run names: `improve/a1` and `a2` are Opus 5.5's free runs 1 and 2, `improve/q1` and `q2` Qwen's;
 `rounds/c1` and `c2` are Opus 5.5's runs in rounds, `rounds/q1` to `q5` Qwen's, and
-`rounds/w1` to `w9` and `rounds/b1` to `b10` the workflow mode's. In `final/`, `<run>_d1` is the run's submitted image
+`rounds/w1` to `w9`, `rounds/b1` to `b13` and `rounds/o1` to `o3` the workflow mode's. In `final/`, `<run>_d1` is the run's submitted image
 sets trained on data seed 1 (`_d0`: the agent's own model), and `<run>_t0_d1` the same trained at
 training seed 0.
 

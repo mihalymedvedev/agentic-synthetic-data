@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g09",
+ "charged": true,
+ "started": 1796201488.06009,
+ "subject": "bear",
+ "n": 2,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear is on ice.",
+  "A polar bear is in water.",
+  "A polar bear is on a rock.",
+  "A black bear is standing in the woods.",
+  "A black bear is walking near a river."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4608,
+ "check": 3
+}

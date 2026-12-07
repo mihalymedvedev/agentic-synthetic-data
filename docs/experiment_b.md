@@ -212,8 +212,10 @@ in free mode, with the whole budget to use in any order, and twice in rounds
 ([below](#in-rounds)). Later, with the image check v2, Qwen3.5-9B ran in rounds three more
 times, and four times in workflow mode, where fixed code runs the rounds and the model only
 writes each round's image sets ([below](#in-rounds-workflow-mode)). Fifteen more workflow-mode
-runs came last: ten in which no tool names the look-alikes, and ten with a second stop rule,
-five of them both ([below](#blind-discovery-and-stop-rule-v2)).
+runs came next: ten in which no tool names the look-alikes, and ten with a second stop rule,
+five of them both ([below](#blind-discovery-and-stop-rule-v2)). Six came last: three more blind
+runs with a stricter image check, and three open-loop runs that plan once, before any false
+alarm ([below](#blindness-by-the-server-check-v3-and-the-open-loop)).
 
 The chart shows the first 15 runs' false alarms on D_test at equal recall: the share of photos
 without a bear or panda that still get a box, with each detector's threshold set so that it
@@ -221,7 +223,7 @@ finds as many bears and pandas as the control, at the same training seed, finds 
 83% of them. Data seed 0 is scored with a model the run did not pick (Scoring, below). "(retrained)" is
 Qwen's free run 2, whose image sets were trained again ([below](#qwen35-9b-free-mode)).
 "(check v2)" marks the seven runs with the image check's second version
-([below](#in-rounds-workflow-mode)). The 15 later runs were scored at 0.25 only and are not in
+([below](#in-rounds-workflow-mode)). The 21 later runs were scored at 0.25 only and are not in
 the chart.
 
 ```mermaid
@@ -756,7 +758,7 @@ points. Both had generated only sets with a box in that round. Both rules are in
 - the submit rule is the one of workflow runs 1 to 4: the round with the fewest D_val false
   alarms among the rounds within 1 AP of the start model.
 - **v2 was written on 2026-11-28, after b1 to b5 had been scored on D_test.** It was chosen in
-  the light of the first rule's results, and then fixed before the ten runs that use it, which
+  the light of the first rule's results, and then fixed before the runs that use it, which
   have generation seeds no earlier run had. They test v2; they do not test the choice of it.
 
 | D_test, mean of 3 data seeds | runs | met the success rule | false alarms at 0.25: mean of the runs (lowest to highest run) | AP | rounds | images in the submitted sets |
@@ -869,6 +871,117 @@ Report: [reports/blind.md](../reports/blind.md). Each run's record, with the loo
 names in `blind/naming_r<k>.json`, is in `evidence/runs/rounds/b1/` to `b10/` and `w5/` to
 `w9/`.
 
+### Blindness by the server, check v3, and the open loop
+
+Six more runs came on 2 December 2026, after an outside review of the repo
+([TODO.md](../TODO.md)). Each differs from the blind runs with stop rule v2, b6 to b10, in one
+respect: how blindness is enforced and how the bear and panda sets are checked (b11 to b13),
+or whether the loop looks at the model's mistakes at all (o1 to o3). All are Qwen3.5-9B in the
+fixed workflow, with generation seeds no earlier run had, and are scored as the runs above
+([reports/blind.md](../reports/blind.md)).
+
+**b11 to b13: blind by the server, with image check v3.** Otherwise as b6 to b10.
+- **The server keeps the kinds.** Up to b10 the blind server wrote each photo it showed, with
+  its kind, to its own log (`blind/shown.jsonl`). The workflow read the photos from that log
+  and left the kinds out of what the planner got, so the blindness rested on the client's
+  code. From b11 on the workflow gets each false-alarm photo from a tool of the blind server,
+  `show_photo`, which returns the photo with the detector's boxes drawn in and what it was
+  detected as ("detected as bear 0.90"), and nothing else. The workflow does not read the log;
+  the kinds go into the naming log after the run
+  ([scripts/blind_kinds.py](../scripts/blind_kinds.py)). The photo is the same 640-pixel image
+  as before, so the look step sees what it saw in b6 to b10. b1 to b10 have no such tool, and
+  tests pin their tools to what they were ([tests/test_blind.py](../tests/test_blind.py)).
+- **Image check v3 for the bear and panda sets.** Up to v2 a caption of a bear or panda set was
+  not checked, and the image check kept such an image when OWLv2 found the animal, which it
+  also does in red pandas: 32 look-alikes were trained on with a bear or panda box in five
+  blind runs ([above](#blind-discovery-and-stop-rule-v2)). Under v3 a caption of such a set
+  that names another animal is refused, by the plan check and by the server
+  (`check.positive_problem`). An image of such a set is kept only if Qwen3.5-9B also says yes
+  to "Is there a bear in this picture? A giant panda, a red panda, a koala or a teddy bear is
+  not a bear." (for a panda set, the giant panda question), and for a bear set no to "Is there
+  a giant panda in this picture?": asked the first question alone, the model calls giant pandas
+  bears. On 233 images that earlier runs kept, the two questions dropped every giant panda
+  asked for as a bear and every red panda asked for as a panda, and none of 150 drawn from the
+  images whose captions named no other animal
+  ([improve/check.py](../src/agentic_synth/improve/check.py)).
+
+**o1 to o3: the open loop.** The question is whether the loop adds anything over what the
+model already knows about look-alikes. An open-loop run has one round: Qwen3.5-9B plans up to
+150 images at once, the budget of five rounds, from the task text alone, before it has trained
+any model, and the images are trained on once. Its tools are the blind runs', so no text
+names a look-alike, and it sees no false alarm: no `evaluate`, no failure sheet, no look step.
+The submit rule is the loop's, so a run whose one training loses more than 1 AP on D_val
+against the start model submits the start model.
+
+**The rule with a minimum effect.** On 2 December 2026, before any D_test result of these six
+runs was read, the success rule was made stricter for them and for comparing them with the
+stored runs ([TODO.md](../TODO.md)). The control's false alarms differ by 2.2 points (standard
+deviation) between its training seeds 0, 1 and 2 on the same data, so a verdict against one
+control model can turn on that model's draw
+([reports/uncertainty.md](../reports/uncertainty.md#against-the-controls-mean-over-its-training-seeds)).
+Under the stricter rule a run is compared with the mean of the control's three models on each
+data seed, and needs more than 2.0 points fewer false alarms on average and on at least 2 of
+the 3 data seeds, with a mean AP at most 1 point lower. 2.0 points is the training-seed noise
+of the false alarms ([reports/matched_recall.md](../reports/matched_recall.md)). The reports
+give both rules' verdicts for every run.
+
+| D_test, mean of 3 data seeds | runs | met the success rule | met the rule with a minimum effect | false alarms at 0.25: mean of the runs (lowest to highest run) | AP | rounds | images in the submitted sets |
+|---|---|---|---|---|---|---|---|
+| + the control's 136 bears and pandas: its model at the runs' training seeds; the mean of its nine models | | | | 32.4%; 31.0% | 56.0; 55.5 | | 136 |
+| blind, stop rule v2: b6 to b10, from above | 5 | 5 | 5 | 23.7% (20.2 to 26.4) | 56.4 (55.3 to 57.8) | 3 to 5 | 21 to 137 |
+| blind by the server, check v3: b11 to b13 | 3 | 3 | 3 | 20.5% (18.7 to 23.2) | 56.4 (55.7 to 57.5) | 3 to 5 | 25 to 114 |
+| open loop: o1 to o3 | 3 | 0 | 0 | 29.8% (28.6 to 30.9) | 52.7 (51.2 to 54.6) | 1 | 0 to 150 |
+
+- **The open loop did not find the look-alikes.** None of the three runs met either rule.
+  Their false alarms, 28.6% to 30.9%, are 0.1 to 2.4 points below the mean of the control's
+  models, within its training-seed noise, and above those of every blind run with stop rule
+  v2 (b6 to b13: 18.7% to 26.4%). Against b6 to b10, the comparison planned in
+  [TODO.md](../TODO.md): if the loop made no difference, all three open-loop runs would rank
+  above all five about 1 time in 56 (rank-sum test, one-sided). o2 and o3 also lost AP, 4.3
+  and 3.2 points against the control's mean.
+- **What the open loop asked for.** Each plan put 100 of its 150 images into bears and
+  pandas, 50 of each. For the other 50, o1 asked for 30 dogs and 20 rocks, o2 for 50 wolves,
+  and o3 for 50 "other" animals from a list of nearly 60, from dogs and birds to whales and
+  giraffes. None asked for a red panda, a raccoon or a skunk, the kinds the start model fires
+  on most on D_dev (12 of 17 red pandas, 6 of 14 raccoons, 4 of 14 skunks). b11 to b13 each
+  asked for all three, after their look step had named them. So in these runs it is the look at the model's mistakes that finds
+  the look-alikes, not what Qwen3.5-9B knows about animals that resemble bears and pandas.
+- **o3 submitted the start model.** Its one training lost 1.1 AP on D_val (51.2 against
+  52.3), more than the submit rule's 1 point. Its row is the start set trained at its seeds.
+- **b11 to b13 met both rules, all three.** Their false alarms, 18.7% to 23.2%, are 20.5% on
+  average, against 23.7% for b6 to b10, at the same AP. Three runs against five, with two
+  changes at once, so this does not say whether either change did it. The server's photo tool
+  gives the planner the same photos and words as before; check v3 changes which images are
+  trained on.
+- **Check v3 at work.** The server refused no caption. The question to Qwen3.5-9B dropped 3 of
+  the 91 bear and panda images generated: b13 asked four times for "a giant panda with reddish
+  fur", the generator drew giant pandas with orange fur, and the check dropped three of them.
+  The fourth is in b13's submitted training. No submitted model of b11 to b13 was trained on a
+  look-alike asked for as a bear or panda, by the report's caption rule; in b1 to b10 there
+  were 32 such images in five runs
+  ([table](../reports/blind.md#look-alikes-asked-for-as-bears-or-pandas)).
+- **The look step** gave 216 names to 42 photos in 12 rounds of b11 to b13. 67% of the names
+  for photos of the seven kinds are the photo's kind, by the rule above (72% in b1 to b10).
+- **The rule with a minimum effect on every run:** 26 of the 36 meet it. Of the 30 earlier
+  runs 23 do, where 24 met the success rule: rounds q2 cut false alarms by more than 2 points
+  on one data seed only ([reports/uncertainty.md](../reports/uncertainty.md)).
+- **What these runs do not show.** Three runs per group, scored on the same D_test as every
+  run before them. The open loop was tried with Qwen3.5-9B only; a model that knows more
+  about animals might plan better without the loop. The open loop's 150 images were trained
+  on once, where a loop trains on 30 more each round. And there is still no reference with
+  real photos of the look-alikes.
+
+The look step's question asked for "what it is and where it is". In 25 image sets of b1 to b13
+the planner copied an answer such as "A raccoon is in the red bounding box" into a caption.
+For some of them the generator drew a raccoon sitting in a red box. From 2 December 2026, after
+b13, the question asks for a description without the box
+([improve/workflow.py](../src/agentic_synth/improve/workflow.py), `LOOK`). On 64 stored look
+photos of b11 to b13, the new descriptions mention the box or the image in none, where the
+old ones did in 24, and give the same name for 55.
+
+Report: [reports/blind.md](../reports/blind.md). The runs' records are in
+`evidence/runs/rounds/b11/` to `b13/` and `o1/` to `o3/`.
+
 ### Limitations in detail
 
 The README lists the main ones briefly.
@@ -891,15 +1004,15 @@ The README lists the main ones briefly.
   D_dev is balanced over the kinds like D_test
   ([The premise](#the-premise-a-skewed-training-set)). So the agent is told which kinds the
   detector fires on, and does not have to discover them. It is not told that the training set
-  has few of them. The ten blind runs hide the kinds
+  has few of them. The 13 blind runs and the open loop hide the kinds
   ([above](#blind-discovery-and-stop-rule-v2)). They are workflow mode only, and D_dev and
   D_test still hold the same seven kinds.
 - **Stop rule v2 was chosen after results.** It was written on 2026-11-28, after blind runs b1
   to b5 had been scored on D_test, because two of them had ended after one round. It was fixed
-  before the ten runs that use it, with fresh generation seeds, but the same D_test scored the
+  before the runs that use it, with fresh generation seeds, but the same D_test scored the
   runs before and after it. Those runs also run longer and submit more images than the runs
   with the first rule, so the two rules are not compared like with like.
-- **The 15 later runs are small groups, scored at 0.25 only.** Five runs per group. Their
+- **The 21 later runs are small groups, scored at 0.25 only.** Three to five runs per group. Their
   models were not run again on D_test at a low threshold, so they have no false alarms at
   equal recall, and they are not in [matched_recall.md](../reports/matched_recall.md),
   [val_metrics.md](../reports/val_metrics.md) or the chart above.
@@ -933,9 +1046,12 @@ The README lists the main ones briefly.
 - **The check of generated bears and pandas keeps a red panda asked for as a panda:** OWLv2
   scores red pandas as giant pandas. In the second workflow run, Qwen asked for 7 red pandas as
   pandas in round 2, and that round trained on them, boxed as pandas. The round was not
-  submitted ([above](#in-rounds-workflow-mode)). Seven of the ten blind runs asked for such
-  images, and in five of them they reached the submitted models: 32 look-alikes with a bear
-  or panda box ([above](#blind-discovery-and-stop-rule-v2)).
+  submitted ([above](#in-rounds-workflow-mode)). Seven of the first ten blind runs asked for
+  such images, and in five of them they reached the submitted models: 32 look-alikes with a
+  bear or panda box ([above](#blind-discovery-and-stop-rule-v2)). Image check v3, from b11 on,
+  refuses such captions and asks the vision-language model what the image shows; none
+  reached the submitted models of b11 to b13
+  ([above](#blindness-by-the-server-check-v3-and-the-open-loop)).
 - **Overwritten models.** The runs in rounds saved their models under the same file names as the
   free runs. That overwrote the free Qwen runs' models, so Qwen's run 2 in the README is a
   retrain of its image sets ([above](#qwen35-9b-free-mode)). It also overwrote a second training
@@ -954,8 +1070,8 @@ The README lists the main ones briefly.
     review by a person ([The setup](#the-setup)).
   - The same D_test scored every study on this page and every agent run. The image check v2 and
     workflow mode were designed after the earlier runs' D_test results, so D_test is not a fresh
-    test set for the seven runs that used them, nor for the 15 later workflow runs: the blind
-    setup and stop rule v2 came after those results too.
+    test set for the seven runs that used them, nor for the 21 later runs: the blind setup,
+    stop rule v2, check v3 and the open loop came after those results too.
   - No agent saw D_test: no MCP tool reaches it, and the scoring runs outside the agent.
     Claude Code's own shell and file tools could have reached it, and the Opus 5.5 sessions
     did not call them (the first limitation above).
@@ -987,14 +1103,16 @@ most false-alarm photos' kinds from the photos alone. Under the first stop rule,
 planned from those names ended with more false alarms than the runs planned from the tools'
 kinds (27.1% against 21.0%), and three of five met the success rule against four of four. Under stop rule v2, chosen
 after that result, the blind runs came closer in false alarms (23.7% against 21.0%), and all
-five met the rule, as did the five with the kinds named. Still open:
+five met the rule, as did the five with the kinds named. The open loop, Qwen3.5-9B planning
+once from the task text alone, asked for none of the kinds the detector fires on most and
+stayed within the noise of the control (29.8%); three blind runs with image check v3 met
+both rules (20.5%). Still open:
 - a blind run with an agent that runs the loop itself, Qwen3.5-9B or Opus 5.5, in place of
   the fixed workflow;
+- the open loop with a model that knows more about animals, such as Opus 5.5;
 - two fixed sets to compare a blind run with, animals picked at random and the species the
   tools named here, to measure how much of the gap between the two it closes;
-- a plan check for the bear and panda sets, so that a look-alike cannot be asked for with a
-  box;
-- false alarms at equal recall for the 15 later runs;
+- false alarms at equal recall for the 21 later runs;
 - a simple fix as a reference: the false-alarm photos themselves as training images with no
   box;
 - real photos of the rare kinds in place of generated ones.

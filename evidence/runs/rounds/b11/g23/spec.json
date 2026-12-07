@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g23",
+ "charged": true,
+ "started": 1796188558.327327,
+ "subject": "panda",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A panda eating bamboo",
+  "A panda in a zoo enclosure",
+  "A panda walking on ground",
+  "A panda with cub",
+  "A panda sleeping"
+ ],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 4522,
+ "check": 3
+}

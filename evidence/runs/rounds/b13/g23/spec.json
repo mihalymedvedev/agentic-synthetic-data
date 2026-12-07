@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g23",
+ "charged": true,
+ "started": 1796226650.9596648,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "A red panda is standing on a wire cage filled with hay.",
+  "A red panda is in the box.",
+  "A red panda is walking on the ground in front of a large rock.",
+  "A red panda is sitting on a rock."
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 3",
+ "seed": 4722,
+ "check": 3
+}

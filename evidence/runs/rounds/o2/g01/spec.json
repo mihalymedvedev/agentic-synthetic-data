@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "o2",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1796193084.015567,
+ "subject": "bear",
+ "n": 50,
+ "mode": "free",
+ "scenes": [
+  "A brown bear sleeping in a dense pine forest at dusk.",
+  "A giant bear walking on a snowy slope in winter.",
+  "A brown bear swimming in a deep river in summer.",
+  "A giant bear standing in a zoo enclosure at night.",
+  "A brown bear climbing a rocky cliff in the mountains.",
+  "A giant bear foraging for food in tall grass.",
+  "A brown bear looking through binoculars in the woods.",
+  "A giant bear eating a salmon by the water.",
+  "A brown bear resting under a large tree canopy.",
+  "A giant bear playing in a puddle in the rain."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4100
+}

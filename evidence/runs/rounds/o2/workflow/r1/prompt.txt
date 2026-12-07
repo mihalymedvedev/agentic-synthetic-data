@@ -1,0 +1,99 @@
+You plan every image set for the task below, all at once. A fixed workflow runs
+the tools for you. It has called get_task, and it shows you no model's results and no failure
+sheets. After your answer it calls generate_images once for each set you write, then train
+once (with every image set kept), and the run ends: there is no second round. You call no
+tools: you only write the sets.
+
+Plan from the task and from what you know: what a detector of bears and giant pandas, trained
+on few real photos, may take for a bear or a panda, and which bears and pandas it may miss.
+
+The animals' names are yours to write here, so mind the check of your answer: a name is plain
+words, written the same way in `animals` and in its captions ("grey heron" for "A grey heron on
+a log", never "grey_heron"); every caption is a full sentence that has its animal's name in it;
+and `animals` has one name for the whole set or exactly one per caption.
+
+Answer with JSON only, no other text:
+{"sets": [{"subject": "...", "n": 10, "mode": "free", "animals": ["..."], "scenes": ["...", "..."]}], "reason": "<one or two sentences>"}
+- subject: "bear" or "panda" for images with a box; any other subject for images with no box.
+- n: the images in the set; all sets together at most 150.
+- mode: "free", or "layout" for bear and panda only.
+- scenes: one caption per image (cycled if there are fewer than n). Required for subjects other
+  than bear and panda, and each caption must name its animal.
+- animals: for images with no box, the animal each caption shows (one per caption, or one for
+  all). Leave it out for bear and panda.
+
+# The task (get_task)
+
+# Task: improve a bear/panda detector with generated training data
+
+A YOLO26n detector with two classes, bear and panda, is fine-tuned from a base detector that
+learned 77 COCO classes (it knows COCO's "bear", not "panda").
+
+**The start model** is trained on:
+- 50 real Open Images photos per class (92 images);
+- 200 real Open Images photos with no bear or panda in them;
+- 396 synthetic bear and panda images (FLUX 3 Klein layout mode, boxes from OWLv2).
+
+Every training uses the same fixed recipe: 1000 optimizer steps from the base detector (about
+17 minutes), batch 32, 640 px. You change the data: you add image sets that you generate.
+
+**Goal:** a better detector on photos it has not seen. Two numbers count:
+- AP50-95, the mean of bear and panda, x 100: higher is better;
+- false alarms: the share of photos without a bear or panda on which the detector fires (any box
+  at confidence 0.25): lower is better.
+
+**D_dev** is the only labelled split you see: 194 Open Images photos, 90 with 106 bears and
+pandas, 104 without. `evaluate` and `show_failures` show what a model gets wrong there.
+
+**How it is judged:** you submit one model. The image sets it was trained on are added to the
+start set of two other data seeds (other real photos), trained again, and scored on a held-out
+test set, next to other ways of adding images. Your D_dev numbers are not the score.
+
+**This run plans once.** It has one round: generate at most 150 images, in
+one or more sets (every generated image counts, kept or not), then train once with every set
+kept. The training seed is fixed at 0. No model's failures are shown before you plan: plan from
+the task and from what you know of what a bear/panda detector mistakes for a bear or a panda.
+
+**What to submit:** the round's model if its D_val AP is at most 1 point below start0's, else
+start0.
+
+**Budget:** one round of 150 generated images and one training. The start model was
+trained twice for free (start0, start1: training seeds 0 and 1); start0 is round 0:
+
+| model | AP | bear | panda | false alarms | missed |
+|---|---|---|---|---|---|
+| start0 | 53.6 | 50.7 | 56.5 | 25.0% | 19.8% |
+| start1 | 55.7 | 53.3 | 58.1 | 26.9% | 17.9% |
+
+The two training seeds differ by 2.1 points of AP and 1.9 points of false alarms: that is the noise of one training on D_dev.
+
+On D_val:
+
+| model | AP | false alarms | missed |
+|---|---|---|---|
+| start0 | 52.3 | 22.5% | 22.0% |
+| start1 | 54.1 | 20.5% | 23.9% |
+
+On D_val the two seeds differ by 1.8 points of AP and 2.0 points of false alarms.
+
+**Generation** (`generate_images`, one set per call, at most 60 images):
+- subject "bear" or "panda": images with a box, mode "free" (Z-Image-Turbo, about 25 s per
+  image) or "layout" (FLUX 3 Klein, the box placed by the prompt, about 45 s per image).
+  Without `scenes` the prompts come from templates (varied wild and zoo settings, light,
+  viewpoints, photo styles); with `scenes`, each caption is one image's prompt.
+- any other subject (a look-alike animal, an object): images with no box, free mode. `scenes`
+  are required: one caption per image (cycled). `animals` names what each caption shows, one
+  per caption, or one for all (the default is the subject), and each caption must name it:
+  "heron" for "A heron on a log". A group word such as "animal" is refused.
+- Every image is checked. A bear or panda image is kept only if OWLv2 finds the animal, and its
+  boxes become the labels. An image with no box is kept only if OWLv2 finds its animal, and it
+  is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM
+  (Qwen3.5-9B) also sees a bear or giant panda in it. `show_images` shows a set, kept or
+  dropped.
+
+**Known from earlier experiments in this project** (another detector: fire hydrant, stop sign,
+parking meter): image sets aimed narrowly at the dev split's weak slices raised the dev score
+but not the test scores; broad sets did better there. One training's score moves by a few
+points with the training seed alone.
+
+Only one job (generation or training) runs at a time; `wait` follows it.

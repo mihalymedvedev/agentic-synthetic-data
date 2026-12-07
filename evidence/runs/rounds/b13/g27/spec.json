@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g27",
+ "charged": true,
+ "started": 1796226932.042859,
+ "subject": "other",
+ "n": 3,
+ "mode": "free",
+ "scenes": [
+  "An orange tabby cat is standing on a snowy ground.",
+  "An orange tabby cat is walking on a path.",
+  "An orange tabby cat is sitting on a fence.",
+  "An orange tabby cat is playing with a toy.",
+  "An orange tabby cat is hunting in the grass."
+ ],
+ "animals": [
+  "orange tabby cat"
+ ],
+ "note": "workflow round 3",
+ "seed": 4726,
+ "check": 3
+}

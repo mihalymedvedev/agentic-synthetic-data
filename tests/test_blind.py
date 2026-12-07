@@ -34,14 +34,21 @@ def test_the_kinds_are_what_the_check_looks_for():
 def test_the_blind_runs_have_their_entries_and_fresh_seeds():
     reg = run_registry()
     assert [(r.arm, r.mode, r.model, r.check, r.blind) for r in reg.blind] == [
-        (f"b{k}", "workflow", "qwen", 2, True) for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        *((f"b{k}", "workflow", "qwen", 2, True) for k in range(1, 11)),
+        *((f"b{k}", "workflow", "qwen", 3, True) for k in range(11, 14)),
     ]
-    # b6-b9 run with stop rule v2 (tests/test_improve.py), the others with the first rule
-    assert [r.stop for r in reg.blind] == [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]
+    # b6 on run with stop rule v2 (tests/test_improve.py), the others with the first rule
+    assert [r.stop for r in reg.blind] == [1] * 5 + [2] * 8
     assert reg.blind[5].label == "blind workflow mode, run 6, check v2, stop rule v2"
     # apart from the runs of the first reports' tables, which go through reg.runs
     assert not any(r.blind for r in reg.runs) and not {r.arm for r in reg.runs} & server.BLIND_ARMS
-    assert sorted(server.BLIND_ARMS, key=lambda a: int(a[1:])) == [
+    # the next queue's blind runs, b11-b15, have the blind tools and show_photo (check 3);
+    # b14 and b15 were not run
+    queued = {r.arm for r in reg.queued if r.blind}
+    assert queued == {"b14", "b15"}
+    photo = {f"b{k}" for k in range(11, 16)}
+    assert photo == server.PHOTO_ARMS and photo - queued == {"b11", "b12", "b13"}
+    assert sorted(server.BLIND_ARMS - photo, key=lambda a: int(a[1:])) == [
         "b1",
         "b2",
         "b3",
@@ -53,7 +60,7 @@ def test_the_blind_runs_have_their_entries_and_fresh_seeds():
         "b9",
         "b10",
     ]
-    assert sorted(server.STOP2_ARMS & server.BLIND_ARMS, key=lambda a: int(a[1:])) == [
+    assert sorted(server.STOP2_ARMS & server.BLIND_ARMS - photo, key=lambda a: int(a[1:])) == [
         "b6",
         "b7",
         "b8",
@@ -70,8 +77,8 @@ def test_the_blind_runs_have_their_entries_and_fresh_seeds():
     def first(r):  # a run's first generation seed; its sets count on from it
         return r.seed_base + (server.ROUND_SEED_OFFSET if r.folder == "rounds" else 0)
 
-    for b in reg.blind:
-        others = [first(r) for r in reg.every if r is not b]
+    for b in (*reg.blind, *reg.queued):
+        others = [first(r) for r in reg.known if r is not b]
         assert min(abs(first(b) - x) for x in others) >= 100, b.arm
 
 
@@ -345,3 +352,68 @@ def test_a_blind_plan_mends_label_like_names():
     )
     plan = workflow.parse_plan(ans, check.BLIND_EXAMPLE, mend_names=True)
     assert plan["sets"][0]["animals"] == ["red panda"]
+
+
+def test_the_photo_tool_of_the_blind_runs_from_b11_names_no_kind(root, monkeypatch):
+    """b11-b15 (check 3) get show_photo: one false-alarm photo with the boxes drawn in, and what
+    it was detected as. The photo's kind goes to shown.jsonl, for the scorer only. Their bear and
+    panda captions are checked too (check v3), and the set's job carries the check."""
+    import shutil
+
+    shutil.copytree(root / "b1", root / "b11")
+    (root / "ready_b11").touch()
+    old = build_server(root=root, python="true", arms=("b1",), rounds=2, gate_wait_s=0)
+    new = build_server(root=root, python="true", arms=("b11",), rounds=2, gate_wait_s=0)
+    old_tools = {t.name: t for t in asyncio.run(old.list_tools())}
+    new_tools = {t.name: t for t in asyncio.run(new.list_tools())}
+    assert list(new_tools) == [*server.TOOLS, "show_photo"] and list(old_tools) == list(
+        server.TOOLS
+    )
+    for name in server.TOOLS:  # the other tools are b1's, to the byte
+        assert new_tools[name].description == old_tools[name].description, name
+    assert new_tools["show_photo"].description == server.BlindSession.show_photo.__doc__
+    calls = [
+        ("get_task", {"arm": "b11"}),
+        *(("show_photo", {"model": "start0", "case": k}) for k in range(1, 10)),
+        ("show_photo", {"model": "start0", "case": 0}),
+        ("generate_images", {"subject": "bear", "n": 2, "scenes": ["A lemur on a branch"]}),
+        ("generate_images", {"subject": "bear", "n": 2, "scenes": ["A giant panda on a rock"]}),
+        ("generate_images", {"subject": "panda", "n": 2, "scenes": ["A panda bear eating"]}),
+    ]
+    texts = _texts(new, calls)
+    told = "\n".join(texts)
+    assert not KIND.search(told), KIND.search(told)
+    assert "start0, false alarm 1 of 8: detected as bear 0.90" in told
+    assert "case must be 1-8: start0 has 8 false alarms" in told
+    assert "caption 1: the caption names 'lemur', not only a bear" in told
+    assert "caption 1: the caption names a giant panda, not a bear" in told
+    assert "no other animal; a caption that names another animal is refused" in told  # get_task
+    res = asyncio.run(new.call_tool("show_photo", {"model": "start0", "case": 2}))
+    images = [c for c in res.content if getattr(c, "type", "") == "image"]
+    assert len(images) == 1
+    shown = [
+        json.loads(x) for x in (root / "b11" / "blind" / "shown.jsonl").read_text().splitlines()
+    ]
+    photos = [x for x in shown if x["what"] == "photo"]
+    assert [x["case"] for x in photos] == [*range(1, 9), 2]
+    assert {x["kind"] for x in photos} == {*KINDS, "other"}  # for the scorer, in no answer
+    # a panda set's "panda bear" is a giant panda: started, with check 3 on its job
+    spec = json.loads(next((root / "b11").glob("g02/spec.json")).read_text())
+    assert (spec["subject"], spec["check"], spec["scenes"]) == ("panda", 3, ["A panda bear eating"])
+
+
+def test_an_open_loop_run_reads_no_kind_and_plans_once(root):
+    """o1-o5: OpenSession, BlindSession's tools without show_photo, one round of up to 150
+    images, and the task text without the blind run's note."""
+    import shutil
+
+    shutil.copytree(root / "b1", root / "o1")
+    (root / "ready_o1").touch()
+    with pytest.raises(ValueError, match="an open-loop run needs a server of its own, with"):
+        build_server(root=root, python="true", arms=("o1",), rounds=5)
+    srv = build_server(root=root, python="true", arms=("o1",), rounds=1, round_images=150)
+    assert [t.name for t in asyncio.run(srv.list_tools())] == list(server.TOOLS)
+    task = "\n".join(_texts(srv, [("get_task", {"arm": "o1"})]))
+    assert not KIND.search(task) and "heron" in task
+    assert "**This run plans once.** It has one round: generate at most 150 images" in task
+    assert "What sets off the false alarms" not in task and "no other animal" not in task

@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1796183780.227969,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A brown bear is walking in the forest.",
+  "A polar bear is swimming in the ice.",
+  "A black bear is eating a fish.",
+  "A brown bear is climbing a tree.",
+  "A polar bear is sleeping on the ice.",
+  "A black bear is looking at the camera.",
+  "A brown bear is playing in the mud.",
+  "A polar bear is hunting for food.",
+  "A black bear is walking in the woods.",
+  "A brown bear is resting by a river."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4500,
+ "check": 3
+}

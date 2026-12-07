@@ -1,0 +1,1 @@
+Open loop: a fixed loop of one round; Qwen3.5-9B planned every image set at once, before any model's results. Submitted t01: round 1: the fewest D_val false alarms (18.0%) among the rounds within 1 AP of start0 on D_val (AP 52.2).

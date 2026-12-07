@@ -1,17 +1,21 @@
-"""Workflow mode's later runs (Experiment B): blind discovery and stop rule v2. Writes
-reports/blind.md from stored results only. No model is read, so `make verify` rebuilds the
-report from evidence/.
+"""Workflow mode's later runs (Experiment B): blind discovery, stop rule v2, the blind runs on
+the server's photo tool with image check v3, and the open loop. Writes reports/blind.md from
+stored results only. No model is read, so `make verify` rebuilds the report from evidence/.
 
 The runs are the ones configs/runs.toml keeps apart from the first reports' runs: its blind
-runs (b1 ... b10) and its runs with listed = false (w5 ... w9). All are workflow-mode runs
-(improve/workflow.py), scored like the other rounds runs (rounds_run.py final <arm>). Workflow
-runs w1 ... w4 of reports/rounds.md are in the tables for comparison.
+runs (b1 ... b13) and its runs with listed = false (w5 ... w9, o1 ... o3). The open-loop runs
+(mode "open") are workflow mode with one round and no look at the model's results; the others
+are workflow-mode runs (improve/workflow.py). All are scored like the other rounds runs
+(rounds_run.py final <arm>). Workflow runs w1 ... w4 of reports/rounds.md are in the tables for
+comparison.
 
 The report has:
-  the four groups   kinds named or blind, stop rule v1 or v2: runs that met the success rule,
-                    false alarms and AP on D_test
-  every run         its D_test result against the control, and the success rule's verdict
-                    (improve/analysis.py: success, the rule of the other reports)
+  the groups        kinds named or blind, stop rule v1 or v2, check v3, the open loop: runs
+                    that met the success rule and the rule with a minimum effect, false alarms
+                    and AP on D_test
+  every run         its D_test result against the control and against the control's mean, and
+                    both rules' verdicts (improve/analysis.py: success; the success rule is the
+                    other reports', the rule with a minimum effect the one fixed for b11 on)
   the names         what the blind runs' look step called each false-alarm photo of D_dev, next
                     to the kind Open Images gives the photo
   boxed look-alikes the bear and panda sets whose captions name another animal, and how many of
@@ -32,24 +36,28 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import improve_run as ir  # noqa: E402
 import rounds_run as rr  # noqa: E402
+import uncertainty_report as ur  # noqa: E402
 
 from agentic_synth.config import REPORTS_DIR, AgentRun, run_registry  # noqa: E402
 from agentic_synth.data.bears import NAMES  # noqa: E402
 from agentic_synth.improve import analysis, rules  # noqa: E402
 from agentic_synth.improve.jobs import Arm  # noqa: E402
 from agentic_synth.improve.rules import BEST_AP, PATIENCE, STOP_AP, STOP_FA  # noqa: E402
-from agentic_synth.improve.workflow import ROUNDS  # noqa: E402
+from agentic_synth.improve.workflow import OPEN_IMAGES, ROUNDS  # noqa: E402
 
 ROOT = rr.ROOT
 REG = run_registry()
 FIRST = tuple(r for r in REG.runs if r.mode == "workflow")  # w1 ... w4, in reports/rounds.md
-LATER = (*REG.unlisted, *REG.blind)  # w5 ... w9, b1 ... b10: this report's runs
-GROUPS = {  # (blind, stop rule) -> the group's name
-    (False, 1): "kinds named, stop rule v1",
-    (False, 2): "kinds named, stop rule v2",
-    (True, 1): "blind, stop rule v1",
-    (True, 2): "blind, stop rule v2",
-}
+LATER = (*REG.unlisted, *REG.blind)  # w5 ... w9, o1 ... o3, b1 ... b13: this report's runs
+OPEN = "open loop"
+GROUPS = (  # the groups' names (group_of), in the tables' order
+    "kinds named, stop rule v1",
+    "kinds named, stop rule v2",
+    "blind, stop rule v1",
+    "blind, stop rule v2",
+    "blind by the server, check v3, stop rule v2",
+    OPEN,
+)
 
 # A name agrees with a kind if it has one of the kind's words as whole words (a plural too).
 # The lists were written after the first blind run's names had been read.
@@ -84,7 +92,11 @@ BY_EYE = {
 
 
 def group_of(r: AgentRun) -> str:
-    return GROUPS[(r.blind, r.stop)]
+    if r.mode == "open":
+        return OPEN
+    if r.blind and r.check >= 3:
+        return f"blind by the server, check v3, stop rule v{r.stop}"
+    return f"{'blind' if r.blind else 'kinds named'}, stop rule v{r.stop}"
 
 
 def mean(v: list[float]) -> float:
@@ -173,6 +185,26 @@ def against(by: dict[int, dict], ctrl: dict[int, dict]) -> dict:
     return {"dfa": dfa, "dap": dap, "lower": sum(x < 0 for x in dfa), "ok": ok, "failed": failed}
 
 
+def min_effect(by: dict[int, dict], models: dict[int, list[dict]]) -> dict:
+    """A run's D_test results against the mean of the control's models on each data seed, and
+    the verdict of the rule with a minimum effect (analysis.MIN_EFFECT): more than that many
+    points fewer false alarms on average and on at least 2 of the 3 data seeds, with a mean AP
+    at most 1 point lower. models: uncertainty_report.control_models."""
+    v = ur.against_mean({"by": by}, models, analysis.MIN_EFFECT)
+    failed = []
+    if not ur.fa_clause(v["d_fa"], analysis.MIN_EFFECT):
+        failed.append("false alarms")
+    if not mean(v["d_ap"]) >= ur.AP_LIMIT:
+        failed.append("AP")
+    if v["ok"] == bool(failed):
+        raise RuntimeError("the verdict's reasons do not match analysis.success")
+    return {"dfa": v["d_fa"], "dap": mean(v["d_ap"]), "ok": v["ok"], "failed": failed}
+
+
+def verdict(a: dict) -> str:
+    return "met" if a["ok"] else "not met: " + " and ".join(a["failed"])
+
+
 def agrees(name: str, kind: str) -> bool:
     name = " ".join(name.lower().split())
     return any(re.search(rf"\b{re.escape(w)}s?\b", name) for w in WORDS.get(kind, ()))
@@ -257,6 +289,27 @@ def naming_section(rows: list[dict]) -> list[str]:
     return lines
 
 
+def naming_later(rows: list[dict]) -> list[str]:
+    """The look step's names in the runs that got each photo from the server's show_photo (b11
+    on), counted by the same rule. They are not in naming_section's table, whose notes by eye
+    (BY_EYE) were written for the earlier runs' names."""
+    if not rows:
+        return []
+    arms = list(dict.fromkeys(r["arm"] for r in rows))
+    n_rounds = len({(r["arm"], r["round"]) for r in rows})
+    known = [r for r in rows if r["kind"] in WORDS]
+    same = sum(agrees(r["name"], r["kind"]) for r in known)
+    return [
+        f"In {arms_text(arms)}, which got each photo from the server's `show_photo`, the look "
+        f"step gave {len(rows)} names in {count(n_rounds, 'round')} for "
+        f"{len({r['photo'] for r in rows})} different photos. {same} of the {len(known)} names "
+        f"for photos of the seven kinds ({100 * same / len(known):.0f}%) are the photo's kind "
+        "by the same rule. They are not in the table above, whose notes by eye are for the "
+        "earlier runs.",
+        "",
+    ]
+
+
 def names_other(caption: str) -> bool:
     """A caption of a bear or panda set that names another animal, by a plain rule: it has
     "red panda" or "teddy bear" in it, or neither "bear" nor "panda"."""
@@ -304,13 +357,15 @@ def boxed_section(runs: list[AgentRun]) -> list[str]:
         "## Look-alikes asked for as bears or pandas",
         "",
         "A set with the subject bear or panda gets a box. The plan check tests a look-alike "
-        "set's captions for its animal's name, and does not test a bear or panda set's "
-        "captions. The image check keeps a bear or panda image when OWLv2 finds the animal, "
-        "and OWLv2 scores red pandas as giant pandas ([check.md](check.md)). So a caption "
-        "that names another animal in a bear or panda set can put that animal into the "
-        "training with a bear or panda box. Counted here: the images of such sets whose "
-        'caption has "red panda" or "teddy bear" in it, or neither "bear" nor "panda". A '
-        "caption with a bear and another animal in it counts too.",
+        "set's captions for its animal's name, and up to image check v2 does not test a bear "
+        "or panda set's captions. The image check keeps a bear or panda image when OWLv2 "
+        "finds the animal, and OWLv2 scores red pandas as giant pandas ([check.md](check.md)). "
+        "So a caption that names another animal in a bear or panda set can put that animal "
+        "into the training with a bear or panda box. Image check v3 (b11 on) refuses such a "
+        "caption, and keeps a bear or panda image only if Qwen3.5-9B also sees the set's "
+        'animal in it. Counted here: the images of such sets whose caption has "red panda" '
+        'or "teddy bear" in it, or neither "bear" nor "panda". A caption with a bear and '
+        "another animal in it counts too.",
         "",
         "| run | set | subject | such images, of the set's | kept, with a box | set in the "
         "submitted model's training | their captions |",
@@ -324,8 +379,16 @@ def boxed_section(runs: list[AgentRun]) -> list[str]:
             + " |"
         )
     lines.append("")
-    for name, blind in (("the blind runs", True), ("the runs with the kinds named", False)):
-        of = [r.arm for r in runs if r.blind == blind]
+    families = (
+        ("the blind runs", lambda r: r.blind and r.check < 3),
+        ("the blind runs with check v3", lambda r: r.blind and r.check >= 3),
+        ("the runs with the kinds named", lambda r: not r.blind and r.mode != "open"),
+        ("the open-loop runs", lambda r: r.mode == "open"),
+    )
+    for name, member in families:
+        of = [r.arm for r in runs if member(r)]
+        if not of:
+            continue
         used = [x for x in rows if x["arm"] in of and x["submitted"] and x["kept"]]
         hit = list(dict.fromkeys(x["arm"] for x in used))
         lines.append(
@@ -336,25 +399,35 @@ def boxed_section(runs: list[AgentRun]) -> list[str]:
     return [*lines, ""]
 
 
-def run_section(r: AgentRun, start: dict, ctrl: dict[str, dict[int, dict]]) -> list[str]:
+def run_section(
+    r: AgentRun, start: dict, ctrl: dict[str, dict[int, dict]], models: dict[int, list[dict]]
+) -> list[str]:
     """One run: its rounds on D_dev and D_val with the stop rule's verdicts, what it submitted,
-    its image sets, the planner's answers and the run's time."""
+    its image sets, the planner's answers and the run's time. An open-loop run has one round
+    and no stop rule. models: the control's models on each data seed, for the rule with a
+    minimum effect."""
     d = ROOT / r.arm
     lines = [f"### {r.arm} ({group_of(r)})", ""]
     rounds = rounds_of(r.arm)
     if not (d / "final.json").exists():
         return [*lines, f"No submission; {len(rounds)} rounds on record.", ""]
     fin = load(d / "final.json")
-    head = (
-        "| round | model | generated images in the training | D_dev AP | D_dev false alarms | "
-        "D_val AP | D_val false alarms | compared with | "
+    extra = (
+        []
+        if r.mode == "open"
+        else ["compared with", "stop rule"]
+        if r.stop == 1
+        else ["compared with", "weak round", "weak rounds in a row"]
     )
+    cols = [
+        "round", "model", "generated images in the training", "D_dev AP", "D_dev false alarms",
+        "D_val AP", "D_val false alarms", *extra,
+    ]  # fmt: skip
     lines += [
-        head + ("stop rule |" if r.stop == 1 else "weak round | weak rounds in a row |"),
-        "|---|---|---|---|---|---|---|---|---|" + ("" if r.stop == 1 else "---|"),
+        "| " + " | ".join(cols) + " |",
+        "|" + "---|" * len(cols),
         f"| 0 | start0 | 0 | {start['dev']['mean']:.1f} | {start['dev']['fa']:.1f}% | "
-        f"{start['val']['mean']:.1f} | {start['val']['fa']:.1f}% | | |"
-        + ("" if r.stop == 1 else " |"),
+        f"{start['val']['mean']:.1f} | {start['val']['fa']:.1f}% |" + " |" * len(extra),
     ]
     vs = verdicts(rounds, start["val"], r.stop)
     kept = 0
@@ -368,12 +441,14 @@ def run_section(r: AgentRun, start: dict, ctrl: dict[str, dict[int, dict]]) -> l
         )
         lines.append(
             f"| {h['round']} | {model} | {kept} | {h['dev']['mean']:.1f} | "
-            f"{h['dev']['fa']:.1f}% | {h['val']['mean']:.1f} | {h['val']['fa']:.1f}% | "
-            f"{v['prev']} | {end} |"
+            f"{h['dev']['fa']:.1f}% | {h['val']['mean']:.1f} | {h['val']['fa']:.1f}% |"
+            + (f" {v['prev']} | {end} |" if extra else "")
         )
     by_rule = bool(vs) and vs[-1]["weak_run"] >= rules.weak_rounds_to_stop(r.stop)
     ended = (
-        f"The stop rule ended the run after round {len(rounds)}."
+        "The open loop has one round."
+        if r.mode == "open"
+        else f"The stop rule ended the run after round {len(rounds)}."
         if by_rule
         else f"The run went to the limit of {ROUNDS} rounds."
         if len(rounds) == ROUNDS
@@ -425,13 +500,15 @@ def run_section(r: AgentRun, start: dict, ctrl: dict[str, dict[int, dict]]) -> l
     lines += [rr.sets_line(Arm(r.arm, ROOT)), ""]
     by = rr.held_out(ROOT, r.arm)
     if len(by) == 3:
-        a = against(by, ctrl[r.arm])
+        a, m = against(by, ctrl[r.arm]), min_effect(by, models)
         lines += [
             f"D_test: AP {span([v['mean'] for v in by.values()])}, false alarms "
             f"{span([v['fa'] for v in by.values()], unit='%')}. Against the control: false alarms "
             f"{span(a['dfa'], True)}, fewer on {a['lower']} of 3 data seeds; AP "
             f"{a['dap']:+.1f}. **{'Success' if a['ok'] else 'No success'}** by the rule"
-            + ("." if a["ok"] else f": {' and '.join(a['failed'])}."),
+            + ("." if a["ok"] else f": {' and '.join(a['failed'])}.")
+            + f" Against the control's mean: false alarms {span(m['dfa'], True)}, AP "
+            f"{m['dap']:+.1f}; the rule with a minimum effect is **{verdict(m)}**.",
             "",
         ]
     return lines
@@ -450,18 +527,26 @@ def report() -> list[str]:
     scored = {r.arm: rr.held_out(ROOT, r.arm) for r in runs}
     scored = {arm: by for arm, by in scored.items() if len(by) == 3}
     res = {arm: against(by, ctrl[arm]) for arm, by in scored.items()}
+    models = ur.control_models()
+    strict = {arm: min_effect(by, models) for arm, by in scored.items()}
     fa = {arm: mean([v["fa"] for v in by.values()]) for arm, by in scored.items()}
     ap = {arm: mean([v["mean"] for v in by.values()]) for arm, by in scored.items()}
     blind = [r.arm for r in LATER if r.blind]
+    by_server = [r.arm for r in LATER if r.blind and r.check >= 3]
+    opened = [r.arm for r in LATER if r.mode == "open"]
     v2 = [r.arm for r in LATER if r.stop == 2]
     lines = [
-        "# Workflow mode: blind discovery and stop rule v2",
+        "# Workflow mode: blind discovery, stop rule v2 and the open loop",
         "",
-        f"{len(LATER)} more runs of workflow mode, made after the runs of "
-        "[rounds.md](rounds.md). As in workflow runs w1 to w4, fixed code "
+        f"{len(LATER) - len(opened)} more runs of workflow mode, made after the runs of "
+        "[rounds.md](rounds.md)"
+        + (f", and {count(len(opened), 'open-loop run')}" if opened else "")
+        + ". As in workflow runs w1 to w4, fixed code "
         "([workflow.py](../src/agentic_synth/improve/workflow.py)) calls the tools in the "
         "same order every round and Qwen3.5-9B only writes each round's image sets, with "
-        "the image check v2. The runs differ from w1 to w4 in one or both of two things:",
+        "the image check v2"
+        + (f" (v3 in {arms_text(by_server)})" if by_server else "")
+        + ". The workflow runs differ from w1 to w4 in one or more of these things:",
         "",
         f"- **Blind discovery ({arms_text(blind)}).** No tool says what is in the "
         "photos behind the false alarms. `evaluate` gives their number with no count by "
@@ -478,14 +563,51 @@ def report() -> list[str]:
         "fewest D_val false alarms among the start model and the earlier rounds' models "
         f"whose D_val AP is at most {BEST_AP:g} point below the start model's.",
         "- **Stop rule v2 was written after the results of b1 to b5 were known,** on "
-        "2026-11-28: b3 and b5 had ended after one round. It was fixed before the ten runs "
-        "that use it, which have fresh generation seeds, but the same D_test scored the runs "
-        "before and after it.",
-        "- **The same in every run:** the budget (at most 5 rounds of at most 30 images), "
+        f"2026-11-28: b3 and b5 had ended after one round. It was fixed before the {len(v2)} "
+        "runs that use it, which have fresh generation seeds, but the same D_test scored the "
+        "runs before and after it.",
+    ]
+    if by_server:
+        lines.append(
+            f"- **Blind by the server, and image check v3 ({arms_text(by_server)}).** Up to "
+            "b10 the server wrote each photo it showed, with its kind, to a log, and the "
+            "workflow read the photos from there and left the kinds out of what the planner "
+            "got. From b11 on the workflow gets each photo from the server's `show_photo`, "
+            "which returns the photo with the detector's boxes drawn in and what it was "
+            "detected as, and nothing else; the kinds are added to the naming log after the "
+            "run ([blind_kinds.py](../scripts/blind_kinds.py)). Image check v3 also checks the "
+            "bear and panda sets: a caption that names another animal is refused, and an "
+            "image is kept only if Qwen3.5-9B also sees a bear and no giant panda, or a giant "
+            "panda, in it ([check.py](../src/agentic_synth/improve/check.py)). Otherwise these "
+            "runs are as b6 to b10."
+        )
+    if opened:
+        lines.append(
+            f"- **The open loop ({arms_text(opened)}).** One round: Qwen3.5-9B plans up to "
+            f"{OPEN_IMAGES} images at once from the task text alone, before any model's "
+            "results, and the images are trained on once. The server's tools are the blind "
+            "runs', so no text names a look-alike, and the planner sees no false alarm. If "
+            "it matched the loop, the loop would add nothing here over what the model "
+            "already knows."
+        )
+    lines += [
+        "- **The same in every run:** the budget (at most 5 rounds of at most 30 images; "
+        f"the open loop one round of {OPEN_IMAGES}), "
         "the submit rule (the round with the fewest D_val false alarms among the rounds "
-        f"whose D_val AP is at most {BEST_AP:g} point below the start model's) and the "
+        f"whose D_val AP is at most {BEST_AP:g} point below the start model's, or the start "
+        "model if there is none) and the "
         "scoring (the submitted image sets trained again on data seeds 1 and 2, the three "
         "models scored on D_test). Each run has generation seeds of its own.",
+        "- **Two rules.** The success rule is the other reports': against the control, "
+        "fewer false alarms on average and on at least 2 of the 3 data seeds, with a mean AP "
+        "at most 1 point lower. The rule with a minimum effect was fixed on 2026-12-02, "
+        "before the D_test results of b11 to b13 and o1 to o3 were read, for those runs and "
+        "for comparing them with the stored ones: against the mean of the control's models "
+        f"at training seeds {', '.join(map(str, ur.CONTROL_SEEDS))} on each data seed, more "
+        f"than {analysis.MIN_EFFECT:.1f} points fewer false alarms on average and on at "
+        "least 2 of the 3 data seeds, with a mean AP at most 1 point lower. "
+        f"{analysis.MIN_EFFECT:.1f} points is the training-seed noise of the false alarms "
+        "([uncertainty.md](uncertainty.md)).",
         "- **Data seed 0 scores a model the run did not pick:** the submitted image sets "
         f"trained again at training seed {ir.SEED0_TS}, against the control and the "
         "look-alikes chosen by hand at that training seed. The run picked its submitted "
@@ -500,24 +622,25 @@ def report() -> list[str]:
         "run had more than one start, its section says so. Its hours leave out the time "
         "between the starts.",
         "",
-        "## The four groups",
+        "## The groups",
         "",
         "D_test, mean of three data seeds per run. A group's number is the mean of its "
         "runs, with the lowest and the highest run.",
         "",
-        "| group | runs | met the success rule | false alarms at 0.25 | AP | rounds | "
-        "images in the submitted sets |",
-        "|---|---|---|---|---|---|---|",
+        "| group | runs | met the success rule | met the rule with a minimum effect | false "
+        "alarms at 0.25 | AP | rounds | images in the submitted sets |",
+        "|---|---|---|---|---|---|---|---|",
     ]
-    for key, name in GROUPS.items():
-        of = [r for r in runs if (r.blind, r.stop) == key and r.arm in scored]
+    for name in GROUPS:
+        of = [r for r in runs if group_of(r) == name and r.arm in scored]
         if not of:
             continue
         n_rounds = [len(rounds_of(r.arm)) for r in of]
         images = [sum(submitted_images(r.arm, load(ROOT / r.arm / "final.json"))) for r in of]
         lines.append(
             f"| {arms_text([r.arm for r in of])}: {name} | {len(of)} | "
-            f"{sum(res[r.arm]['ok'] for r in of)} | {span([fa[r.arm] for r in of], unit='%')} | "
+            f"{sum(res[r.arm]['ok'] for r in of)} | {sum(strict[r.arm]['ok'] for r in of)} | "
+            f"{span([fa[r.arm] for r in of], unit='%')} | "
             f"{span([ap[r.arm] for r in of])} | {between(n_rounds)} | {between(images)} |"
         )
     missing = [r.arm for r in runs if r.arm not in scored]
@@ -536,40 +659,46 @@ def report() -> list[str]:
         "",
         "The success rule, as in [rounds.md](rounds.md): against the control, fewer false "
         "alarms on average and on at least 2 of the 3 data seeds, with a mean AP at most 1 "
-        "point lower. In the last column, a run that did not meet it has the part it failed.",
+        "point lower. The rule with a minimum effect: against the mean of the control's "
+        f"models, more than {analysis.MIN_EFFECT:.1f} points fewer false alarms on average "
+        "and on at least 2 of the 3 data seeds, with a mean AP at most 1 point lower. A run "
+        "that did not meet a rule has the part it failed.",
         "",
         "| run | group | rounds | submitted | its images: with a box + with none | AP | "
         "false alarms at 0.25 | against the control: false alarms | data seeds with fewer | "
-        "AP | success rule |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "AP | success rule | against the control's mean: false alarms | AP | rule with a "
+        "minimum effect |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in runs:
         if r.arm not in scored:
             continue
         fin = load(ROOT / r.arm / "final.json")
         boxed, no_box = submitted_images(r.arm, fin)
-        by, a = scored[r.arm], res[r.arm]
+        by, a, m = scored[r.arm], res[r.arm], strict[r.arm]
         lines.append(
             f"| {r.arm} | {group_of(r)} | {len(rounds_of(r.arm))} | {fin['model']} | "
             f"{boxed} + {no_box} | {span([v['mean'] for v in by.values()])} | "
             f"{span([v['fa'] for v in by.values()], unit='%')} | {span(a['dfa'], True)} | "
-            f"{a['lower']} of 3 | {a['dap']:+.2f} | "
-            f"{'met' if a['ok'] else 'not met: ' + ' and '.join(a['failed'])} |"
+            f"{a['lower']} of 3 | {a['dap']:+.2f} | {verdict(a)} | {span(m['dfa'], True)} | "
+            f"{m['dap']:+.2f} | {verdict(m)} |"
         )
     lines += [""]
-    lines += naming_section(naming(blind))
+    lines += naming_section(naming([r.arm for r in LATER if r.blind and r.check < 3]))
+    lines += naming_later(naming(by_server))
     lines += boxed_section(runs)
     lines += [
         "## Each run's rounds",
         "",
         'D_dev and D_val are the numbers the run itself saw, on data seed 0. "Compared '
         'with" is the model the stop rule measured the round against. Under the first rule '
-        f"the run ends when the rule is met; under v2 after {PATIENCE} weak rounds in a row.",
+        f"the run ends when the rule is met; under v2 after {PATIENCE} weak rounds in a row. "
+        "An open-loop run has one round and no stop rule.",
         "",
     ]
     for r in LATER:
         if (ROOT / r.arm).is_dir():
-            lines += run_section(r, start, ctrl)
+            lines += run_section(r, start, ctrl, models)
     return lines
 
 

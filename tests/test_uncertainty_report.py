@@ -82,6 +82,8 @@ def test_the_false_alarm_clause_with_a_margin(ur):
     assert [ur.fa_clause(d) for d in cases] == [True, True, True, False]
     # fewer by more than 2 points: on average, and on at least 2 of the 3 data seeds
     assert [ur.fa_clause(d, 2.0) for d in cases] == [False, True, False, False]
+    for d_fa in cases:  # with the margin it is the clause of the rule with a minimum effect
+        assert ur.fa_clause(d_fa, 2.0) is analysis.success(d_fa, 0.0, 2.0)
     assert not ur.fa_clause([-2.0, -2.0, -2.0], 2.0)  # by the margin exactly is not by more
 
 
@@ -91,11 +93,13 @@ def test_numbers_and_names(ur):
     assert ur.span((-3.21, 0.0)) == "-3.2 to 0.0"
     assert ur.mean_range([1.0, -2.0, -5.0]) == "-2.0 (-5.0 to +1.0)"
     by_name = {ur.name_of(r): r for r in ur.REG.every}
-    assert len(by_name) == len(ur.REG.every) == 30  # every run has a name of its own
+    assert len(by_name) == len(ur.REG.every) == 36  # every run has a name of its own
     assert by_name["free q1"].mode == "free" and by_name["rounds q1"].mode == "rounds"
     assert by_name["a1"].mode == "free" and "free a1" not in by_name
     assert {ur.group_of(r) for r in ur.REG.every} == set(ur.GROUPS)
     assert ur.group_of(by_name["b6"]) == "workflow mode, blind, stop rule v2"
+    assert ur.group_of(by_name["b11"]) == ur.GROUPS[-2]  # check v3, the server's photo tool
+    assert ur.group_of(by_name["o1"]) == ur.GROUPS[-1]  # the open loop
     assert ur.group_of(by_name["c1"]) == ur.group_of(by_name["a1"]) == "Opus 5.5 as the agent"
 
 
@@ -225,11 +229,13 @@ def test_the_report_on_stored_results(ur, tmp_path, monkeypatch):
         "2.5 points, and one model of about 4.3." in part
     )
     # w1 at -12.5 and w2 at -3.7 against the mean; b2 at -1.5, -0.5 and -7.5
+    # with the minimum effect: w2 at -3.5, -5.5 and -2.0 still meets it, b2 not (one seed)
     named_row = (
-        f"| {named} | w1, w2 | 2 of 2 | 2 of 2 | -8.1 (-12.5 to -3.7) | 0.0 (-0.5 to +0.5) |"
+        f"| {named} | w1, w2 | 2 of 2 | 2 of 2 | 2 of 2 | -8.1 (-12.5 to -3.7) | "
+        "0.0 (-0.5 to +0.5) |"
     )
     assert named_row in part
-    blind_row = f"| {blind1} | b1, b2 | 0 of 2 | 1 of 2 | -7.8 (-12.5 to -3.2) |"
+    blind_row = f"| {blind1} | b1, b2 | 0 of 2 | 1 of 2 | 0 of 2 | -7.8 (-12.5 to -3.2) |"
     assert any(x.startswith(blind_row) for x in part)
     assert (
         "- 4 of the 5 runs meet the rule against the control's mean, 3 against its one model."
@@ -240,6 +246,12 @@ def test_the_report_on_stored_results(ur, tmp_path, monkeypatch):
         "seeds; AP 0.00) against the mean, not met (-0.7 points of false alarms, fewer on 1 of "
         "3 data seeds; AP 0.00) against the control's model." in part
     )
+    assert any(
+        x.startswith("- **The rule with a minimum effect,** fixed on 2026-12-02")
+        and x.endswith("3 of the 5 runs meet it. Against the mean, the margin turns these "
+                       "runs' verdicts: b2.")
+        for x in part
+    )  # fmt: skip
 
 
 @no_evidence
@@ -248,7 +260,7 @@ def test_the_verdicts_are_the_other_reports(from_evidence):
     or blind.md, and so are the two for a1's and a2's sets at training seed 0."""
     ur = from_evidence
     runs, others, _ = ur.rows()
-    assert len(runs) == 30 and [x["name"] for x in others][1:] == [
+    assert len(runs) == 36 and [x["name"] for x in others][1:] == [
         "a1's image sets at training seed 0",
         "a2's image sets at training seed 0",
     ]
@@ -265,29 +277,46 @@ def test_the_verdicts_are_the_other_reports(from_evidence):
             said[f"{arm}'s image sets at training seed 0"] = verdict == "success"
     for row in (REPORTS / "blind.md").read_text().splitlines():
         cells = [c.strip() for c in row.split("|")]
-        if len(cells) == 13 and re.fullmatch(r"[wb]\d+", cells[1]):
+        if len(cells) == 16 and re.fullmatch(r"[wbo]\d+", cells[1]):
             said.setdefault(f"rounds/{cells[1]}", cells[11] == "met")
             assert said[f"rounds/{cells[1]}"] == (cells[11] == "met")  # w1 to w4: in both
-    assert len(said) == 32
+    assert len(said) == 38
     for x in runs:
         assert x["ok"] is said[x["run"].path] and x["verdict"], x["name"]
     for x in others[1:]:
         assert x["ok"] is said[x["name"]] and x["verdict"]
     assert not others[0]["verdict"]  # the look-alikes chosen by hand: no verdict in the reports
-    assert sum(x["ok"] for x in runs) == 24
+    assert sum(x["ok"] for x in runs) == 27  # b11-b13 too; o1-o3 not
 
 
 @no_evidence
 def test_against_the_control_mean_one_verdict_changes(from_evidence):
     """On the stored results, against the mean of the control's models at training seeds 0, 1
-    and 2 on each data seed: 25 runs meet the rule, and the one that changes is b5."""
+    and 2 on each data seed: 29 runs meet the rule, and the ones that change are b5 and o1."""
     ur = from_evidence
     runs, _, _ = ur.rows()
     models = ur.control_models()
     assert [len(ms) for ms in models.values()] == [3, 3, 3]
     vs = {x["name"]: ur.against_mean(x, models) for x in runs}
-    assert [x["name"] for x in runs if vs[x["name"]]["ok"] != x["ok"]] == ["b5"]
-    assert sum(v["ok"] for v in vs.values()) == 25
+    assert [x["name"] for x in runs if vs[x["name"]]["ok"] != x["ok"]] == ["b5", "o1"]
+    assert sum(v["ok"] for v in vs.values()) == 29
+
+
+@no_evidence
+def test_the_rule_with_a_minimum_effect_on_the_stored_runs(from_evidence):
+    """The rule fixed on 2026-12-02 before the D_test results of b11-b13 and o1-o3 were read:
+    the three blind runs with check v3 meet it, the three open-loop runs do not, and of the 30
+    runs before them 23 do."""
+    ur = from_evidence
+    runs, _, _ = ur.rows()
+    models = ur.control_models()
+    ok = {x["name"]: ur.against_mean(x, models, analysis.MIN_EFFECT)["ok"] for x in runs}
+    new = ("b11", "b12", "b13", "o1", "o2", "o3")
+    assert [ok[a] for a in new] == [True, True, True, False, False, False]
+    assert sum(v for k, v in ok.items() if k not in new) == 23
+    # against the mean, the margin turns the verdicts of these runs only
+    plain = {x["name"]: ur.against_mean(x, models)["ok"] for x in runs}
+    assert sorted(k for k in ok if ok[k] != plain[k]) == ["b5", "o1", "rounds q2"]
 
 
 @no_evidence

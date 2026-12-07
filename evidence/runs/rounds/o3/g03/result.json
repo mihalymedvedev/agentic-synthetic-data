@@ -1,0 +1,23 @@
+{
+ "n_generated": 50,
+ "n_kept": 48,
+ "dropped": {
+  "OWLv2 does not find the bat": 1,
+  "OWLv2 does not find the mouse": 1
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/o3/g03/raw/g03_037.png",
+   "OWLv2 does not find the bat"
+  ],
+  [
+   "runs/rounds/o3/g03/raw/g03_038.png",
+   "OWLv2 does not find the mouse"
+  ]
+ ],
+ "kept_list": "runs/rounds/o3/g03/kept.txt",
+ "check": "v2",
+ "gen_minutes": 17.768166666666666,
+ "state": "finished",
+ "minutes": 18.077781716982525
+}

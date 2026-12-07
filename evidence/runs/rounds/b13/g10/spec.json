@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g10",
+ "charged": true,
+ "started": 1796221960.001375,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A yellow teddy bear with black ears is sitting on a table in front of a row of mailboxes.",
+  "A brown teddy bear is lying on a bed of toys.",
+  "A black teddy bear is hanging from a tree branch.",
+  "A white teddy bear is in a box in a store.",
+  "A colorful teddy bear is in a display window."
+ ],
+ "animals": [
+  "teddy bear"
+ ],
+ "note": "workflow round 1",
+ "seed": 4709,
+ "check": 3
+}

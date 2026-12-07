@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g03",
+ "charged": true,
+ "started": 1796221608.395257,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A red panda is sleeping on a tree branch in a sunny forest.",
+  "A red panda is perched on a tree branch, looking towards the camera.",
+  "A red panda is perched on a tree branch, surrounded by green foliage.",
+  "A red panda is eating bamboo.",
+  "A red panda is standing on a bamboo platform, eating a piece of food."
+ ],
+ "animals": [
+  "red panda"
+ ],
+ "note": "workflow round 1",
+ "seed": 4702,
+ "check": 3
+}

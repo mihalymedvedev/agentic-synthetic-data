@@ -1,0 +1,109 @@
+{
+ "sets": [
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda in a tree",
+    "A red panda on a branch",
+    "A red panda in a forest",
+    "A red panda eating bamboo",
+    "A red panda looking at camera"
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "civet cat",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A civet cat on a branch",
+    "A civet cat in grass",
+    "A civet cat near a tree trunk"
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A tasmanian devil in grass",
+    "A tasmanian devil standing",
+    "A tasmanian devil in a zoo"
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A wolverine on snow",
+    "A wolverine in a forest",
+    "A wolverine looking for food"
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "donkey",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A donkey in a farm",
+    "A donkey behind a fence",
+    "A donkey eating"
+   ],
+   "animals": [
+    "donkey"
+   ]
+  },
+  {
+   "subject": "black and white cat",
+   "n": 3,
+   "mode": "free",
+   "scenes": [
+    "A black and white cat lying on floor",
+    "A black and white cat sitting",
+    "A black and white cat in a room"
+   ],
+   "animals": [
+    "black and white cat"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear on snow",
+    "A polar bear in water",
+    "A polar bear in a zoo",
+    "A polar bear eating fish",
+    "A polar bear sleeping on rock"
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 5,
+   "mode": "layout",
+   "scenes": [
+    "A panda eating bamboo",
+    "A panda in a zoo enclosure",
+    "A panda walking on ground",
+    "A panda with cub",
+    "A panda sleeping"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarms for red panda, civet cat, tasmanian devil, wolverine, donkey, and black and white cat. I am generating negative examples for these animals in free mode to teach the model that they are not bears or pandas. I am also generating positive examples for polar bears and pandas in layout mode to improve detection of these classes, especially since polar bears and pandas in specific settings (snow, water) are currently missed."
+}

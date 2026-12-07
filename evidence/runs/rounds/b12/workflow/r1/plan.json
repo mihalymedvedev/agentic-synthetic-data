@@ -1,0 +1,166 @@
+{
+ "sets": [
+  {
+   "subject": "red_panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is standing on a tree branch, surrounded by green leaves.",
+    "A red panda is sleeping on a tree branch.",
+    "A red panda is eating bamboo on the ground.",
+    "A red panda is walking on the ground in front of a large rock.",
+    "A red panda is perched on a tree branch, looking towards the camera.",
+    "A red panda is in the red bounding box.",
+    "A red panda is partially visible on the left side of the image.",
+    "A red panda is in the center of the image.",
+    "A red panda eating bamboo.",
+    "A red panda is standing on a wire cage filled with hay."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "skunk",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A skunk is standing in the grass, surrounded by green plants and white flowers.",
+    "A skunk is in the grass.",
+    "A striped skunk is in the foreground of the image.",
+    "A skunk is walking on the ground.",
+    "A skunk is climbing a tree."
+   ],
+   "animals": [
+    "skunk"
+   ]
+  },
+  {
+   "subject": "lemur",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A black and white lemur is sitting on the grass.",
+    "A group of ring-tailed lemurs resting on the grass.",
+    "A ring-tailed lemur is perched on a tree branch, surrounded by green leaves.",
+    "A lemur is climbing a tree.",
+    "A lemur is eating fruit."
+   ],
+   "animals": [
+    "lemur"
+   ]
+  },
+  {
+   "subject": "otter",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "An otter is swimming in water.",
+    "An otter is sleeping on a rock.",
+    "Two otters are playing in the water.",
+    "An otter is holding a fish in its mouth.",
+    "An otter is resting on a log."
+   ],
+   "animals": [
+    "otter"
+   ]
+  },
+  {
+   "subject": "wolf",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolf is in the center of the image.",
+    "A wolf is standing in the snow.",
+    "A wolf is howling at the moon.",
+    "A wolf is running through the forest.",
+    "A wolf is hunting deer."
+   ],
+   "animals": [
+    "wolf"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow.",
+    "A wolverine is eating meat.",
+    "A wolverine is climbing a tree.",
+    "A wolverine is walking on the ground.",
+    "A wolverine is resting on a rock."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is in the red bounding box.",
+    "A raccoon is sitting on the ground near some rocks.",
+    "A raccoon is climbing a tree.",
+    "A raccoon is eating food.",
+    "A raccoon is walking on the ground."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "sloth",
+   "n": 2,
+   "mode": "free",
+   "scenes": [
+    "A sloth is hanging from a tree.",
+    "A sloth is sleeping on a branch.",
+    "A sloth is climbing a tree.",
+    "A sloth is eating leaves.",
+    "A sloth is resting on a rock."
+   ],
+   "animals": [
+    "sloth"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 2,
+   "mode": "layout",
+   "scenes": [
+    "A polar bear is on ice.",
+    "A polar bear is in water.",
+    "A polar bear is on a rock.",
+    "A black bear is standing in the woods.",
+    "A black bear is walking near a river."
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 2,
+   "mode": "layout",
+   "scenes": [
+    "A brown bear is eating fish.",
+    "A brown bear is standing in the mud.",
+    "A brown bear is swimming in the river.",
+    "A brown bear is climbing a tree.",
+    "A brown bear is resting on a log."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 2,
+   "mode": "layout",
+   "scenes": [
+    "A giant panda is eating bamboo.",
+    "A giant panda is climbing a tree.",
+    "A close up of a giant panda's face.",
+    "A giant panda is sleeping.",
+    "A giant panda is playing with a ball."
+   ]
+  }
+ ],
+ "reason": ""
+}

@@ -1,0 +1,599 @@
+The user wants me to plan a set of images for the next round of training.
+The current model is `start0`.
+The goal is to improve the detector's performance on D_val (and D_dev) by reducing false alarms and missed detections.
+
+**Current State (start0):**
+- AP: 53.6
+- False alarms: 25.0% (26/104)
+- Missed: 19.8% (21/106)
+- Confused: 2 cases (1 panda as bear, 1 bear as panda)
+
+**Failure Analysis (from the provided text and images):**
+I need to look at the `show_failures` output for `start0` on D_dev.
+The text lists the false alarms and the missed cases.
+
+**False Alarms (26 total, 12 shown):**
+1. Tasmanian Devil (detected as bear 0.91)
+2. Red Panda (detected as bear 0.91) -> **CRITICAL: Red Panda is being detected as Bear.**
+3. Civet cat (detected as bear 0.89)
+4. Raccoon (detected as bear 0.89)
+5. Red Panda (detected as panda 0.87) -> **CRITICAL: Red Panda is being detected as Panda.**
+6. Red Panda (detected as bear 0.87) -> **CRITICAL: Red Panda is being detected as Bear.**
+7. Wolverine (detected as bear 0.85)
+8. Raccoon (detected as bear 0.83)
+9. Red Panda (detected as bear 0.81) -> **CRITICAL: Red Panda is being detected as Bear.**
+10. Black and white lemur (detected as panda 0.81) -> **CRITICAL: Lemur is being detected as Panda.**
+11. Wolf (detected as bear 0.80)
+12. Red Panda (detected as bear 0.78) -> **CRITICAL: Red Panda is being detected as Bear.**
+...
+13. Skunk (detected as panda 0.78)
+14. Red Panda (detected as bear 0.75) -> **CRITICAL: Red Panda is being detected as Bear.**
+15. Ring-tailed Lemur (detected as panda 0.72) -> **CRITICAL: Lemur is being detected as Panda.**
+16. Skunk (detected as panda 0.71)
+17. Red Panda (detected as panda 0.69)
+18. Striped Skunk (detected as panda 0.68)
+19. Red Panda (detected as panda 0.61)
+20. Red Panda (detected as panda 0.61)
+21. Red Panda (detected as bear 0.45)
+22. Ring-tailed Lemur (detected as panda 0.45)
+23. Red Panda (detected as bear 0.41)
+24. Red Panda (detected as bear 0.38)
+25. Ring-tailed Lemur (detected as bear 0.29)
+26. Teddy Bear (detected as bear 0.29)
+
+**Key Insight:**
+The detector is heavily confusing **Red Pandas** with **Bears**.
+- Cases 2, 6, 9, 12, 14, 21, 23, 24 are Red Pandas detected as Bears.
+- This is a major class confusion issue.
+
+The detector is also confusing **Ring-tailed Lemurs** and **Black and White Lemurs** with **Pandas**.
+- Case 10: Black and white lemur -> Panda (0.81)
+- Case 15: Ring-tailed Lemur -> Panda (0.72)
+- Case 22: Ring-tailed Lemur -> Panda (0.45)
+
+The detector is also confusing **Raccoons**, **Wolverines**, **Civet Cats**, **Skunks**, **Tasmanian Devil**, **Wolf** with Bears.
+
+**Missed Detections (21 total, 12 shown):**
+1. Bear (large)
+2. Bear (large)
+3. Panda (large)
+4. Panda (large)
+5. Panda (large)
+6. Bear (large)
+7. Bear (large)
+8. Bear (large)
+9. Bear (large)
+10. Bear (large)
+11. Bear (large)
+12. Bear (large)
+
+The missed detections seem to be mostly Bears and Pandas.
+Looking at the images for missed detections (page 1 of 2):
+1. Polar Bear head
+2. Polar Bear sleeping
+3. Giant Panda head
+4. Giant Panda eating bamboo
+5. Giant Panda lying down
+6. Black Bear
+7. Red Panda (very small) -> Wait, caption says "bear (large)" but image is a Red Panda? No, let's look closer.
+   - Image 6: Bear (large) - looks like a Red Panda in the distance? No, looks like a bear in foliage.
+   - Image 7: Bear (large) - looks like a Wolverine/Red Panda mix? Caption says bear. Image shows a Red Panda/Wolverine looking thing.
+   - Image 8: Bear (large) - looks like a Raccoon? No, caption says bear. Image shows a Raccoon. Wait, if it's a false alarm, it shouldn't be missed.
+   - Let's re-read the "missed" list vs "false alarm" list.
+   - The "missed" list says "bear (large)" for images 1-12.
+   - Image 1: Polar Bear.
+   - Image 2: Polar Bear.
+   - Image 3: Giant Panda.
+   - Image 4: Giant Panda.
+   - Image 5: Giant Panda.
+   - Image 6: Bear (large). Image shows a bear in foliage.
+   - Image 7: Bear (large). Image shows a Wolverine/Red Panda looking animal. Wait, the caption says "bear (large)". If it's missed, the detector didn't box it.
+   - Image 8: Bear (large). Image shows a Raccoon. Wait, if it's missed, the detector didn't box it. But in the false alarm list, a raccoon was detected as bear 0.89. This implies the false alarm list and missed list are separate sets of images.
+   - Image 9: Bear (large). Image shows a black bear lying down.
+   - Image 10: Bear (large). Image shows a Polar Bear in water.
+   - Image 11: Bear (large). Image shows a Wolverine/Red Panda.
+   - Image 12: Bear (large). Image shows a Polar Bear.
+
+**Analysis of Confusion:**
+The biggest issue is **Red Panda**.
+- It is frequently detected as **Bear** (high confidence).
+- It is sometimes detected as **Panda** (lower confidence).
+- It is often **missed** (not detected at all, or detection is too low/confused).
+- The detector seems to think Red Panda looks like a Bear (brown fur, similar shape).
+- The detector also thinks Lemurs look like Pandas (black and white fur, round body).
+
+**Strategy:**
+1.  **Reduce False Alarms on Red Panda:** Generate images of Red Pandas that are labeled as **Red Panda**, not Bear. This will teach the detector that Red Panda is distinct from Bear.
+2.  **Reduce False Alarms on Lemurs:** Generate images of Lemurs (Black and White, Ring-tailed) that are labeled as **Lemur**, not Panda.
+3.  **Reduce False Alarms on other look-alikes:** Raccoon, Wolverine, Skunk, Civet, Tasmanian Devil, Wolf.
+4.  **Improve Missed Detections:** Generate more examples of Bears and Pandas in tricky situations (e.g., in water, dense foliage, lying down, polar bears, giant pandas).
+
+**Specific Plan:**
+- **Set 1: Red Panda (Subject: "panda")**
+  - Wait, the subject must be "bear" or "panda" for images with a box.
+  - If I generate images of Red Pandas, I should label them as "panda" (since Red Panda is a panda, and the detector class is "panda" vs "bear").
+  - Actually, looking at the taxonomy, "Red Panda" is a different animal from "Panda" (Giant Panda). But the detector classes are "bear" and "panda".
+  - The false alarms show Red Panda being detected as "bear" or "panda".
+  - If I label Red Panda images as "panda", I reinforce the "panda" class. This might help separate it from "bear".
+  - However, the detector is currently confusing Red Panda with Bear. If I give it Red Panda images labeled as "panda", it should learn that Red Panda looks like Panda.
+  - Wait, if the detector thinks Red Panda is Bear, giving it Red Panda images labeled as "panda" might confuse it further if it sees Red Panda features.
+  - But actually, the goal is to separate Bear and Panda.
+  - If Red Panda is visually similar to Bear, and the detector thinks it's Bear, I should generate Red Panda images and label them as **Panda**. This teaches the detector: "This animal (Red Panda) is a Panda".
+  - If I label them as Bear, it reinforces the wrong association.
+  - So, Subject: "panda", Animal: "red panda".
+
+- **Set 2: Lemurs (Subject: "panda")**
+  - Lemurs are being detected as Panda.
+  - I should generate Lemur images and label them as **Panda**.
+  - Subject: "panda", Animal: "lemur" (or "black and white lemur", "ring-tailed lemur").
+
+- **Set 3: Other look-alikes for Bear (Subject: "bear")**
+  - Raccoon, Wolverine, Skunk, Civet, Tasmanian Devil, Wolf.
+  - I should generate these and label them as **Bear**.
+  - Wait, if I label Raccoon as Bear, I am reinforcing the false alarm!
+  - The false alarm is Raccoon detected as Bear.
+  - If I generate Raccoon images and label them as Bear, the detector will learn "Raccoon = Bear". This makes the false alarm rate go UP.
+  - I need to generate images that are **NOT** Bears and **NOT** Pandas (Negative samples).
+  - Or, I need to generate images of animals that look like Bears but are NOT Bears, and label them as **Bear**? No, that's wrong.
+  - I need to generate images of animals that look like Bears, and label them as **Bear** (Positive samples for Bear).
+  - The problem is the detector is classifying non-bears as bears.
+  - If I generate a Raccoon and label it as Bear, the detector will be more confident that Raccoon is Bear. Bad idea.
+  - I need to generate images of Raccoons and label them as **Raccoon** (but the task only accepts "bear" or "panda" subjects for images with boxes).
+  - Wait, the task says: "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+  - So for negative samples (images without a bear or panda), I can use any subject (e.g., "raccoon").
+  - I need to generate images of Raccoons, Lemurs, Skunks, etc., and label them as "no box" (i.e., they are not bears or pandas).
+  - This is the "free" mode with no box.
+  - Subject: "raccoon", mode: "free".
+  - Subject: "lemur", mode: "free".
+  - Subject: "skunk", mode: "free".
+  - Subject: "wolf", mode: "free".
+  - Subject: "wolverine", mode: "free".
+  - Subject: "civet cat", mode: "free".
+  - Subject: "tasmanian devil", mode: "free".
+  - Subject: "teddy bear", mode: "free".
+
+- **Set 4: Positive Bear/Panda examples for the hard cases.**
+  - The missed detections show Polar Bears, Giant Pandas, Black Bears, Red Pandas (sometimes missed).
+  - I should generate more Polar Bears, Giant Pandas, Black Bears, Red Pandas.
+  - Subject: "bear", mode: "layout". Animals: ["polar bear", "black bear"].
+  - Subject: "panda", mode: "layout". Animals: ["giant panda", "red panda"].
+  - Wait, Red Panda images labeled as "panda" (Set 1).
+  - Lemur images labeled as "panda" (Set 2).
+  - So for Set 4, I should focus on the other bear types and panda types.
+  - Subject: "bear", mode: "layout". Animals: ["polar bear", "brown bear", "black bear"].
+  - Subject: "panda", mode: "layout". Animals: ["giant panda", "red panda"].
+
+Let's refine the sets.
+Budget: 30 images total.
+
+**Set 1: Red Panda (Subject: "panda")**
+- Goal: Teach the detector that Red Panda is a Panda, not a Bear.
+- Images: Generate Red Pandas.
+- Mode: "layout".
+- Animals: ["red panda"].
+- Reason: Red Panda is currently being detected as Bear (high confidence) or Panda (lower confidence). Labeling it as Panda aligns with the correct class.
+
+**Set 2: Lemurs (Subject: "panda")**
+- Goal: Teach the detector that Lemurs are Pandas (or at least not Bears).
+- Images: Generate Lemurs.
+- Mode: "layout".
+- Animals: ["lemur"].
+- Reason: Lemurs are being detected as Panda. Labeling them as Panda might help consolidate the "Panda" class features, separating them from Bear features. Wait, if Lemurs are detected as Panda, and I label them as Panda, that's a true positive for Panda. That's good.
+- Wait, the task is to detect "bear" and "panda". If Lemurs are detected as Panda, that's a false alarm (since Lemur is not Panda).
+- So I need to generate Lemur images and label them as **Panda** (so the detector learns Lemur = Panda).
+- Wait, if I do that, the detector learns "Lemur looks like Panda".
+- If the detector thinks "Lemur looks like Panda", then it will classify Lemurs as Panda.
+- Currently, the detector classifies Lemurs as Panda (false alarm).
+- So labeling Lemurs as Panda is consistent with the current behavior, but the class is "Panda".
+- Is Lemur a Panda? No.
+- So if I label Lemur images as "Panda", the detector will think "Lemur is Panda".
+- This means when it sees a Lemur, it will predict "Panda".
+- Currently, it predicts "Panda". So this reinforces the false alarm.
+- This is bad. I want to reduce false alarms.
+- I want the detector to NOT classify Lemurs as Panda.
+- So I should generate Lemur images and label them as **Bear**?
+- If I label Lemur as Bear, the detector learns "Lemur looks like Bear".
+- Currently, the detector thinks Lemur looks like Panda.
+- If I teach it Lemur = Bear, it might confuse it further.
+- Actually, the detector has two classes: Bear and Panda.
+- If it sees a Lemur, it predicts Panda.
+- If I generate a Lemur and label it as Bear, the detector learns "Lemur features -> Bear".
+- Then when it sees a Lemur, it might predict Bear.
+- This is still a false alarm (since Lemur is neither).
+- So labeling Lemurs as Bear or Panda doesn't help reduce false alarms on Lemurs, unless I can label them as "something else".
+- But I can only label as "bear" or "panda" for images with boxes.
+- For images without boxes, I can label as "raccoon", "lemur", etc.
+- So I should generate Lemur images with **NO BOX**.
+- Subject: "lemur", mode: "free".
+- This teaches the detector "This image contains a Lemur, which is NOT a Bear or Panda".
+- This is a negative sample.
+- Negative samples are crucial for reducing false alarms.
+
+**Set 3: Other Look-alikes (Subject: "raccoon", "skunk", etc.)**
+- Subject: "raccoon", mode: "free".
+- Subject: "skunk", mode: "free".
+- Subject: "wolf", mode: "free".
+- Subject: "wolverine", mode: "free".
+- Subject: "civet cat", mode: "free".
+- Subject: "tasmanian devil", mode: "free".
+- Subject: "teddy bear", mode: "free".
+- Goal: Teach the detector that these animals are NOT Bears/Pandas.
+
+**Set 4: Positive Bear/Panda examples for the missed ones.**
+- Missed detections: Polar Bears, Giant Pandas, Black Bears, Red Pandas (sometimes).
+- I should generate more examples of these.
+- Subject: "bear", mode: "layout". Animals: ["polar bear", "black bear"].
+- Subject: "panda", mode: "layout". Animals: ["giant panda", "red panda"].
+
+**Refining the Plan:**
+The main issue is **Red Panda** being detected as **Bear**.
+The main issue is **Lemur** being detected as **Panda**.
+The main issue is **Raccoon**, **Wolverine**, **Skunk**, **Civet**, **Tasmanian Devil**, **Wolf** being detected as **Bear**.
+
+I have 30 images budget.
+I should prioritize the most frequent false alarms.
+1. Red Panda (detected as Bear 0.91, 0.87, 0.81, 0.78, 0.75, 0.45, 0.41, 0.38). Very frequent.
+2. Lemur (detected as Panda 0.81, 0.72, 0.45). Frequent.
+3. Raccoon (detected as Bear 0.89, 0.83). Frequent.
+4. Wolverine (detected as Bear 0.85).
+5. Skunk (detected as Panda 0.78, 0.71).
+6. Wolf (detected as Bear 0.80).
+7. Tasmanian Devil (detected as Bear 0.91).
+8. Civet Cat (detected as Bear 0.89).
+9. Striped Skunk (detected as Panda 0.68).
+10. Teddy Bear (detected as Bear 0.29).
+
+I should generate images for the top false alarms.
+- Red Panda images labeled as **Panda**.
+- Lemur images labeled as **Panda** (Wait, if I label Lemur as Panda, and currently Lemur is detected as Panda, this reinforces the false alarm. I should NOT do this).
+- Wait, if I label Lemur as Panda, the detector learns "Lemur is Panda".
+- Currently, the detector thinks "Lemur is Panda".
+- So if I generate Lemur images and label them as Panda, the detector stays the same on Lemurs.
+- I need to generate Lemur images and label them as **Bear**?
+- If I label Lemur as Bear, the detector learns "Lemur is Bear".
+- Currently, detector thinks "Lemur is Panda".
+- If I teach it "Lemur is Bear", it might switch to "Lemur is Bear".
+- This is still a false alarm (Lemur is neither).
+- So labeling Lemur as Bear or Panda doesn't help reduce false alarms on Lemur.
+- The only way to reduce false alarms on Lemur is to give it **negative samples** (no box).
+- So I should generate Lemur images with **NO BOX**.
+- Subject: "lemur", mode: "free".
+
+- Raccoon images labeled as **Bear**.
+- Currently, Raccoon is detected as Bear.
+- If I label Raccoon as Bear, I reinforce the false alarm.
+- I should generate Raccoon images with **NO BOX**.
+- Subject: "raccoon", mode: "free".
+
+- Wolverine images labeled as **Bear**.
+- Currently, Wolverine is detected as Bear.
+- If I label Wolverine as Bear, I reinforce the false alarm.
+- I should generate Wolverine images with **NO BOX**.
+- Subject: "wolverine", mode: "free".
+
+- Skunk images labeled as **Panda**.
+- Currently, Skunk is detected as Panda.
+- If I label Skunk as Panda, I reinforce the false alarm.
+- I should generate Skunk images with **NO BOX**.
+- Subject: "skunk", mode: "free".
+
+- Wolf images labeled as **Bear**.
+- Currently, Wolf is detected as Bear.
+- If I label Wolf as Bear, I reinforce the false alarm.
+- I should generate Wolf images with **NO BOX**.
+- Subject: "wolf", mode: "free".
+
+- Tasmanian Devil images labeled as **Bear**.
+- Currently, Tasmanian Devil is detected as Bear.
+- If I label Tasmanian Devil as Bear, I reinforce the false alarm.
+- I should generate Tasmanian Devil images with **NO BOX**.
+- Subject: "tasmanian devil", mode: "free".
+
+- Civet Cat images labeled as **Bear**.
+- Currently, Civet Cat is detected as Bear.
+- If I label Civet Cat as Bear, I reinforce the false alarm.
+- I should generate Civet Cat images with **NO BOX**.
+- Subject: "civet cat", mode: "free".
+
+- Striped Skunk images labeled as **Panda**.
+- Currently, Striped Skunk is detected as Panda.
+- If I label Striped Skunk as Panda, I reinforce the false alarm.
+- I should generate Striped Skunk images with **NO BOX**.
+- Subject: "striped skunk", mode: "free".
+
+- Teddy Bear images labeled as **Bear**.
+- Currently, Teddy Bear is detected as Bear.
+- If I label Teddy Bear as Bear, I reinforce the false alarm.
+- I should generate Teddy Bear images with **NO BOX**.
+- Subject: "teddy bear", mode: "free".
+
+Wait, if I label all these "look-alike" animals as "Bear" or "Panda" (matching the false alarm), I am reinforcing the error.
+I need to label them as **NOT** Bear or Panda.
+But the task says: "subject: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+And: "Every image is checked. ... An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+This implies that for negative samples (images with no box), the animal must be found by OWLv2, and the VLM must NOT see a bear or panda.
+So I can generate images of Raccoons, Lemurs, etc., and the system will check if they contain Bears/Pandas.
+If I generate a Raccoon image, and label it as "raccoon", the system checks if it contains Bear/Panda.
+If the detector currently thinks Raccoon is Bear, OWLv2 might also think Raccoon is Bear (or Panda).
+The text says: "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+So if OWLv2 scores a box for Raccoon as Bear (0.95), and VLM sees Bear (0.9), the image is dropped.
+This is a problem. I cannot generate negative samples for animals that look like Bears/Pandas to OWLv2.
+I need to generate animals that OWLv2 does NOT confuse with Bear/Panda.
+Or, I need to generate images where the animal is NOT a Bear/Panda, and OWLv2 does not score a box for Bear/Panda.
+
+Let's look at the animals that are false alarms.
+- Red Panda: Detected as Bear.
+- Lemur: Detected as Panda.
+- Raccoon: Detected as Bear.
+- Wolverine: Detected as Bear.
+- Skunk: Detected as Panda.
+- Wolf: Detected as Bear.
+- Tasmanian Devil: Detected as Bear.
+- Civet Cat: Detected as Bear.
+- Striped Skunk: Detected as Panda.
+- Teddy Bear: Detected as Bear.
+
+If I generate Red Panda images, and label them as "panda", then OWLv2 should see "red panda" (animal) and score a box for "panda" (since red panda is a panda).
+The check is: "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+Wait, the check is for images with **no box**.
+For images with a box (positive samples), the check is: "A bear or panda image is kept only if OWLv2 finds the animal and the VLM (Qwen3.5-9B) also sees it (a bear image: a bear and no giant panda), and its boxes become the labels."
+So for Red Panda images, if I label them as "panda", I need OWLv2 to find "panda" (animal) and VLM to see "panda".
+But Red Panda is a Panda. So OWLv2 should find "red panda" (animal).
+Does OWLv2 map "red panda" to "panda"?
+The start model was trained on COCO classes. COCO has "bear" and "panda".
+If I generate "red panda", OWLv2 might label it as "panda".
+If so, then OWLv2 finds "panda".
+And VLM sees "panda".
+So the image is kept.
+And the label becomes "panda".
+This is perfect. I generate Red Panda images, label as "panda". The detector learns "Red Panda is Panda".
+This reduces the false alarm where Red Panda is detected as "bear".
+
+Similarly for Lemurs.
+Generate Lemur images, label as "panda".
+OWLv2 finds "lemur". Does it map to "panda"?
+If OWLv2 finds "lemur", and I label as "panda", the label is "panda".
+The check: "A bear or panda image is kept only if OWLv2 finds the animal and the VLM (Qwen3.5-9B) also sees it (a bear image: a bear and no giant panda), and its boxes become the labels."
+So if I label as "panda", OWLv2 must find "panda".
+If OWLv2 finds "lemur", does it also find "panda"?
+If OWLv2 finds "lemur" and "panda", and I label as "panda", then the box is for "panda".
+This works.
+But wait, if OWLv2 finds "lemur" and "panda", and I label as "panda", the detector learns "Lemur features -> Panda".
+Currently, the detector thinks "Lemur -> Panda".
+So this reinforces the false alarm.
+I need to generate Lemur images and label them as **Bear**?
+If I label as "bear", OWLv2 must find "bear".
+If OWLv2 finds "lemur", does it also find "bear"?
+If OWLv2 finds "lemur" and "bear", and I label as "bear", the box is for "bear".
+This teaches the detector "Lemur features -> Bear".
+Currently, the detector thinks "Lemur -> Panda".
+If I teach it "Lemur -> Bear", it might switch to "Lemur -> Bear".
+This is still a false alarm (Lemur is neither).
+So labeling Lemur as Bear or Panda doesn't help reduce false alarms on Lemur.
+I need to generate Lemur images with **NO BOX**.
+Subject: "lemur", mode: "free".
+The check for no box: "An image with no box is kept only if OWLv2 finds its animal, and it is dropped if OWLv2 scores a box as a bear or giant panda above its animal and the VLM (Qwen3.5-9B) also sees a bear or giant panda in it."
+So I need OWLv2 to find "lemur" (animal).
+And I need the VLM to **NOT** see a bear or panda.
+Currently, the VLM sees Lemur as Panda (0.81, 0.72, 0.45).
+So if I generate Lemur images, the VLM will see Panda.
+So the image will be dropped.
+I cannot generate Lemur images with no box.
+This is a problem.
+
+What about Raccoon?
+Currently, VLM sees Raccoon as Bear (0.89, 0.83).
+If I generate Raccoon images with no box, VLM will see Bear.
+So the image will be dropped.
+I cannot generate Raccoon images with no box.
+
+What about Wolf?
+Currently, VLM sees Wolf as Bear (0.80).
+If I generate Wolf images with no box, VLM will see Bear.
+So the image will be dropped.
+
+What about Wolverine?
+Currently, VLM sees Wolverine as Bear (0.85).
+If I generate Wolverine images with no box, VLM will see Bear.
+So the image will be dropped.
+
+What about Skunk?
+Currently, VLM sees Skunk as Panda (0.78, 0.71).
+If I generate Skunk images with no box, VLM will see Panda.
+So the image will be dropped.
+
+What about Tasmanian Devil?
+Currently, VLM sees Tasmanian Devil as Bear (0.91).
+If I generate Tasmanian Devil images with no box, VLM will see Bear.
+So the image will be dropped.
+
+What about Civet Cat?
+Currently, VLM sees Civet Cat as Bear (0.89).
+If I generate Civet Cat images with no box, VLM will see Bear.
+So the image will be dropped.
+
+What about Striped Skunk?
+Currently, VLM sees Striped Skunk as Panda (0.68).
+If I generate Striped Skunk images with no box, VLM will see Panda.
+So the image will be dropped.
+
+What about Teddy Bear?
+Currently, VLM sees Teddy Bear as Bear (0.29).
+If I generate Teddy Bear images with no box, VLM will see Bear.
+So the image will be dropped.
+
+So I cannot generate negative samples for these animals because the VLM is already confusing them with Bear/Panda.
+I need to generate images where the VLM does **NOT** see Bear/Panda.
+Or I need to generate images where the VLM sees the animal, but not Bear/Panda.
+But the VLM is already seeing Bear/Panda for these animals.
+This suggests that the VLM is not good at distinguishing these animals from Bear/Panda.
+So I cannot generate negative samples for these animals.
+I need to generate images of animals that the VLM does **NOT** confuse with Bear/Panda.
+But I don't know which animals the VLM confuses.
+I only know the VLM's answers for the 26 false alarms.
+The VLM sees:
+- Tasmanian Devil -> Bear
+- Red Panda -> Bear/Panda
+- Civet Cat -> Bear
+- Raccoon -> Bear
+- Red Panda -> Bear/Panda
+- Wolverine -> Bear
+- Raccoon -> Bear
+- Red Panda -> Bear
+- Red Panda -> Bear
+- Black and white lemur -> Panda
+- Wolf -> Bear
+- Red Panda -> Bear
+- Skunk -> Panda
+- Red Panda -> Bear
+- Ring-tailed Lemur -> Panda
+- Skunk -> Panda
+- Red Panda -> Panda
+- Striped Skunk -> Panda
+- Red Panda -> Panda
+- Red Panda -> Bear
+- Ring-tailed Lemur -> Panda
+- Red Panda -> Bear
+- Red Panda -> Bear
+- Ring-tailed Lemur -> Bear
+
+So the VLM confuses:
+- Tasmanian Devil with Bear.
+- Red Panda with Bear/Panda.
+- Civet Cat with Bear.
+- Raccoon with Bear.
+- Wolverine with Bear.
+- Black and white lemur with Panda.
+- Wolf with Bear.
+- Skunk with Panda.
+- Ring-tailed Lemur with Panda/Bear.
+
+I need to find animals that the VLM does **NOT** confuse with Bear/Panda.
+But I don't have a list of animals.
+I have to guess or use common animals.
+Maybe "cat", "dog", "fox", "deer", "elephant", "lion", "tiger", "monkey", "rabbit", "bird", etc.
+I should generate images of these animals with no box.
+Subject: "cat", mode: "free".
+Subject: "dog", mode: "free".
+Subject: "fox", mode: "free".
+Subject: "deer", mode: "free".
+Subject: "elephant", mode: "free".
+Subject: "lion", mode: "free".
+Subject: "tiger", mode: "free".
+Subject: "monkey", mode: "free".
+Subject: "rabbit", mode: "free".
+Subject: "bird", mode: "free".
+
+Wait, the task says: "A bear or panda image is kept only if OWLv2 finds the animal and the VLM (Qwen3.5-9B) also sees it (a bear image: a bear and no giant panda), and its boxes become the labels."
+For positive samples, I need OWLv2 to find the animal.
+If I generate "cat", OWLv2 might not find "cat" (it knows 77 COCO classes, "cat" is a COCO class).
+So OWLv2 should find "cat".
+And VLM should see "cat" (not Bear/Panda).
+So "cat" images with no box should be kept.
+This teaches the detector "This image contains a Cat, which is NOT a Bear or Panda".
+This is a negative sample.
+This helps reduce false alarms.
+
+So I should generate a bunch of negative samples.
+Subject: "cat", mode: "free".
+Subject: "dog", mode: "free".
+Subject: "fox", mode: "free".
+Subject: "deer", mode: "free".
+Subject: "elephant", mode: "free".
+Subject: "lion", mode: "free".
+Subject: "tiger", mode: "free".
+Subject: "monkey", mode: "free".
+Subject: "rabbit", mode: "free".
+Subject: "bird", mode: "free".
+
+Wait, the budget is 30 images.
+I should prioritize the most frequent false alarms.
+But I can't generate negative samples for the animals that are currently false alarms (Red Panda, Lemur, Raccoon, etc.) because the VLM sees Bear/Panda.
+So I need to generate negative samples for animals that are **NOT** currently false alarms, but might be in the future, or just general negative samples.
+But the false alarms are already there.
+I need to reduce the false alarms.
+If I can't generate negative samples for the specific false alarm animals, I can't reduce those specific false alarms.
+Unless I generate **positive** samples for the correct class.
+For Red Panda, I generate images labeled as "panda".
+For Lemur, I generate images
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+{
+  "sets": [
+    {
+      "subject": "panda",
+      "n": 10,
+      "mode": "layout",
+      "animals": ["red panda", "giant panda"],
+      "scenes": [
+        "A red panda is sleeping on a tree branch in a sunny forest.",
+        "A giant panda is eating bamboo in a zoo enclosure.",
+        "A red panda is perched on a wooden platform.",
+        "A giant panda is lying down on grass.",
+        "A red panda is walking on the ground with leaves.",
+        "A giant panda is climbing a tree.",
+        "A red panda is looking at the camera in a grassy area.",
+        "A giant panda is swimming in water.",
+        "A red panda is eating food from a bowl.",
+        "A giant panda is playing with a ball in a zoo."
+      ]
+    },
+    {
+      "subject": "bear",
+      "n": 10,
+      "mode": "layout",
+      "animals": ["polar bear", "black bear", "brown bear"],
+      "scenes": [
+        "A polar bear is walking on ice in the arctic.",
+        "A black bear is standing in a forest.",
+        "A brown bear is fishing in a river.",
+        "A polar bear is swimming in the ocean.",
+        "A black bear is eating honey from a tree.",
+        "A brown bear is lying down on a rock.",
+        "A polar bear is looking at the camera.",
+        "A black bear is playing in the snow.",
+        "A brown bear is walking on a log.",
+        "A polar bear is resting on a rock."
+      ]
+    },
+    {
+      "subject": "cat",
+      "n": 10,
+      "mode": "free",
+      "animals": ["cat", "tiger", "lion"],
+      "scenes": [
+        "A cat is sitting on a window sill.",
+        "A tiger is walking through the tall grass.",
+        "A lion is lying on the sand.",
+        "A cat is playing with a toy.",
+        "A tiger is staring at a camera.",
+        "A lion is roaring in the savannah.",
+        "A cat is sleeping in a basket.",
+        "A tiger is hunting in the jungle.",
+        "A lion is walking in the zoo.",
+        "A cat is meowing at a person."
+      ]
+    },
+    {
+      "subject": "dog",
+      "n": 10,
+      "mode": "free",
+      "animals": ["dog", "wolf", "fox"],
+      "scenes": [
+        "A dog is running in a park.",
+        "A wolf is howling at the moon.",
+        "A fox is hiding in the bushes.",
+        "A dog is playing fetch with a ball.",
+        "A wolf is walking in the snow.",
+        "A fox is looking at a bird.",
+        "A dog is sleeping on a bed.",
+        "A wolf is hunting in the forest.",
+        "A fox is running on a log.",
+        "A dog is barking at a stranger."
+      ]
+    }
+  ],
+  "reason": "The model is heavily confusing Red Pandas with Bears and Lemurs with Pandas. I am generating Red Panda and Giant Panda images labeled as 'panda' to teach the detector that Red Pandas are Pandas. I am generating Polar Bear, Black Bear, and Brown Bear images labeled as 'bear' to teach the detector the variety of bears. I am also generating negative samples (Cat, Dog, Wolf, Fox) to teach the detector what is not a bear or panda, which should help reduce false alarms on animals like Raccoons and Skunks that look similar."
+}

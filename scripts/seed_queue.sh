@@ -15,6 +15,7 @@
 # 5. The other runs that submitted images at training seed 0 on data seed 0 at training seed 1:
 #    c1, c2 and q2 to q5 in rounds/, and q2 in improve/. a1 and a2 submitted models of training
 #    seed 1, and their sets at training seed 0 are stored (improve_run.py seed0).
+# 6. The look-alikes chosen by hand at training seed 2, data seeds 0 to 2.
 #
 # A failed step is logged and the queue goes on. It takes the lock of the blind and stop2 queues
 # (runs/blind_queue.lock) and waits while another job of this repo is running. No download.
@@ -91,6 +92,7 @@ retrain 1 0 b1 b2 b3 b4 b5 w1 w2 w3 w4
 control real50_pos 2
 retrain 1 0 c1 c2 q2 q3 q4 q5
 retrain_improve 1 0 q2
+control real50_neg 2
 
 # D_test at 0.25 for everything above, next to the stored models at training seed 0.
 uv run python - >> $LOG 2>&1 <<'PY'

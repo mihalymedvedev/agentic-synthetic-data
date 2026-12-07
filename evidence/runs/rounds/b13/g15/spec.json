@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g15",
+ "charged": true,
+ "started": 1796224039.339394,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A black and white soccer ball held by a dog",
+  "A black and white soccer ball on the grass",
+  "A black and white soccer ball in a net",
+  "A black and white soccer ball on a field",
+  "A black and white soccer ball in a stadium"
+ ],
+ "animals": [
+  "soccer ball",
+  "soccer ball",
+  "soccer ball",
+  "soccer ball",
+  "soccer ball"
+ ],
+ "note": "workflow round 2",
+ "seed": 4714,
+ "check": 3
+}

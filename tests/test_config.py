@@ -262,13 +262,28 @@ def test_the_run_registry_names_every_run_and_its_seeds():
         "b10": 2600,
         "w9": 2700,
     }
-    assert reg.seed_bases() == seeds
-    assert len(set(seeds.values())) == len(seeds) - 3  # q3 = w1, q4 = w3, q5 = w4: no other pair
+    # the next queue's runs: o1-o5 open loop, b11-b15 blind with check 3. o1-o3 and b11-b13 ran
+    # and are scored; o4, o5, b14 and b15 were not run, and stay queued
+    queued = {f"o{k}": 2900 + 100 * k for k in range(1, 6)}
+    queued |= {f"b{k}": 3400 + 100 * (k - 10) for k in range(11, 16)}
+    assert reg.seed_bases() == seeds | queued
+    assert len(set((seeds | queued).values())) == len(seeds | queued) - 3  # q3 = w1, q4 = w3, ...
+    assert [(r.arm, r.mode, r.check, r.blind, r.stop) for r in reg.queued] == [
+        *((f"o{k}", "open", 2, False, 1) for k in (4, 5)),
+        *((f"b{k}", "workflow", 3, True, 2) for k in (14, 15)),
+    ]
+    assert not set(reg.queued) & set(reg.every) and reg.known == (*reg.every, *reg.queued)
+    assert reg.open_arms() == {f"o{k}" for k in range(1, 6)}
+    assert (reg.check_of("b11"), reg.check_of("o1"), reg.check_of("b6")) == (3, 2, 2)
+    assert reg.queued[0].label == "open loop, run 4, check v2"
     assert [(r.path, r.stop, r.listed) for r in reg.unlisted] == [
-        (f"rounds/w{k}", 2, False) for k in (5, 6, 7, 8, 9)
+        *((f"rounds/w{k}", 2, False) for k in (5, 6, 7, 8, 9)),
+        *((f"rounds/o{k}", 1, False) for k in (1, 2, 3)),
     ]
     assert reg.unlisted[0].label == "workflow mode, run 5, check v2, stop rule v2"
-    assert reg.stop2_arms() == {"b6", "b7", "w5", "b8", "b9", "w6", "w7", "w8", "b10", "w9"}
+    assert reg.stop2_arms() == {"b6", "b7", "w5", "b8", "b9", "w6", "w7", "w8", "b10", "w9"} | {
+        f"b{k}" for k in range(11, 16)
+    }
     assert all(r.stop == 1 and r.listed for r in reg.runs)  # the reports' runs: the first rule
     assert reg.every == (*reg.runs, *reg.blind, *reg.unlisted)
     by = {r.path: r for r in reg.runs}
@@ -354,7 +369,7 @@ def test_the_run_registry_is_what_the_runs_left_in_evidence():
     logs = [p for folder in ("improve", "rounds") for p in EVIDENCE.glob(f"{folder}/*/calls.jsonl")]
     # every run: the first reports' (reg.runs) and the later workflow runs' (reports/blind.md)
     assert sorted(r.path for r in reg.every) == sorted(f"{p.parts[-3]}/{p.parts[-2]}" for p in logs)
-    assert len(reg.every) == 30
+    assert len(reg.every) == 36
     for r in reg.every:
         d = EVIDENCE / r.path
         sets = sorted(d.glob("g[0-9][0-9]"))

@@ -1,0 +1,77 @@
+{
+ "sets": [
+  {
+   "subject": "panda",
+   "n": 4,
+   "job": "g11",
+   "kept": 1
+  },
+  {
+   "subject": "bear",
+   "n": 4,
+   "job": "g12",
+   "kept": 4
+  },
+  {
+   "subject": "other",
+   "n": 4,
+   "job": "g13",
+   "kept": 4
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g14",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g15",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g16",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g17",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g18",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g19",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g20",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g21",
+   "kept": 2
+  },
+  {
+   "subject": "other",
+   "n": 2,
+   "job": "g22",
+   "kept": 2
+  }
+ ],
+ "train": "t02"
+}

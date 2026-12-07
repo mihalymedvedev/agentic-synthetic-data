@@ -1,0 +1,410 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Task:** Improve a bear/panda detector (YOLO26n) fine-tuned from a base COCO detector (which knows "bear" but not "panda").
+    *   **Current State (Start0):** AP 53.6, Bear 50.7, Panda 56.5, False Alarms 25.0%, Missed 19.8%.
+    *   **Current State (Start1):** AP 55.7, Bear 53.3, Panda 58.1, False Alarms 26.9%, Missed 17.9%.
+    *   **Goal:** Improve on D_val (Target AP > ~55.8 + 1.0 = 56.8? No, "at most 1 point below start0's" means I need to beat start0 by > 1 point to submit my model. Wait, let's re-read: "The round's model if its D_val AP is at most 1 point below start0's, else start0." This implies if my model's D_val AP is > start0's D_val AP (52.3) + 1 (53.3), I submit my model. If it's <= 53.3, I submit start0. Actually, the instruction says: "The round's model if its D_val AP is at most 1 point below start0's, else start0." This is slightly ambiguous. Does it mean:
+        *   Option A: If (My AP) <= (Start0 AP + 1), return My Model. Else return Start0.
+        *   Option B: If (My AP) >= (Start0 AP + 1), return My Model.
+        *   Let's look at the phrasing: "The round's model if its D_val AP is at most 1 point below start0's, else start0."
+        *   "at most 1 point below start0's" means My_AP <= Start0_AP - 1. If it's worse than start0 by more than 1, return start0. If it's equal to start0 or better, return my model.
+        *   Wait, usually in these tasks, you want to beat the baseline. Start0 AP is 52.3. Start1 AP is 54.1.
+        *   If I generate data that improves performance significantly, I want to beat Start0.
+        *   The condition "at most 1 point below start0's" suggests a threshold. If I fall short by more than 1 point, I lose. If I fall short by 0.5 or 0.0, I win? Or does it mean if I beat start0 by any margin, I win?
+        *   Let's re-read carefully: "The round's model if its D_val AP is at most 1 point below start0's, else start0."
+        *   Interpretation 1: If (My_AP) >= (Start0_AP - 1), return My Model. (i.e., don't reject unless it's significantly worse).
+        *   Interpretation 2: If (Start0_AP - My_AP) <= 1, return My Model. Same as 1.
+        *   Interpretation 3: If (My_AP) > (Start0_AP), return My Model. (Standard improvement).
+        *   The text says: "if its D_val AP is at most 1 point below start0's". This means `Start0_AP - My_AP <= 1`. So `My_AP >= Start0_AP - 1`.
+        *   Start0 D_val AP = 52.3.
+        *   Threshold = 51.3.
+        *   So if I generate a model with D_val AP >= 51.3, I submit my model.
+        *   However, Start1 is 54.1. Start0 is 52.3. I want to beat Start1 ideally, or at least beat Start0 significantly.
+        *   Wait, the instruction says "submit one model... The round's model if its D_val AP is at most 1 point below start0's, else start0."
+        *   This implies I need to get a D_val AP >= 51.3 to be accepted.
+        *   BUT, looking at the logic of "start0" vs "start1": Start1 is already better than Start0 (54.1 vs 52.3).
+        *   The prompt implies I am in "Round 1". I generate images. Then train. The training is fixed seed 0.
+        *   So I am comparing my generated model (trained on seed 0) against start0 (trained on seed 0).
+        *   Wait, "The round's model if its D_val AP is at most 1 point below start0's, else start0."
+        *   This means I win if My_AP >= Start0_AP - 1 = 51.3.
+        *   If My_AP < 51.3, I get start0 (52.3).
+        *   So my goal is to ensure My_AP >= 51.3. Since Start0 is 52.3, almost any reasonable generation should pass this threshold unless I actively degrade the model.
+        *   Wait, is there a risk of overfitting or increasing false alarms?
+        *   Start0: AP 52.3, FA 22.5%, Missed 22.0%.
+        *   Start1: AP 54.1, FA 20.5%, Missed 23.9%.
+        *   Start0 has better false alarms (22.5% vs 26.9%) but worse missed (22.0% vs 23.9%) and lower AP (52.3 vs 54.1).
+        *   Wait, the table says start0 AP 52.3, start1 AP 54.1.
+        *   The instruction "at most 1 point below start0's" is confusing. Usually, you want to beat the baseline.
+        *   If I produce a model with AP 53.0, that is 0.7 points below start0. So I submit my model.
+        *   If I produce a model with AP 50.0, that is 2.3 points below start0. So I submit start0.
+        *   So essentially, I need to produce a model that isn't *significantly* worse than start0.
+        *   However, looking at the context of "Task: improve...". I should try to improve.
+        *   But the constraint is "submit one model". If I make a set that degrades performance too much, I get start0. If I make a set that helps (or is neutral), I get my model.
+        *   Actually, looking at previous turns in similar tasks (if available) or general strategy: I need to generate data that helps generalization (D_val).
+        *   Key Insight: "image sets aimed narrowly at the dev split's weak slices raised the dev score but not the test scores; broad sets did better there."
+        *   "broad sets" means diverse data, not overfitting to specific D_dev characteristics that don't generalize to D_val.
+        *   D_dev: 194 Open Images photos (90 with animals, 104 without).
+        *   Start model: 50 real Open Images (92 total), 200 real Open Images (no bear/panda), 396 synthetic.
+        *   The base model knows COCO "bear", not "panda".
+        *   D_dev has 106 bears/pandas, 104 without.
+        *   The start model AP on D_dev is 53.6 (Bear 50.7, Panda 56.5).
+        *   The D_val AP for Start0 is 52.3.
+        *   So the start model generalizes okay, but there's a gap between D_dev (53.6) and D_val (52.3). This suggests some overfitting or distribution shift.
+        *   D_val False Alarms: 22.5%.
+        *   D_val Missed: 22.0%.
+        *   I want to improve D_val AP. Target > 53.3 (Start1 AP).
+        *   Wait, the instruction says "The round's model if its D_val AP is at most 1 point below start0's, else start0."
+        *   Start0 D_val AP = 52.3.
+        *   Threshold = 51.3.
+        *   If I get 53.0, I submit my model.
+        *   So I don't need to beat Start1 (54.1). I just need to not crash the performance.
+        *   However, usually in these "Plan from the task" prompts, the user wants me to find the best configuration. If I can make a model with AP 55.0, that's better than Start1.
+        *   But I only have one round.
+        *   I need to generate images to help D_val.
+        *   What are the weaknesses?
+            *   False Alarms: 25.0% (Start0), 26.9% (Start1). High false alarms.
+            *   Missed: 19.8% (Start0), 23.9% (Start1). Start0 misses less.
+            *   AP: 53.6 (Start0), 55.7 (Start1). Start1 has higher AP.
+            *   Note: Start1 is better on AP but worse on FA and Missed.
+            *   This suggests a trade-off.
+        *   D_val: Start0 AP 52.3 (FA 22.5%, Missed 22.0%). Start1 AP 54.1 (FA 20.5%, Missed 23.9%).
+        *   Start0 is more balanced on D_val (FA 22.5 vs 20.5, Missed 22.0 vs 23.9).
+        *   Wait, Start1 has lower FA (20.5) but higher Missed (23.9).
+        *   Start0 has higher FA (22.5) but lower Missed (22.0).
+        *   AP is the harmonic mean of Precision and Recall.
+        *   To improve AP, I need to improve Recall (Missed) or Precision (False Alarms).
+        *   Since Start1 has higher AP, it's usually preferred.
+        *   But the instruction says "at most 1 point below start0's".
+        *   If I can produce a model with AP 53.0, I win.
+        *   If I can produce a model with AP 54.5, I win.
+        *   So I should aim for AP > 53.3 to beat Start1, or just > 51.3 to be accepted.
+        *   Given the constraint "submit one model... The round's model if its D_val AP is at most 1 point below start0's, else start0."
+        *   If I submit a model with AP 54.0, it is 1.7 points below start0 (52.3)? No. 54.0 - 52.3 = +1.7. So it is NOT below. So I submit my model.
+        *   If I submit a model with AP 51.0. 52.3 - 51.0 = 1.3. 1.3 > 1. So I submit start0.
+        *   So I need to generate data that keeps AP >= 51.3.
+        *   This is a low bar if Start0 is 52.3.
+        *   However, there's a catch: "The start model... is trained on... 50 real Open Images... 200 real Open Images... 396 synthetic".
+        *   I add image sets to the start set.
+        *   I should add data that targets the weaknesses (False Alarms, Missed).
+        *   False Alarms are high (25%). I should generate images that look like bears/pandas but are NOT bears/pandas (negative samples) to teach the detector what it's not.
+        *   Missed are high (19.8%). I should generate images that ARE bears/pandas but look different (varied poses, occlusions, lighting) to help recall.
+        *   The prompt mentions: "A bear or panda image is kept only if OWLv2 finds the animal... An image with no box is kept only if OWLv2 finds its animal...".
+        *   I need to generate captions that name the animal correctly.
+        *   I have 150 images budget.
+        *   I should split the 150 images into sets.
+        *   Strategies:
+            1.  **Hard Negatives:** Generate images of animals that look like bears/pandas (e.g., raccoons, wolves, squirrels, badgers) but ensure they are NOT classified as bears/pandas by the VLM/Owl2 check if they trigger a false positive. Actually, the generator uses `show_images` to check.
+            2.  **Hard Positives:** Generate bears/pandas in hard scenarios (snow, dense foliage, night, small size, occluded).
+            3.  **Diversity:** Ensure broad distribution (Zoo, Wild, Night, Day, Close-up, Distant).
+        *   The prompt warns: "image sets aimed narrowly at the dev split's weak slices raised the dev score but not the test scores". This suggests I should focus on **Test Set (D_val)** characteristics, not just D_dev.
+        *   D_val is a held-out test set. I don't know its specific distribution.
+        *   However, Open Images is the base. D_dev is 194 Open Images.
+        *   Maybe I should generate data that covers the *rest* of the world, not just Open Images.
+        *   Synthetic images (FLUX 3 Klein) are available in the start set.
+        *   I should add more synthetic images with diverse scenes.
+        *   The prompt says: "One training seed moves by a few points".
+        *   I need to be robust to the seed.
+        *   Start0 (Seed 0): AP 52.3.
+        *   Start1 (Seed 1): AP 54.1.
+        *   I am in Round 1. I train with Seed 0.
+        *   If I generate data that makes Seed 0 perform like Seed 1 or better, I win.
+        *   If I generate data that makes Seed 0 perform worse than 51.3, I lose.
+        *   Since Start0 is 52.3, I have a buffer of 1.0 point.
+        *   I should generate data that helps generalization.
+        *   Key Weakness: False Alarms (25%). This comes from the detector firing on non-bear/panda images.
+        *   To reduce FA: Generate negative samples that look like bears/pandas (hard negatives).
+        *   Key Weakness: Missed (19.8%). This comes from missing actual bears/pandas.
+        *   To improve Recall: Generate positive samples that are hard to detect (occluded, low contrast, unusual pose).
+        *   The prompt mentions "broad sets did better there" (referring to fire hydrant/stop sign task).
+        *   So I should generate a **broad** set.
+        *   Subjects:
+            *   Bear: Mode "free" (Z-Image-Turbo) or "layout" (FLUX). "free" is faster (25s vs 45s). "layout" allows specifying box.
+            *   Panda: Mode "free" or "layout".
+            *   Others: Mode "free". (Look-alikes).
+        *   Since I want to reduce false alarms, I should generate images of animals that *could* be confused with bears/pandas.
+            *   Bear lookalikes: Wolf, Dog, Raccoon, Badger, Otter, Beaver, Brown Bear (already have), Polar Bear.
+            *   Panda lookalikes: Koala, Opossum, Red Panda, Lemur, Monkey.
+        *   Since I want to improve recall, I should generate more diverse bear/panda images.
+            *   Scenes: Forest, Snow, Zoo, Night, Water, Rock, Tree.
+        *   Budget: 150 images.
+        *   I can make multiple sets.
+        *   Set 1: Bear Positives (Hard).
+        *   Set 2: Panda Positives (Hard).
+        *   Set 3: Bear Negatives (Lookalikes).
+        *   Set 4: Panda Negatives (Lookalikes).
+        *   Or combine into one set if possible.
+        *   Constraint: "animals: ... Leave it out for bear and panda."
+        *   Constraint: "subjects: 'bear' or 'panda' for images with a box; any other subject for images with no box."
+        *   Constraint: "every caption is a full sentence that has its animal's name in it".
+        *   Constraint: "animals has one name for the whole set or exactly one per caption."
+        *   Constraint: "n: the images in the set; all sets together at most 150."
+        *   Constraint: "mode: 'free', or 'layout' for bear and panda only."
+        *   Wait, I need to check the `animals` field logic.
+            *   For bear/panda: `animals` is left out.
+            *   For others: `animals` is required.
+            *   `animals` has one name for the whole set OR exactly one per caption.
+        *   I should plan sets carefully.
+        *   Set 1: Bear Positive (Free mode). 50 images. Diverse scenes.
+        *   Set 2: Panda Positive (Free mode). 50 images. Diverse scenes.
+        *   Set 3: Bear Negative (Free mode). 50 images. Lookalikes (Wolf, Dog, etc.).
+        *   Set 4: Panda Negative (Free mode). 50 images. Lookalikes (Koala, Red Panda, etc.).
+        *   Total 200? No, max 150.
+        *   I need to prioritize.
+        *   False Alarms (25%) is the biggest weakness to fix for generalization (D_val FA 22.5%).
+        *   Missed (19.8%) is also significant.
+        *   If I add more positive images, I might improve Recall but increase FA.
+        *   If I add more negative images, I might reduce FA but hurt Recall.
+        *   Given Start1 has higher AP but higher Missed and lower FA.
+        *   Wait, Start0: AP 52.3, FA 22.5%, Missed 22.0%.
+        *   Start1: AP 54.1, FA 20.5%, Missed 23.9%.
+        *   Start1 is better AP.
+        *   I want to beat Start0 AP (52.3).
+        *   So I need AP >= 53.3 to beat Start1? No, instruction says "at most 1 point below start0's".
+        *   So I need AP >= 51.3.
+        *   Wait, if I generate data that makes AP 54.0, I win.
+        *   I should aim for AP 53.0+.
+        *   To improve AP, I should balance FA and Missed.
+        *   Start0 has FA 22.5%, Missed 22.0%. (FA > Missed).
+        *   Start1 has FA 20.5%, Missed 23.9%. (Missed > FA).
+        *   This trade-off is typical.
+        *   If I add hard negatives, FA goes down, Missed might stay same or go up slightly.
+        *   If I add hard positives, Missed goes down, FA might go up.
+        *   The base model has 200 negative Open Images and 396 synthetic bear/panda.
+        *   Start0 has 50 real per class.
+        *   I should add a mix.
+        *   Given I can't see D_val failure sheets, I rely on the "broad sets did better" hint.
+        *   I should generate diverse scenes for bears/pandas.
+        *   I should generate diverse lookalikes.
+        *   Let's plan 3 sets.
+        *   Set 1: Bear Positives (Free). 50 images.
+        *   Set 2: Panda Positives (Free). 50 images.
+        *   Set 3: Mixed Negatives (Free). 50 images. (Wolf, Dog, Racoon, etc.).
+        *   Wait, I need to ensure captions match animals.
+        *   "A brown bear in the forest". "A giant panda eating bamboo".
+        *   For negatives: "A grey wolf hunting". "A domestic dog sleeping".
+        *   I need to ensure that for the negative set, the animal name matches the image content (e.g. Wolf).
+        *   I need to ensure that for the positive set, the animal name matches (Bear/Panda).
+        *   Wait, for bear/panda subjects, `animals` field is left out.
+        *   For others, `animals` is required.
+        *   Constraint: "animals has one name for the whole set or exactly one per caption."
+        *   I can have one animal name for the whole set of negatives (e.g. "wolf") or vary them ("wolf", "dog", "raccoon").
+        *   Since I want "hard negatives", varying them might be good, but using one name for the whole set is allowed and easier to manage for the generator logic (cycling).
+        *   Actually, "each caption must name its animal".
+        *   If I have 50 images, and I use "wolf" for all, that's fine.
+        *   Let's create diverse scenes.
+        *   Bear scenes: Forest, Snow, Night, Zoo, Water, Rock, Tree.
+        *   Panda scenes: Bamboo, Rock, Snow, Night, Zoo, Tree.
+        *   Negative subjects: Wolf, Dog, Raccoon, Badger, Opossum, Red Panda, Koala, Monkey.
+        *   I should try to match the negative subjects to the positive subjects if possible to create confusion.
+        *   E.g. if I have Polar Bear, add White Bear (Polar Bear is a bear).
+        *   If I have Panda, add Red Panda.
+        *   If I have Wolf, add Dog.
+        *   I should focus on the confusion.
+        *   Raccoon vs Bear (mask vs face).
+        *   Wolf vs Bear (ears vs snout).
+        *   Red Panda vs Panda (body shape).
+        *   I will generate 3 sets.
+        *   Set 1: Bear Positives (50 images). Mode: free. Scenes: Forest, Snow, Night, Zoo, Water, Rock, Tree, Close-up.
+        *   Set 2: Panda Positives (50 images). Mode: free. Scenes: Bamboo, Snow, Night, Zoo, Tree, Rock.
+        *   Set 3: Negative Lookalikes (50 images). Mode: free. Animals: Wolf, Dog, Raccoon, Badger, Koala, Red Panda, Opossum, Lemur. (8 animals). 50 / 8 = 6 images per animal.
+        *   Wait, total images = 150.
+        *   Set 1: 50. Set 2: 50. Set 3: 50. Total 150.
+        *   I need to write the JSON.
+        *   Check constraints:
+            *   `animals` for Set 1, Set 2: Leave it out.
+            *   `animals` for Set 3: List of animals.
+            *   `scenes`: List of captions.
+            *   `mode`: "free".
+            *   `n`: 50, 50, 50.
+            *   `reason`: explanation.
+        *   Wait, I need to ensure the captions are full sentences and contain the animal name.
+        *   For Set 1 (Bear): "A brown bear standing in a pine forest." "A giant panda eating a bamboo shoot." (Wait, Set 1 is Bear, Set 2 is Panda).
+        *   Set 1 Captions: "A brown bear sleeping in a dense forest.", "A giant bear walking on a snowy slope.", "A brown bear in a zoo enclosure.", etc.
+        *   Set 2 Captions: "A giant panda climbing a rock.", "A giant panda drinking from a stream.", "A giant panda eating bamboo in the snow.", etc.
+        *   Set 3 Captions: "A grey wolf howling at the moon.", "A domestic dog sleeping on a blanket.", "A common raccoon fishing by a river.", "A European badger foraging in a garden.", "A koala resting on a eucalyptus tree.", "A red panda climbing a bamboo stalk.", "An opossum hanging upside down.", "A ring-tailed lemur swinging from a branch."
+        *   Wait, I need to check the "animals" field logic again.
+        *   "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+        *   Set 1 (Bear): `animals`: [] (Leave out).
+        *   Set 2 (Panda): `animals`: [] (Leave out).
+        *   Set 3 (Wolf, Dog...): `animals`: ["wolf", "dog", "raccoon", "badger", "koala", "red panda", "opossum", "lemon"? No, Lemur].
+        *   Wait, "animals" has one name for the whole set OR exactly one per caption.
+        *   If I put `["wolf", "dog", ...]` in `animals` for a set of 50 images, does it cycle?
+        *   "scenes: one caption per image (cycled if there are fewer than n)."
+        *   "animals: ... or one for all".
+        *   If I have 50 images and 8 animals, I need 50 caption/animal pairs.
+        *   If `animals` is a list of 8 strings, does it cycle?
+        *   "one per caption, or one for all".
+        *   Usually, in these tasks, `animals` is a list of strings. If len(animals) < n, it cycles.
+        *   So I can list 8 animals. The generator will cycle them.
+        *   Wait, "each caption must name it".
+        *   So I should ensure the captions match the animal.
+        *   Example: "A wolf..." for "wolf", "A dog..." for "dog".
+        *   If `animals` is `["wolf", "dog"]`, does the generator match "wolf" to the first caption?
+        *   Instruction: "animals: ... the animal each caption shows".
+        *   Instruction: "every caption is a full sentence that has its animal's name in it".
+        *   So if I write `scenes: ["A wolf...", "A dog..."]`, then `animals: ["wolf", "dog"]`.
+        *   I should write `animals` as a list of 50 strings to be safe? Or rely on cycling?
+        *   "animals has one name for the whole set or exactly one per caption."
+        *   If I put 50 names in the list, it's one per caption.
+        *   If I put 1 name in the list, it's one for all.
+        *   I'll put one for all for Set 3 to keep it simple? "wolf". But then 50 images are all "wolf".
+        *   The instruction says "animals: ... one for all".
+        *   But for diversity of negatives, I should vary them.
+        *   "animals has one name for the whole set or exactly one per caption."
+        *   I can use a list of 50 names.
+        *   Wait, "animals" field in JSON. `["wolf", "dog", ...]`.
+        *   If I put 50 names, it's easier for the validator to check.
+        *   Actually, the instruction says: "animals: for images with no box, the animal each caption shows (one per caption, or one for all). Leave it out for bear and panda."
+        *   "animals has one name for the whole set or exactly one per caption."
+        *   So `animals` can be `["wolf"]` (for all 50 images) or `["wolf", "dog", ...]` (one per caption).
+        *   If I use `["wolf"]` for all 50 images, the check says "each caption must name it".
+        *   So "A wolf in the forest" repeated 50 times.
+        *   This might be flagged as low diversity? "image sets aimed narrowly at the dev split's weak slices raised the dev score but not the test scores; broad sets did better there."
+        *   I should vary the animals.
+        *   I'll put 10 animals in the list. 50 images. 50/10 = 5 images per animal.
+        *   Wait, "one per caption" means the list length must equal `n`.
+        *   "one for all" means list length is 1.
+        *   I'll try to use one for all for simplicity, but vary the `scenes`.
+        *   Wait, "scenes: one caption per image (cycled if there are fewer than n)".
+        *   So if I have 50 images and 10 scenes, it cycles.
+        *   If I have 50 images and 1 scene, it cycles 50 times.
+        *   I should have `scenes` with enough variety.
+        *   Let's define 10 scene templates.
+        *   Set 3: `animals`: ["wolf"]. `scenes`: 50 unique descriptions? No, "cycled if there are fewer than n".
+        *   I should provide 50 scenes.
+        *   Wait, I can't write 50 unique scenes manually if I want to save space.
+        *   I can write 10 scenes.
+        *   But I need to ensure the animal name is in the caption.
+        *   "A wolf in the forest".
+        *   If I cycle 10 scenes 5 times, I get "A wolf in the forest", "A wolf in the forest"...
+        *   Wait, "scenes" are the captions.
+        *   If `animals` is `["wolf"]`, then for each caption in `scenes`, I need to ensure it names the animal.
+        *   If `animals` is `["wolf", "dog"]`, does the generator match index 0 of scenes to 0 of animals?
+        *   "animals has one name for the whole set or exactly one per caption."
+        *   This implies `animals` length = `n` or `len(animals) == 1`.
+        *   I will use `len(animals) == 1` for Set 3 to avoid matching issues.
+        *   `animals`: ["wolf"].
+        *   `scenes`: 50 sentences, each ending with "wolf".
+        *   Wait, "A wolf in the forest", "A wolf on a rock".
+        *   Constraint: "every caption is a full sentence that has its animal's name in it".
+        *   So "A wolf in the forest" is fine.
+        *   I need to make sure I don't accidentally generate a bear/panda in the negative set.
+        *   I will use specific lookalikes.
+        *   Set 1: Bear (Positive). 50 images.
+        *   Set 2: Panda (Positive). 50 images.
+        *   Set 3: Wolf (Negative). 50 images.
+        *   Wait, I need 150 images total.
+        *   I can do Set 1: 50 Bear. Set 2: 50 Panda. Set 3: 50 Wolf.
+        *   Total 150.
+        *   Wait, I should add more negatives to reduce FA.
+        *   Maybe Set 1: 50 Bear. Set 2: 50 Panda. Set 3: 50 Wolf. Set 4: 50 Dog.
+        *   Total 200? No, max 150.
+        *   I have to choose.
+        *   If I focus on Bear and Panda positives, I improve Recall.
+        *   If I focus on Negatives, I improve Precision (FA).
+        *   Start0: FA 22.5%, Missed 22.0%.
+        *   Start1: FA 20.5%, Missed 23.9%.
+        *   Start1 is better AP (54.1 vs 52.3).
+        *   Start1 has lower FA (20.5 vs 22.5).
+        *   Start1 has higher Missed (23.9 vs 22.0).
+        *   This suggests Start1 data was better for Precision/Recall trade-off.
+        *   Start1 has 200 real negatives + 396 synthetic positives.
+        *   I am training on Start0 + Generated.
+        *   Start0: 50 real per class + 200 real negatives + 396 synthetic.
+        *   I add 150 images.
+        *   I should add more negatives (to reduce FA) and more positives (to reduce Missed).
+        *   But I have a budget of 150.
+        *   If I add 50 Bear Positives, 50 Panda Positives, 50 Wolf Negatives.
+        *   This increases Bear/Panda positives (Recall).
+        *   This adds Wolf negatives (Precision).
+        *   This seems balanced.
+        *   I should make the negatives hard (Wolf looks like Bear).
+        *   I should make the positives hard (Bear in snow/occluded).
+        *   I will plan 3 sets.
+        *   Set 1: Bear Positives (50).
+        *   Set 2: Panda Positives (50).
+        *   Set 3: Wolf Negatives (50).
+        *   Wait, I should also add Panda Negatives (Red Panda, Koala).
+        *   If I replace Wolf with Wolf and Red Panda?
+        *   Wolf (Bear lookalike). Red Panda (Panda lookalike).
+        *   Maybe Set 3: Wolf Negatives (50). Set 4: Red Panda Negatives (50). Total 250? No.
+        *   I'll combine Wolf and Red Panda in one set? No, `animals` is per set.
+        *   I'll do Set 3: Wolf Negatives (50).
+        *   Why? Wolf is a common false positive for Bear detectors.
+        *   Red Panda is a common false positive for Panda detectors.
+        *   I should add Red Panda negatives too.
+        *   I'll reduce Bear/Panda positives to make room for Negatives.
+        *   Set 1: Bear Positives (50).
+        *   Set 2: Panda Positives (50).
+        *   Set 3: Wolf Negatives (50).
+        *   Set 4: Red Panda Negatives (50).
+        *   Total 200. Too many.
+        *   I'll do Set 1: Bear Positives (50).
+        *   Set 2: Panda Positives (50).
+        *   Set
+
+Considering the limited time, I have to give the answer based on the thinking directly now.
+</think>
+
+```json
+{
+  "sets": [
+    {
+      "subject": "bear",
+      "n": 50,
+      "mode": "free",
+      "animals": null,
+      "scenes": [
+        "A brown bear sleeping in a dense pine forest at dusk.",
+        "A giant bear walking on a snowy slope in winter.",
+        "A brown bear swimming in a deep river in summer.",
+        "A giant bear standing in a zoo enclosure at night.",
+        "A brown bear climbing a rocky cliff in the mountains.",
+        "A giant bear foraging for food in tall grass.",
+        "A brown bear looking through binoculars in the woods.",
+        "A giant bear eating a salmon by the water.",
+        "A brown bear resting under a large tree canopy.",
+        "A giant bear playing in a puddle in the rain."
+      ]
+    },
+    {
+      "subject": "panda",
+      "n": 50,
+      "mode": "free",
+      "animals": null,
+      "scenes": [
+        "A giant panda eating bamboo in a bamboo forest.",
+        "A giant panda climbing a steep rock face.",
+        "A giant panda walking on a snowy path in winter.",
+        "A giant panda sleeping in a tree branch at night.",
+        "A giant panda swimming in a clear stream.",
+        "A giant panda climbing a tall bamboo stalk.",
+        "A giant panda resting on a grassy hillside.",
+        "A giant panda eating a bamboo shoot near a river.",
+        "A giant panda looking around a dense forest.",
+        "A giant panda playing in the snow with a bamboo."
+      ]
+    },
+    {
+      "subject": "wolf",
+      "n": 50,
+      "mode": "free",
+      "animals": ["wolf"],
+      "scenes": [
+        "A grey wolf howling at the full moon in the forest.",
+        "A timber wolf hunting a deer in the snow.",
+        "A grey wolf resting in a rocky den at night.",
+        "A timber wolf walking along a river bank in summer.",
+        "A grey wolf playing with a stick in the woods.",
+        "A timber wolf looking through a thick tree.",
+        "A grey wolf sleeping on a frozen lake in winter.",
+        "A timber wolf chasing a rabbit through the brush.",
+        "A grey wolf standing on a hilltop at dusk.",
+        "A timber wolf eating meat near a campfire."
+      ]
+    }
+  ],
+  "reason": "I will generate 50 diverse bear images and 50 diverse panda images in free mode to improve recall on hard-to-detect poses and lighting, plus 50 wolf images (a known bear look-alike) in free mode to reduce false alarms by teaching the detector to distinguish bears from wolves, aiming to balance the AP trade-off observed in the baseline models."
+}
+```

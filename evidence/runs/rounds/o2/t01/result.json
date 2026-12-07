@@ -1,0 +1,178 @@
+{
+ "weights": "runs/yolo/rounds_o2_t01/weights/last.pt",
+ "n_images": 838,
+ "epochs": 37,
+ "train_min": 17.317956284681955,
+ "dev": {
+  "bear": 56.75304657507429,
+  "panda": 60.59416215789572,
+  "mean": 58.67360436648501,
+  "ap50": {
+   "bear": 74.29415526558259,
+   "panda": 83.15184003171929
+  },
+  "fa": 22.115384615384617,
+  "fa_n": [
+   23,
+   104
+  ],
+  "fa_by_kind": {
+   "other": [
+    2,
+    2
+   ],
+   "red panda": [
+    10,
+    17
+   ],
+   "skunk": [
+    5,
+    14
+   ],
+   "raccoon": [
+    3,
+    14
+   ],
+   "dog": [
+    1,
+    14
+   ],
+   "cat": [
+    1,
+    14
+   ],
+   "teddy bear": [
+    1,
+    15
+   ],
+   "cattle": [
+    0,
+    14
+   ]
+  },
+  "missed": 21.69811320754717,
+  "missed_n": [
+   23,
+   106
+  ],
+  "missed_by": {
+   "bear": [
+    14,
+    53
+   ],
+   "bear, large": [
+    12,
+    50
+   ],
+   "bear, medium": [
+    2,
+    3
+   ],
+   "panda": [
+    9,
+    53
+   ],
+   "panda, medium": [
+    6,
+    15
+   ],
+   "panda, large": [
+    3,
+    38
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 0,
+   "bear_as_panda": 3
+  }
+ },
+ "val": {
+  "bear": 53.801824975424154,
+  "panda": 50.677705387986805,
+  "mean": 52.23976518170548,
+  "ap50": {
+   "bear": 67.2228707599105,
+   "panda": 82.08029507654314
+  },
+  "fa": 18.0,
+  "fa_n": [
+   36,
+   200
+  ],
+  "fa_by_kind": {
+   "red panda": [
+    22,
+    32
+   ],
+   "raccoon": [
+    7,
+    32
+   ],
+   "cattle": [
+    5,
+    32
+   ],
+   "skunk": [
+    1,
+    10
+   ],
+   "cat": [
+    1,
+    31
+   ],
+   "teddy bear": [
+    0,
+    32
+   ],
+   "dog": [
+    0,
+    31
+   ]
+  },
+  "missed": 24.770642201834864,
+  "missed_n": [
+   54,
+   218
+  ],
+  "missed_by": {
+   "bear": [
+    32,
+    109
+   ],
+   "bear, large": [
+    15,
+    66
+   ],
+   "bear, medium": [
+    11,
+    34
+   ],
+   "bear, small": [
+    6,
+    9
+   ],
+   "panda": [
+    22,
+    109
+   ],
+   "panda, medium": [
+    9,
+    24
+   ],
+   "panda, large": [
+    13,
+    83
+   ],
+   "panda, small": [
+    0,
+    2
+   ]
+  },
+  "mixed": {
+   "panda_as_bear": 1,
+   "bear_as_panda": 1
+  }
+ },
+ "state": "finished",
+ "minutes": 17.520382714271545
+}

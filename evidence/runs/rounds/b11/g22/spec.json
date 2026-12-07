@@ -1,0 +1,21 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g22",
+ "charged": true,
+ "started": 1796188418.05548,
+ "subject": "bear",
+ "n": 5,
+ "mode": "layout",
+ "scenes": [
+  "A polar bear on snow",
+  "A polar bear in water",
+  "A polar bear in a zoo",
+  "A polar bear eating fish",
+  "A polar bear sleeping on rock"
+ ],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 4521,
+ "check": 3
+}

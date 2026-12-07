@@ -1,0 +1,59 @@
+{
+ "sets": [
+  {
+   "subject": "red_panda",
+   "n": 10,
+   "mode": "free",
+   "scenes": [
+    "A red panda is standing on a rock.",
+    "A red panda is sleeping in a bush.",
+    "A red panda is climbing a tree.",
+    "A red panda is eating bamboo.",
+    "A red panda is walking in the grass.",
+    "A red panda is hiding behind a log.",
+    "A red panda is looking at the camera.",
+    "A red panda is playing with a stick.",
+    "A red panda is resting on a branch.",
+    "A red panda is near a river."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  },
+  {
+   "subject": "bear",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A large brown bear is swimming in a river.",
+    "A large black bear is walking in the forest.",
+    "A large polar bear is resting on ice.",
+    "A large brown bear is digging for honey.",
+    "A large black bear is looking at the camera.",
+    "A large polar bear is hunting fish.",
+    "A large brown bear is playing in snow.",
+    "A large black bear is running.",
+    "A large polar bear is walking.",
+    "A large brown bear is sleeping."
+   ]
+  },
+  {
+   "subject": "panda",
+   "n": 10,
+   "mode": "layout",
+   "scenes": [
+    "A small giant panda is eating bamboo.",
+    "A small giant panda is climbing a tree.",
+    "A small giant panda is playing with a toy.",
+    "A small giant panda is sleeping.",
+    "A small giant panda is walking in the grass.",
+    "A small giant panda is looking at the camera.",
+    "A small giant panda is running.",
+    "A small giant panda is hiding in bushes.",
+    "A small giant panda is swimming.",
+    "A small giant panda is climbing a rock."
+   ]
+  }
+ ],
+ "reason": "This round addresses the most critical failure modes: false alarms from red pandas (6 cases) and missed large bears (16 cases) and small/medium pandas (6 cases). Generating negative red panda images and positive bear/panda images with varied sizes should improve both false alarm rate and missed detection rate."
+}

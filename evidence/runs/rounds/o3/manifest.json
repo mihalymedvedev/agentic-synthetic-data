@@ -1,0 +1,108 @@
+{
+ "run": "rounds/o3",
+ "experiment": "B workflow mode, open loop of one round, image check v2",
+ "started_utc": "2026-12-02T11:58:52Z",
+ "task_opened_utc": "2026-12-02T11:58:52Z",
+ "ended_utc": "2026-12-02T13:19:55Z",
+ "hours": 1.35,
+ "working_hours": 1.35,
+ "tool_calls": 14,
+ "tool_errors": 0,
+ "tools": {
+  "wait": 8,
+  "generate_images": 3,
+  "get_task": 1,
+  "train": 1,
+  "submit_final": 1
+ },
+ "agent": "workflow mode: improve/workflow.py calls the tools, Qwen3.5-9B 4-bit writes each round's image sets, same Mac",
+ "planner": {
+  "model": "Qwen3.5-9B 4-bit (mlx-vlm), thinking on",
+  "rounds_planned": 1,
+  "answers": 1,
+  "answers_sent_back": 0,
+  "model_hours": 0.0
+ },
+ "files": {
+  "rounds/o3/calls.jsonl": {
+   "bytes": 17318,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/final.json": {
+   "bytes": 2343,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/report.md": {
+   "bytes": 168,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/g01/spec.json": {
+   "bytes": 4083,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/g01/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/o3/g01/kept.txt": {
+   "bytes": 1900,
+   "paths_made_relative": 50
+  },
+  "rounds/o3/g02/spec.json": {
+   "bytes": 2763,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/g02/result.json": {
+   "bytes": 227,
+   "paths_made_relative": 1
+  },
+  "rounds/o3/g02/kept.txt": {
+   "bytes": 1900,
+   "paths_made_relative": 50
+  },
+  "rounds/o3/g03/spec.json": {
+   "bytes": 3138,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/g03/result.json": {
+   "bytes": 471,
+   "paths_made_relative": 3
+  },
+  "rounds/o3/g03/kept.txt": {
+   "bytes": 1824,
+   "paths_made_relative": 48
+  },
+  "rounds/o3/t01/spec.json": {
+   "bytes": 390,
+   "paths_made_relative": 3
+  },
+  "rounds/o3/t01/result.json": {
+   "bytes": 2055,
+   "paths_made_relative": 1
+  },
+  "rounds/o3/workflow/rounds.json": {
+   "bytes": 3034,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/workflow/submitted.txt": {
+   "bytes": 47,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/workflow/r1/prompt.txt": {
+   "bytes": 5711,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/workflow/r1/planner_raw_0.txt": {
+   "bytes": 38350,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/workflow/r1/plan.json": {
+   "bytes": 10489,
+   "paths_made_relative": 0
+  },
+  "rounds/o3/workflow/r1/jobs.json": {
+   "bytes": 257,
+   "paths_made_relative": 0
+  }
+ }
+}

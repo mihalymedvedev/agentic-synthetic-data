@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b12",
+ "job_id": "g18",
+ "charged": true,
+ "started": 1796206063.037645,
+ "subject": "bear",
+ "n": 10,
+ "mode": "layout",
+ "scenes": [
+  "A large brown bear is swimming in a river.",
+  "A large black bear is walking in the forest.",
+  "A large polar bear is resting on ice.",
+  "A large brown bear is digging for honey.",
+  "A large black bear is looking at the camera.",
+  "A large polar bear is hunting fish.",
+  "A large brown bear is playing in snow.",
+  "A large black bear is running.",
+  "A large polar bear is walking.",
+  "A large brown bear is sleeping."
+ ],
+ "animals": [],
+ "note": "workflow round 3",
+ "seed": 4617,
+ "check": 3
+}

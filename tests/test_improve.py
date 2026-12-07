@@ -378,6 +378,22 @@ def test_success_rule(d_fa, d_ap, ok):
     assert analysis.success(d_fa, d_ap) is ok
 
 
+@pytest.mark.parametrize(
+    ("d_fa", "d_ap", "ok"),
+    [
+        ([-11.5, -14.7, -9.6], 0.5, True),  # far below on every data seed
+        ([-2.4, 0.9, -0.8], -0.8, False),  # fewer on average, by more than 2 on one seed only
+        ([-2.1, -2.1, -2.1], 0.0, True),  # by more than 2 points everywhere
+        ([-2.0, -2.0, -9.0], 0.0, False),  # 2.0 itself is not more than the margin
+        ([-9.0, -9.0, -9.0], -1.2, False),  # the AP clause is the success rule's
+    ],
+)
+def test_the_rule_with_a_minimum_effect(d_fa, d_ap, ok):
+    """Fixed on 2026-12-02 for the runs from b11 and o1 on, against the control's mean."""
+    assert analysis.MIN_EFFECT == 2.0
+    assert analysis.success(d_fa, d_ap, analysis.MIN_EFFECT) is ok
+
+
 def test_curve_counts_false_alarms_and_misses_at_every_threshold():
     box, other = [0.1, 0.1, 0.5, 0.5], [0.6, 0.6, 0.9, 0.9]
     gts = [[], [], [[0, box]], [[1, box], [0, other]]]

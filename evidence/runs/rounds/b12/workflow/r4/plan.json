@@ -1,0 +1,95 @@
+{
+ "sets": [
+  {
+   "subject": "civet cat",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A civet cat is perched on a tree branch.",
+    "A civet cat is walking in the tall grass.",
+    "A civet cat is looking at a person.",
+    "A civet cat is sleeping on a rock.",
+    "A civet cat is running in the forest."
+   ],
+   "animals": [
+    "civet cat"
+   ]
+  },
+  {
+   "subject": "donkey",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A donkey is standing in a pen.",
+    "A donkey is grazing in a field.",
+    "A donkey is standing next to a fence.",
+    "A donkey is being fed by a person.",
+    "A donkey is walking on a path."
+   ],
+   "animals": [
+    "donkey"
+   ]
+  },
+  {
+   "subject": "tasmanian devil",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A Tasmanian Devil is standing in a grassy area.",
+    "A Tasmanian Devil is looking at a person.",
+    "A Tasmanian Devil is walking in the forest.",
+    "A Tasmanian Devil is sleeping on a rock.",
+    "A Tasmanian Devil is being fed by a person."
+   ],
+   "animals": [
+    "tasmanian devil"
+   ]
+  },
+  {
+   "subject": "raccoon",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A raccoon is sitting on the ground.",
+    "A raccoon is in a tree.",
+    "A raccoon is looking at a person.",
+    "A raccoon is walking in the forest.",
+    "A raccoon is sleeping on a rock."
+   ],
+   "animals": [
+    "raccoon"
+   ]
+  },
+  {
+   "subject": "wolverine",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A wolverine is standing on snow.",
+    "A wolverine is looking at a person.",
+    "A wolverine is walking in the forest.",
+    "A wolverine is sleeping on a rock.",
+    "A wolverine is being fed by a person."
+   ],
+   "animals": [
+    "wolverine"
+   ]
+  },
+  {
+   "subject": "red panda",
+   "n": 5,
+   "mode": "free",
+   "scenes": [
+    "A red panda is perched on a tree branch.",
+    "A red panda is walking on the ground.",
+    "A red panda is looking at a person.",
+    "A red panda is sleeping on a rock.",
+    "A red panda is being fed by a person."
+   ],
+   "animals": [
+    "red panda"
+   ]
+  }
+ ],
+ "reason": "The current model has high false alarms for civet cat, donkey, Tasmanian Devil, raccoon, wolverine, and red panda. Generating negative sets for these animals should reduce false alarms. Red panda is a major issue as it is confused with panda."
+}

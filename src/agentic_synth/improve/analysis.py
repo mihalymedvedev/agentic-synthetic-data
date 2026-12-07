@@ -183,13 +183,22 @@ def failures(preds: list[dict], neg_kind: dict[str, str], what: str, kind: str =
     return sorted(out, key=lambda x: -x["rank"])
 
 
-def success(d_fa: list[float], d_ap: float) -> bool:
+# The minimum effect, in points of false alarms, of the rule fixed on 2026-12-02 for the runs
+# from b11 and o1 on, before their D_test results were read (TODO.md): against the mean of the
+# control's models at training seeds 0, 1 and 2 on each data seed. It is the training-seed noise
+# of the false alarms at 0.25 (reports/matched_recall.md).
+MIN_EFFECT = 2.0
+
+
+def success(d_fa: list[float], d_ap: float, margin: float = 0.0) -> bool:
     """The success rule, fixed before the runs: on D_test, against the control, fewer false
     alarms on average and on at least 2 of the 3 data seeds, with a mean AP at most 1 point
     lower. d_fa: the run's false alarms minus the control's on each data seed, in points, both
     counted at confidence 0.25 (CONF), not at equal recall; d_ap: the mean difference of AP50-95
-    x 100 over the data seeds."""
-    return sum(d_fa) / len(d_fa) < 0 and sum(x < 0 for x in d_fa) >= 2 and d_ap >= -1
+    x 100 over the data seeds. margin: "fewer" by more than that many points. With MIN_EFFECT,
+    and d_fa and d_ap against the control's mean, it is the rule with a minimum effect."""
+    fewer = sum(d_fa) / len(d_fa) < -margin and sum(x < -margin for x in d_fa) >= 2
+    return fewer and d_ap >= -1
 
 
 def curve(gts: list[list], dets: list[list]) -> list[dict]:

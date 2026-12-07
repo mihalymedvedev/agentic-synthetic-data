@@ -1,0 +1,32 @@
+{
+ "n_generated": 4,
+ "n_kept": 1,
+ "dropped": {
+  "the VLM does not see a giant panda": 3
+ },
+ "dropped_images": [
+  [
+   "runs/rounds/b13/g11/raw/g11_000.png",
+   "the VLM does not see a giant panda"
+  ],
+  [
+   "runs/rounds/b13/g11/raw/g11_001.png",
+   "the VLM does not see a giant panda"
+  ],
+  [
+   "runs/rounds/b13/g11/raw/g11_003.png",
+   "the VLM does not see a giant panda"
+  ]
+ ],
+ "kept_list": "runs/rounds/b13/g11/kept.txt",
+ "check": "v3",
+ "vlm_p_yes": {
+  "g11_000.png": 0.3383458646616541,
+  "g11_001.png": 0.47368421052631576,
+  "g11_002.png": 0.8387096774193549,
+  "g11_003.png": 0.3612167300380228
+ },
+ "gen_minutes": 1.8728333333333333,
+ "state": "finished",
+ "minutes": 2.0278757850329083
+}

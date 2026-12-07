@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g08",
+ "charged": true,
+ "started": 1796184381.877011,
+ "subject": "lemur",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A lemur is perched on a tree branch.",
+  "A lemur is sitting on the ground.",
+  "A lemur is jumping from a tree.",
+  "A lemur is eating a fruit.",
+  "A lemur is looking at the camera."
+ ],
+ "animals": [
+  "lemur"
+ ],
+ "note": "workflow round 1",
+ "seed": 4507,
+ "check": 3
+}

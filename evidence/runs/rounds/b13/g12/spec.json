@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g12",
+ "charged": true,
+ "started": 1796223778.570952,
+ "subject": "bear",
+ "n": 4,
+ "mode": "layout",
+ "scenes": [
+  "A bear with reddish fur and a white face standing on a log",
+  "A bear with reddish fur and a white face walking on the ground",
+  "A bear with reddish fur and a white face lying down",
+  "A bear with reddish fur and a white face climbing a tree",
+  "A bear with reddish fur and a white face swimming in a river",
+  "A bear with reddish fur and a white face in a forest",
+  "A bear with reddish fur and a white face in a zoo enclosure",
+  "A bear with reddish fur and a white face eating honey",
+  "A bear with reddish fur and a white face playing with a ball",
+  "A bear with reddish fur and a white face looking at the camera"
+ ],
+ "animals": [],
+ "note": "workflow round 2",
+ "seed": 4711,
+ "check": 3
+}

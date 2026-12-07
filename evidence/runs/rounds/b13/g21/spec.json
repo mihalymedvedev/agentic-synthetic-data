@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g21",
+ "charged": true,
+ "started": 1796224340.665497,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A metal cage with a grid pattern visible in the background",
+  "A metal cage on the ground",
+  "A metal cage in a zoo enclosure",
+  "A metal cage with a door",
+  "A metal cage with bars"
+ ],
+ "animals": [
+  "metal cage",
+  "metal cage",
+  "metal cage",
+  "metal cage",
+  "metal cage"
+ ],
+ "note": "workflow round 2",
+ "seed": 4720,
+ "check": 3
+}

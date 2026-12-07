@@ -1,0 +1,2 @@
+runs/rounds/b12/g07/images/g07_000.png
+runs/rounds/b12/g07/images/g07_001.png

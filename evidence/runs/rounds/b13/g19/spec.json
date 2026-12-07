@@ -1,0 +1,27 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g19",
+ "charged": true,
+ "started": 1796224240.2111812,
+ "subject": "other",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A skunk walking on the ground",
+  "A skunk in a zoo enclosure",
+  "A skunk spraying its spray",
+  "A skunk eating",
+  "A skunk looking at the camera"
+ ],
+ "animals": [
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk",
+  "skunk"
+ ],
+ "note": "workflow round 2",
+ "seed": 4718,
+ "check": 3
+}

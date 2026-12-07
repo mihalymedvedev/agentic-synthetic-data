@@ -1,0 +1,25 @@
+{
+ "kind": "generate",
+ "arm": "o2",
+ "job_id": "g02",
+ "charged": true,
+ "started": 1796194205.5139341,
+ "subject": "panda",
+ "n": 50,
+ "mode": "free",
+ "scenes": [
+  "A giant panda eating bamboo in a bamboo forest.",
+  "A giant panda climbing a steep rock face.",
+  "A giant panda walking on a snowy path in winter.",
+  "A giant panda sleeping in a tree branch at night.",
+  "A giant panda swimming in a clear stream.",
+  "A giant panda climbing a tall bamboo stalk.",
+  "A giant panda resting on a grassy hillside.",
+  "A giant panda eating a bamboo shoot near a river.",
+  "A giant panda looking around a dense forest.",
+  "A giant panda playing in the snow with a bamboo."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4101
+}

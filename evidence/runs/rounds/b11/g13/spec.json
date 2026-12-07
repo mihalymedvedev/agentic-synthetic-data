@@ -1,0 +1,23 @@
+{
+ "kind": "generate",
+ "arm": "b11",
+ "job_id": "g13",
+ "charged": true,
+ "started": 1796186387.4771929,
+ "subject": "tasmanian devil",
+ "n": 2,
+ "mode": "free",
+ "scenes": [
+  "A tasmanian devil is standing in a grassy area with tall grass in the background.",
+  "A tasmanian devil is in a cage with a metal bar.",
+  "A tasmanian devil is sleeping on a log.",
+  "A tasmanian devil is running in the snow.",
+  "A tasmanian devil is perched on a tree branch."
+ ],
+ "animals": [
+  "tasmanian devil"
+ ],
+ "note": "workflow round 2",
+ "seed": 4512,
+ "check": 3
+}

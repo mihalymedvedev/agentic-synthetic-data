@@ -1,0 +1,26 @@
+{
+ "kind": "generate",
+ "arm": "b13",
+ "job_id": "g01",
+ "charged": true,
+ "started": 1796221327.750767,
+ "subject": "panda",
+ "n": 5,
+ "mode": "free",
+ "scenes": [
+  "A giant panda is eating bamboo in a bamboo forest.",
+  "A giant panda is sleeping on a tree branch in a sunny forest.",
+  "A giant panda is walking on the ground in a zoo enclosure.",
+  "A giant panda is swimming in a pool of water.",
+  "A giant panda is sitting on a rock in a forest.",
+  "A giant panda is climbing a tree in a rainforest.",
+  "A giant panda is lying down on a bed of straw.",
+  "A giant panda is looking at the camera in a zoo.",
+  "A giant panda is playing with a toy in a zoo enclosure.",
+  "A giant panda is eating a piece of bamboo in a forest."
+ ],
+ "animals": [],
+ "note": "workflow round 1",
+ "seed": 4700,
+ "check": 3
+}
